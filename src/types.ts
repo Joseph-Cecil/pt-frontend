@@ -1,4 +1,5 @@
 export type User = {
+    role: string;
     _id: string;
     email: string;
     name: string;
