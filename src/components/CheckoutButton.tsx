@@ -34,7 +34,7 @@ const CheckoutButton = ({onCheckout, disabled, isLoading}: Props) => {
   }
 
   if (!currentUser || isLoading) {
-    return <LoadingButton />;
+    return <LoadingButton children={""} />;
   }
 
   return (
