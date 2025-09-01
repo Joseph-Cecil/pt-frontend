@@ -1,0 +1,230 @@
+import { Form } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import DetailsSection from "./DetailsSection";
+import { Separator } from "@/components/ui/separator";
+import CuisinesSection from "./CuisinesSection";
+import MenuSection from "./MenuSection";
+import ImageSection from "./ImageSection";
+import LoadingButton from "@/components/LoadingButton";
+import { Button } from "@/components/ui/button";
+import { Restaurant } from "@/types";
+import { useEffect } from "react";
+import { motion } from "framer-motion";
+import { 
+  Store, 
+  MapPin, 
+  Clock, 
+  Utensils, 
+  Menu, 
+  Image,
+  Save,
+  Loader2
+} from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+const formSchema = z
+  .object({
+    restaurantName: z.string({
+      required_error: "Restaurant name is required",
+    }),
+    areaName: z.string({
+      required_error: "Area name is required",
+    }),
+    location: z.string({
+      required_error: "Location of your shop is required",
+    }),
+    estimateDeliveryTime: z.coerce.number({
+      required_error: "Delivery time is required",
+    }).min(1, "Delivery time must be at least 1 minute"),
+    cuisines: z.array(z.string()).nonempty({
+      message: "Please select at least one cuisine type",
+    }),
+    menuItems: z.array(
+      z.object({
+        name: z.string().min(1, "Item name is required"),
+        price: z.coerce.number().min(0.01, "Price must be greater than 0"),
+      })
+    ).min(1, "At least one menu item is required"),
+    imageUrl: z.string().optional(),
+    imageFile: z.instanceof(File, { message: "Image is required" }).optional(),
+  })
+  .refine((data) => data.imageUrl || data.imageFile, {
+    message: "Either image URL or image file must be provided",
+    path: ["imageFile"],
+  });
+
+type RestaurantFormData = z.infer<typeof formSchema>;
+
+type Props = {
+  restaurant?: Restaurant;
+  onSave: (restaurantFormData: FormData) => void;
+  isLoading: boolean;
+};
+
+const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
+  const form = useForm<RestaurantFormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      cuisines: [],
+      menuItems: [{ name: "", price: 0 }],
+      estimateDeliveryTime: 30,
+    },
+  });
+
+  useEffect(() => {
+    if (!restaurant) {
+      return;
+    }
+
+    const menuItemsFormatted = restaurant.menuItems.map((item) => ({
+      ...item,
+      price: parseFloat(item.price.toFixed(2)),
+    }));
+
+    const updatedRestaurant = {
+      ...restaurant,
+      menuItems: menuItemsFormatted,
+    };
+
+    form.reset(updatedRestaurant);
+  }, [form, restaurant]);
+
+  const onSubmit = (formDataJson: RestaurantFormData) => {
+    const formData = new FormData();
+    formData.append("restaurantName", formDataJson.restaurantName);
+    formData.append("areaName", formDataJson.areaName);
+    formData.append("location", formDataJson.location);
+    formData.append(
+      "estimateDeliveryTime",
+      formDataJson.estimateDeliveryTime.toString()
+    );
+    formDataJson.cuisines.forEach((cuisine, index) => {
+      formData.append(`cuisines[${index}]`, cuisine);
+    });
+    formDataJson.menuItems.forEach((menuItem, index) => {
+      formData.append(`menuItems[${index}][name]`, menuItem.name);
+      formData.append(`menuItems[${index}][price]`, menuItem.price.toString());
+    });
+    if (formDataJson.imageFile) {
+      formData.append(`imageFile`, formDataJson.imageFile);
+    }
+    onSave(formData);
+  };
+
+  const sections = [
+    {
+      title: "Restaurant Details",
+      description: "Basic information about your restaurant",
+      icon: <Store className="w-5 h-5" />,
+      component: <DetailsSection />,
+    },
+    {
+      title: "Cuisine Types",
+      description: "Select the types of cuisine you offer",
+      icon: <Utensils className="w-5 h-5" />,
+      component: <CuisinesSection />,
+    },
+    {
+      title: "Menu Items",
+      description: "Add and manage your restaurant menu",
+      icon: <Menu className="w-5 h-5" />,
+      component: <MenuSection />,
+    },
+    {
+      title: "Restaurant Image",
+      description: "Upload an image that represents your restaurant",
+      icon: <Image className="w-5 h-5" />,
+      component: <ImageSection />,
+    },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+            {restaurant ? "Update Restaurant" : "Create Restaurant"}
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            {restaurant 
+              ? "Update your restaurant information and menu" 
+              : "Set up your restaurant to start receiving orders"}
+          </p>
+        </div>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {sections.map((section, index) => (
+              <motion.div
+                key={section.title}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="overflow-hidden">
+                  <CardHeader className="bg-gray-50 dark:bg-gray-800/50">
+                    <CardTitle className="flex items-center gap-3">
+                      <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
+                        <div className="text-orange-600 dark:text-orange-400">
+                          {section.icon}
+                        </div>
+                      </div>
+                      {section.title}
+                    </CardTitle>
+                    <CardDescription>{section.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    {section.component}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+
+            {/* Submit Button */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="flex justify-end gap-4 pt-6"
+            >
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => form.reset()}
+                disabled={isLoading}
+              >
+                Reset Form
+              </Button>
+              <Button 
+                type="submit" 
+                disabled={isLoading}
+                className="bg-orange-600 hover:bg-orange-700 text-white min-w-[120px]"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="mr-2 h-4 w-4" />
+                    {restaurant ? "Update" : "Create"} Restaurant
+                  </>
+                )}
+              </Button>
+            </motion.div>
+          </form>
+        </Form>
+      </motion.div>
+    </div>
+  );
+};
+
+export default ManageRestaurantForm;

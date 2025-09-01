@@ -1,0 +1,21 @@
+{
+    "name": "Palas-Town-Buy",
+    "short_name": "Sprall Buy",
+    "start_url": "https://palas-town-buy.onrender.com",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#000000",
+    "icons": [
+      {
+        "src": "/logo.jpg",
+        "type": "image/png",
+        "sizes": "192x192"
+      },
+      {
+        "src": "/logo.jpg",
+        "type": "image/png",
+        "sizes": "512x512"
+      }
+    ]
+  }
+  
