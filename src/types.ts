@@ -40,7 +40,6 @@ export type Order = {
     user: User;
     cartItems: {
         price: any;
-        price: any;
         menuItemId: string;
         name: string;
         quantity: string;
