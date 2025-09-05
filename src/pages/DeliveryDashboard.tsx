@@ -31,7 +31,7 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, LineChart } from "@/components/charts";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 
 // Constant delivery fee if not specified in the order
 const DEFAULT_DELIVERY_FEE = 5.00;

@@ -294,8 +294,8 @@ const SearchAreaPage = () => {
   }
 
   const handleSearchSubmit = (searchFormValues: SearchForm) => {
-    if (!selectedArea) return;
-    navigate(`/search/${encodeURIComponent(selectedArea)}`);
+    // Instead of navigating away, update the query and show results instantly
+    setSearchState((prev) => ({ ...prev, searchQuery: searchFormValues.searchQuery, page: 1 }));
   };
 
   const handleQuickAreaSelect = (area: string) => {
@@ -346,7 +346,11 @@ const SearchAreaPage = () => {
                 
                 <CustomDropdown
                   value=""
-                  onChange={() => {}}
+                  onChange={(shopId) => {
+                    if (shopId) {
+                      navigate(`/detail/${shopId}`);
+                    }
+                  }}
                   options={shopOptions}
                   placeholder={selectedArea ? "Choose a Shop" : "Select area first"}
                   disabled={!selectedArea}
@@ -365,7 +369,23 @@ const SearchAreaPage = () => {
             {!selectedArea && !hasSearched ? (
               <WelcomeSection onAreaSelect={handleQuickAreaSelect} />
             ) : selectedArea && !hasSearched ? (
-              <InitialSearchState areaName={selectedArea} onSearch={handleQuickSearch} />
+              // Show initial state, but also render shops/results immediately to reduce confusion
+              <>
+                <InitialSearchState areaName={selectedArea} onSearch={handleQuickSearch} />
+                {results?.data && results.data.length > 0 && (
+                  <div className="space-y-4 mt-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold text-gray-900">Shops in {selectedArea}</h3>
+                      <span className="text-sm text-gray-600">{results.data.length} results</span>
+                    </div>
+                    <div className="space-y-3">
+                      {results.data.map((restaurant) => (
+                        <SearchResultCard key={(restaurant as any)._id} restaurant={restaurant as any} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             ) : (
               <>
                 {selectedArea && results?.data && results.data.length > 0 ? (

@@ -6,11 +6,15 @@ import MenuItems from "@/components/MenuItems";
 import OrderSummary from "@/components/OrderSummary";
 import RestaurantInfo from "@/components/RestaurantInfo";
 import { Card, CardFooter } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { UserFormData } from "@/forms/user-profile-form/UserProfileForm";
 import { MenuItem } from "@/types";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { ShoppingCart, Plus, Minus } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export type CartItem = {
   price: number;
@@ -32,6 +36,9 @@ const DetailPage = () => {
   });
 
   const [totalCost, setTotalCost] = useState(0);
+  const [customItemName, setCustomItemName] = useState("");
+  const [customItemPrice, setCustomItemPrice] = useState<string>("");
+  const [showMobileCart, setShowMobileCart] = useState(false);
 
   const addToCart = (menuItem: MenuItem) => {
     setCartItems((prevCartItems) => {
@@ -66,6 +73,27 @@ const DetailPage = () => {
 
       return updatedCartItems;
     });
+  };
+
+  const addCustomItemToCart = () => {
+    const priceNumber = Number(customItemPrice);
+    if (!customItemName.trim() || Number.isNaN(priceNumber) || priceNumber <= 0) {
+      return;
+    }
+    const customId = `custom-${Date.now()}`;
+    setCartItems((prevCartItems) => {
+      const updatedCartItems = [
+        ...prevCartItems,
+        { _id: customId, name: customItemName.trim(), price: priceNumber, quantity: 1 },
+      ];
+      sessionStorage.setItem(
+        `cartItems-${restaurantId}`,
+        JSON.stringify(updatedCartItems)
+      );
+      return updatedCartItems;
+    });
+    setCustomItemName("");
+    setCustomItemPrice("");
   };
 
   const removeFromCart = (cartItem: CartItem) => {
@@ -107,17 +135,18 @@ const DetailPage = () => {
       },
     };
 
-    navigate("/order-status");
-
-    console.log(checkoutData);
-
+    
+    
     const data = await createCheckoutSession(checkoutData);
     window.location.href = data.url;
+    navigate("/order-status");
   };
-
+  
   if (isLoading || !restaurant) {
     return <DetailPageSkeleton/>;
   }
+
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <div className="flex flex-col gap-10">
@@ -127,19 +156,109 @@ const DetailPage = () => {
           className="rounded-md object-cover h-full w-full"
         />
       </AspectRatio>
+      
+      {/* Mobile Cart Button */}
+      <div className="md:hidden fixed bottom-4 right-4 z-50">
+        <AnimatePresence>
+          {cartItems.length > 0 && (
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0, opacity: 0 }}
+              className="relative"
+            >
+              <Button
+                onClick={() => setShowMobileCart(true)}
+                className="bg-orange-500 hover:bg-orange-600 text-white rounded-full w-14 h-14 shadow-lg"
+                size="lg"
+              >
+                <ShoppingCart className="w-6 h-6" />
+                {totalItems > 0 && (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold"
+                  >
+                    {totalItems}
+                  </motion.div>
+                )}
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
       <div className="grid md:grid-cols-[4fr_2fr] gap-5 md:px-32">
         <div className="flex flex-col gap-4">
           <RestaurantInfo restaurant={restaurant} />
+          
+          {/* Cart Status Banner */}
+          {cartItems.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-orange-50 border border-orange-200 rounded-lg p-4 flex items-center justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <ShoppingCart className="w-5 h-5 text-orange-600" />
+                <div>
+                  <p className="font-semibold text-orange-800">
+                    {totalItems} item{totalItems !== 1 ? 's' : ''} in your cart
+                  </p>
+                  <p className="text-sm text-orange-600">
+                    Total: ₵{totalCost.toFixed(2)} (including delivery)
+                  </p>
+                </div>
+              </div>
+              <Button
+                onClick={() => setShowMobileCart(true)}
+                className="md:hidden bg-orange-500 hover:bg-orange-600"
+                size="sm"
+              >
+                View Cart
+              </Button>
+            </motion.div>
+          )}
+          
           <span className="text-2xl font-bold tracking-tight">Menu</span>
-          {restaurant.menuItems.map((menuItem) => (
-            <MenuItems
-              key={menuItem._id}
-              menuItem={menuItem}
-              addToCart={() => addToCart(menuItem)}
-            />
-          ))}
+          {restaurant.menuItems.map((menuItem) => {
+            const cartItem = cartItems.find(item => item._id === menuItem._id);
+            return (
+              <MenuItems
+                key={menuItem._id}
+                menuItem={menuItem}
+                addToCart={() => addToCart(menuItem)}
+                removeFromCart={cartItem ? () => removeFromCart(cartItem) : undefined}
+                isInCart={!!cartItem}
+                quantity={cartItem?.quantity || 0}
+              />
+            );
+          })}
+
+          <div className="mt-4 p-4 border rounded-md">
+            <div className="text-lg font-semibold mb-2">Custom item</div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <Input
+                placeholder="Item name (e.g., 2 loaves of bread)"
+                value={customItemName}
+                onChange={(e) => setCustomItemName(e.target.value)}
+              />
+              <Input
+                placeholder="Estimated price (GHS)"
+                value={customItemPrice}
+                onChange={(e) => setCustomItemPrice(e.target.value)}
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+              />
+              <Button onClick={addCustomItemToCart} className="bg-orange-500">Add to cart</Button>
+            </div>
+            <div className="text-xs text-gray-500 mt-2">Your custom item will be added to the order. The final price may vary at checkout.</div>
+          </div>
         </div>
-        <div>
+        {/* Desktop Cart */}
+        <div className="hidden md:block">
           <Card>
             <OrderSummary
               cartItems={cartItems}
@@ -156,6 +275,53 @@ const DetailPage = () => {
           </Card>
         </div>
       </div>
+
+      {/* Mobile Cart Modal */}
+      <AnimatePresence>
+        {showMobileCart && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end"
+            onClick={() => setShowMobileCart(false)}
+          >
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              className="bg-white rounded-t-2xl w-full max-h-[80vh] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-4 border-b flex items-center justify-between">
+                <h3 className="text-lg font-semibold">Your Order ({totalItems} items)</h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowMobileCart(false)}
+                >
+                  ✕
+                </Button>
+              </div>
+              <div className="max-h-96 overflow-y-auto">
+                <OrderSummary
+                  cartItems={cartItems}
+                  removeFromCart={removeFromCart}
+                  setTotalCost={setTotalCost}
+                />
+              </div>
+              <div className="p-4 border-t">
+                <CheckoutButton
+                  disabled={cartItems.length === 0}
+                  onCheckout={onCheckout}
+                  isLoading={isCheckoutLoading}
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

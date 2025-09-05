@@ -1,6 +1,4 @@
 export type User = {
-    profilePicture: any;
-    role: string;
     _id: string;
     email: string;
     name: string;
@@ -39,6 +37,7 @@ export type Order = {
     restaurant: Restaurant;
     user: User;
     cartItems: {
+        price: any;
         price: any;
         menuItemId: string;
         name: string;

@@ -30,16 +30,18 @@ type UserFormData = z.infer<typeof formSchema>;
 
 type Props = {
   onSave: (data: UserFormData) => void;
+  initialArea?: string;
+  initialShop?: string;
 };
 
-const StaticDeliveryForm = ({ onSave }: Props) => {
+const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
   const [loading, setLoading] = useState(false);
   const [complete, setComplete] = useState(false);
   const { areas } = useGetAreas();
   
   // Input states
-  const [areaInput, setAreaInput] = useState("");
-  const [shopInput, setShopInput] = useState("");
+  const [areaInput, setAreaInput] = useState(initialArea || "");
+  const [shopInput, setShopInput] = useState(initialShop || "");
   
   // Dropdown states
   const [showAreaDropdown, setShowAreaDropdown] = useState(false);
@@ -58,6 +60,9 @@ const StaticDeliveryForm = ({ onSave }: Props) => {
 
   const form = useForm<UserFormData>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      location: initialShop || initialArea || "",
+    }
   });
 
   // Update location when area or shop changes
@@ -92,6 +97,16 @@ const StaticDeliveryForm = ({ onSave }: Props) => {
       setFilteredShops(shops);
     }
   }, [shopInput, shops]);
+
+  // Initialize form values when initial props are provided
+  useEffect(() => {
+    if (initialArea) {
+      setAreaInput(initialArea);
+    }
+    if (initialShop) {
+      setShopInput(initialShop);
+    }
+  }, [initialArea, initialShop]);
 
   // Handle clicks outside dropdowns
   useEffect(() => {
@@ -133,7 +148,7 @@ const StaticDeliveryForm = ({ onSave }: Props) => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="space-y-4 bg-black-50 rounded-lg md:p-10 color lg:-mt-10"
+        className="space-y-4 bg-black-50 rounded-lg md:p-10 color lg:-mt-10 max-h-[75vh] overflow-y-auto pb-24"
       >
         <FormField
           control={form.control}
@@ -253,7 +268,7 @@ const StaticDeliveryForm = ({ onSave }: Props) => {
               <FormItem>
                 <FormLabel>Phone number</FormLabel>
                 <FormControl>
-                  <Input {...field} type="number" className="bg-white" style={{ color: "black" }} />
+                  <Input {...field} type="tel" inputMode="numeric" pattern="[0-9]*" className="bg-white" style={{ color: "black" }} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
