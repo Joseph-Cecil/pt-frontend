@@ -1,4 +1,5 @@
 export type User = {
+    profilePicture: any;
     role: string;
     _id: string;
     email: string;
