@@ -17,6 +17,8 @@ export type MenuItem = {
 }
 
 export type Restaurant = {
+    description: any;
+    tags: any;
     phoneNumber: string;
     _id: string;
     user: string;

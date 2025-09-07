@@ -29,6 +29,9 @@ const formSchema = z
     restaurantName: z.string({
       required_error: "Restaurant name is required",
     }),
+    phoneNumber: z.string({  // Add phone number validation
+      required_error: "Phone number is required",
+    }).min(10, "Phone number must be at least 10 digits"),
     areaName: z.string({
       required_error: "Area name is required",
     }),
@@ -94,6 +97,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
   const onSubmit = (formDataJson: RestaurantFormData) => {
     const formData = new FormData();
     formData.append("restaurantName", formDataJson.restaurantName);
+    formData.append("phoneNumber", formDataJson.phoneNumber); // Add this line
     formData.append("areaName", formDataJson.areaName);
     formData.append("location", formDataJson.location);
     formData.append(

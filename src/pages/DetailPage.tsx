@@ -137,9 +137,13 @@ const DetailPage = () => {
 
     
     
-    const data = await createCheckoutSession(checkoutData);
-    window.location.href = data.url;
-    navigate("/order-status");
+    try {
+      await createCheckoutSession(checkoutData);
+      // Go directly to order status without any other redirects
+      navigate("/order-status");
+    } catch (error) {
+      console.error("Checkout error:", error);
+    }
   };
   
   if (isLoading || !restaurant) {
@@ -158,35 +162,56 @@ const DetailPage = () => {
       </AspectRatio>
       
       {/* Mobile Cart Button */}
-      <div className="md:hidden fixed bottom-4 right-4 z-50">
-        <AnimatePresence>
-          {cartItems.length > 0 && (
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              className="relative"
-            >
-              <Button
-                onClick={() => setShowMobileCart(true)}
-                className="bg-orange-500 hover:bg-orange-600 text-white rounded-full w-14 h-14 shadow-lg"
-                size="lg"
-              >
-                <ShoppingCart className="w-6 h-6" />
-                {totalItems > 0 && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold"
-                  >
-                    {totalItems}
-                  </motion.div>
-                )}
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+{/* Mobile Cart Button - Always visible with better styling */}
+<div className="md:hidden fixed bottom-6 right-6 z-40">
+  <motion.button
+    onClick={() => setShowMobileCart(true)}
+    className="bg-orange-500 hover:bg-orange-600 text-white rounded-full w-16 h-16 shadow-lg flex items-center justify-center relative group"
+    whileHover={{ scale: 1.05 }}
+    whileTap={{ scale: 0.95 }}
+    initial={{ scale: 0 }}
+    animate={{ scale: 1 }}
+    transition={{ type: "spring", stiffness: 260, damping: 20 }}
+  >
+    {/* Cart Icon with explicit styling */}
+    <ShoppingCart 
+      className="w-7 h-7 text-white fill-transparent stroke-2" 
+      strokeWidth={2}
+    />
+    
+    {/* Item count badge */}
+    <AnimatePresence>
+      {totalItems > 0 && (
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0 }}
+          className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-[24px] h-6 flex items-center justify-center font-bold px-1"
+        >
+          {totalItems > 99 ? '99+' : totalItems}
+        </motion.div>
+      )}
+    </AnimatePresence>
+    
+    {/* Tooltip on hover */}
+    <div className="absolute bottom-full right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+      <div className="bg-gray-900 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
+        {cartItems.length === 0 ? 'Your cart is empty' : `View cart (${totalItems} items)`}
       </div>
+    </div>
+  </motion.button>
+  
+  {/* Optional: Add "View Cart" text below the button */}
+  {cartItems.length > 0 && (
+    <motion.p
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="text-xs text-center mt-1 text-gray-600 font-medium"
+    >
+      View Cart
+    </motion.p>
+  )}
+</div>
 
       <div className="grid md:grid-cols-[4fr_2fr] gap-5 md:px-32">
         <div className="flex flex-col gap-4">

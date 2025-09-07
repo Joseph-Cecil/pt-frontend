@@ -13,25 +13,25 @@ import { Card } from "@/components/ui/card";
 
 // Framer Motion variants for stunning animations
 const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: {
+            staggerChildren: 0.2,
+        },
     },
-  },
 };
 
 const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: {
-      type: "spring",
-      stiffness: 100,
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+        y: 0,
+        opacity: 1,
+        transition: {
+            type: "spring",
+            stiffness: 100,
+        },
     },
-  },
 };
 
 // Fallback image for missing restaurant images
@@ -52,7 +52,7 @@ const OrderStatusPage = () => {
 
         // Sort active orders by date (newest first)
         active.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        
+
         return { activeOrders: active, pastOrders: past };
     }, [orders]);
 
@@ -69,20 +69,20 @@ const OrderStatusPage = () => {
     // Time remaining calculation
     const getEstimatedTimeRemaining = (order: any) => {
         if (!order.restaurant?.estimateDeliveryTime) return "Calculating...";
-        
+
         const createdTime = new Date(order.createdAt).getTime();
         const estimatedDeliveryTime = order.restaurant.estimateDeliveryTime * 60 * 1000; // convert minutes to ms
         const estimatedArrival = createdTime + estimatedDeliveryTime;
         const now = Date.now();
-        
+
         // If past the estimated time
         if (now > estimatedArrival) {
             return "Any moment now";
         }
-        
+
         const remainingMs = estimatedArrival - now;
         const remainingMins = Math.ceil(remainingMs / (60 * 1000));
-        
+
         return `${remainingMins} min${remainingMins !== 1 ? 's' : ''}`;
     };
 
@@ -111,7 +111,7 @@ const OrderStatusPage = () => {
                     <ShoppingBag className="h-24 w-24 text-orange-400" strokeWidth={1.5} />
                 </motion.div>
                 <h2 className="text-3xl font-bold text-zinc-800">
-                Your order list is empty</h2>
+                    Your order list is empty</h2>
                 <p className="max-w-md text-zinc-500">
                     You have no orders yet. Why not explore some delicious options and place a new one?
                 </p>
@@ -130,16 +130,16 @@ const OrderStatusPage = () => {
     // --- ✨ The Main Event: The Animated Order List ---
     return (
         <div className="container mx-auto py-8 md:py-12 px-4 -mt-10">
-            
+
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-zinc-900 mb-6 md:mb-10">
-                {activeOrders.length > 0 
-                    ? activeOrders.length === 1 
-                        ? "Your Live Order" 
+                {activeOrders.length > 0
+                    ? activeOrders.length === 1
+                        ? "Your Live Order"
                         : `Your Live Orders (${activeOrders.length})`
                     : "Your Order History"
                 }
             </h1>
-            
+
             {/* Active Orders Section */}
             {activeOrders.length > 0 && (
                 <motion.div
@@ -177,19 +177,19 @@ const OrderStatusPage = () => {
                                         </div>
                                     </Card>
                                 </div>
-                                
+
                                 {/* Estimated delivery badge and Actions - more mobile friendly */}
                                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
                                     <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 flex items-center gap-1.5 px-3 py-1.5 self-start">
                                         <Clock className="h-3.5 w-3.5" />
                                         <span>Estimated delivery: {getEstimatedTimeRemaining(order)}</span>
                                     </Badge>
-                                    
+
                                     {/* Order actions - stacked on mobile, side by side on larger screens */}
                                     <div className="flex flex-wrap gap-2">
                                         {order.deliveryPersonnel?.phoneNumber && (
-                                            <Button 
-                                                size="sm" 
+                                            <Button
+                                                size="sm"
                                                 variant="outline"
                                                 className="text-blue-600 border-blue-200 hover:bg-blue-50"
                                                 onClick={() => window.open(`tel:${order.deliveryPersonnel.phoneNumber}`)}
@@ -198,19 +198,29 @@ const OrderStatusPage = () => {
                                                 Call Delivery
                                             </Button>
                                         )}
-                                        
-                                        <Button 
-                                            size="sm" 
+
+                                        <Button
+                                            size="sm"
                                             variant="outline"
                                             className="text-orange-600 border-orange-200 hover:bg-orange-50"
-                                            onClick={() => window.open(`tel:${order.restaurant?.phoneNumber || ''}`)}
+                                            onClick={() => {
+                                                const phoneNumber = order.restaurant?.phoneNumber;
+                                                if (phoneNumber && phoneNumber.trim() !== '') {
+                                                    // Log the phone number for debugging
+                                                    console.log("Calling restaurant at:", phoneNumber);
+                                                    window.open(`tel:${phoneNumber.trim()}`);
+                                                } else {
+                                                    // Alert the user if no phone number is available
+                                                    alert("Restaurant phone number is not available");
+                                                }
+                                            }}
                                         >
                                             <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
                                             Contact Restaurant
                                         </Button>
                                     </div>
                                 </div>
-                                
+
                                 {/* The header now has a subtle bottom border for separation */}
                                 <div className="pb-6 mb-6 border-b border-zinc-200">
                                     <OrderStatusHeader order={order} />
@@ -220,7 +230,7 @@ const OrderStatusPage = () => {
                                     {/* Order Details - Always first on mobile */}
                                     <div>
                                         <OrderStatusDetail order={order} />
-                                        
+
                                         {/* Important note for customer - situational */}
                                         {(order.status === "placed" || order.status === "pending") && (
                                             <div className="mt-6 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2">
@@ -233,7 +243,7 @@ const OrderStatusPage = () => {
                                             </div>
                                         )}
                                     </div>
-                                    
+
                                     {/* Restaurant Image - Only visible on desktop */}
                                     <div className="hidden lg:block overflow-hidden rounded-xl border-4 border-white shadow-md">
                                         <AspectRatio ratio={16 / 9}>
@@ -257,14 +267,14 @@ const OrderStatusPage = () => {
                     ))}
                 </motion.div>
             )}
-            
+
             {/* Past Orders Section */}
             {pastOrders.length > 0 && (
                 <>
                     <h2 className="text-2xl font-bold text-zinc-800 mb-6 mt-12">
                         Order History
                     </h2>
-                    
+
                     <div className="space-y-4">
                         <AnimatePresence>
                             {pastOrders.slice(0, 5).map((order) => (
@@ -275,7 +285,7 @@ const OrderStatusPage = () => {
                                     exit={{ opacity: 0, height: 0 }}
                                     className="bg-white rounded-xl shadow-sm border border-zinc-100 overflow-hidden"
                                 >
-                                    <div 
+                                    <div
                                         className="p-4 cursor-pointer hover:bg-zinc-50 transition-colors"
                                         onClick={() => toggleOrderExpand(order._id)}
                                     >
@@ -288,10 +298,10 @@ const OrderStatusPage = () => {
                                                     </Badge>
                                                 </div>
                                                 <p className="text-sm text-zinc-500 mt-1">
-                                                    {new Date(order.createdAt).toLocaleDateString(undefined, { 
-                                                        year: 'numeric', 
-                                                        month: 'short', 
-                                                        day: 'numeric' 
+                                                    {new Date(order.createdAt).toLocaleDateString(undefined, {
+                                                        year: 'numeric',
+                                                        month: 'short',
+                                                        day: 'numeric'
                                                     })}
                                                 </p>
                                             </div>
@@ -308,7 +318,7 @@ const OrderStatusPage = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     {/* Expandable order details */}
                                     <AnimatePresence>
                                         {expandedOrder === order._id && (
@@ -327,10 +337,10 @@ const OrderStatusPage = () => {
                                 </motion.div>
                             ))}
                         </AnimatePresence>
-                        
+
                         {pastOrders.length > 5 && (
-                            <Button 
-                                variant="outline" 
+                            <Button
+                                variant="outline"
                                 className="w-full mt-4"
                                 onClick={() => navigate("/order-history")}
                             >

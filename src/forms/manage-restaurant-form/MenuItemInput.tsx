@@ -2,38 +2,142 @@ import { Button } from "@/components/ui/button";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useFormContext } from "react-hook-form";
+import { Trash2, Menu, DollarSign } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 type Props = {
-    index: number;
-    removeMenuItem: () => void;
+  index: number;
+  removeMenuItem: () => void;
+  isLast: boolean; // Add this to know if it's the last item
 }
 
-const MenuItemInput = ({index, removeMenuItem}: Props) => {
-    const {control} = useFormContext();
+const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
+  const { control, watch } = useFormContext();
+  const [isHovered, setIsHovered] = useState(false);
+  
+  // Get current values to display in confirmation and for validation
+  const itemName = watch(`menuItems.${index}.name`);
+  const itemPrice = watch(`menuItems.${index}.price`);
+  
+  const handleRemove = () => {
+    if (itemName || itemPrice) {
+      // Confirmation for items with data
+      const confirmation = window.confirm(`Remove "${itemName || 'this item'}"?`);
+      if (confirmation) {
+        removeMenuItem();
+        toast.success("Menu item removed");
+      }
+    } else {
+      // No confirmation needed for empty items
+      removeMenuItem();
+    }
+  };
 
-    return (
-        <div className="flex flex-row items-end gap-2">
-            <FormField control={control} name={`menuItems.${index}.name`} render={({field}) => (<FormItem>
-                <FormLabel className="flex items-center gap-1">
-                    Name <FormMessage/>
-                </FormLabel>  
+  return (
+    <div 
+      className={`relative rounded-lg border p-4 transition-all duration-200
+        ${isHovered ? 'bg-gray-50 dark:bg-gray-800/40 shadow-sm' : 'bg-white dark:bg-gray-800/20'}
+        ${isLast ? 'border-dashed border-gray-300 dark:border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      {/* Drag handle (decorative for now) */}
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 cursor-grab text-gray-400 opacity-60 hidden sm:block">
+        <Menu className="h-5 w-5" />
+      </div>
+      
+      {/* Remove button - top right on hover */}
+      <div className={`absolute -top-3 -right-3 transition-opacity duration-200 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
+        <Button
+          type="button"
+          onClick={handleRemove}
+          size="sm"
+          variant="destructive"
+          className="h-6 w-6 rounded-full p-0"
+          title="Remove item"
+        >
+          <Trash2 className="h-3 w-3" />
+        </Button>
+      </div>
+      
+      {/* Item number badge */}
+      <div className="absolute -top-3 left-3 bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 text-xs font-medium px-2 py-0.5 rounded-full">
+        Item {index + 1}
+      </div>
+      
+      {/* Menu item form fields */}
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-2 pl-0 sm:pl-6">
+        {/* Name field - takes more space */}
+        <div className="sm:col-span-7">
+          <FormField
+            control={control}
+            name={`menuItems.${index}.name`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-gray-700 dark:text-gray-300">
+                  Item Name
+                </FormLabel>
                 <FormControl>
-                    <Input {...field} placeholder="Fried Rice" className="bg-white"/>
+                  <Input
+                    {...field}
+                    placeholder="e.g., Jollof Rice, Fried Chicken"
+                    className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  />
                 </FormControl>
-            </FormItem>)}/>
-
-            <FormField control={control} name={`menuItems.${index}.price`} render={({field}) => (<FormItem>
-                <FormLabel className="flex items-center gap-1">
-                    Price <FormMessage/>
-                </FormLabel>  
-                <FormControl>
-                    <Input {...field} placeholder="15" className="bg-white"/>
-                </FormControl>
-            </FormItem>)}/>
-
-            <Button type="button" onClick={removeMenuItem} className="bg-red-500 max-h-fit">Remove</Button>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
-    )
-}
+        
+        {/* Price field - takes less space */}
+        <div className="sm:col-span-5">
+          <FormField
+            control={control}
+            name={`menuItems.${index}.price`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-gray-700 dark:text-gray-300">
+                  Price (₵)
+                </FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                      <DollarSign className="h-4 w-4 text-gray-400" />
+                    </div>
+                    <Input
+                      {...field}
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="15.00"
+                      className="pl-9 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    />
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        
+        {/* Mobile-only remove button - shown at the bottom */}
+        <div className="sm:hidden w-full flex justify-end">
+          <Button
+            type="button"
+            onClick={handleRemove}
+            variant="outline"
+            size="sm"
+            className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+          >
+            <Trash2 className="h-4 w-4 mr-2" />
+            Remove Item
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default MenuItemInput;
