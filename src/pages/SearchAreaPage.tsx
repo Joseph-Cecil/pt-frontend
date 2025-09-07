@@ -172,7 +172,7 @@ const SearchAreaPage = () => {
     return (
       <div className="min-h-[calc(100vh-120px)] flex items-center justify-center">
         <div className="w-full max-w-6xl">
-          <SearchResultCardSkeleton count={3} />
+          <SearchResultCardSkeleton />
         </div>
       </div>
     );
@@ -368,7 +368,7 @@ const SearchAreaPage = () => {
                   </div>
 
                   {isLoadingResults ? (
-                    <SearchResultCardSkeleton count={3} />
+                    <SearchResultCardSkeleton />
                   ) : results?.data && results.data.length > 0 ? (
                     <div className="space-y-4">
                       {results.data.map((restaurant) => (
@@ -420,7 +420,7 @@ const SearchAreaPage = () => {
                   </div>
 
                   {isLoadingResults ? (
-                    <SearchResultCardSkeleton count={3} />
+                    <SearchResultCardSkeleton />
                   ) : results?.data && results.data.length > 0 ? (
                     <div className="space-y-4">
                       {results.data.map((restaurant) => (
