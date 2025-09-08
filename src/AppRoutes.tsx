@@ -49,8 +49,6 @@ const AppRoutes = () => {
           </Layout>
         }
       />
-
-      <Route element={<ProtectedRoute />}>
         <Route
           path="/mobile-money/request"
           element={
@@ -67,6 +65,8 @@ const AppRoutes = () => {
             </Layout>
           }
         />
+
+      <Route element={<ProtectedRoute />}>
         <Route
           path="/user-profile"
           element={
