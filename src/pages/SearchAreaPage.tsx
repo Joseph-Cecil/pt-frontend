@@ -158,6 +158,32 @@ const SearchAreaPage = () => {
   };
 
   const handleItemSearchSubmit = (searchFormData: SearchForm) => {
+    // If no area is selected yet, check if the search query matches an area name
+    if (!selectedArea) {
+      // Look for a matching area in the available areas
+      const matchingArea = areas.find(area => 
+        area.toLowerCase() === searchFormData.searchQuery.toLowerCase()
+      );
+      
+      if (matchingArea) {
+        // If a matching area is found, select it
+        setSelectedArea(matchingArea);
+        // Reset search state to show all shops in the new area
+        setSearchState({
+          searchQuery: "",
+          page: 1,
+          selectedCuisines: [],
+          sortOption: "bestMatch",
+        });
+        return; // Return early since we've handled the area selection
+      }
+      
+      // If no matching area is found and no area is selected, alert the user
+      alert("Please select an area first or enter a valid area name");
+      return;
+    }
+    
+    // If an area is already selected, perform a normal item search
     setSearchState((prev) => ({
       ...prev,
       searchQuery: searchFormData.searchQuery,
