@@ -1274,6 +1274,28 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
           </CardHeader>
 
           <CardContent className="p-4">
+            {/* Order Details */}
+            <div className="mb-4 space-y-2">
+              <div className="flex items-center gap-2 text-sm">
+                <span className="font-medium text-gray-600">Customer:</span>
+                <span>{o.name}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="font-medium text-gray-600">Phone:</span>
+                <span>{o.phoneNumber}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="font-medium text-gray-600">Location:</span>
+                <span>{o.deliveryLocation || o.location}</span>
+              </div>
+              {o.additionalInfo && (
+                <div className="flex items-start gap-2 text-sm">
+                  <span className="font-medium text-gray-600">Notes:</span>
+                  <span className="text-gray-700">{o.additionalInfo}</span>
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
               <StatusButton
                 status="seen"
