@@ -148,3 +148,27 @@ export const useUpdateMyUser = () => {
 
   return {updateUser, isLoading};
 };
+
+// Mobile Money - Customer APIs
+export const useCreateMobileMoneyRequest = () => {
+  const { token } = useAuth();
+  const createRequest = async (payload: { type: string; network: string; amount: number; notes?: string; phoneNumber: string; customerName: string }) => {
+    const res = await fetch(`${API_BASE_URL}/api/mobile-money/create`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("Failed to create request");
+    return res.json();
+  };
+  return { createRequest };
+};
+
+export const useMyMobileMoneyRequests = () => {
+  const { token } = useAuth();
+  return useQuery(["myMobileMoney"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/mobile-money/mine`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error("Failed to fetch my requests");
+    return res.json();
+  });
+};

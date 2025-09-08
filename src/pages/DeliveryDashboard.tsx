@@ -26,6 +26,8 @@ import { toast } from "sonner";
 import {
   useGetDeliveryOrders,
   useUpdateDeliveryOrderStatus,
+  useGetAssignedMobileMoney,
+  useUpdateAssignedMobileMoneyStatus,
 } from "@/api/DeliveryApi";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -186,6 +188,12 @@ const DeliveryDashboard = () => {
     return data;
   }, [completedOrders]);
 
+  // Mobile money analytics for delivery (60% of fees on completed requests assigned to me)
+  const { data: assignedMM = [] } = useGetAssignedMobileMoney();
+  const mmCompleted = useMemo(() => (assignedMM as any[]).filter(r => r.status === 'completed'), [assignedMM]);
+  const mmTotalFees = useMemo(() => mmCompleted.reduce((s, r: any) => s + (r.fee || 0), 0), [mmCompleted]);
+  const mmMyEarnings = useMemo(() => (mmTotalFees * 0.6).toFixed(2), [mmTotalFees]);
+
   // ================ ORDER FILTERING ================
   const deliveredOrders = useMemo(
     () => orders.filter((order) => order.status === "delivered"),
@@ -268,12 +276,12 @@ const DeliveryDashboard = () => {
         <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
           🚴 Delivery Dashboard
         </h1>
-        <p className="text-gray-600">Track your deliveries & earnings</p>
+        <p className="text-gray-600">Track your deliveries, mobile money & earnings</p>
       </div>
 
       {/* Main Navigation Tabs */}
       <Tabs value={currentTab} onValueChange={setCurrentTab} className="mb-6">
-        <TabsList className="w-full grid grid-cols-4">
+        <TabsList className="w-full grid grid-cols-5">
           <TabsTrigger value="active">Active</TabsTrigger>
           <TabsTrigger value="delivered">Delivered</TabsTrigger>
           <TabsTrigger value="static">Static</TabsTrigger>
@@ -281,6 +289,7 @@ const DeliveryDashboard = () => {
             <BarChart4 className="w-4 h-4 mr-1" />
             <span className="hidden sm:inline">Analytics</span>
           </TabsTrigger>
+          <TabsTrigger value="mobile-money">Mobile Money</TabsTrigger>
         </TabsList>
 
         {/* ANALYTICS TAB */}
@@ -319,6 +328,13 @@ const DeliveryDashboard = () => {
                 highlight
                 className="col-span-2 md:col-span-1"
                 resetInfo="Total earnings"
+              />
+              <StatCard
+                title="MM Earnings"
+                amount={mmMyEarnings}
+                icon={<DollarSign className="w-4 h-4" />}
+                className="col-span-2 md:col-span-1"
+                resetInfo="Completed mobile money"
               />
             </div>
             
@@ -410,6 +426,11 @@ const DeliveryDashboard = () => {
         {/* STATIC TAB */}
         <TabsContent value="static">
           <StaticOrdersList setCurrentTab={setCurrentTab} />
+        </TabsContent>
+
+        {/* MOBILE MONEY TAB */}
+        <TabsContent value="mobile-money">
+          <MobileMoneyAssignedList />
         </TabsContent>
       </Tabs>
     </div>
@@ -818,6 +839,55 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
           </CardContent>
         </Card>
       ))}
+    </div>
+  );
+}
+// Mobile Money Assigned List for Delivery
+function MobileMoneyAssignedList() {
+  const { data: list = [], isLoading, error } = useGetAssignedMobileMoney();
+  const { updateStatus, isLoading: updating } = useUpdateAssignedMobileMoneyStatus();
+
+  if (isLoading) return <div className="py-6 text-center">Loading...</div>;
+  if (error) return <div className="py-6 text-center text-red-600">Failed to load</div>;
+
+  const handle = async (id: string, status: string) => {
+    await updateStatus({ requestId: id, status });
+  };
+
+  return (
+    <div className="grid gap-4">
+      {list.map((r: any) => (
+        <Card key={r._id}>
+          <CardHeader className="pb-2">
+            <div className="flex justify-between items-center">
+              <CardTitle className="text-md">#{r._id.slice(-6)} • {r.type} • {r.network}</CardTitle>
+              <Badge className="capitalize">{r.status.replace('_', ' ')}</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="text-sm text-gray-700 grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div>
+                <p><strong>Customer:</strong> {r.customerName}</p>
+                <p><strong>Phone:</strong> {r.phoneNumber}</p>
+                <p><strong>Area:</strong> {r.areaName}</p>
+              </div>
+              <div>
+                <p><strong>Amount:</strong> ₵{r.amount.toFixed(2)}</p>
+                <p><strong>Fee:</strong> ₵{r.fee.toFixed(2)}</p>
+                <p><strong>Notes:</strong> {r.notes || '-'}</p>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button onClick={() => handle(r._id, 'in_progress')} disabled={updating} className="bg-blue-500 hover:bg-blue-600 text-white">Accept</Button>
+              <Button onClick={() => handle(r._id, 'cancelled')} disabled={updating} className="bg-red-500 hover:bg-red-600 text-white">Reject</Button>
+              <Button onClick={() => handle(r._id, 'completed')} disabled={updating} className="bg-green-600 hover:bg-green-700 text-white">Mark Completed</Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+      {list.length === 0 && (
+        <div className="text-center py-8 text-gray-500">No assigned mobile money requests.</div>
+      )}
     </div>
   );
 }

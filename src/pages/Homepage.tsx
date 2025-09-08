@@ -77,7 +77,7 @@ const HeroSection = () => {
           </div>
         </motion.div>
 
-        <motion.div variants={itemVariants} className="mt-4">
+        <motion.div variants={itemVariants} className="mt-4" data-tour="cta-order">
           <Button
             size="lg"
             className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg px-10 py-7 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
@@ -87,13 +87,21 @@ const HeroSection = () => {
           </Button>
         </motion.div>
 
-        <motion.div variants={itemVariants} className="mt-4">
+        <motion.div variants={itemVariants} className="mt-4 flex flex-col sm:flex-row gap-3" data-tour="cta-special">
+          <Button
+            size="lg"
+            className="bg-white text-orange-600 border border-orange-300 font-bold text-lg px-10 py-7 rounded-full shadow hover:shadow-md transition-all duration-300"
+            onClick={handleInstantOrder}
+          >
+            Place Special Order <ArrowRight className="ml-2 h-5 w-5" />
+          </Button>
           <Button
             size="lg"
             className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg px-10 py-7 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-            onClick={handleInstantOrder}  
+            onClick={() => navigate('/mobile-money/request')}
+            data-tour="cta-mm"
           >
-            Place Special Order <ArrowRight className="ml-2 h-5 w-5" />
+            Request Mobile Money
           </Button>
         </motion.div>
       </motion.div>

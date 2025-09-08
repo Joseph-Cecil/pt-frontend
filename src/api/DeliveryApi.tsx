@@ -96,3 +96,30 @@ export const useUpdateDeliveryOrderStatus = () => {
 
   return { updateOrderStatus, isLoading };
 }; 
+
+// Mobile Money - Delivery APIs
+export const useGetAssignedMobileMoney = () => {
+  const { token } = useAuth();
+  return useQuery(["assignedMobileMoney"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/mobile-money/assigned`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error("Failed to fetch assigned mobile money requests");
+    return res.json();
+  });
+};
+
+export const useUpdateAssignedMobileMoneyStatus = () => {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  const { mutateAsync: updateStatus, isLoading } = useMutation(async ({ requestId, status }: { requestId: string; status: string }) => {
+    const res = await fetch(`${API_BASE_URL}/api/mobile-money/status`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ requestId, status })
+    });
+    if (!res.ok) throw new Error("Failed to update status");
+    return res.json();
+  }, {
+    onSuccess: () => queryClient.invalidateQueries(["assignedMobileMoney"]) 
+  });
+  return { updateStatus, isLoading };
+};

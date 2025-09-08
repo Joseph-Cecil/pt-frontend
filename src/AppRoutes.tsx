@@ -13,6 +13,8 @@ import OrderStatusPage from "./pages/OrderStatusPage";
 import SearchAreaPage from "./pages/SearchAreaPage";
 import DeliveryDashboard from "./pages/DeliveryDashboard";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
+import MobileMoneyRequestPage from "./pages/mobile-money/MobileMoneyRequestPage";
+import MobileMoneyStatusPage from "./pages/mobile-money/MobileMoneyStatusPage";
 
 const AppRoutes = () => {
   return (
@@ -49,6 +51,22 @@ const AppRoutes = () => {
       />
 
       <Route element={<ProtectedRoute />}>
+        <Route
+          path="/mobile-money/request"
+          element={
+            <Layout>
+              <MobileMoneyRequestPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/mobile-money/status"
+          element={
+            <Layout>
+              <MobileMoneyStatusPage />
+            </Layout>
+          }
+        />
         <Route
           path="/user-profile"
           element={

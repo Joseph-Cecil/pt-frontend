@@ -153,3 +153,41 @@ export const useDisableShop = () => {
   });
   return { disableShop, isLoading };
 }; 
+
+// Mobile Money Admin APIs
+export const useGetAllMobileMoneyRequests = () => {
+  const { token } = useAuth();
+  return useQuery(["mobileMoneyAll"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/mobile-money/all`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error("Failed to fetch mobile money requests");
+    return res.json();
+  });
+};
+
+export const useReassignMobileMoney = () => {
+  const { token } = useAuth();
+  const reassign = async ({ requestId, deliveryPersonnelId }: { requestId: string; deliveryPersonnelId: string }) => {
+    const res = await fetch(`${API_BASE_URL}/api/mobile-money/reassign`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ requestId, deliveryPersonnelId })
+    });
+    if (!res.ok) throw new Error("Failed to reassign request");
+    return res.json();
+  };
+  return { reassign };
+};
+
+export const useUpdateMobileMoneyStatus = () => {
+  const { token } = useAuth();
+  const updateStatus = async ({ requestId, status }: { requestId: string; status: string }) => {
+    const res = await fetch(`${API_BASE_URL}/api/mobile-money/status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ requestId, status })
+    });
+    if (!res.ok) throw new Error("Failed to update status");
+    return res.json();
+  };
+  return { updateStatus };
+};

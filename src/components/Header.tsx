@@ -34,7 +34,7 @@ const Header = () => {
     `;
 
     return (
-        <header className={headerClasses}>
+        <header className={headerClasses} data-tour="header">
             <div className="container mx-auto flex justify-between items-center py-4">
                 <div className="flex items-center gap-3">
                     {!isHomepage && (

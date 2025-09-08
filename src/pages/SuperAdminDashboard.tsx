@@ -29,7 +29,7 @@ import {
   ArrowUpRight,
   ArrowDownRight
 } from "lucide-react";
-import { useGetAllOrders, useAdminUpdateOrderStatus, useGetAllShops, useVerifyShop, useDisableShop } from "@/api/AdminApi";
+import { useGetAllOrders, useAdminUpdateOrderStatus, useGetAllShops, useVerifyShop, useDisableShop, useGetAllMobileMoneyRequests, useReassignMobileMoney, useUpdateMobileMoneyStatus } from "@/api/AdminApi";
 import { useGetAllStaticOrdersAdmin, useReassignStaticOrder } from "@/api/StaticOrderApi";
 import { useQuery } from "react-query";
 import { motion } from "framer-motion";
@@ -584,7 +584,7 @@ const SuperAdminDashboard = () => {
           transition={{ delay: 0.2 }}
         >
           <Tabs defaultValue="orders" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
+            <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
               <TabsTrigger value="orders" className="flex items-center gap-2">
                 <Package className="w-4 h-4" />
                 Orders
@@ -600,6 +600,10 @@ const SuperAdminDashboard = () => {
               <TabsTrigger value="analytics" className="flex items-center gap-2">
                 <BarChart3 className="w-4 h-4" />
                 Analytics
+              </TabsTrigger>
+              <TabsTrigger value="mobile-money" className="flex items-center gap-2">
+                <DollarSign className="w-4 h-4" />
+                Mobile Money
               </TabsTrigger>
             </TabsList>
 
@@ -1781,6 +1785,19 @@ const SuperAdminDashboard = () => {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* Mobile Money Tab */}
+            <TabsContent value="mobile-money" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Mobile Money Requests</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <MobileMoneyAdminTable />
+                </CardContent>
+              </Card>
+              <MobileMoneyAnalytics />
+            </TabsContent>
           </Tabs>
         </motion.div>
       </div>
@@ -1788,4 +1805,164 @@ const SuperAdminDashboard = () => {
   );
 };
 
+const MobileMoneyAdminTable = () => {
+  const { token } = useAuth();
+  const { data: list = [], isLoading, error, refetch } = useGetAllMobileMoneyRequests();
+  const { reassign } = useReassignMobileMoney();
+  const { updateStatus } = useUpdateMobileMoneyStatus();
+  const [deliveryPersonnel, setDeliveryPersonnel] = useState<any[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      const res = await fetch(`${API_BASE_URL}/api/delivery/personnel`, { headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) setDeliveryPersonnel(await res.json());
+    })();
+  }, [token]);
+
+  if (isLoading) return <div className="py-6 text-center">Loading...</div>;
+  if (error) return <div className="py-6 text-center text-red-600">Failed to load requests</div>;
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full">
+        <thead>
+          <tr className="border-b">
+            <th className="text-left py-3 px-4">Ref</th>
+            <th className="text-left py-3 px-4">Customer</th>
+            <th className="text-left py-3 px-4">Type</th>
+            <th className="text-left py-3 px-4">Network</th>
+            <th className="text-left py-3 px-4">Amount</th>
+            <th className="text-left py-3 px-4">Fee</th>
+            <th className="text-left py-3 px-4">Area</th>
+            <th className="text-left py-3 px-4">Assigned To</th>
+            <th className="text-left py-3 px-4">Status</th>
+            <th className="text-left py-3 px-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((r: any) => (
+            <tr key={r._id} className="border-b">
+              <td className="py-3 px-4 font-mono text-sm">#{r._id.slice(-6)}</td>
+              <td className="py-3 px-4">
+                <div>
+                  <p className="font-medium">{r.user?.name}</p>
+                  <p className="text-xs text-gray-500">{r.phoneNumber}</p>
+                </div>
+              </td>
+              <td className="py-3 px-4 capitalize">{r.type}</td>
+              <td className="py-3 px-4">{r.network}</td>
+              <td className="py-3 px-4 font-semibold">₵{r.amount.toFixed(2)}</td>
+              <td className="py-3 px-4">₵{r.fee.toFixed(2)}</td>
+              <td className="py-3 px-4">{r.areaName || '-'}</td>
+              <td className="py-3 px-4">
+                {r.deliveryPersonnel ? (
+                  <span className="text-sm">{r.deliveryPersonnel.name}</span>
+                ) : (
+                  <span className="text-gray-400 text-sm">Unassigned</span>
+                )}
+              </td>
+              <td className="py-3 px-4 capitalize">{r.status.replace('_', ' ')}</td>
+              <td className="py-3 px-4">
+                <div className="flex items-center gap-2">
+                  <Select onValueChange={async (val) => {
+                    await updateStatus({ requestId: r._id, status: val });
+                    await refetch();
+                  }}>
+                    <SelectTrigger className="w-[140px] h-8">
+                      <SelectValue placeholder="Update status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="assigned">Assigned</SelectItem>
+                      <SelectItem value="in_progress">In Progress</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select onValueChange={async (val) => {
+                    await reassign({ requestId: r._id, deliveryPersonnelId: val });
+                    await refetch();
+                  }}>
+                    <SelectTrigger className="w-[180px] h-8">
+                      <SelectValue placeholder="Reassign to" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {deliveryPersonnel.map((p: any) => (
+                        <SelectItem key={p._id} value={p._id}>{p.name} ({p.areaName})</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </td>
+            </tr>
+          ))}
+          {list.length === 0 && (
+            <tr>
+              <td colSpan={10} className="py-12 text-center text-gray-500">No requests yet</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
 export default SuperAdminDashboard;
+
+const MobileMoneyAnalytics = () => {
+  const { data: list = [] } = useGetAllMobileMoneyRequests();
+  if (!list || list.length === 0) return null;
+  const totalCount = list.length;
+  const completed = list.filter((r: any) => r.status === 'completed');
+  const cancelled = list.filter((r: any) => r.status === 'cancelled');
+  const inProgress = list.filter((r: any) => r.status === 'in_progress');
+  const assigned = list.filter((r: any) => r.status === 'assigned');
+  const totalFees = list.reduce((s: number, r: any) => s + (r.fee || 0), 0);
+  const deliveryShare = totalFees * 0.6;
+  const platformShare = totalFees - deliveryShare;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Mobile Money Analytics</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div className="p-3 rounded bg-gray-50">
+            <p className="text-xs text-gray-500">Total Requests</p>
+            <p className="text-xl font-bold">{totalCount}</p>
+          </div>
+          <div className="p-3 rounded bg-green-50">
+            <p className="text-xs text-gray-600">Completed</p>
+            <p className="text-xl font-bold text-green-700">{completed.length}</p>
+          </div>
+          <div className="p-3 rounded bg-blue-50">
+            <p className="text-xs text-gray-600">In Progress</p>
+            <p className="text-xl font-bold text-blue-700">{inProgress.length}</p>
+          </div>
+          <div className="p-3 rounded bg-amber-50">
+            <p className="text-xs text-gray-600">Assigned</p>
+            <p className="text-xl font-bold text-amber-700">{assigned.length}</p>
+          </div>
+          <div className="p-3 rounded bg-red-50">
+            <p className="text-xs text-gray-600">Cancelled</p>
+            <p className="text-xl font-bold text-red-700">{cancelled.length}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div className="p-3 rounded bg-purple-50">
+            <p className="text-xs text-gray-600">Total Fees</p>
+            <p className="text-xl font-bold text-purple-700">₵{totalFees.toFixed(2)}</p>
+          </div>
+          <div className="p-3 rounded bg-emerald-50">
+            <p className="text-xs text-gray-600">Delivery Share (60%)</p>
+            <p className="text-xl font-bold text-emerald-700">₵{deliveryShare.toFixed(2)}</p>
+          </div>
+          <div className="p-3 rounded bg-indigo-50">
+            <p className="text-xs text-gray-600">Platform Share (40%)</p>
+            <p className="text-xl font-bold text-indigo-700">₵{platformShare.toFixed(2)}</p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
