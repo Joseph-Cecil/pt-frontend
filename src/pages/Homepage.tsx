@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input"; // Make sure to import the Input component
-import { Send } from "lucide-react"; // Import the Send icon
+import { Send, Wallet } from "lucide-react"; // Import the Send icon
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ShoppingBag, MapPin, Smile } from "lucide-react";
@@ -66,6 +66,7 @@ const HeroSection = () => {
             className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
             onClick={handleRequestMobileMoney}
           >
+            <Wallet style={{padding:2}}/>
             Request Mobile Money
           </Button>
         </div>

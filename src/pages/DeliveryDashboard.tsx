@@ -20,7 +20,12 @@ import {
   TrendingUp,
   Calendar as CalendarIcon,
   DollarSign,
-  Activity
+  Activity,
+  Smartphone,
+  ArrowUpRight,
+  ArrowDownRight,
+  CreditCard,
+  FileText
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -45,6 +50,10 @@ const DeliveryDashboard = () => {
   const [currentTab, setCurrentTab] = useState("active");
   const { updateOrderStatus, isLoading: updatingStatus } = useUpdateDeliveryOrderStatus();
 
+  // Mobile money data
+  const { data: assignedMM = [], isLoading: mmLoading } = useGetAssignedMobileMoney();
+  const { updateStatus: updateMMStatus, isLoading: updatingMM } = useUpdateAssignedMobileMoneyStatus();
+
   // ================ ANALYTICS CALCULATIONS ================
   // Get only orders that are paid or delivered (completed orders)
   const completedOrders = useMemo(
@@ -52,19 +61,33 @@ const DeliveryDashboard = () => {
     [orders]
   );
 
+  // Mobile money completed requests
+  const mmCompleted = useMemo(() =>
+    (assignedMM as any[]).filter(r => r.status === 'completed'),
+    [assignedMM]
+  );
+
   // Time-based filters for proper period calculations
   const now = new Date();
-  
+
   // TODAY: Orders from today (midnight to now)
   const todayStart = new Date(now);
   todayStart.setHours(0, 0, 0, 0);
-  
-  const todayOrders = useMemo(() => 
+
+  const todayOrders = useMemo(() =>
     completedOrders.filter(order => {
       const orderDate = new Date(order.updatedAt || order.createdAt);
       return orderDate >= todayStart;
-    }), 
+    }),
     [completedOrders]
+  );
+
+  const todayMM = useMemo(() =>
+    mmCompleted.filter(mm => {
+      const mmDate = new Date(mm.updatedAt || mm.createdAt);
+      return mmDate >= todayStart;
+    }),
+    [mmCompleted]
   );
 
   // THIS WEEK: Orders from this week (Monday to now)
@@ -74,125 +97,135 @@ const DeliveryDashboard = () => {
     weekStart.setHours(0, 0, 0, 0);
     return weekStart;
   };
-  
+
   const weekStart = getWeekStart();
-  
-  const weekOrders = useMemo(() => 
+
+  const weekOrders = useMemo(() =>
     completedOrders.filter(order => {
       const orderDate = new Date(order.updatedAt || order.createdAt);
       return orderDate >= weekStart;
-    }), 
+    }),
     [completedOrders]
+  );
+
+  const weekMM = useMemo(() =>
+    mmCompleted.filter(mm => {
+      const mmDate = new Date(mm.updatedAt || mm.createdAt);
+      return mmDate >= weekStart;
+    }),
+    [mmCompleted]
   );
 
   // THIS MONTH: Orders from this month (1st to now)
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  
-  const monthOrders = useMemo(() => 
+
+  const monthOrders = useMemo(() =>
     completedOrders.filter(order => {
       const orderDate = new Date(order.updatedAt || order.createdAt);
       return orderDate >= monthStart;
-    }), 
+    }),
     [completedOrders]
+  );
+
+  const monthMM = useMemo(() =>
+    mmCompleted.filter(mm => {
+      const mmDate = new Date(mm.updatedAt || mm.createdAt);
+      return mmDate >= monthStart;
+    }),
+    [mmCompleted]
   );
 
   // THIS YEAR: Orders from this year (Jan 1 to now)
   const yearStart = new Date(now.getFullYear(), 0, 1);
-  
-  const yearOrders = useMemo(() => 
+
+  const yearOrders = useMemo(() =>
     completedOrders.filter(order => {
       const orderDate = new Date(order.updatedAt || order.createdAt);
       return orderDate >= yearStart;
-    }), 
+    }),
     [completedOrders]
+  );
+
+  const yearMM = useMemo(() =>
+    mmCompleted.filter(mm => {
+      const mmDate = new Date(mm.updatedAt || mm.createdAt);
+      return mmDate >= yearStart;
+    }),
+    [mmCompleted]
   );
 
   // ALL TIME: All completed orders (lifetime earnings)
   const allTimeOrders = completedOrders;
+  const allTimeMM = mmCompleted;
 
   // Get delivery fee from order or use default
   const getDeliveryFee = (order: any) => {
-    // Try to get the delivery fee from the order, if not available use the default
     return order.deliveryFee || DEFAULT_DELIVERY_FEE;
   };
 
   // Format currency with 2 decimal places
   const formatAmount = (amount: number) => amount.toFixed(2);
-  
+
   // Sum function for delivery fees only, not total amount
   const sumDeliveryFees = (ordersList: any[]) => {
     const total = ordersList.reduce((acc, order) => acc + getDeliveryFee(order), 0);
     return formatAmount(total);
   };
 
-  // Calculate 50% of the delivery fee
+  // Calculate 50% of the delivery fee for regular orders
   const calculateDeliveryEarnings = (totalFees: string) => {
-    return formatAmount(parseFloat(totalFees) * 0.6);
+    return formatAmount(parseFloat(totalFees) * 0.5);
+  };
+
+  // Calculate mobile money earnings (60% of fees)
+  const calculateMMEarnings = (mmList: any[]) => {
+    const totalFees = mmList.reduce((sum, mm) => sum + (mm.fee || 0), 0);
+    return formatAmount(totalFees * 0.6);
+  };
+
+  // Combined earnings calculation
+  const calculateTotalEarnings = (deliveryFees: string, mmList: any[]) => {
+    const deliveryEarnings = parseFloat(deliveryFees) * 0.5;
+    const mmEarnings = parseFloat(calculateMMEarnings(mmList));
+    return formatAmount(deliveryEarnings + mmEarnings);
   };
 
   // ================ CHART DATA ================
-  // Generate data for bar chart (last 7 days) - using delivery fees only
+  // Generate data for bar chart (last 7 days) - including both delivery and MM earnings
   const weeklyChartData = useMemo(() => {
     const data = [];
     for (let i = 6; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
       date.setHours(0, 0, 0, 0);
-      
+
       const nextDay = new Date(date);
       nextDay.setDate(nextDay.getDate() + 1);
-      
+
       const dayOrders = completedOrders.filter(order => {
         const orderDate = new Date(order.updatedAt || order.createdAt);
         return orderDate >= date && orderDate < nextDay;
       });
-      
+
+      const dayMM = mmCompleted.filter(mm => {
+        const mmDate = new Date(mm.updatedAt || mm.createdAt);
+        return mmDate >= date && mmDate < nextDay;
+      });
+
       // Sum delivery fees * 50% for the day
-      const dayDeliveryFees = dayOrders.reduce((sum, order) => sum + getDeliveryFee(order), 0);
-      
+      const dayDeliveryFees = dayOrders.reduce((sum, order) => sum + getDeliveryFee(order), 0) * 0.5;
+      // Sum MM fees * 60% for the day
+      const dayMMFees = dayMM.reduce((sum, mm) => sum + (mm.fee || 0), 0) * 0.6;
+
       data.push({
         name: date.toLocaleDateString(undefined, { weekday: 'short' }),
-        total: parseFloat(formatAmount(dayDeliveryFees * 0.5))
+        delivery: parseFloat(formatAmount(dayDeliveryFees)),
+        mobileMoney: parseFloat(formatAmount(dayMMFees)),
+        total: parseFloat(formatAmount(dayDeliveryFees + dayMMFees))
       });
     }
     return data;
-  }, [completedOrders]);
-
-  // Generate data for monthly chart - using delivery fees only
-  const monthlyChartData = useMemo(() => {
-    const data = [];
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-    
-    for (let i = 0; i < 12; i++) {
-      const monthIndex = (currentMonth - i + 12) % 12;
-      const year = currentYear - (monthIndex > currentMonth ? 1 : 0);
-      
-      const monthStart = new Date(year, monthIndex, 1);
-      const monthEnd = new Date(year, monthIndex + 1, 0);
-      
-      const monthOrders = completedOrders.filter(order => {
-        const orderDate = new Date(order.updatedAt || order.createdAt);
-        return orderDate >= monthStart && orderDate <= monthEnd;
-      });
-      
-      // Sum delivery fees * 50% for the month
-      const monthDeliveryFees = monthOrders.reduce((sum, order) => 
-        sum + getDeliveryFee(order), 0);
-      
-      data.unshift({
-        name: monthStart.toLocaleDateString(undefined, { month: 'short' }),
-        total: parseFloat(formatAmount(monthDeliveryFees * 0.5))
-      });
-    }
-    return data;
-  }, [completedOrders]);
-
-  // Mobile money analytics for delivery (60% of fees on completed requests assigned to me)
-  const { data: assignedMM = [] } = useGetAssignedMobileMoney();
-  const mmCompleted = useMemo(() => (assignedMM as any[]).filter(r => r.status === 'completed'), [assignedMM]);
-  const mmTotalFees = useMemo(() => mmCompleted.reduce((s, r: any) => s + (r.fee || 0), 0), [mmCompleted]);
-  const mmMyEarnings = useMemo(() => (mmTotalFees * 0.6).toFixed(2), [mmTotalFees]);
+  }, [completedOrders, mmCompleted]);
 
   // ================ ORDER FILTERING ================
   const deliveredOrders = useMemo(
@@ -205,21 +238,49 @@ const DeliveryDashboard = () => {
     [orders]
   );
 
+  // Filter mobile money requests
+  const activeMM = useMemo(
+    () => (assignedMM as any[]).filter(mm => mm.status !== 'completed'),
+    [assignedMM]
+  );
+
+  const completedMM = useMemo(
+    () => (assignedMM as any[]).filter(mm => mm.status === 'completed'),
+    [assignedMM]
+  );
+
   // ================ EVENT HANDLERS ================
   const handleUpdateStatus = async (orderId: string, status: string, paidAmount?: number) => {
     try {
       await updateOrderStatus({ orderId, status, paidAmount });
       toast.success("Order status updated successfully!");
-      
+
       // Force refresh data to update analytics
       queryClient.invalidateQueries(["deliveryOrders"]);
-      
+
       // Switch to delivered tab if needed
       if (status === "delivered") {
         setCurrentTab("delivered");
       }
     } catch (error) {
       toast.error("Failed to update order status");
+    }
+  };
+
+  const handleUpdateMMStatus = async (requestId: string, status: string) => {
+    try {
+      await updateMMStatus({ requestId, status });
+      toast.success("Mobile money request updated!");
+
+      // Refresh data
+      queryClient.invalidateQueries(["assignedMobileMoney"]);
+
+      // If completed, switch to delivered tab
+      if (status === "completed") {
+        setCurrentTab("delivered");
+      }
+    } catch (error) {
+      toast.error("Failed to update mobile money request");
     }
   };
 
@@ -230,6 +291,9 @@ const DeliveryDashboard = () => {
       case "outForDelivery": return "bg-blue-500";
       case "delivered": return "bg-green-500";
       case "paid": return "bg-purple-500";
+      case "completed": return "bg-green-500";
+      case "in_progress": return "bg-blue-500";
+      case "cancelled": return "bg-red-500";
       default: return "bg-gray-500";
     }
   };
@@ -240,6 +304,9 @@ const DeliveryDashboard = () => {
       case "outForDelivery": return "Out for Delivery";
       case "delivered": return "Delivered";
       case "paid": return "Paid";
+      case "in_progress": return "In Progress";
+      case "completed": return "Completed";
+      case "cancelled": return "Cancelled";
       default: return status;
     }
   };
@@ -299,105 +366,186 @@ const DeliveryDashboard = () => {
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <StatCard
                 title="Today"
-                amount={calculateDeliveryEarnings(sumDeliveryFees(todayOrders))}
+                amount={calculateTotalEarnings(sumDeliveryFees(todayOrders), todayMM)}
                 icon={<Clock className="w-4 h-4" />}
                 resetInfo="Resets at midnight"
+                breakdown={{
+                  delivery: calculateDeliveryEarnings(sumDeliveryFees(todayOrders)),
+                  mm: calculateMMEarnings(todayMM)
+                }}
               />
               <StatCard
                 title="This Week"
-                amount={calculateDeliveryEarnings(sumDeliveryFees(weekOrders))}
+                amount={calculateTotalEarnings(sumDeliveryFees(weekOrders), weekMM)}
                 icon={<Calendar className="w-4 h-4" />}
                 resetInfo="Resets on Monday"
+                breakdown={{
+                  delivery: calculateDeliveryEarnings(sumDeliveryFees(weekOrders)),
+                  mm: calculateMMEarnings(weekMM)
+                }}
               />
               <StatCard
                 title="This Month"
-                amount={calculateDeliveryEarnings(sumDeliveryFees(monthOrders))}
+                amount={calculateTotalEarnings(sumDeliveryFees(monthOrders), monthMM)}
                 icon={<CalendarIcon className="w-4 h-4" />}
                 resetInfo="Resets on 1st"
+                breakdown={{
+                  delivery: calculateDeliveryEarnings(sumDeliveryFees(monthOrders)),
+                  mm: calculateMMEarnings(monthMM)
+                }}
               />
               <StatCard
                 title="This Year"
-                amount={calculateDeliveryEarnings(sumDeliveryFees(yearOrders))}
+                amount={calculateTotalEarnings(sumDeliveryFees(yearOrders), yearMM)}
                 icon={<TrendingUp className="w-4 h-4" />}
                 resetInfo="Resets Jan 1st"
+                breakdown={{
+                  delivery: calculateDeliveryEarnings(sumDeliveryFees(yearOrders)),
+                  mm: calculateMMEarnings(yearMM)
+                }}
               />
               <StatCard
                 title="All Time"
-                amount={calculateDeliveryEarnings(sumDeliveryFees(allTimeOrders))}
+                amount={calculateTotalEarnings(sumDeliveryFees(allTimeOrders), allTimeMM)}
                 icon={<Wallet className="w-4 h-4" />}
                 highlight
                 className="col-span-2 md:col-span-1"
                 resetInfo="Total earnings"
-              />
-              <StatCard
-                title="MM Earnings"
-                amount={mmMyEarnings}
-                icon={<DollarSign className="w-4 h-4" />}
-                className="col-span-2 md:col-span-1"
-                resetInfo="Completed mobile money"
+                breakdown={{
+                  delivery: calculateDeliveryEarnings(sumDeliveryFees(allTimeOrders)),
+                  mm: calculateMMEarnings(allTimeMM)
+                }}
               />
             </div>
-            
+
+            {/* Earnings Breakdown Card */}
+            <Card className="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border-orange-200">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <DollarSign className="w-4 h-4 text-orange-500" />
+                  Earnings Breakdown
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <Truck className="w-4 h-4 text-blue-500" />
+                        <span className="text-sm font-medium">Delivery (50%)</span>
+                      </div>
+                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                        {completedOrders.length} orders
+                      </Badge>
+                    </div>
+                    <p className="text-2xl font-bold text-blue-600">
+                      ₵{calculateDeliveryEarnings(sumDeliveryFees(allTimeOrders))}
+                    </p>
+                  </div>
+
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <Smartphone className="w-4 h-4 text-green-500" />
+                        <span className="text-sm font-medium">Mobile Money (60%)</span>
+                      </div>
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                        {mmCompleted.length} transactions
+                      </Badge>
+                    </div>
+                    <p className="text-2xl font-bold text-green-600">
+                      ₵{calculateMMEarnings(allTimeMM)}
+                    </p>
+                  </div>
+
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <CreditCard className="w-4 h-4 text-purple-500" />
+                        <span className="text-sm font-medium">Total Earnings</span>
+                      </div>
+                      <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
+                        Combined
+                      </Badge>
+                    </div>
+                    <p className="text-2xl font-bold text-purple-600">
+                      ₵{calculateTotalEarnings(sumDeliveryFees(allTimeOrders), allTimeMM)}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Charts */}
             <div className="grid gap-6 md:grid-cols-2">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg">Daily Earnings (Last 7 Days)</CardTitle>
-                  <CardDescription>Your 50% commission on delivery fees</CardDescription>
+                  <CardDescription>Your combined delivery & mobile money earnings</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <BarChart data={weeklyChartData} />
+                  <div className="h-64">
+                    {/* Use the BarChart with just the data prop */}
+                    <BarChart
+                      data={weeklyChartData.map(item => ({
+                        name: item.name,
+                        Delivery: item.delivery,
+                        "Mobile Money": item.mobileMoney
+                      }))}
+                    />
+
+                    {/* Legend - manually added */}
+                    <div className="flex items-center justify-center gap-4 mt-4">
+                      <div className="flex items-center">
+                        <div className="w-3 h-3 bg-blue-500 rounded-sm mr-2"></div>
+                        <span className="text-xs">Delivery</span>
+                      </div>
+                      <div className="flex items-center">
+                        <div className="w-3 h-3 bg-green-500 rounded-sm mr-2"></div>
+                        <span className="text-xs">Mobile Money</span>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Monthly Earnings</CardTitle>
-                  <CardDescription>Your monthly delivery fee earnings</CardDescription>
+                  <CardTitle className="text-lg">Transactions Overview</CardTitle>
+                  <CardDescription>Completed orders & mobile money requests</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <LineChart data={monthlyChartData} />
+                  <div className="grid grid-cols-2 gap-4 h-64">
+                    <div className="flex flex-col items-center justify-center bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                      <Truck className="w-8 h-8 text-blue-500 mb-2" />
+                      <p className="text-3xl font-bold text-blue-700">{completedOrders.length}</p>
+                      <p className="text-sm text-blue-600">Deliveries</p>
+                    </div>
+
+                    <div className="flex flex-col items-center justify-center bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                      <Smartphone className="w-8 h-8 text-green-500 mb-2" />
+                      <p className="text-3xl font-bold text-green-700">{mmCompleted.length}</p>
+                      <p className="text-sm text-green-600">Mobile Money</p>
+                    </div>
+
+                    <div className="col-span-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-purple-600 mb-1">Total Transactions</p>
+                        <p className="text-2xl font-bold text-purple-700">
+                          {completedOrders.length + mmCompleted.length}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-purple-600 mb-1">Total Earnings</p>
+                        <p className="text-2xl font-bold text-purple-700">
+                          ₵{calculateTotalEarnings(sumDeliveryFees(allTimeOrders), allTimeMM)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>
-            
-            {/* Delivery Stats */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Delivery Statistics</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="text-center p-4 bg-blue-50 rounded-lg">
-                    <Activity className="h-8 w-8 mx-auto text-blue-500 mb-2" />
-                    <div className="text-2xl font-bold">{completedOrders.length}</div>
-                    <div className="text-sm text-gray-500">Total Deliveries</div>
-                  </div>
-                  
-                  <div className="text-center p-4 bg-green-50 rounded-lg">
-                    <DollarSign className="h-8 w-8 mx-auto text-green-500 mb-2" />
-                    <div className="text-2xl font-bold">
-                      GH₵{calculateDeliveryEarnings(sumDeliveryFees(allTimeOrders))}
-                    </div>
-                    <div className="text-sm text-gray-500">Total Earnings</div>
-                  </div>
-                  
-                  <div className="text-center p-4 bg-amber-50 rounded-lg">
-                    <Clock className="h-8 w-8 mx-auto text-amber-500 mb-2" />
-                    <div className="text-2xl font-bold">{todayOrders.length}</div>
-                    <div className="text-sm text-gray-500">Today's Deliveries</div>
-                  </div>
-                  
-                  <div className="text-center p-4 bg-purple-50 rounded-lg">
-                    <Wallet className="h-8 w-8 mx-auto text-purple-500 mb-2" />
-                    <div className="text-2xl font-bold">
-                      GH₵{calculateDeliveryEarnings(sumDeliveryFees(todayOrders))}
-                    </div>
-                    <div className="text-sm text-gray-500">Today's Earnings</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </TabsContent>
 
@@ -414,13 +562,29 @@ const DeliveryDashboard = () => {
 
         {/* DELIVERED TAB */}
         <TabsContent value="delivered">
-          <OrderList
-            orders={deliveredOrders}
-            onStatusUpdate={() => {}}
-            isUpdating={false}
-            getStatusColor={getStatusColor}
-            getStatusText={getStatusText}
-          />
+          <Tabs defaultValue="food-orders">
+            <TabsList className="mb-4">
+              <TabsTrigger value="food-orders">Food Orders</TabsTrigger>
+              <TabsTrigger value="mobile-money">Mobile Money</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="food-orders">
+              <OrderList
+                orders={deliveredOrders}
+                onStatusUpdate={() => { }}
+                isUpdating={false}
+                getStatusColor={getStatusColor}
+                getStatusText={getStatusText}
+              />
+            </TabsContent>
+
+            <TabsContent value="mobile-money">
+              <CompletedMobileMoneyList
+                list={completedMM}
+                getStatusColor={getStatusColor}
+              />
+            </TabsContent>
+          </Tabs>
         </TabsContent>
 
         {/* STATIC TAB */}
@@ -430,7 +594,12 @@ const DeliveryDashboard = () => {
 
         {/* MOBILE MONEY TAB */}
         <TabsContent value="mobile-money">
-          <MobileMoneyAssignedList />
+          <MobileMoneyAssignedList
+            list={activeMM}
+            updateStatus={handleUpdateMMStatus}
+            isUpdating={updatingMM}
+            getStatusColor={getStatusColor}
+          />
         </TabsContent>
       </Tabs>
     </div>
@@ -440,12 +609,9 @@ const DeliveryDashboard = () => {
 export default DeliveryDashboard;
 
 // ================ REUSABLE COMPONENTS ================
-// The rest of your components remain the same...
 
-// ================ REUSABLE COMPONENTS ================
-
-// Stat Card with Reset Information
-const StatCard = ({ title, amount, icon, highlight, className = "", resetInfo }: any) => (
+// Stat Card with Breakdown for combined earnings
+const StatCard = ({ title, amount, icon, highlight, className = "", resetInfo, breakdown }: any) => (
   <Card className={`${highlight ? "bg-orange-50 border-orange-300" : ""} ${className}`}>
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-3 pt-3">
       <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 flex items-center gap-1">
@@ -454,7 +620,20 @@ const StatCard = ({ title, amount, icon, highlight, className = "", resetInfo }:
       </CardTitle>
     </CardHeader>
     <CardContent className="px-3 pb-1 pt-0">
-      <div className="text-lg sm:text-xl font-bold text-gray-900">GH₵{amount}</div>
+      <div className="text-lg sm:text-xl font-bold text-gray-900">₵{amount}</div>
+
+      {breakdown && (
+        <div className="flex gap-2 mt-1 text-xs">
+          <div className="flex items-center gap-1 text-blue-600">
+            <Truck className="w-3 h-3" />
+            <span>₵{breakdown.delivery}</span>
+          </div>
+          <div className="flex items-center gap-1 text-green-600">
+            <Smartphone className="w-3 h-3" />
+            <span>₵{breakdown.mm}</span>
+          </div>
+        </div>
+      )}
     </CardContent>
     {resetInfo && (
       <CardFooter className="px-3 py-1">
@@ -526,88 +705,86 @@ const OrderList = ({
                   {order.cartItems?.map((item: any, i: number) => (
                     <p key={i} className="flex justify-between">
                       <span>{item.quantity}x {item.name}</span>
-                      <span>GH₵{parseFloat(item.price).toFixed(2)}</span>
+                      <span>₵{parseFloat(item.price).toFixed(2)}</span>
                     </p>
                   ))}
                 </div>
                 <hr className="my-2" />
                 <p className="flex justify-between">
-                  <strong>Total:</strong> 
-                  <span>GH₵{parseFloat(order.totalAmount).toFixed(2)}</span>
+                  <strong>Total:</strong>
+                  <span>₵{parseFloat(order.totalAmount).toFixed(2)}</span>
                 </p>
                 {order.paidAmount && (
                   <p className="flex justify-between text-green-600">
                     <span>Paid:</span>
-                    <span>GH₵{parseFloat(order.paidAmount).toFixed(2)}</span>
+                    <span>₵{parseFloat(order.paidAmount).toFixed(2)}</span>
                   </p>
                 )}
               </div>
             </div>
 
             {/* Action Buttons */}
-{/* Action Buttons - Modified to handle all status types */}
-{/* Action Buttons - Properly sequenced regardless of current status */}
-{!["delivered"].includes(order.status) && (
-  <div className="mt-4 flex flex-wrap gap-2">
-    {/* For orders in shop owner states or 'pending', next step is 'seen' */}
-    {["pending", "preparing", "readyForPickup"].includes(order.status) && (
-      <ActionButton
-        label="Mark as Seen"
-        color="amber"
-        onClick={() => onStatusUpdate(order._id, "seen")}
-        loading={isUpdating}
-      />
-    )}
-    
-    {/* For orders in 'seen', next step is 'outForDelivery' */}
-    {order.status === "seen" && (
-      <ActionButton
-        label="Out for Delivery"
-        color="blue"
-        onClick={() => onStatusUpdate(order._id, "outForDelivery")}
-        loading={isUpdating}
-      />
-    )}
-    
-    {/* For orders in 'outForDelivery', next step is 'paid' or 'delivered' */}
-    {order.status === "outForDelivery" && (
-      <>
-        <ActionButton
-          label="Mark as Paid"
-          color="green"
-          onClick={() => onStatusUpdate(order._id, "paid", order.totalAmount)}
-          loading={isUpdating}
-        />
-        <ActionButton
-          label="Mark as Delivered"
-          color="blue"
-          onClick={() => onStatusUpdate(order._id, "delivered")}
-          loading={isUpdating}
-        />
-      </>
-    )}
-    
-    {/* For orders in 'paid', next step is 'delivered' */}
-    {order.status === "paid" && (
-      <ActionButton
-        label="Mark as Delivered"
-        color="blue"
-        onClick={() => onStatusUpdate(order._id, "delivered")}
-        loading={isUpdating}
-      />
-    )}
-    
-    {/* Additionally, if you want to provide emergency skip buttons */}
-    {["pending", "preparing", "readyForPickup", "seen"].includes(order.status) && (
-      <ActionButton
-        label="Skip to Delivery"
-        color="purple"
-        onClick={() => onStatusUpdate(order._id, "outForDelivery")}
-        loading={isUpdating}
-      />
-    )}
-  </div>
-)}
+            {!["delivered"].includes(order.status) && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {/* For orders in shop owner states or 'pending', next step is 'seen' */}
+                {["pending", "preparing", "readyForPickup"].includes(order.status) && (
+                  <ActionButton
+                    label="Mark as Seen"
+                    color="amber"
+                    onClick={() => onStatusUpdate(order._id, "seen")}
+                    loading={isUpdating}
+                  />
+                )}
+
+                {/* For orders in 'seen', next step is 'outForDelivery' */}
+                {order.status === "seen" && (
+                  <ActionButton
+                    label="Out for Delivery"
+                    color="blue"
+                    onClick={() => onStatusUpdate(order._id, "outForDelivery")}
+                    loading={isUpdating}
+                  />
+                )}
+
+                {/* For orders in 'outForDelivery', next step is 'paid' or 'delivered' */}
+                {order.status === "outForDelivery" && (
+                  <>
+                    <ActionButton
+                      label="Mark as Paid"
+                      color="green"
+                      onClick={() => onStatusUpdate(order._id, "paid", order.totalAmount)}
+                      loading={isUpdating}
+                    />
+                    <ActionButton
+                      label="Mark as Delivered"
+                      color="blue"
+                      onClick={() => onStatusUpdate(order._id, "delivered")}
+                      loading={isUpdating}
+                    />
+                  </>
+                )}
+
+                {/* For orders in 'paid', next step is 'delivered' */}
+                {order.status === "paid" && (
+                  <ActionButton
+                    label="Mark as Delivered"
+                    color="blue"
+                    onClick={() => onStatusUpdate(order._id, "delivered")}
+                    loading={isUpdating}
+                  />
+                )}
+
+                {/* Additionally, if you want to provide emergency skip buttons */}
+                {["pending", "preparing", "readyForPickup", "seen"].includes(order.status) && (
+                  <ActionButton
+                    label="Skip to Delivery"
+                    color="purple"
+                    onClick={() => onStatusUpdate(order._id, "outForDelivery")}
+                    loading={isUpdating}
+                  />
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
       ))}
@@ -615,6 +792,258 @@ const OrderList = ({
   ) : (
     <div className="text-center py-8 text-gray-500">No orders in this section.</div>
   );
+
+// Mobile Money Assigned List for Delivery
+function MobileMoneyAssignedList({ list, updateStatus, isUpdating, getStatusColor }: any) {
+  if (!list || list.length === 0) {
+    return (
+      <div className="text-center py-12 bg-gray-50 rounded-lg">
+        <Smartphone className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+        <p className="text-lg font-medium text-gray-700">No Mobile Money Requests</p>
+        <p className="text-gray-500 mt-1">Active requests will appear here</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-4">
+      {list.map((r: any) => (
+        <Card key={r._id} className="overflow-hidden">
+          <CardHeader className="pb-2 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                {r.type === 'deposit' ? (
+                  <ArrowDownRight className="w-5 h-5 text-green-500" />
+                ) : (
+                  <ArrowUpRight className="w-5 h-5 text-red-500" />
+                )}
+                <CardTitle className="text-md flex items-center gap-1">
+                  <span className="capitalize">{r.type}</span> • {r.network}
+                </CardTitle>
+              </div>
+              <Badge className={`${getStatusColor(r.status)} capitalize`}>
+                {r.status.replace('_', ' ')}
+              </Badge>
+            </div>
+            <CardDescription className="flex items-center gap-2 mt-1">
+              <span>#{r._id.slice(-6)}</span> •
+              <span className="font-semibold text-orange-600">₵{r.amount.toFixed(2)}</span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-3">
+            <div className="text-sm text-gray-700 grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <User className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <p className="font-medium">{r.customerName}</p>
+                    <p className="text-xs text-gray-500 flex items-center gap-1">
+                      <Phone className="w-3 h-3" />
+                      {r.phoneNumber}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <p>{r.areaName || 'No area specified'}</p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <DollarSign className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <div className="flex items-center gap-4">
+                      <p><span className="text-gray-500">Amount:</span> <span className="font-semibold">₵{r.amount.toFixed(2)}</span></p>
+                      <p><span className="text-gray-500">Fee:</span> <span className="font-semibold text-green-600">₵{r.fee.toFixed(2)}</span></p>
+                    </div>
+                    <p className="text-xs text-green-600 mt-1">Your earnings: ₵{(r.fee * 0.6).toFixed(2)} (60%)</p>
+                  </div>
+                </div>
+
+                {r.notes && (
+                  <div className="flex items-start gap-2">
+                    <FileText className="w-4 h-4 text-gray-500 mt-0.5" />
+                    <p className="text-sm italic">{r.notes}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {r.status === 'pending' && (
+                <>
+                  <Button
+                    onClick={() => updateStatus(r._id, 'in_progress')}
+                    disabled={isUpdating}
+                    className="bg-blue-500 hover:bg-blue-600 text-white flex-1 sm:flex-none"
+                  >
+                    Accept Request
+                  </Button>
+                  <Button
+                    onClick={() => updateStatus(r._id, 'cancelled')}
+                    disabled={isUpdating}
+                    className="bg-red-500 hover:bg-red-600 text-white flex-1 sm:flex-none"
+                  >
+                    Reject
+                  </Button>
+                </>
+              )}
+
+              {r.status === 'in_progress' && (
+                <Button
+                  onClick={() => updateStatus(r._id, 'completed')}
+                  disabled={isUpdating}
+                  className="bg-green-600 hover:bg-green-700 text-white flex-1"
+                >
+                  {isUpdating ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                  )}
+                  Mark as Completed
+                </Button>
+              )}
+
+              {r.status === 'assigned' && (
+                <>
+                  <Button
+                    onClick={() => updateStatus(r._id, 'in_progress')}
+                    disabled={isUpdating}
+                    className="bg-blue-500 hover:bg-blue-600 text-white flex-1 sm:flex-none"
+                  >
+                    Start Processing
+                  </Button>
+                  <Button
+                    onClick={() => updateStatus(r._id, 'cancelled')}
+                    disabled={isUpdating}
+                    className="bg-red-500 hover:bg-red-600 text-white flex-1 sm:flex-none"
+                  >
+                    Unable to Process
+                  </Button>
+                </>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+// Completed Mobile Money List
+function CompletedMobileMoneyList({ list, getStatusColor }: any) {
+  if (!list || list.length === 0) {
+    return (
+      <div className="text-center py-12 bg-gray-50 rounded-lg">
+        <CheckCircle className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+        <p className="text-lg font-medium text-gray-700">No Completed Transactions</p>
+        <p className="text-gray-500 mt-1">Completed mobile money transactions will appear here</p>
+      </div>
+    );
+  }
+
+  // Calculate total earnings
+  const totalFees = list.reduce((sum: number, r: any) => sum + (r.fee || 0), 0);
+  const myEarnings = totalFees * 0.6;
+
+  return (
+    <div className="space-y-4">
+      <Card className="bg-green-50 border-green-200">
+        <CardContent className="p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p className="text-sm text-green-600 mb-1">Total Mobile Money Earnings</p>
+              <p className="text-2xl font-bold text-green-700">₵{myEarnings.toFixed(2)}</p>
+              <p className="text-xs text-green-600 mt-1">
+                From {list.length} completed transaction{list.length !== 1 ? 's' : ''}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-white rounded-lg p-3 shadow-sm">
+                <p className="text-xs text-gray-500">Transactions</p>
+                <p className="text-lg font-bold text-gray-800">{list.length}</p>
+              </div>
+              <div className="bg-white rounded-lg p-3 shadow-sm">
+                <p className="text-xs text-gray-500">Commission</p>
+                <p className="text-lg font-bold text-green-600">60%</p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4">
+        {list.map((r: any) => (
+          <Card key={r._id} className="overflow-hidden">
+            <CardHeader className="pb-2 bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  {r.type === 'deposit' ? (
+                    <ArrowDownRight className="w-5 h-5 text-green-500" />
+                  ) : (
+                    <ArrowUpRight className="w-5 h-5 text-red-500" />
+                  )}
+                  <CardTitle className="text-md flex items-center gap-1">
+                    <span className="capitalize">{r.type}</span> • {r.network}
+                  </CardTitle>
+                </div>
+                <Badge className={`${getStatusColor(r.status)} capitalize`}>
+                  {r.status.replace('_', ' ')}
+                </Badge>
+              </div>
+              <CardDescription className="flex items-center gap-2 mt-1">
+                <span>#{r._id.slice(-6)}</span> •
+                <span className="font-semibold text-orange-600">₵{r.amount.toFixed(2)}</span> •
+                <span className="text-green-600">Earned: ₵{(r.fee * 0.6).toFixed(2)}</span>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-3">
+              <div className="text-sm text-gray-700 grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <User className="w-4 h-4 text-gray-500 mt-0.5" />
+                    <div>
+                      <p className="font-medium">{r.customerName}</p>
+                      <p className="text-xs text-gray-500 flex items-center gap-1">
+                        <Phone className="w-3 h-3" />
+                        {r.phoneNumber}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
+                    <p>{r.areaName || 'No area specified'}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <DollarSign className="w-4 h-4 text-gray-500 mt-0.5" />
+                    <div>
+                      <div className="flex items-center gap-4">
+                        <p><span className="text-gray-500">Amount:</span> <span className="font-semibold">₵{r.amount.toFixed(2)}</span></p>
+                        <p><span className="text-gray-500">Fee:</span> <span className="font-semibold text-green-600">₵{r.fee.toFixed(2)}</span></p>
+                      </div>
+                      <p className="text-xs text-green-600 mt-1">Your earnings: ₵{(r.fee * 0.6).toFixed(2)} (60%)</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2">
+                    <Clock className="w-4 h-4 text-gray-500 mt-0.5" />
+                    <p>Completed on {new Date(r.updatedAt || r.createdAt).toLocaleString()}</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // Action Button
 const ActionButton = ({ label, color, onClick, loading }: any) => {
@@ -646,11 +1075,12 @@ const ActionButton = ({ label, color, onClick, loading }: any) => {
   );
 };
 
-// Static Orders List
+// Static Orders List component - keep the same implementation
 function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => void }) {
+  // Unchanged implementation...
   const { token } = useAuth();
   const queryClient = useQueryClient();
-  
+
   const { data, isLoading, error } = useQuery(["myStaticOrders"], async () => {
     const res = await fetch(
       `${API_BASE_URL}/api/make-request/delivery-static-orders`,
@@ -678,7 +1108,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
       if (!res.ok) throw new Error("Failed to update static order");
       return res.json();
     },
-    { 
+    {
       onSuccess: () => {
         queryClient.invalidateQueries(["myStaticOrders"]);
         toast.success("Static order updated successfully");
@@ -720,7 +1150,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
       default: return <Package className="w-4 h-4" />;
     }
   };
-  
+
   // Loading state with skeletons
   if (isLoading) {
     return (
@@ -745,7 +1175,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
       </div>
     );
   }
-  
+
   // Error state
   if (error) {
     return (
@@ -763,7 +1193,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
       </Card>
     );
   }
-  
+
   // Empty state
   if (!data || data.length === 0) {
     return (
@@ -801,35 +1231,35 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
               </Badge>
             </div>
           </CardHeader>
-          
+
           <CardContent className="p-4">
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-              <StatusButton 
-                status="seen" 
-                currentStatus={o.status} 
+              <StatusButton
+                status="seen"
+                currentStatus={o.status}
                 onClick={() => handleStatusUpdate(o._id, "seen")}
-                disabled={updating || o.status === "seen"} 
+                disabled={updating || o.status === "seen"}
               />
-              <StatusButton 
-                status="outForDelivery" 
-                currentStatus={o.status} 
+              <StatusButton
+                status="outForDelivery"
+                currentStatus={o.status}
                 onClick={() => handleStatusUpdate(o._id, "outForDelivery")}
-                disabled={updating || o.status === "outForDelivery"} 
+                disabled={updating || o.status === "outForDelivery"}
               />
-              <StatusButton 
-                status="paid" 
-                currentStatus={o.status} 
+              <StatusButton
+                status="paid"
+                currentStatus={o.status}
                 onClick={() => handleStatusUpdate(o._id, "paid")}
-                disabled={updating || o.status === "paid"} 
+                disabled={updating || o.status === "paid"}
               />
-              <StatusButton 
-                status="delivered" 
-                currentStatus={o.status} 
+              <StatusButton
+                status="delivered"
+                currentStatus={o.status}
                 onClick={() => handleStatusUpdate(o._id, "delivered")}
-                disabled={updating || o.status === "delivered"} 
+                disabled={updating || o.status === "delivered"}
               />
             </div>
-            
+
             {updating && (
               <div className="flex items-center justify-center mt-3 text-sm text-gray-500">
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -842,65 +1272,16 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
     </div>
   );
 }
-// Mobile Money Assigned List for Delivery
-function MobileMoneyAssignedList() {
-  const { data: list = [], isLoading, error } = useGetAssignedMobileMoney();
-  const { updateStatus, isLoading: updating } = useUpdateAssignedMobileMoneyStatus();
 
-  if (isLoading) return <div className="py-6 text-center">Loading...</div>;
-  if (error) return <div className="py-6 text-center text-red-600">Failed to load</div>;
-
-  const handle = async (id: string, status: string) => {
-    await updateStatus({ requestId: id, status });
-  };
-
-  return (
-    <div className="grid gap-4">
-      {list.map((r: any) => (
-        <Card key={r._id}>
-          <CardHeader className="pb-2">
-            <div className="flex justify-between items-center">
-              <CardTitle className="text-md">#{r._id.slice(-6)} • {r.type} • {r.network}</CardTitle>
-              <Badge className="capitalize">{r.status.replace('_', ' ')}</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="text-sm text-gray-700 grid grid-cols-1 md:grid-cols-2 gap-2">
-              <div>
-                <p><strong>Customer:</strong> {r.customerName}</p>
-                <p><strong>Phone:</strong> {r.phoneNumber}</p>
-                <p><strong>Area:</strong> {r.areaName}</p>
-              </div>
-              <div>
-                <p><strong>Amount:</strong> ₵{r.amount.toFixed(2)}</p>
-                <p><strong>Fee:</strong> ₵{r.fee.toFixed(2)}</p>
-                <p><strong>Notes:</strong> {r.notes || '-'}</p>
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button onClick={() => handle(r._id, 'in_progress')} disabled={updating} className="bg-blue-500 hover:bg-blue-600 text-white">Accept</Button>
-              <Button onClick={() => handle(r._id, 'cancelled')} disabled={updating} className="bg-red-500 hover:bg-red-600 text-white">Reject</Button>
-              <Button onClick={() => handle(r._id, 'completed')} disabled={updating} className="bg-green-600 hover:bg-green-700 text-white">Mark Completed</Button>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-      {list.length === 0 && (
-        <div className="text-center py-8 text-gray-500">No assigned mobile money requests.</div>
-      )}
-    </div>
-  );
-}
-
-// Status Button
+// Status Button component - keep the same implementation
 function StatusButton({ status, currentStatus, onClick, disabled }: any) {
   // Determine if this status is active
   const isActive = status === currentStatus;
-  
+
   // Custom styling based on status
   const getButtonStyles = () => {
     if (isActive) {
-      switch(status) {
+      switch (status) {
         case "seen": return "bg-amber-500 text-white hover:bg-amber-600";
         case "outForDelivery": return "bg-blue-500 text-white hover:bg-blue-600";
         case "paid": return "bg-purple-500 text-white hover:bg-purple-600";
@@ -908,14 +1289,14 @@ function StatusButton({ status, currentStatus, onClick, disabled }: any) {
         default: return "bg-gray-500 text-white hover:bg-gray-600";
       }
     }
-    
+
     // Inactive buttons are more subtle
     return "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300";
   };
-  
+
   // Get icon for button
   const getIcon = () => {
-    switch(status) {
+    switch (status) {
       case "seen": return <Clock className="w-3 h-3" />;
       case "outForDelivery": return <Truck className="w-3 h-3" />;
       case "paid": return <Wallet className="w-3 h-3" />;
@@ -923,7 +1304,7 @@ function StatusButton({ status, currentStatus, onClick, disabled }: any) {
       default: return null;
     }
   };
-  
+
   // For "outForDelivery", show just "Out" on mobile
   const getLabel = () => {
     if (status === "outForDelivery") {
@@ -936,7 +1317,7 @@ function StatusButton({ status, currentStatus, onClick, disabled }: any) {
     }
     return <span className="capitalize">{status}</span>;
   };
-  
+
   return (
     <Button
       className={`flex items-center justify-center ${getButtonStyles()} text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3`}

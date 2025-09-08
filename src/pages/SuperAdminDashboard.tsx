@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   DollarSign,
   Package,
@@ -27,15 +28,41 @@ import {
   Activity,
   Target,
   ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
+  Wallet,
+  Phone,
+  MoreVertical,
+  MapPin,
+  User,
+  ChevronRight,
+  Award,
+  Banknote,
+  Building2,
+  Zap
 } from "lucide-react";
 import { useGetAllOrders, useAdminUpdateOrderStatus, useGetAllShops, useVerifyShop, useDisableShop, useGetAllMobileMoneyRequests, useReassignMobileMoney, useUpdateMobileMoneyStatus } from "@/api/AdminApi";
 import { useGetAllStaticOrdersAdmin, useReassignStaticOrder } from "@/api/StaticOrderApi";
 import { useQuery } from "react-query";
-import { motion } from "framer-motion";
-import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Area, AreaChart } from 'recharts';
+import { AnimatePresence, motion } from "framer-motion";
+import { LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Area, AreaChart } from 'recharts';
+import { Progress } from "@radix-ui/react-progress";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+
+interface MobileMoneyRequest {
+  _id: string;
+  user: { name: string; email: string };
+  phoneNumber: string;
+  type: 'deposit' | 'withdraw';
+  network: string;
+  amount: number;
+  fee: number;
+  areaName?: string;
+  deliveryPersonnel?: { _id: string; name: string };
+  status: string;
+  createdAt: string;
+  notes?: string;
+}
 
 const SuperAdminDashboard = () => {
   const { token } = useAuth();
@@ -1532,13 +1559,13 @@ const SuperAdminDashboard = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <PieChart className="w-5 h-5" />
+                      <RePieChart className="w-5 h-5" />
                       Order Status Distribution
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
+                      <RePieChart>
                         <Pie
                           data={analytics.orderStatusDistribution}
                           cx="50%"
@@ -1554,7 +1581,7 @@ const SuperAdminDashboard = () => {
                           ))}
                         </Pie>
                         <Tooltip />
-                      </PieChart>
+                      </RePieChart>
                     </ResponsiveContainer>
                   </CardContent>
                 </Card>
@@ -1811,158 +1838,1103 @@ const MobileMoneyAdminTable = () => {
   const { reassign } = useReassignMobileMoney();
   const { updateStatus } = useUpdateMobileMoneyStatus();
   const [deliveryPersonnel, setDeliveryPersonnel] = useState<any[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [selectedRequest, setSelectedRequest] = useState<MobileMoneyRequest | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
     (async () => {
-      const res = await fetch(`${API_BASE_URL}/api/delivery/personnel`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`${API_BASE_URL}/api/delivery/personnel`, { 
+        headers: { Authorization: `Bearer ${token}` } 
+      });
       if (res.ok) setDeliveryPersonnel(await res.json());
     })();
   }, [token]);
 
-  if (isLoading) return <div className="py-6 text-center">Loading...</div>;
-  if (error) return <div className="py-6 text-center text-red-600">Failed to load requests</div>;
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await refetch();
+    setTimeout(() => setIsRefreshing(false), 500);
+  };
+
+  const filteredList = useMemo(() => {
+    return list.filter((request: MobileMoneyRequest) => {
+      const matchesSearch = 
+        request.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        request.phoneNumber?.includes(searchTerm) ||
+        request._id.includes(searchTerm);
+      
+      const matchesFilter = filterStatus === "all" || request.status === filterStatus;
+      
+      return matchesSearch && matchesFilter;
+    });
+  }, [list, searchTerm, filterStatus]);
+
+  const stats = useMemo(() => {
+    const total = list.length;
+    const pending = list.filter((r: any) => r.status === 'pending').length;
+    const inProgress = list.filter((r: any) => r.status === 'in_progress').length;
+    const completed = list.filter((r: any) => r.status === 'completed').length;
+    const totalAmount = list.reduce((sum: number, r: any) => sum + r.amount, 0);
+    const totalFees = list.reduce((sum: number, r: any) => sum + r.fee, 0);
+
+    return { total, pending, inProgress, completed, totalAmount, totalFees };
+  }, [list]);
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return <Clock className="w-4 h-4" />;
+      case 'assigned':
+      case 'in_progress':
+        return <AlertCircle className="w-4 h-4" />;
+      case 'completed':
+        return <CheckCircle className="w-4 h-4" />;
+      case 'cancelled':
+        return <XCircle className="w-4 h-4" />;
+      default:
+        return <Clock className="w-4 h-4" />;
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
+      case 'assigned':
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+      case 'in_progress':
+        return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400';
+      case 'completed':
+        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+      case 'cancelled':
+        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+      default:
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400';
+    }
+  };
+
+  const getNetworkColor = (network: string) => {
+    switch (network) {
+      case 'MTN':
+        return 'bg-yellow-500';
+      case 'Vodafone':
+        return 'bg-red-500';
+      case 'AirtelTigo':
+        return 'bg-orange-500';
+      default:
+        return 'bg-gray-500';
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+        <XCircle className="w-12 h-12 text-red-500" />
+        <p className="text-red-600">Failed to load requests</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full">
-        <thead>
-          <tr className="border-b">
-            <th className="text-left py-3 px-4">Ref</th>
-            <th className="text-left py-3 px-4">Customer</th>
-            <th className="text-left py-3 px-4">Type</th>
-            <th className="text-left py-3 px-4">Network</th>
-            <th className="text-left py-3 px-4">Amount</th>
-            <th className="text-left py-3 px-4">Fee</th>
-            <th className="text-left py-3 px-4">Area</th>
-            <th className="text-left py-3 px-4">Assigned To</th>
-            <th className="text-left py-3 px-4">Status</th>
-            <th className="text-left py-3 px-4">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((r: any) => (
-            <tr key={r._id} className="border-b">
-              <td className="py-3 px-4 font-mono text-sm">#{r._id.slice(-6)}</td>
-              <td className="py-3 px-4">
-                <div>
-                  <p className="font-medium">{r.user?.name}</p>
-                  <p className="text-xs text-gray-500">{r.phoneNumber}</p>
+    <div className="space-y-4 p-4 max-w-7xl mx-auto">
+      {/* Header with Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border-orange-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-orange-600 dark:text-orange-400">Total Requests</p>
+              <p className="text-2xl font-bold text-orange-700 dark:text-orange-300">{stats.total}</p>
+            </div>
+            <Wallet className="w-8 h-8 text-orange-500 opacity-50" />
+          </div>
+        </Card>
+
+        <Card className="p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-yellow-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-yellow-600 dark:text-yellow-400">Pending</p>
+              <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{stats.pending}</p>
+            </div>
+            <Clock className="w-8 h-8 text-yellow-500 opacity-50" />
+          </div>
+        </Card>
+
+        <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-green-600 dark:text-green-400">Completed</p>
+              <p className="text-2xl font-bold text-green-700 dark:text-green-300">{stats.completed}</p>
+            </div>
+            <CheckCircle className="w-8 h-8 text-green-500 opacity-50" />
+          </div>
+        </Card>
+
+        <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-blue-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-blue-600 dark:text-blue-400">Total Amount</p>
+              <p className="text-xl font-bold text-blue-700 dark:text-blue-300">₵{stats.totalAmount.toFixed(2)}</p>
+            </div>
+            <TrendingUp className="w-8 h-8 text-blue-500 opacity-50" />
+          </div>
+        </Card>
+      </div>
+
+      {/* Search and Filter Bar */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <Input
+            placeholder="Search by name, phone, or ID..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        
+        <Select value={filterStatus} onValueChange={setFilterStatus}>
+          <SelectTrigger className="w-full sm:w-[180px]">
+            <Filter className="w-4 h-4 mr-2" />
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="assigned">Assigned</SelectItem>
+            <SelectItem value="in_progress">In Progress</SelectItem>
+            <SelectItem value="completed">Completed</SelectItem>
+            <SelectItem value="cancelled">Cancelled</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={handleRefresh}
+          disabled={isRefreshing}
+        >
+          <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+        </Button>
+      </div>
+
+      {/* Mobile-First Card Layout */}
+      <div className="space-y-3">
+        <AnimatePresence>
+          {filteredList.map((request: MobileMoneyRequest, index) => (
+            <motion.div
+              key={request._id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, x: -100 }}
+              transition={{ delay: index * 0.05 }}
+            >
+              <Card className="p-4 hover:shadow-lg transition-shadow cursor-pointer">
+                <div className="space-y-3">
+                  {/* Header Row */}
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-1 h-12 rounded-full ${getNetworkColor(request.network)}`} />
+                      <div>
+                        <p className="font-mono text-xs text-gray-500">#{request._id.slice(-6)}</p>
+                        <p className="font-semibold">{request.user?.name}</p>
+                        <p className="text-sm text-gray-500 flex items-center gap-1">
+                          <Phone className="w-3 h-3" />
+                          {request.phoneNumber}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <Sheet>
+                      <SheetTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setSelectedRequest(request)}
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </Button>
+                      </SheetTrigger>
+                      <SheetContent side="bottom" className="h-[90vh] overflow-y-auto">
+                        <SheetHeader>
+                          <SheetTitle>Request Details</SheetTitle>
+                        </SheetHeader>
+                        
+                        {selectedRequest && (
+                          <div className="mt-6 space-y-6">
+                            {/* Request Info */}
+                            <div className="space-y-4">
+                              <h3 className="font-semibold text-lg">Transaction Information</h3>
+                              
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <p className="text-sm text-gray-500">Type</p>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    {selectedRequest.type === 'deposit' ? (
+                                      <ArrowDownRight className="w-4 h-4 text-green-500" />
+                                    ) : (
+                                      <ArrowUpRight className="w-4 h-4 text-red-500" />
+                                    )}
+                                    <p className="font-medium capitalize">{selectedRequest.type}</p>
+                                  </div>
+                                </div>
+                                
+                                <div>
+                                  <p className="text-sm text-gray-500">Network</p>
+                                  <p className="font-medium mt-1">{selectedRequest.network}</p>
+                                </div>
+                                
+                                <div>
+                                  <p className="text-sm text-gray-500">Amount</p>
+                                  <p className="font-bold text-lg mt-1">₵{selectedRequest.amount.toFixed(2)}</p>
+                                </div>
+                                
+                                <div>
+                                  <p className="text-sm text-gray-500">Service Fee</p>
+                                  <p className="font-medium mt-1">₵{selectedRequest.fee.toFixed(2)}</p>
+                                </div>
+                              </div>
+
+                              {selectedRequest.notes && (
+                                <div>
+                                  <p className="text-sm text-gray-500">Notes</p>
+                                  <p className="mt-1 text-sm">{selectedRequest.notes}</p>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Customer Info */}
+                            <div className="space-y-4">
+                              <h3 className="font-semibold text-lg">Customer Information</h3>
+                              
+                              <div className="space-y-3">
+                                <div className="flex items-center gap-3">
+                                  <User className="w-5 h-5 text-gray-400" />
+                                  <div>
+                                    <p className="text-sm text-gray-500">Name</p>
+                                    <p className="font-medium">{selectedRequest.user?.name}</p>
+                                  </div>
+                                </div>
+                                
+                                <div className="flex items-center gap-3">
+                                  <Phone className="w-5 h-5 text-gray-400" />
+                                  <div>
+                                    <p className="text-sm text-gray-500">Phone</p>
+                                    <p className="font-medium">{selectedRequest.phoneNumber}</p>
+                                  </div>
+                                </div>
+                                
+                                {selectedRequest.areaName && (
+                                  <div className="flex items-center gap-3">
+                                    <MapPin className="w-5 h-5 text-gray-400" />
+                                    <div>
+                                      <p className="text-sm text-gray-500">Area</p>
+                                      <p className="font-medium">{selectedRequest.areaName}</p>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="space-y-4">
+                              <h3 className="font-semibold text-lg">Actions</h3>
+                              
+                              <div className="space-y-3">
+                                <div>
+                                  <label className="text-sm font-medium mb-2 block">Update Status</label>
+                                  <Select 
+                                    defaultValue={selectedRequest.status}
+                                    onValueChange={async (val) => {
+                                      await updateStatus({ requestId: selectedRequest._id, status: val });
+                                      await refetch();
+                                    }}
+                                  >
+                                    <SelectTrigger className="w-full">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="pending">Pending</SelectItem>
+                                      <SelectItem value="assigned">Assigned</SelectItem>
+                                      <SelectItem value="in_progress">In Progress</SelectItem>
+                                      <SelectItem value="completed">Completed</SelectItem>
+                                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                <div>
+                                  <label className="text-sm font-medium mb-2 block">Assign/Reassign Personnel</label>
+                                  <Select 
+                                    defaultValue={selectedRequest.deliveryPersonnel?._id}
+                                    onValueChange={async (val) => {
+                                      await reassign({ requestId: selectedRequest._id, deliveryPersonnelId: val });
+                                      await refetch();
+                                    }}
+                                  >
+                                    <SelectTrigger className="w-full">
+                                      <SelectValue placeholder="Select personnel" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {deliveryPersonnel.map((p: any) => (
+                                        <SelectItem key={p._id} value={p._id}>
+                                          {p.name} ({p.areaName})
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Timeline */}
+                            <div className="space-y-4">
+                              <h3 className="font-semibold text-lg">Timeline</h3>
+                              <div className="space-y-3">
+                                <div className="flex items-start gap-3">
+                                  <div className="w-2 h-2 rounded-full bg-gray-400 mt-1.5" />
+                                  <div>
+                                    <p className="text-sm font-medium">Request Created</p>
+                                    <p className="text-xs text-gray-500">
+                                      {new Date(selectedRequest.createdAt).toLocaleString()}
+                                    </p>
+                                  </div>
+                                </div>
+                                {/* Add more timeline items based on status history if available */}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </SheetContent>
+                    </Sheet>
+                  </div>
+
+                  {/* Info Row */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-2">
+                        {request.type === 'deposit' ? (
+                          <ArrowDownRight className="w-4 h-4 text-green-500" />
+                        ) : (
+                          <ArrowUpRight className="w-4 h-4 text-red-500" />
+                        )}
+                        <span className="text-sm font-medium capitalize">{request.type}</span>
+                      </div>
+                      
+                      <Badge variant="secondary" className="text-xs">
+                        {request.network}
+                      </Badge>
+                    </div>
+
+                    <div className="text-right">
+                      <p className="font-bold text-lg">₵{request.amount.toFixed(2)}</p>
+                      <p className="text-xs text-gray-500">Fee: ₵{request.fee.toFixed(2)}</p>
+                    </div>
+                  </div>
+
+                  {/* Status and Assignment Row */}
+                  <div className="flex items-center justify-between pt-2 border-t">
+                    <Badge className={`${getStatusColor(request.status)} flex items-center gap-1`}>
+                      {getStatusIcon(request.status)}
+                      <span className="capitalize">{request.status.replace('_', ' ')}</span>
+                    </Badge>
+
+                    <div className="flex items-center gap-2 text-sm">
+                      {request.deliveryPersonnel ? (
+                        <div className="flex items-center gap-1">
+                          <Users className="w-4 h-4 text-gray-400" />
+                          <span className="text-gray-600">{request.deliveryPersonnel.name}</span>
+                        </div>
+                      ) : (
+                        <span className="text-gray-400 italic">Unassigned</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </td>
-              <td className="py-3 px-4 capitalize">{r.type}</td>
-              <td className="py-3 px-4">{r.network}</td>
-              <td className="py-3 px-4 font-semibold">₵{r.amount.toFixed(2)}</td>
-              <td className="py-3 px-4">₵{r.fee.toFixed(2)}</td>
-              <td className="py-3 px-4">{r.areaName || '-'}</td>
-              <td className="py-3 px-4">
-                {r.deliveryPersonnel ? (
-                  <span className="text-sm">{r.deliveryPersonnel.name}</span>
-                ) : (
-                  <span className="text-gray-400 text-sm">Unassigned</span>
-                )}
-              </td>
-              <td className="py-3 px-4 capitalize">{r.status.replace('_', ' ')}</td>
-              <td className="py-3 px-4">
-                <div className="flex items-center gap-2">
-                  <Select onValueChange={async (val) => {
-                    await updateStatus({ requestId: r._id, status: val });
-                    await refetch();
-                  }}>
-                    <SelectTrigger className="w-[140px] h-8">
-                      <SelectValue placeholder="Update status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="assigned">Assigned</SelectItem>
-                      <SelectItem value="in_progress">In Progress</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Select onValueChange={async (val) => {
-                    await reassign({ requestId: r._id, deliveryPersonnelId: val });
-                    await refetch();
-                  }}>
-                    <SelectTrigger className="w-[180px] h-8">
-                      <SelectValue placeholder="Reassign to" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {deliveryPersonnel.map((p: any) => (
-                        <SelectItem key={p._id} value={p._id}>{p.name} ({p.areaName})</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </td>
-            </tr>
+              </Card>
+            </motion.div>
           ))}
-          {list.length === 0 && (
-            <tr>
-              <td colSpan={10} className="py-12 text-center text-gray-500">No requests yet</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+        </AnimatePresence>
+
+        {filteredList.length === 0 && (
+          <Card className="p-12">
+            <div className="text-center space-y-3">
+              <Wallet className="w-12 h-12 mx-auto text-gray-300" />
+              <p className="text-gray-500">No requests found</p>
+              {searchTerm || filterStatus !== 'all' ? (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setFilterStatus('all');
+                  }}
+                >
+                  Clear Filters
+                </Button>
+              ) : null}
+            </div>
+          </Card>
+        )}
+      </div>
+
+      {/* Desktop Table View - Hidden on Mobile */}
+      <div className="hidden lg:block mt-8">
+        <Card>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b bg-gray-50 dark:bg-gray-800/50">
+                  <th className="text-left py-3 px-4 font-medium text-sm">Ref</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Customer</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Type</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Network</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Amount</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Fee</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Area</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Assigned To</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Status</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredList.map((r: MobileMoneyRequest) => (
+                  <tr key={r._id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800/30">
+                    <td className="py-3 px-4 font-mono text-sm">#{r._id.slice(-6)}</td>
+                    <td className="py-3 px-4">
+                      <div>
+                        <p className="font-medium">{r.user?.name}</p>
+                        <p className="text-xs text-gray-500">{r.phoneNumber}</p>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2">
+                        {r.type === 'deposit' ? (
+                          <ArrowDownRight className="w-4 h-4 text-green-500" />
+                        ) : (
+                          <ArrowUpRight className="w-4 h-4 text-red-500" />
+                        )}
+                        <span className="capitalize">{r.type}</span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <Badge variant="secondary">{r.network}</Badge>
+                    </td>
+                    <td className="py-3 px-4 font-semibold">₵{r.amount.toFixed(2)}</td>
+                    <td className="py-3 px-4">₵{r.fee.toFixed(2)}</td>
+                    <td className="py-3 px-4">{r.areaName || '-'}</td>
+                    <td className="py-3 px-4">
+                      {r.deliveryPersonnel ? (
+                        <span className="text-sm">{r.deliveryPersonnel.name}</span>
+                      ) : (
+                        <span className="text-gray-400 text-sm italic">Unassigned</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4">
+                      <Badge className={`${getStatusColor(r.status)} flex items-center gap-1 w-fit`}>
+                        {getStatusIcon(r.status)}
+                        <span className="capitalize">{r.status.replace('_', ' ')}</span>
+                      </Badge>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2">
+                        <Select 
+                          defaultValue={r.status}
+                          onValueChange={async (val) => {
+                            await updateStatus({ requestId: r._id, status: val });
+                            await refetch();
+                          }}
+                        >
+                          <SelectTrigger className="w-[140px] h-8">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="assigned">Assigned</SelectItem>
+                            <SelectItem value="in_progress">In Progress</SelectItem>
+                            <SelectItem value="completed">Completed</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        
+                        <Select 
+                          defaultValue={r.deliveryPersonnel?._id}
+                          onValueChange={async (val) => {
+                            await reassign({ requestId: r._id, deliveryPersonnelId: val });
+                            await refetch();
+                          }}
+                        >
+                          <SelectTrigger className="w-[180px] h-8">
+                            <SelectValue placeholder="Assign to..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {deliveryPersonnel.map((p: any) => (
+                              <SelectItem key={p._id} value={p._id}>
+                                {p.name} ({p.areaName})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
     </div>
   );
 };
 
+
+
+
+
 export default SuperAdminDashboard;
+
 
 const MobileMoneyAnalytics = () => {
   const { data: list = [] } = useGetAllMobileMoneyRequests();
-  if (!list || list.length === 0) return null;
-  const totalCount = list.length;
-  const completed = list.filter((r: any) => r.status === 'completed');
-  const cancelled = list.filter((r: any) => r.status === 'cancelled');
-  const inProgress = list.filter((r: any) => r.status === 'in_progress');
-  const assigned = list.filter((r: any) => r.status === 'assigned');
-  const totalFees = list.reduce((s: number, r: any) => s + (r.fee || 0), 0);
-  const deliveryShare = totalFees * 0.6;
-  const platformShare = totalFees - deliveryShare;
+  const [selectedView, setSelectedView] = useState<'overview' | 'performance' | 'revenue'>('overview');
+  const [timeRange, setTimeRange] = useState<'today' | 'week' | 'month'>('today');
+
+  // Calculate all metrics
+  const metrics = useMemo(() => {
+    if (!list || list.length === 0) return null;
+
+    const totalCount = list.length;
+    const completed = list.filter((r: any) => r.status === 'completed');
+    const cancelled = list.filter((r: any) => r.status === 'cancelled');
+    const inProgress = list.filter((r: any) => r.status === 'in_progress');
+    const assigned = list.filter((r: any) => r.status === 'assigned');
+    const pending = list.filter((r: any) => r.status === 'pending');
+    
+    const totalAmount = list.reduce((s: number, r: any) => s + (r.amount || 0), 0);
+    const totalFees = list.reduce((s: number, r: any) => s + (r.fee || 0), 0);
+    const deliveryShare = totalFees * 0.6;
+    const platformShare = totalFees * 0.4;
+    
+    const completionRate = totalCount > 0 ? (completed.length / totalCount) * 100 : 0;
+    const cancellationRate = totalCount > 0 ? (cancelled.length / totalCount) * 100 : 0;
+    
+    // Network breakdown
+    const networkBreakdown = list.reduce((acc: any, r: any) => {
+      acc[r.network] = (acc[r.network] || 0) + 1;
+      return acc;
+    }, {});
+    
+    // Type breakdown
+    const deposits = list.filter((r: any) => r.type === 'deposit');
+    const withdrawals = list.filter((r: any) => r.type === 'withdraw');
+
+    return {
+      totalCount,
+      completed: completed.length,
+      cancelled: cancelled.length,
+      inProgress: inProgress.length,
+      assigned: assigned.length,
+      pending: pending.length,
+      totalAmount,
+      totalFees,
+      deliveryShare,
+      platformShare,
+      completionRate,
+      cancellationRate,
+      networkBreakdown,
+      deposits: deposits.length,
+      withdrawals: withdrawals.length,
+      avgTransactionAmount: totalCount > 0 ? totalAmount / totalCount : 0,
+      avgFee: totalCount > 0 ? totalFees / totalCount : 0
+    };
+  }, [list]);
+
+  if (!metrics) {
+    return (
+      <Card className="p-8">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto">
+            <BarChart3 className="w-8 h-8 text-gray-400" />
+          </div>
+          <p className="text-gray-500">No data available yet</p>
+          <p className="text-sm text-gray-400">Analytics will appear once you have mobile money requests</p>
+        </div>
+      </Card>
+    );
+  }
+
+  const statusData = [
+    { name: 'Completed', value: metrics.completed, color: '#10b981' },
+    { name: 'In Progress', value: metrics.inProgress, color: '#3b82f6' },
+    { name: 'Assigned', value: metrics.assigned, color: '#f59e0b' },
+    { name: 'Pending', value: metrics.pending, color: '#6b7280' },
+    { name: 'Cancelled', value: metrics.cancelled, color: '#ef4444' }
+  ];
+
+  const revenueData = [
+    { name: 'Delivery Personnel', value: metrics.deliveryShare, color: '#10b981', icon: Users },
+    { name: 'Platform', value: metrics.platformShare, color: '#6366f1', icon: Building2 }
+  ];
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Mobile Money Analytics</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div className="p-3 rounded bg-gray-50">
-            <p className="text-xs text-gray-500">Total Requests</p>
-            <p className="text-xl font-bold">{totalCount}</p>
-          </div>
-          <div className="p-3 rounded bg-green-50">
-            <p className="text-xs text-gray-600">Completed</p>
-            <p className="text-xl font-bold text-green-700">{completed.length}</p>
-          </div>
-          <div className="p-3 rounded bg-blue-50">
-            <p className="text-xs text-gray-600">In Progress</p>
-            <p className="text-xl font-bold text-blue-700">{inProgress.length}</p>
-          </div>
-          <div className="p-3 rounded bg-amber-50">
-            <p className="text-xs text-gray-600">Assigned</p>
-            <p className="text-xl font-bold text-amber-700">{assigned.length}</p>
-          </div>
-          <div className="p-3 rounded bg-red-50">
-            <p className="text-xs text-gray-600">Cancelled</p>
-            <p className="text-xl font-bold text-red-700">{cancelled.length}</p>
-          </div>
+    <div className="space-y-4">
+      {/* Header with Time Range Selector */}
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-bold flex items-center gap-2">
+          <Activity className="w-5 h-5 text-orange-500" />
+          Analytics Dashboard
+        </h2>
+        
+        <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
+          {(['today', 'week', 'month'] as const).map((range) => (
+            <button
+              key={range}
+              onClick={() => setTimeRange(range)}
+              className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${
+                timeRange === range
+                  ? 'bg-white dark:bg-gray-700 text-orange-600 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400'
+              }`}
+            >
+              {range.charAt(0).toUpperCase() + range.slice(1)}
+            </button>
+          ))}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-          <div className="p-3 rounded bg-purple-50">
-            <p className="text-xs text-gray-600">Total Fees</p>
-            <p className="text-xl font-bold text-purple-700">₵{totalFees.toFixed(2)}</p>
-          </div>
-          <div className="p-3 rounded bg-emerald-50">
-            <p className="text-xs text-gray-600">Delivery Share (60%)</p>
-            <p className="text-xl font-bold text-emerald-700">₵{deliveryShare.toFixed(2)}</p>
-          </div>
-          <div className="p-3 rounded bg-indigo-50">
-            <p className="text-xs text-gray-600">Platform Share (40%)</p>
-            <p className="text-xl font-bold text-indigo-700">₵{platformShare.toFixed(2)}</p>
-          </div>
+      </div>
+
+      {/* Key Metrics Cards - Horizontal Scroll on Mobile */}
+      <div className="overflow-x-auto pb-2 -mx-4 px-4">
+        <div className="flex gap-3 min-w-max">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <Card className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border-orange-200 min-w-[140px]">
+              <div className="flex items-center justify-between mb-2">
+                <Wallet className="w-8 h-8 text-orange-500" />
+                <span className="text-xs text-orange-600 font-medium">+12%</span>
+              </div>
+              <p className="text-2xl font-bold text-orange-700 dark:text-orange-300">{metrics.totalCount}</p>
+              <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">Total Requests</p>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 min-w-[140px]">
+              <div className="flex items-center justify-between mb-2">
+                <CheckCircle className="w-8 h-8 text-green-500" />
+                <span className="text-xs text-green-600 font-medium">{metrics.completionRate.toFixed(0)}%</span>
+              </div>
+              <p className="text-2xl font-bold text-green-700 dark:text-green-300">{metrics.completed}</p>
+              <p className="text-xs text-green-600 dark:text-green-400 mt-1">Completed</p>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border-purple-200 min-w-[140px]">
+              <div className="flex items-center justify-between mb-2">
+                <Banknote className="w-8 h-8 text-purple-500" />
+                <TrendingUp className="w-4 h-4 text-purple-600" />
+              </div>
+              <p className="text-xl font-bold text-purple-700 dark:text-purple-300">₵{metrics.totalAmount.toFixed(0)}</p>
+              <p className="text-xs text-purple-600 dark:text-purple-400 mt-1">Total Volume</p>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-blue-200 min-w-[140px]">
+              <div className="flex items-center justify-between mb-2">
+                <DollarSign className="w-8 h-8 text-blue-500" />
+                <span className="text-xs text-blue-600 font-medium">Revenue</span>
+              </div>
+              <p className="text-xl font-bold text-blue-700 dark:text-blue-300">₵{metrics.totalFees.toFixed(2)}</p>
+              <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">Total Fees</p>
+            </Card>
+          </motion.div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Main Content Tabs */}
+      <Tabs defaultValue="overview" className="space-y-4">
+        <TabsList className="grid w-full grid-cols-3 h-auto p-1">
+          <TabsTrigger value="overview" className="data-[state=active]:bg-orange-500 data-[state=active]:text-white">
+            <RePieChart className="w-4 h-4 mr-2" />
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="performance" className="data-[state=active]:bg-orange-500 data-[state=active]:text-white">
+            <BarChart3 className="w-4 h-4 mr-2" />
+            Performance
+          </TabsTrigger>
+          <TabsTrigger value="revenue" className="data-[state=active]:bg-orange-500 data-[state=active]:text-white">
+            <TrendingUp className="w-4 h-4 mr-2" />
+            Revenue
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-4">
+          {/* Status Distribution */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center justify-between">
+                <span>Status Distribution</span>
+                <Target className="w-4 h-4 text-gray-400" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RePieChart>
+                    <Pie
+                      data={statusData.filter(d => d.value > 0)}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={80}
+                      paddingAngle={2}
+                      dataKey="value"
+                    >
+                      {statusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip 
+                      content={({ active, payload }) => {
+                        if (active && payload && payload[0]) {
+                          return (
+                            <div className="bg-white dark:bg-gray-800 p-2 rounded shadow-lg border">
+                              <p className="text-sm font-medium">{payload[0].name}</p>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">
+                                {payload[0].value} requests
+                              </p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                  </RePieChart>
+                </ResponsiveContainer>
+              </div>
+              
+              {/* Legend */}
+              <div className="grid grid-cols-2 gap-2 mt-4">
+                {statusData.map((item) => (
+                  <div key={item.name} className="flex items-center gap-2">
+                    <div className={`w-3 h-3 rounded-full`} style={{ backgroundColor: item.color }} />
+                    <span className="text-xs text-gray-600 dark:text-gray-400">{item.name}</span>
+                    <span className="text-xs font-medium ml-auto">{item.value}</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Transaction Types */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center justify-between">
+                <span>Transaction Types</span>
+                <Activity className="w-4 h-4 text-gray-400" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-2">
+                      <ArrowDownRight className="w-4 h-4 text-green-500" />
+                      <span className="text-sm font-medium">Deposits</span>
+                    </div>
+                    <span className="text-sm font-bold">{metrics.deposits}</span>
+                  </div>
+                  <Progress 
+                    value={(metrics.deposits / metrics.totalCount) * 100} 
+                    className="h-2"
+                  />
+                </div>
+                
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-2">
+                      <ArrowUpRight className="w-4 h-4 text-red-500" />
+                      <span className="text-sm font-medium">Withdrawals</span>
+                    </div>
+                    <span className="text-sm font-bold">{metrics.withdrawals}</span>
+                  </div>
+                  <Progress 
+                    value={(metrics.withdrawals / metrics.totalCount) * 100} 
+                    className="h-2"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Network Distribution */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center justify-between">
+                <span>Network Distribution</span>
+                <Zap className="w-4 h-4 text-gray-400" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {Object.entries(metrics.networkBreakdown).map(([network, count]) => {
+                  const percentage = ((count as number) / metrics.totalCount) * 100;
+                  const getNetworkColor = () => {
+                    switch (network) {
+                      case 'MTN': return 'bg-yellow-500';
+                      case 'Vodafone': return 'bg-red-500';
+                      case 'AirtelTigo': return 'bg-orange-500';
+                      default: return 'bg-gray-500';
+                    }
+                  };
+                  
+                  return (
+                    <div key={network}>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm font-medium">{network}</span>
+                        <span className="text-sm text-gray-600">{count as number} ({percentage.toFixed(1)}%)</span>
+                      </div>
+                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div 
+                          className={`h-2 rounded-full ${getNetworkColor()} transition-all duration-500`}
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="performance" className="space-y-4">
+          {/* Performance Metrics */}
+          <div className="grid grid-cols-2 gap-3">
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <Award className="w-5 h-5 text-green-500" />
+                <span className="text-xs text-green-600 bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded">
+                  Success Rate
+                </span>
+              </div>
+              <p className="text-2xl font-bold">{metrics.completionRate.toFixed(1)}%</p>
+              <Progress value={metrics.completionRate} className="h-1 mt-2" />
+            </Card>
+
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <XCircle className="w-5 h-5 text-red-500" />
+                <span className="text-xs text-red-600 bg-red-100 dark:bg-red-900/30 px-2 py-1 rounded">
+                  Cancel Rate
+                </span>
+              </div>
+              <p className="text-2xl font-bold">{metrics.cancellationRate.toFixed(1)}%</p>
+              <Progress value={metrics.cancellationRate} className="h-1 mt-2" />
+            </Card>
+          </div>
+
+          {/* Status Breakdown Chart */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">Request Status Overview</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={statusData}>
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{ fontSize: 12 }}
+                      angle={-45}
+                      textAnchor="end"
+                      height={60}
+                    />
+                    <YAxis tick={{ fontSize: 12 }} />
+                    <Tooltip 
+                      content={({ active, payload }) => {
+                        if (active && payload && payload[0]) {
+                          return (
+                            <div className="bg-white dark:bg-gray-800 p-2 rounded shadow-lg border">
+                              <p className="text-sm font-medium">{payload[0].payload.name}</p>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">
+                                {payload[0].value} requests
+                              </p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                    <Bar dataKey="value" radius={[8, 8, 0, 0]}>
+                      {statusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Average Metrics */}
+          <div className="grid grid-cols-2 gap-3">
+            <Card className="p-4">
+              <p className="text-xs text-gray-500 mb-1">Avg Transaction</p>
+              <p className="text-xl font-bold">₵{metrics.avgTransactionAmount.toFixed(2)}</p>
+            </Card>
+            <Card className="p-4">
+              <p className="text-xs text-gray-500 mb-1">Avg Fee</p>
+              <p className="text-xl font-bold">₵{metrics.avgFee.toFixed(2)}</p>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="revenue" className="space-y-4">
+          {/* Revenue Split Visual */}
+          <Card className="overflow-hidden">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center justify-between">
+                <span>Revenue Distribution</span>
+                <DollarSign className="w-4 h-4 text-gray-400" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="relative h-32">
+                <div className="absolute inset-0 flex">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: '60%' }}
+                    transition={{ duration: 0.8, ease: "easeOut" }}
+                    className="bg-gradient-to-r from-green-500 to-green-600 flex items-center justify-center"
+                  >
+                    <div className="text-white text-center px-4">
+                      <Users className="w-6 h-6 mx-auto mb-1" />
+                      <p className="text-xs font-medium">Delivery (60%)</p>
+                      <p className="text-lg font-bold">₵{metrics.deliveryShare.toFixed(2)}</p>
+                    </div>
+                  </motion.div>
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: '40%' }}
+                    transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
+                    className="bg-gradient-to-r from-indigo-500 to-indigo-600 flex items-center justify-center"
+                  >
+                    <div className="text-white text-center px-4">
+                      <Building2 className="w-6 h-6 mx-auto mb-1" />
+                      <p className="text-xs font-medium">Platform (40%)</p>
+                      <p className="text-lg font-bold">₵{metrics.platformShare.toFixed(2)}</p>
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Revenue Breakdown Cards */}
+          <div className="space-y-3">
+            {revenueData.map((item, index) => (
+              <motion.div
+                key={item.name}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center`} 
+                           style={{ backgroundColor: `${item.color}20` }}>
+                        <item.icon className="w-5 h-5" style={{ color: item.color }} />
+                      </div>
+                      <div>
+                        <p className="font-medium">{item.name}</p>
+                        <p className="text-xs text-gray-500">
+                          {item.name === 'Delivery Personnel' ? '60% of fees' : '40% of fees'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xl font-bold">₵{item.value.toFixed(2)}</p>
+                      <p className="text-xs text-gray-500">
+                        {((item.value / metrics.totalFees) * 100).toFixed(0)}% share
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Fee Summary */}
+          <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border-purple-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-medium text-purple-900 dark:text-purple-100">Total Revenue Generated</h3>
+                <TrendingUp className="w-5 h-5 text-purple-600" />
+              </div>
+              <p className="text-3xl font-bold text-purple-700 dark:text-purple-300">
+                ₵{metrics.totalFees.toFixed(2)}
+              </p>
+              <p className="text-sm text-purple-600 dark:text-purple-400 mt-2">
+                From {metrics.totalCount} transactions
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Quick Stats Footer */}
+      <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm opacity-90">Performance Score</p>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-2xl font-bold">{(metrics.completionRate * 0.8 + (100 - metrics.cancellationRate) * 0.2).toFixed(0)}</p>
+                <Badge className="bg-white/20 text-white border-0">
+                  Excellent
+                </Badge>
+              </div>
+            </div>
+            <div className="text-right">
+              <Button variant="secondary" size="sm" className="bg-white/20 hover:bg-white/30 text-white border-0">
+                View Details
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
+
