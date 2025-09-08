@@ -1,9 +1,8 @@
 // Service Worker for Push Notifications and Background Sync
-const CACHE_NAME = 'palas-town-cache-v1';
+const CACHE_NAME = 'palas-town-cache-v2';
 const STATIC_CACHE_URLS = [
   '/',
   '/index.html',
-  '/styles.css',
   '/logo.jpg'
 ];
 
@@ -104,9 +103,7 @@ self.addEventListener('notificationclick', (event) => {
       self.clients.matchAll({ type: 'window', includeUncontrolled: true })
         .then((clients) => {
           // Check if app is already open
-          const appClient = clients.find(client => 
-            client.url.includes(window.location.origin)
-          );
+          const appClient = clients.find(client => client.visibilityState === 'visible');
 
           if (appClient) {
             // App is open, focus it and navigate to order

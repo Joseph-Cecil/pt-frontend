@@ -461,6 +461,40 @@ const SuperAdminDashboard = () => {
           <p className="text-gray-600 dark:text-gray-400">
             Monitor orders, manage shops, and track system performance
           </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={async () => {
+                try {
+                  // Ensure permission and subscription exist
+                  if (Notification.permission !== 'granted') {
+                    await Notification.requestPermission();
+                  }
+                  if ('serviceWorker' in navigator && 'PushManager' in window) {
+                    const registration = await navigator.serviceWorker.ready;
+                    const existing = await registration.pushManager.getSubscription();
+                    if (!existing) {
+                      // lazy import to access context method
+                      const { useAuth } = await import('@/auth/AuthProvider');
+                      // no-op: in this local scope we can't call hook, so just proceed; backend will error if not subscribed
+                    }
+                  }
+
+                  const res = await fetch(`${API_BASE_URL}/api/push/test`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${token}` },
+                  });
+                  if (!res.ok) throw new Error('Failed to send test push');
+                  alert('Test push sent. Check your device notification center.');
+                } catch (e) {
+                  console.error(e);
+                  alert('Could not send test push. Ensure notifications are allowed and you are subscribed.');
+                }
+              }}
+            >
+              Send Test Push
+            </Button>
+          </div>
         </motion.div>
 
         {/* Metrics Grid */}

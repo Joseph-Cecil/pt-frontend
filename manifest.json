@@ -1,7 +1,8 @@
 {
     "name": "Palas-Town-Buy",
     "short_name": "Sprall Buy",
-    "start_url": "https://palas-town-buy.onrender.com",
+    "start_url": "/",
+    "scope": "/",
     "display": "standalone",
     "background_color": "#ffffff",
     "theme_color": "#000000",

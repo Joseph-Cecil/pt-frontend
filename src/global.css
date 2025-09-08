@@ -72,7 +72,42 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+    overflow-x: hidden;
   }
+}
+
+/* Mobile viewport and safe-area handling */
+html, body, #root {
+  height: 100dvh; /* use dynamic viewport on mobile */
+}
+
+/* Use CSS variables for safe areas across devices */
+:root {
+  --safe-top: env(safe-area-inset-top);
+  --safe-right: env(safe-area-inset-right);
+  --safe-bottom: env(safe-area-inset-bottom);
+  --safe-left: env(safe-area-inset-left);
+}
+
+.safe-padded {
+  padding-top: max(16px, var(--safe-top));
+  padding-right: max(16px, var(--safe-right));
+  padding-bottom: max(16px, var(--safe-bottom));
+  padding-left: max(16px, var(--safe-left));
+}
+
+/* Improve scrolling experience */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent iOS zoom on inputs by default text size 16px */
+input, select, textarea, button {
+  font-size: 16px;
 }
 
 @keyframes float {
