@@ -123,3 +123,12 @@ export const useUpdateAssignedMobileMoneyStatus = () => {
   });
   return { updateStatus, isLoading };
 };
+
+export const useGetMyWeeklyPayout = () => {
+  const { token } = useAuth();
+  return useQuery(["myWeeklyPayout"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/delivery/payout/weekly`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error("Failed to fetch weekly payout");
+    return res.json();
+  });
+};

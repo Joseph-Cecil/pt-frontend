@@ -40,7 +40,7 @@ import {
   Building2,
   Zap
 } from "lucide-react";
-import { useGetAllOrders, useAdminUpdateOrderStatus, useGetAllShops, useVerifyShop, useDisableShop, useGetAllMobileMoneyRequests, useReassignMobileMoney, useUpdateMobileMoneyStatus } from "@/api/AdminApi";
+import { useGetAllOrders, useAdminUpdateOrderStatus, useGetAllShops, useVerifyShop, useDisableShop, useGetAllMobileMoneyRequests, useReassignMobileMoney, useUpdateMobileMoneyStatus, useGetSettings, useUpdateSettings, useGetPayouts, useTogglePayoutPaid, useGetAdminAnalytics } from "@/api/AdminApi";
 import { useGetAllStaticOrdersAdmin, useReassignStaticOrder } from "@/api/StaticOrderApi";
 import { useQuery } from "react-query";
 import { AnimatePresence, motion } from "framer-motion";
@@ -78,6 +78,56 @@ const SuperAdminDashboard = () => {
 
   // Shops
   const { shops, isLoading: loadingShops, error: shopsError } = useGetAllShops();
+  // Settings
+  const { data: settings } = useGetSettings();
+  const { update: updateSettings } = useUpdateSettings();
+  const [deliveryPct, setDeliveryPct] = useState<number>(settings?.deliveryFeePercentage || 50);
+  const [servicePct, setServicePct] = useState<number>(settings?.serviceFeePercentage || 50);
+  const [defaultDeliveryFee, setDefaultDeliveryFee] = useState<number>(settings?.defaultDeliveryFee || 5);
+  const [defaultServiceFeePercent, setDefaultServiceFeePercent] = useState<number>(settings?.defaultServiceFeePercent || 0);
+  const [mmSharePct, setMmSharePct] = useState<number>(settings?.mobileMoneyFeeSharePercentage || 60);
+
+  useEffect(() => {
+    if (settings) {
+      setDeliveryPct(settings.deliveryFeePercentage ?? 50);
+      setServicePct(settings.serviceFeePercentage ?? 50);
+      setDefaultDeliveryFee(settings.defaultDeliveryFee ?? 5);
+      setDefaultServiceFeePercent(settings.defaultServiceFeePercent ?? 0);
+      setMmSharePct(settings.mobileMoneyFeeSharePercentage ?? 60);
+    }
+  }, [settings]);
+
+  // Payouts (weekly)
+  const { data: payoutsData, refetch: refetchPayouts, isLoading: loadingPayouts } = useGetPayouts();
+  const { toggle: togglePayoutPaid } = useTogglePayoutPaid();
+
+  // Live analytics
+  const { data: adminAnalytics, refetch: refetchAnalytics } = useGetAdminAnalytics();
+  const analytics = useMemo(() => ({
+    totalOrders: adminAnalytics?.orders?.allTime?.count || 0,
+    totalStaticOrders: 0,
+    deliveredOrders: adminAnalytics?.orders?.allTime?.delivered || 0,
+    paidOrders: 0,
+    undeliveredOrders: (adminAnalytics?.orders?.allTime?.count || 0) - (adminAnalytics?.orders?.allTime?.delivered || 0),
+    deliveryPersonnelCount: adminAnalytics?.counts?.deliveryPersonnel || 0,
+    shopsCount: adminAnalytics?.counts?.shops || 0,
+    dailyEarnings: adminAnalytics?.orders?.today?.paidRevenue || 0,
+    weeklyEarnings: adminAnalytics?.orders?.week?.paidRevenue || 0,
+    yearlyEarnings: adminAnalytics?.orders?.year?.paidRevenue || 0,
+    averageDailyEarnings: adminAnalytics?.orders?.today?.paidRevenue || 0,
+    projectedMonthlyEarnings: 0,
+    projectedYearlyEarnings: 0,
+    orderStatusDistribution: [],
+    dailyOrderTrend: [],
+    weeklyRevenueTrend: [],
+    shopPerformance: [],
+    deliveryPerformance: [],
+    peakOrderHours: [],
+    conversionRate: 0,
+    averageOrderValue: 0,
+    growthRate: 0
+  }), [adminAnalytics]);
+
   const { verifyShop, isLoading: verifyingShop } = useVerifyShop();
   const { disableShop, isLoading: disablingShop } = useDisableShop();
 
@@ -110,199 +160,7 @@ const SuperAdminDashboard = () => {
   }, [orders, searchTerm, statusFilter]);
 
   // Analytics calculations
-  const analytics = useMemo(() => {
-    if (!orders || orders.length === 0) {
-      return {
-        totalOrders: 0,
-        totalStaticOrders: 0,
-        deliveredOrders: 0,
-        paidOrders: 0,
-        undeliveredOrders: 0,
-        deliveryPersonnelCount: 0,
-        shopsCount: 0,
-        dailyEarnings: 0,
-        weeklyEarnings: 0,
-        yearlyEarnings: 0,
-        averageDailyEarnings: 0,
-        projectedMonthlyEarnings: 0,
-        projectedYearlyEarnings: 0,
-        orderStatusDistribution: [],
-        dailyOrderTrend: [],
-        weeklyRevenueTrend: [],
-        shopPerformance: [],
-        deliveryPerformance: [],
-        peakOrderHours: [],
-        conversionRate: 0,
-        averageOrderValue: 0,
-        growthRate: 0
-      };
-    }
-
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const weekStart = new Date(today);
-    weekStart.setDate(today.getDate() - today.getDay());
-    const yearStart = new Date(now.getFullYear(), 0, 1);
-
-    // Calculate order counts
-    const totalOrders = orders.length + (staticOrders?.length || 0);
-    const totalStaticOrders = staticOrders?.length || 0;
-    const deliveredOrders = orders.filter((o: any) => o.status === 'delivered').length;
-    const paidOrders = orders.filter((o: any) => o.status === 'paid' || o.paidAmount > 0).length;
-    const undeliveredOrders = orders.filter((o: any) =>
-      o.status !== 'delivered' && o.status !== 'paid'
-    ).length;
-
-    // Calculate earnings
-    const dailyOrders = orders.filter((o: any) =>
-      new Date(o.createdAt) >= today
-    );
-    const weeklyOrders = orders.filter((o: any) =>
-      new Date(o.createdAt) >= weekStart
-    );
-    const yearlyOrders = orders.filter((o: any) =>
-      new Date(o.createdAt) >= yearStart
-    );
-
-    const dailyEarnings = dailyOrders.reduce((sum: number, o: any) =>
-      sum + (o.paidAmount || 0), 0
-    );
-    const weeklyEarnings = weeklyOrders.reduce((sum: number, o: any) =>
-      sum + (o.paidAmount || 0), 0
-    );
-    const yearlyEarnings = yearlyOrders.reduce((sum: number, o: any) =>
-      sum + (o.paidAmount || 0), 0
-    );
-
-    // Calculate averages and projections
-    const daysInOperation = Math.max(1, Math.ceil((now.getTime() - new Date(orders[orders.length - 1]?.createdAt || now).getTime()) / (1000 * 60 * 60 * 24)));
-    const averageDailyEarnings = yearlyEarnings / Math.min(daysInOperation, 365);
-    const projectedMonthlyEarnings = averageDailyEarnings * 30;
-    const projectedYearlyEarnings = averageDailyEarnings * 365;
-
-    // Order status distribution
-    const statusCounts = orders.reduce((acc: any, order: any) => {
-      acc[order.status] = (acc[order.status] || 0) + 1;
-      return acc;
-    }, {});
-
-    const orderStatusDistribution = Object.entries(statusCounts).map(([status, count]) => ({
-      name: status.charAt(0).toUpperCase() + status.slice(1),
-      value: count as number,
-      percentage: ((count as number) / orders.length * 100).toFixed(1)
-    }));
-
-    // Daily order trend (last 7 days)
-    const dailyOrderTrend = Array.from({ length: 7 }, (_, i) => {
-      const date = new Date(today);
-      date.setDate(date.getDate() - (6 - i));
-      const dayOrders = orders.filter((o: any) => {
-        const orderDate = new Date(o.createdAt);
-        return orderDate.toDateString() === date.toDateString();
-      });
-      return {
-        date: date.toLocaleDateString('en-US', { weekday: 'short' }),
-        orders: dayOrders.length,
-        revenue: dayOrders.reduce((sum: number, o: any) => sum + (o.paidAmount || 0), 0)
-      };
-    });
-
-    // Weekly revenue trend (last 4 weeks)
-    const weeklyRevenueTrend = Array.from({ length: 4 }, (_, i) => {
-      const weekEnd = new Date(weekStart);
-      weekEnd.setDate(weekEnd.getDate() - (i * 7));
-      const weekStartDate = new Date(weekEnd);
-      weekStartDate.setDate(weekStartDate.getDate() - 7);
-
-      const weekOrders = orders.filter((o: any) => {
-        const orderDate = new Date(o.createdAt);
-        return orderDate >= weekStartDate && orderDate < weekEnd;
-      });
-
-      return {
-        week: `Week ${4 - i}`,
-        revenue: weekOrders.reduce((sum: number, o: any) => sum + (o.paidAmount || 0), 0),
-        orders: weekOrders.length
-      };
-    }).reverse();
-
-    // Shop performance
-    const shopPerformance = shops?.slice(0, 5).map((shop: any) => {
-      const shopOrders = orders.filter((o: any) => o.restaurant?._id === shop._id);
-      const revenue = shopOrders.reduce((sum: number, o: any) => sum + (o.paidAmount || 0), 0);
-      return {
-        name: shop.restaurantName,
-        orders: shopOrders.length,
-        revenue: revenue
-      };
-    }).sort((a: any, b: any) => b.revenue - a.revenue) || [];
-
-    // Delivery personnel performance
-    const deliveryPerformance = deliveryPersonnelList.slice(0, 5).map((person: any) => {
-      const personOrders = orders.filter((o: any) => o.deliveryPersonnel?._id === person._id);
-      const delivered = personOrders.filter((o: any) => o.status === 'delivered').length;
-      return {
-        name: person.name,
-        total: personOrders.length,
-        delivered: delivered,
-        efficiency: personOrders.length > 0 ? ((delivered / personOrders.length) * 100).toFixed(1) : '0'
-      };
-    }).sort((a: any, b: any) => b.delivered - a.delivered);
-
-    // Peak order hours
-    const hourCounts = orders.reduce((acc: any, order: any) => {
-      const hour = new Date(order.createdAt).getHours();
-      acc[hour] = (acc[hour] || 0) + 1;
-      return acc;
-    }, {});
-
-    const peakOrderHours = Object.entries(hourCounts)
-      .map(([hour, count]) => ({
-        hour: parseInt(hour),
-        count: count as number,
-        label: `${hour}:00`
-      }))
-      .sort((a, b) => a.hour - b.hour);
-
-    // Additional metrics
-    const conversionRate = orders.length > 0 ? (paidOrders / orders.length * 100) : 0;
-    const averageOrderValue = paidOrders > 0 ? (yearlyEarnings / paidOrders) : 0;
-
-    // Growth rate (compare this week to last week)
-    const lastWeekStart = new Date(weekStart);
-    lastWeekStart.setDate(lastWeekStart.getDate() - 7);
-    const lastWeekOrders = orders.filter((o: any) => {
-      const orderDate = new Date(o.createdAt);
-      return orderDate >= lastWeekStart && orderDate < weekStart;
-    });
-    const lastWeekRevenue = lastWeekOrders.reduce((sum: number, o: any) => sum + (o.paidAmount || 0), 0);
-    const growthRate = lastWeekRevenue > 0 ? ((weeklyEarnings - lastWeekRevenue) / lastWeekRevenue * 100) : 0;
-
-    return {
-      totalOrders,
-      totalStaticOrders,
-      deliveredOrders,
-      paidOrders,
-      undeliveredOrders,
-      deliveryPersonnelCount: deliveryPersonnelList.length,
-      shopsCount: shops?.length || 0,
-      dailyEarnings,
-      weeklyEarnings,
-      yearlyEarnings,
-      averageDailyEarnings,
-      projectedMonthlyEarnings,
-      projectedYearlyEarnings,
-      orderStatusDistribution,
-      dailyOrderTrend,
-      weeklyRevenueTrend,
-      shopPerformance,
-      deliveryPerformance,
-      peakOrderHours,
-      conversionRate,
-      averageOrderValue,
-      growthRate
-    };
-  }, [orders, staticOrders, shops, deliveryPersonnelList]);
+  // removed duplicate adminAnalytics hook
 
   // Add to your analytics useMemo
   const deliveryAnalytics = useMemo(() => {
@@ -537,7 +395,7 @@ const SuperAdminDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
-                <div className="text-2xl font-bold">{totalOrders}</div>
+                <div className="text-2xl font-bold">{adminAnalytics?.orders?.allTime?.count || 0}</div>
                 <Package className="h-8 w-8 text-orange-500 opacity-20" />
               </div>
             </CardContent>
@@ -549,7 +407,7 @@ const SuperAdminDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
-                <div className="text-2xl font-bold">₵{totalCollected.toFixed(2)}</div>
+                <div className="text-2xl font-bold">₵{(adminAnalytics?.orders?.allTime?.paidRevenue || 0).toFixed(2)}</div>
                 <DollarSign className="h-8 w-8 text-green-500 opacity-20" />
               </div>
             </CardContent>
@@ -561,7 +419,7 @@ const SuperAdminDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
-                <div className="text-2xl font-bold">₵{pendingAmount.toFixed(2)}</div>
+                <div className="text-2xl font-bold">₵{Math.max(0, (adminAnalytics?.orders?.allTime?.totalRevenue || 0) - (adminAnalytics?.orders?.allTime?.paidRevenue || 0)).toFixed(2)}</div>
                 <TrendingUp className="h-8 w-8 text-yellow-500 opacity-20" />
               </div>
             </CardContent>
@@ -573,7 +431,7 @@ const SuperAdminDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
-                <div className="text-2xl font-bold">{deliveredOrders}</div>
+                <div className="text-2xl font-bold">{adminAnalytics?.orders?.allTime?.delivered || 0}</div>
                 <CheckCircle className="h-8 w-8 text-blue-500 opacity-20" />
               </div>
             </CardContent>
@@ -611,7 +469,7 @@ const SuperAdminDashboard = () => {
           transition={{ delay: 0.2 }}
         >
           <Tabs defaultValue="orders" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+            <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
               <TabsTrigger value="orders" className="flex items-center gap-2">
                 <Package className="w-4 h-4" />
                 Orders
@@ -631,6 +489,10 @@ const SuperAdminDashboard = () => {
               <TabsTrigger value="mobile-money" className="flex items-center gap-2">
                 <DollarSign className="w-4 h-4" />
                 Mobile Money
+              </TabsTrigger>
+              <TabsTrigger value="payouts" className="flex items-center gap-2">
+                <Wallet className="w-4 h-4" />
+                Payouts
               </TabsTrigger>
             </TabsList>
 
@@ -765,6 +627,95 @@ const SuperAdminDashboard = () => {
                       </tbody>
                     </table>
                   </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Payouts & Settings Tab */}
+            <TabsContent value="payouts" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Delivery Wages Settings</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-3 gap-4 items-end">
+                    <div>
+                      <label className="text-sm text-gray-600">Delivery fee share (%)</label>
+                      <Input type="number" value={deliveryPct} onChange={(e)=>setDeliveryPct(Number(e.target.value))} />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-600">Service fee share (%)</label>
+                      <Input type="number" value={servicePct} onChange={(e)=>setServicePct(Number(e.target.value))} />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-600">Default delivery fee</label>
+                      <Input type="number" value={defaultDeliveryFee} onChange={(e)=>setDefaultDeliveryFee(Number(e.target.value))} />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-600">Default service fee % of order</label>
+                      <Input type="number" value={defaultServiceFeePercent} onChange={(e)=>setDefaultServiceFeePercent(Number(e.target.value))} />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-600">Mobile money share (%)</label>
+                      <Input type="number" value={mmSharePct} onChange={(e)=>setMmSharePct(Number(e.target.value))} />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button onClick={async()=>{ 
+                        await updateSettings({ 
+                          deliveryFeePercentage: deliveryPct, 
+                          serviceFeePercentage: servicePct,
+                          defaultDeliveryFee,
+                          defaultServiceFeePercent,
+                          mobileMoneyFeeSharePercentage: mmSharePct
+                        });
+                        // minimal feedback handled by toasts in page? use alert for now
+                        try { (await import("sonner")).toast.success("Settings updated"); } catch {}
+                      }}>
+                        Save Percentages
+                      </Button>
+                      <Button variant="outline" onClick={async()=>{ await refetchPayouts(); await refetchAnalytics(); try { (await import("sonner")).toast.success("Refreshed payouts and analytics"); } catch {} }}>
+                        Refresh Payouts
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Weekly Payouts</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {loadingPayouts ? (
+                    <div className="flex items-center gap-2 text-gray-500"><Loader2 className="w-4 h-4 animate-spin"/> Loading...</div>
+                  ) : (
+                    <div className="grid md:grid-cols-2 gap-3">
+                      {(payoutsData?.payouts || []).map((p:any)=> (
+                        <Card key={p._id} className="border">
+                          <CardHeader className="pb-2">
+                            <CardTitle className="text-sm flex items-center justify-between">
+                              <span className="flex items-center gap-2"><Truck className="w-4 h-4"/> {p.deliveryPersonnel?.name || 'Unknown'}</span>
+                              <Badge variant={p.isPaid?"success":"secondary"}>{p.isPaid?"Paid":"Unpaid"}</Badge>
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent className="pt-0 text-sm">
+                            <div className="flex items-center justify-between">
+                              <span>Amount Due</span>
+                              <span className="font-semibold">₵{(p.amountDue||0).toFixed(2)}</span>
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                              {p.breakdown?.ordersCount || 0} orders • Delivery ₵{(p.breakdown?.deliveryFeeShare||0).toFixed(2)} • Service ₵{(p.breakdown?.serviceFeeShare||0).toFixed(2)}
+                            </div>
+                            <div className="mt-3">
+                              <Button size="sm" onClick={async()=>{ await togglePayoutPaid(p._id); refetchPayouts(); }}>
+                                {p.isPaid? "Mark Unpaid" : "Mark Paid"}
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>

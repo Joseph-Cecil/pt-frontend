@@ -191,3 +191,83 @@ export const useUpdateMobileMoneyStatus = () => {
   };
   return { updateStatus };
 };
+
+// Settings APIs
+export const useGetSettings = () => {
+  const { token } = useAuth();
+  return useQuery(["adminSettings"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/admin-order/settings`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Failed to fetch settings");
+    return res.json();
+  });
+};
+
+export const useUpdateSettings = () => {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  const mutate = async (payload: { deliveryFeePercentage?: number; serviceFeePercentage?: number; effectiveFrom?: string; defaultDeliveryFee?: number; defaultServiceFeePercent?: number; mobileMoneyFeeSharePercentage?: number }) => {
+    const res = await fetch(`${API_BASE_URL}/api/admin-order/settings`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("Failed to update settings");
+    return res.json();
+  };
+  return {
+    update: async (payload: { deliveryFeePercentage?: number; serviceFeePercentage?: number; effectiveFrom?: string; defaultDeliveryFee?: number; defaultServiceFeePercent?: number; mobileMoneyFeeSharePercentage?: number }) => {
+      const res = await mutate(payload);
+      await queryClient.invalidateQueries(["adminSettings"]);
+      await queryClient.invalidateQueries(["adminPayouts"]);
+      return res;
+    }
+  };
+};
+
+// Payouts APIs
+export const useGetPayouts = (params?: { weekStart?: string; weekEnd?: string }) => {
+  const { token } = useAuth();
+  const search = params ? `?${new URLSearchParams(params as any).toString()}` : "";
+  return useQuery(["adminPayouts", search], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/admin-order/payouts${search}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Failed to fetch payouts");
+    return res.json();
+  });
+};
+
+export const useTogglePayoutPaid = () => {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  const toggle = async (payoutId: string) => {
+    const res = await fetch(`${API_BASE_URL}/api/admin-order/payouts/${payoutId}/toggle-paid`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Failed to toggle paid");
+    return res.json();
+  };
+  return {
+    toggle: async (payoutId: string) => {
+      const res = await toggle(payoutId);
+      await queryClient.invalidateQueries(["adminPayouts"]);
+      await queryClient.invalidateQueries(["deliveryOrders"]);
+      return res;
+    }
+  };
+};
+
+// Analytics API
+export const useGetAdminAnalytics = () => {
+  const { token } = useAuth();
+  return useQuery(["adminAnalytics"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/admin-order/analytics`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Failed to fetch analytics");
+    return res.json();
+  });
+};

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -33,6 +33,7 @@ import {
   useUpdateDeliveryOrderStatus,
   useGetAssignedMobileMoney,
   useUpdateAssignedMobileMoneyStatus,
+  useGetMyWeeklyPayout,
 } from "@/api/DeliveryApi";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,6 +54,22 @@ const DeliveryDashboard = () => {
   // Mobile money data
   const { data: assignedMM = [], isLoading: mmLoading } = useGetAssignedMobileMoney();
   const { updateStatus: updateMMStatus, isLoading: updatingMM } = useUpdateAssignedMobileMoneyStatus();
+  const { data: myWeekly = null, refetch: refetchMyWeekly } = useGetMyWeeklyPayout();
+
+  // ================ PAYOUT DUE (Weekly) ================
+  // token already from useAuth above
+  const { data: payoutsData } = useQuery(["myPayout"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/admin-order/payouts`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error("Failed to fetch payouts");
+    return res.json();
+  });
+  const myPayout = myWeekly?.payout;
+  // Poll every 20s for payout changes to reflect superadmin toggles
+  // Use refetch to hit the endpoint rather than recycling cached value
+  useEffect(() => {
+    const id = setInterval(() => { refetchMyWeekly?.(); }, 20000);
+    return () => clearInterval(id);
+  }, [refetchMyWeekly]);
 
   // ================ ANALYTICS CALCULATIONS ================
   // Get only orders that are paid or delivered (completed orders)
@@ -345,6 +362,30 @@ const DeliveryDashboard = () => {
         </h1>
         <p className="text-gray-600">Track your deliveries, mobile money & earnings</p>
       </div>
+
+      {/* Wages Due Card */}
+      <Card className="mb-6">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Wallet className="w-5 h-5 text-orange-500" /> Weekly Wages
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-500">Amount due this week</p>
+              <p className="text-2xl font-bold">₵{(myPayout?.amountDue || 0).toFixed(2)}</p>
+              <p className="text-xs text-gray-500 mt-1">Updates until marked paid by SuperAdmin</p>
+            </div>
+            <Badge className={myPayout?.isPaid ? "bg-green-500" : "bg-amber-500"}>
+              {myPayout?.isPaid ? "Paid" : "Unpaid"}
+            </Badge>
+          </div>
+          <div className="text-xs text-gray-500 mt-1">
+            Week: {myWeekly?.weekStart ? new Date(myWeekly.weekStart).toLocaleDateString() : "-"} - {myWeekly?.weekEnd ? new Date(myWeekly.weekEnd).toLocaleDateString() : "-"}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Main Navigation Tabs */}
       <Tabs value={currentTab} onValueChange={setCurrentTab} className="mb-6">
