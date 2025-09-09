@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/auth/AuthProvider";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,10 +11,22 @@ import { motion } from "framer-motion";
 const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  // Extract returnTo parameter from URL
+  const [returnTo, setReturnTo] = useState("/");
+  
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const returnPath = searchParams.get("returnTo");
+    if (returnPath) {
+      setReturnTo(returnPath);
+    }
+  }, [location]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +34,8 @@ const LoginPage = () => {
     setError(null);
     try {
       await login(email, password);
-      navigate("/");
+      // Navigate to returnTo path instead of hardcoded "/"
+      navigate(returnTo);
     } catch (e: any) {
       setError(e?.message || "Login failed. Please try again.");
     } finally {
@@ -50,6 +63,16 @@ const LoginPage = () => {
 
         {/* Login Form */}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+          {returnTo !== "/" && (
+            <div className="mb-4">
+              <Alert>
+                <AlertDescription className="text-sm">
+                  Complete login to continue with your checkout
+                </AlertDescription>
+              </Alert>
+            </div>
+          )}
+          
           <form onSubmit={submit} className="space-y-6">
             {/* Email Field */}
             <div className="space-y-2">
@@ -145,7 +168,7 @@ const LoginPage = () => {
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Don't have an account?{" "}
               <Link
-                to="/register"
+                to={`/register${returnTo !== "/" ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}
                 className="font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300"
               >
                 Create one

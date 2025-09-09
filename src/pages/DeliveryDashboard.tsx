@@ -25,7 +25,9 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   CreditCard,
-  FileText
+  FileText,
+  Info,
+  Zap
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -38,8 +40,16 @@ import {
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, LineChart } from "@/components/charts";
+import { ResponsiveContainer, BarChart as RechartsBarChart, Bar, XAxis, YAxis, Tooltip, Legend, Cell } from 'recharts';
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { Progress } from "@/components/ui/progress";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+
+// Constants for earnings calculations
+const DELIVERY_FEE = 5.00;
+const DELIVERY_SHARE_PERCENTAGE = 0.6; // 60%
+const MOBILE_MONEY_SHARE_PERCENTAGE = 0.6; // 60%
 
 // Constant delivery fee if not specified in the order
 const DEFAULT_DELIVERY_FEE = 5.00;
@@ -64,12 +74,95 @@ const DeliveryDashboard = () => {
     return res.json();
   });
   const myPayout = myWeekly?.payout;
+  
   // Poll every 20s for payout changes to reflect superadmin toggles
   // Use refetch to hit the endpoint rather than recycling cached value
   useEffect(() => {
     const id = setInterval(() => { refetchMyWeekly?.(); }, 20000);
     return () => clearInterval(id);
   }, [refetchMyWeekly]);
+
+  // Custom earnings calculation
+  const weeklyEarnings = useMemo(() => {
+    if (!orders.length && !assignedMM.length) return null;
+    
+    // Calculate the weekly date range (Monday to Saturday)
+    const now = new Date();
+    const weekStart = new Date(now);
+    const day = weekStart.getDay();
+    const diff = day === 0 ? -6 : 1 - day; // If Sunday, go back 6 days, otherwise get the previous Monday
+    weekStart.setDate(weekStart.getDate() + diff);
+    weekStart.setHours(0, 0, 0, 0);
+    
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 5); // 5 days after Monday = Saturday
+    weekEnd.setHours(23, 59, 59, 999);
+    
+    // Filter orders completed this week
+    const completedDeliveryOrders = orders.filter(order => {
+      const orderDate = new Date(order.updatedAt || order.createdAt);
+      return (
+        (order.status === "delivered" || order.status === "paid") && 
+        orderDate >= weekStart && 
+        orderDate <= weekEnd
+      );
+    });
+    
+    // Filter mobile money transactions completed this week
+    const completedMM = (assignedMM as any[]).filter(mm => {
+      const mmDate = new Date(mm.updatedAt || mm.createdAt);
+      return mm.status === "completed" && mmDate >= weekStart && mmDate <= weekEnd;
+    });
+    
+    // Calculate earnings
+    const orderCount = completedDeliveryOrders.length;
+    const deliveryEarnings = orderCount * DELIVERY_FEE * DELIVERY_SHARE_PERCENTAGE;
+    
+    const mmTotal = completedMM.reduce((sum: number, mm: any) => sum + (mm.fee || 0), 0);
+    const mmEarnings = mmTotal * MOBILE_MONEY_SHARE_PERCENTAGE;
+    
+    const totalEarnings = deliveryEarnings + mmEarnings;
+    
+    return {
+      weekStart,
+      weekEnd,
+      totalEarnings,
+      deliveryOrders: {
+        count: orderCount,
+        earnings: deliveryEarnings
+      },
+      mobileMoney: {
+        count: completedMM.length,
+        earnings: mmEarnings
+      }
+    };
+  }, [orders, assignedMM]);
+
+  // Create earnings breakdown chart data from payout
+  const earningsBreakdownData = useMemo(() => {
+    if (!myPayout?.breakdown) return [];
+    
+    return [
+      { 
+        name: 'Shop Orders', 
+        value: myPayout.breakdown.shopOrders?.earnings || 0,
+        count: myPayout.breakdown.shopOrders?.count || 0,
+        color: '#3b82f6'
+      },
+      { 
+        name: 'Mobile Money', 
+        value: myPayout.breakdown.mobileMoneyTransactions?.earnings || 0,
+        count: myPayout.breakdown.mobileMoneyTransactions?.count || 0,
+        color: '#10b981'
+      },
+      { 
+        name: 'Static Orders', 
+        value: myPayout.breakdown.staticOrders?.earnings || 0,
+        count: myPayout.breakdown.staticOrders?.count || 0,
+        color: '#8b5cf6'
+      },
+    ];
+  }, [myPayout]);
 
   // ================ ANALYTICS CALCULATIONS ================
   // Get only orders that are paid or delivered (completed orders)
@@ -106,6 +199,41 @@ const DeliveryDashboard = () => {
     }),
     [mmCompleted]
   );
+
+  // Calculate daily earnings
+  const calculateDailyEarnings = () => {
+    // Count today's completed orders
+    const todayCompletedOrders = orders.filter(order => {
+      const orderDate = new Date(order.updatedAt || order.createdAt);
+      return (
+        (order.status === "delivered" || order.status === "paid") && 
+        orderDate >= todayStart
+      );
+    });
+    
+    // Count today's completed mobile money transactions
+    const todayCompletedMM = (assignedMM as any[]).filter(mm => {
+      const mmDate = new Date(mm.updatedAt || mm.createdAt);
+      return mm.status === "completed" && mmDate >= todayStart;
+    });
+    
+    // Calculate earnings
+    const orderEarnings = todayCompletedOrders.length * DELIVERY_FEE * DELIVERY_SHARE_PERCENTAGE;
+    const mmTotal = todayCompletedMM.reduce((sum: number, mm: any) => sum + (mm.fee || 0), 0);
+    const mmEarnings = mmTotal * MOBILE_MONEY_SHARE_PERCENTAGE;
+    
+    return {
+      total: orderEarnings + mmEarnings,
+      orders: {
+        count: todayCompletedOrders.length,
+        earnings: orderEarnings
+      },
+      mobileMoney: {
+        count: todayCompletedMM.length,
+        earnings: mmEarnings
+      }
+    };
+  };
 
   // THIS WEEK: Orders from this week (Monday to now)
   const getWeekStart = () => {
@@ -189,7 +317,7 @@ const DeliveryDashboard = () => {
     return formatAmount(total);
   };
 
-  // Calculate 50% of the delivery fee for regular orders
+  // Calculate delivery fee for regular orders (updated to use 50% as per backend)
   const calculateDeliveryEarnings = (totalFees: string) => {
     return formatAmount(parseFloat(totalFees) * 0.5);
   };
@@ -274,6 +402,9 @@ const DeliveryDashboard = () => {
 
       // Force refresh data to update analytics
       queryClient.invalidateQueries(["deliveryOrders"]);
+      
+      // Also refresh weekly payout
+      refetchMyWeekly();
 
       // Switch to delivered tab if needed
       if (status === "delivered") {
@@ -291,6 +422,9 @@ const DeliveryDashboard = () => {
 
       // Refresh data
       queryClient.invalidateQueries(["assignedMobileMoney"]);
+      
+      // Also refresh weekly payout
+      refetchMyWeekly();
 
       // If completed, switch to delivered tab
       if (status === "completed") {
@@ -354,6 +488,9 @@ const DeliveryDashboard = () => {
     );
   }
 
+  // Today's earnings calculation
+  const todayEarnings = calculateDailyEarnings();
+
   return (
     <div className="container mx-auto p-4">
       <div className="mb-6">
@@ -363,27 +500,287 @@ const DeliveryDashboard = () => {
         <p className="text-gray-600">Track your deliveries, mobile money & earnings</p>
       </div>
 
-      {/* Wages Due Card */}
+      {/* Today's Earnings Card */}
       <Card className="mb-6">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Wallet className="w-5 h-5 text-orange-500" /> Weekly Wages
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
+        <CardContent className="p-4">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Amount due this week</p>
-              <p className="text-2xl font-bold">₵{(myPayout?.amountDue || 0).toFixed(2)}</p>
-              <p className="text-xs text-gray-500 mt-1">Updates until marked paid by SuperAdmin</p>
+            <div className="flex items-center gap-2">
+              <CreditCard className="w-5 h-5 text-orange-500" />
+              <h3 className="font-medium">Today's Earnings</h3>
             </div>
+            <div className="text-right">
+              <p className="text-xl font-bold">₵{todayEarnings.total.toFixed(2)}</p>
+              <p className="text-xs text-gray-500">
+                {todayEarnings.orders.count} orders • {todayEarnings.mobileMoney.count} mobile money
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Enhanced Weekly Wages Card */}
+      <Card className="mb-6 overflow-hidden">
+        <CardHeader className="pb-2 bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20">
+          <div className="flex justify-between items-center">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Wallet className="w-5 h-5 text-orange-500" /> Weekly Wages
+            </CardTitle>
             <Badge className={myPayout?.isPaid ? "bg-green-500" : "bg-amber-500"}>
               {myPayout?.isPaid ? "Paid" : "Unpaid"}
             </Badge>
           </div>
-          <div className="text-xs text-gray-500 mt-1">
-            Week: {myWeekly?.weekStart ? new Date(myWeekly.weekStart).toLocaleDateString() : "-"} - {myWeekly?.weekEnd ? new Date(myWeekly.weekEnd).toLocaleDateString() : "-"}
+          <CardDescription className="flex items-center gap-1 mt-1">
+            <Calendar className="w-3 h-3" />
+            <span>
+              {myWeekly?.weekStart 
+                ? new Date(myWeekly.weekStart).toLocaleDateString() 
+                : weeklyEarnings?.weekStart.toLocaleDateString()} to {
+                myWeekly?.weekEnd 
+                  ? new Date(myWeekly.weekEnd).toLocaleDateString() 
+                  : weeklyEarnings?.weekEnd.toLocaleDateString()}
+            </span>
+          </CardDescription>
+        </CardHeader>
+        
+        <CardContent className="pt-4">
+          {/* Total Amount */}
+          <div className="flex justify-between items-center mb-4">
+            <div>
+              <p className="text-sm text-gray-500">Total earnings this week</p>
+              <p className="text-2xl font-bold">
+                ₵{myPayout?.amountDue 
+                    ? (myPayout.amountDue).toFixed(2) 
+                    : (weeklyEarnings?.totalEarnings || 0).toFixed(2)}
+              </p>
+              {!myPayout?.amountDue && weeklyEarnings && (
+                <p className="text-xs text-amber-500 mt-1">Estimated (not yet confirmed)</p>
+              )}
+            </div>
+            
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button size="sm" variant="outline" className="h-8 gap-1">
+                  <Info className="w-4 h-4" />
+                  <span className="hidden sm:inline">Details</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80">
+                <div className="space-y-2">
+                  <h4 className="font-medium">How Earnings Are Calculated</h4>
+                  <p className="text-sm text-gray-600">Your weekly earnings include:</p>
+                  <ul className="text-sm text-gray-600 space-y-1 list-disc pl-5">
+                    <li>₵{DELIVERY_FEE.toFixed(2)} per delivered order × {DELIVERY_SHARE_PERCENTAGE * 100}% = ₵{(DELIVERY_FEE * DELIVERY_SHARE_PERCENTAGE).toFixed(2)} per order</li>
+                    <li>{MOBILE_MONEY_SHARE_PERCENTAGE * 100}% of all mobile money service fees</li>
+                  </ul>
+                  <p className="text-xs text-gray-500 mt-2">Earnings are calculated from Monday to Saturday each week.</p>
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
+          
+          {/* Earnings Breakdown */}
+          {myPayout?.breakdown ? (
+            <div className="space-y-3">
+              {/* Shop Orders (Delivery Fee) */}
+              {myPayout.breakdown.deliveryFeeShare > 0 && (
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <Truck className="w-4 h-4 text-blue-500" />
+                      <span className="text-sm font-medium">Shop Orders</span>
+                      <Badge variant="outline" className="ml-1 text-xs">
+                        {myPayout.breakdown.ordersCount || 0} orders
+                      </Badge>
+                    </div>
+                    <span className="font-semibold">₵{myPayout.breakdown.deliveryFeeShare.toFixed(2)}</span>
+                  </div>
+                  <Progress 
+                    value={(myPayout.breakdown.deliveryFeeShare / (myPayout.amountDue || 1)) * 100} 
+                    className="h-1.5"
+                    style={{ backgroundColor: '#3b82f620' }}
+                    color="#3b82f6"
+                  />
+                </div>
+              )}
+              
+              {/* Service Fees (if applicable) */}
+              {myPayout.breakdown.serviceFeeShare > 0 && (
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <Package className="w-4 h-4 text-indigo-500" />
+                      <span className="text-sm font-medium">Service Fees</span>
+                    </div>
+                    <span className="font-semibold">₵{myPayout.breakdown.serviceFeeShare.toFixed(2)}</span>
+                  </div>
+                  <Progress 
+                    value={(myPayout.breakdown.serviceFeeShare / (myPayout.amountDue || 1)) * 100} 
+                    className="h-1.5"
+                    style={{ backgroundColor: '#6366f120' }}
+                    color="#6366f1"
+                  />
+                </div>
+              )}
+              
+              {/* Static Orders */}
+              {myPayout.breakdown.staticFeeShare > 0 && (
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <Package className="w-4 h-4 text-purple-500" />
+                      <span className="text-sm font-medium">Static Orders</span>
+                    </div>
+                    <span className="font-semibold">₵{myPayout.breakdown.staticFeeShare.toFixed(2)}</span>
+                  </div>
+                  <Progress 
+                    value={(myPayout.breakdown.staticFeeShare / (myPayout.amountDue || 1)) * 100} 
+                    className="h-1.5"
+                    style={{ backgroundColor: '#8b5cf620' }}
+                    color="#8b5cf6"
+                  />
+                </div>
+              )}
+              
+              {/* Mobile Money */}
+              {myPayout.breakdown.mmFeeShare > 0 && (
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <Smartphone className="w-4 h-4 text-green-500" />
+                      <span className="text-sm font-medium">Mobile Money</span>
+                    </div>
+                    <span className="font-semibold">₵{myPayout.breakdown.mmFeeShare.toFixed(2)}</span>
+                  </div>
+                  <Progress 
+                    value={(myPayout.breakdown.mmFeeShare / (myPayout.amountDue || 1)) * 100} 
+                    className="h-1.5"
+                    style={{ backgroundColor: '#10b98120' }}
+                    color="#10b981"
+                  />
+                </div>
+              )}
+            </div>
+          ) : weeklyEarnings ? (
+            <div className="space-y-3">
+              {/* Custom Breakdown - when backend data is missing */}
+              {/* Delivery Orders */}
+              <div className="space-y-1">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <Truck className="w-4 h-4 text-blue-500" />
+                    <span className="text-sm font-medium">Delivery Orders</span>
+                    <Badge variant="outline" className="ml-1 text-xs">
+                      {weeklyEarnings.deliveryOrders.count} orders
+                    </Badge>
+                  </div>
+                  <span className="font-semibold">₵{weeklyEarnings.deliveryOrders.earnings.toFixed(2)}</span>
+                </div>
+                <Progress 
+                  value={(weeklyEarnings.deliveryOrders.earnings / (weeklyEarnings.totalEarnings || 1)) * 100} 
+                  className="h-1.5"
+                  style={{ backgroundColor: '#3b82f620' }}
+                  color="#3b82f6"
+                />
+              </div>
+              
+              {/* Mobile Money */}
+              {weeklyEarnings.mobileMoney.earnings > 0 && (
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <Smartphone className="w-4 h-4 text-green-500" />
+                      <span className="text-sm font-medium">Mobile Money</span>
+                      <Badge variant="outline" className="ml-1 text-xs">
+                        {weeklyEarnings.mobileMoney.count} transactions
+                      </Badge>
+                    </div>
+                    <span className="font-semibold">₵{weeklyEarnings.mobileMoney.earnings.toFixed(2)}</span>
+                  </div>
+                  <Progress 
+                    value={(weeklyEarnings.mobileMoney.earnings / (weeklyEarnings.totalEarnings || 1)) * 100} 
+                    className="h-1.5"
+                    style={{ backgroundColor: '#10b98120' }}
+                    color="#10b981"
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-center py-2 text-gray-500 text-sm">
+              No earnings data available for this week yet.
+            </div>
+          )}
+          
+          {/* Visualization */}
+          {myPayout?.breakdown ? (
+            <div className="mt-4 h-32">
+              <ResponsiveContainer width="100%" height="100%">
+                <RechartsBarChart 
+                  data={[
+                    { name: 'Shop Orders', value: myPayout.breakdown.deliveryFeeShare || 0, color: '#3b82f6' },
+                    { name: 'Service', value: myPayout.breakdown.serviceFeeShare || 0, color: '#6366f1' },
+                    { name: 'Static', value: myPayout.breakdown.staticFeeShare || 0, color: '#8b5cf6' },
+                    { name: 'Mobile Money', value: myPayout.breakdown.mmFeeShare || 0, color: '#10b981' },
+                  ].filter(item => item.value > 0)} 
+                  layout="vertical"
+                >
+                  <XAxis type="number" hide />
+                  <YAxis 
+                    dataKey="name" 
+                    type="category" 
+                    width={100} 
+                    tick={{ fontSize: 12 }}
+                  />
+                  <Tooltip 
+                    formatter={(value) => [`₵${Number(value).toFixed(2)}`, ``]}
+                    cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
+                  />
+                  <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                    {[
+                      { name: 'Shop Orders', value: myPayout.breakdown.deliveryFeeShare || 0, color: '#3b82f6' },
+                      { name: 'Service', value: myPayout.breakdown.serviceFeeShare || 0, color: '#6366f1' },
+                      { name: 'Static', value: myPayout.breakdown.staticFeeShare || 0, color: '#8b5cf6' },
+                      { name: 'Mobile Money', value: myPayout.breakdown.mmFeeShare || 0, color: '#10b981' },
+                    ].filter(item => item.value > 0).map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </RechartsBarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : weeklyEarnings ? (
+            <div className="mt-4 h-32">
+              <ResponsiveContainer width="100%" height="100%">
+                <RechartsBarChart 
+                  data={[
+                    { name: 'Delivery Orders', value: weeklyEarnings.deliveryOrders.earnings, color: '#3b82f6' },
+                    { name: 'Mobile Money', value: weeklyEarnings.mobileMoney.earnings, color: '#10b981' },
+                  ].filter(item => item.value > 0)} 
+                  layout="vertical"
+                >
+                  <XAxis type="number" hide />
+                  <YAxis 
+                    dataKey="name" 
+                    type="category" 
+                    width={130} 
+                    tick={{ fontSize: 12 }}
+                  />
+                  <Tooltip 
+                    formatter={(value) => [`₵${Number(value).toFixed(2)}`, ``]}
+                    cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
+                  />
+                  <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                    {[
+                      { name: 'Delivery Orders', value: weeklyEarnings.deliveryOrders.earnings, color: '#3b82f6' },
+                      { name: 'Mobile Money', value: weeklyEarnings.mobileMoney.earnings, color: '#10b981' },
+                    ].filter(item => item.value > 0).map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </RechartsBarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -473,7 +870,7 @@ const DeliveryDashboard = () => {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <Truck className="w-4 h-4 text-blue-500" />
-                        <span className="text-sm font-medium">Delivery (50%)</span>
+                        <span className="text-sm font-medium">Shop Orders (50%)</span>
                       </div>
                       <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
                         {completedOrders.length} orders
@@ -502,15 +899,15 @@ const DeliveryDashboard = () => {
                   <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <CreditCard className="w-4 h-4 text-purple-500" />
-                        <span className="text-sm font-medium">Total Earnings</span>
+                        <Package className="w-4 h-4 text-purple-500" />
+                        <span className="text-sm font-medium">Static Orders (50%)</span>
                       </div>
                       <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
-                        Combined
+                        Coming soon
                       </Badge>
                     </div>
                     <p className="text-2xl font-bold text-purple-600">
-                      ₵{calculateTotalEarnings(sumDeliveryFees(allTimeOrders), allTimeMM)}
+                      ₵{myPayout?.breakdown?.staticOrders?.earnings?.toFixed(2) || "0.00"}
                     </p>
                   </div>
                 </div>
@@ -526,26 +923,35 @@ const DeliveryDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="h-64">
-                    {/* Use the BarChart with just the data prop */}
-                    <BarChart
-                      data={weeklyChartData.map(item => ({
-                        name: item.name,
-                        Delivery: item.delivery,
-                        "Mobile Money": item.mobileMoney
-                      }))}
-                    />
-
-                    {/* Legend - manually added */}
-                    <div className="flex items-center justify-center gap-4 mt-4">
-                      <div className="flex items-center">
-                        <div className="w-3 h-3 bg-blue-500 rounded-sm mr-2"></div>
-                        <span className="text-xs">Delivery</span>
-                      </div>
-                      <div className="flex items-center">
-                        <div className="w-3 h-3 bg-green-500 rounded-sm mr-2"></div>
-                        <span className="text-xs">Mobile Money</span>
-                      </div>
-                    </div>
+                    {/* Use recharts directly for better control */}
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RechartsBarChart
+                        data={weeklyChartData}
+                        margin={{ top: 10, right: 30, left: 0, bottom: 20 }}
+                      >
+                        <XAxis dataKey="name" />
+                        <YAxis tickFormatter={(value) => `₵${value}`} />
+                        <Tooltip
+                          formatter={(value) => [`₵${value}`, ""]}
+                          labelFormatter={(label) => `Day: ${label}`}
+                        />
+                        <Legend />
+                        <Bar 
+                          dataKey="delivery" 
+                          name="Delivery" 
+                          stackId="a" 
+                          fill="#3b82f6" 
+                          radius={[4, 4, 0, 0]} 
+                        />
+                        <Bar 
+                          dataKey="mobileMoney" 
+                          name="Mobile Money" 
+                          stackId="a" 
+                          fill="#10b981" 
+                          radius={[4, 4, 0, 0]} 
+                        />
+                      </RechartsBarChart>
+                    </ResponsiveContainer>
                   </div>
                 </CardContent>
               </Card>
@@ -612,7 +1018,7 @@ const DeliveryDashboard = () => {
             <TabsContent value="food-orders">
               <OrderList
                 orders={deliveredOrders}
-                onStatusUpdate={() => { }}
+                onStatusUpdate={() => {}}
                 isUpdating={false}
                 getStatusColor={getStatusColor}
                 getStatusText={getStatusText}
@@ -1261,9 +1667,9 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
           <CardHeader className="bg-gray-50 pb-3 px-4 pt-4">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
               <div>
-                <CardTitle className="text-md font-medium">{o.staticOrder}</CardTitle>
+                <CardTitle className="text-md font-medium">Order: {o.staticOrder}</CardTitle>
                 <CardDescription className="text-xs mt-1">
-                  {o.createdAt ? new Date(o.createdAt).toLocaleString() : "No date"}
+                  Created: {o.createdAt ? new Date(o.createdAt).toLocaleString() : "No date"}
                 </CardDescription>
               </div>
               <Badge className={`${getStatusColor(o.status)} flex gap-1 items-center px-2 py-1 self-start sm:self-auto`}>
@@ -1272,63 +1678,98 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
               </Badge>
             </div>
           </CardHeader>
-
+  
           <CardContent className="p-4">
             {/* Order Details */}
-            <div className="mb-4 space-y-2">
-              <div className="flex items-center gap-2 text-sm">
-                <span className="font-medium text-gray-600">Customer:</span>
-                <span>{o.name}</span>
+            <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <h3 className="text-sm font-semibold text-gray-700">Customer Information</h3>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-gray-600 min-w-[80px]">Name:</span>
+                  <span>{o.name}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-gray-600 min-w-[80px]">Phone:</span>
+                  <span>{o.phoneNumber}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 text-sm">
-                <span className="font-medium text-gray-600">Phone:</span>
-                <span>{o.phoneNumber}</span>
+  
+              <div className="space-y-2">
+                <h3 className="text-sm font-semibold text-gray-700">Delivery Information</h3>
+                {o.location && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="font-medium text-gray-600 min-w-[80px]">Pickup:</span>
+                    <span>{o.location}</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-gray-600 min-w-[80px]">Delivery:</span>
+                  <span>{o.deliveryLocation}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 text-sm">
-                <span className="font-medium text-gray-600">Location:</span>
-                <span>{o.deliveryLocation || o.location}</span>
+  
+  
+              <div className="space-y-2 md:col-span-2">
+                <h3 className="text-sm font-semibold text-gray-700">Payment Information</h3>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-gray-600 min-w-[80px]">Fee:</span>
+                  <span>5.00 GHS (Delivery Fee)</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-gray-600 min-w-[80px]">Status:</span>
+                  <Badge variant={o.status === "paid" ? "success" : "outline"}>
+                    {o.status === "paid" ? "Paid" : "Pending"}
+                  </Badge>
+                </div>
               </div>
+  
               {o.additionalInfo && (
-                <div className="flex items-start gap-2 text-sm">
-                  <span className="font-medium text-gray-600">Notes:</span>
-                  <span className="text-gray-700">{o.additionalInfo}</span>
+                <div className="space-y-2 md:col-span-2">
+                  <h3 className="text-sm font-semibold text-gray-700">Additional Information</h3>
+                  <div className="flex items-start gap-2 text-sm">
+                    <span className="font-medium text-gray-600 min-w-[80px]">Notes:</span>
+                    <span className="text-gray-700">{o.additionalInfo}</span>
+                  </div>
                 </div>
               )}
             </div>
-
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-              <StatusButton
-                status="seen"
-                currentStatus={o.status}
-                onClick={() => handleStatusUpdate(o._id, "seen")}
-                disabled={updating || o.status === "seen"}
-              />
-              <StatusButton
-                status="outForDelivery"
-                currentStatus={o.status}
-                onClick={() => handleStatusUpdate(o._id, "outForDelivery")}
-                disabled={updating || o.status === "outForDelivery"}
-              />
-              <StatusButton
-                status="paid"
-                currentStatus={o.status}
-                onClick={() => handleStatusUpdate(o._id, "paid")}
-                disabled={updating || o.status === "paid"}
-              />
-              <StatusButton
-                status="delivered"
-                currentStatus={o.status}
-                onClick={() => handleStatusUpdate(o._id, "delivered")}
-                disabled={updating || o.status === "delivered"}
-              />
-            </div>
-
-            {updating && (
-              <div className="flex items-center justify-center mt-3 text-sm text-gray-500">
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Updating order status...
+  
+            <div className="mt-4 pt-4 border-t border-gray-100">
+              <h3 className="text-sm font-semibold text-gray-700 mb-2">Update Order Status</h3>
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                <StatusButton
+                  status="seen"
+                  currentStatus={o.status}
+                  onClick={() => handleStatusUpdate(o._id, "seen")}
+                  disabled={updating || o.status === "seen"}
+                />
+                <StatusButton
+                  status="outForDelivery"
+                  currentStatus={o.status}
+                  onClick={() => handleStatusUpdate(o._id, "outForDelivery")}
+                  disabled={updating || o.status === "outForDelivery"}
+                />
+                <StatusButton
+                  status="paid"
+                  currentStatus={o.status}
+                  onClick={() => handleStatusUpdate(o._id, "paid")}
+                  disabled={updating || o.status === "paid"}
+                />
+                <StatusButton
+                  status="delivered"
+                  currentStatus={o.status}
+                  onClick={() => handleStatusUpdate(o._id, "delivered")}
+                  disabled={updating || o.status === "delivered"}
+                />
               </div>
-            )}
+  
+              {updating && (
+                <div className="flex items-center justify-center mt-3 text-sm text-gray-500">
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Updating order status...
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
       ))}
