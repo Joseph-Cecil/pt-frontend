@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/auth/AuthProvider";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,7 +38,10 @@ import {
   Award,
   Banknote,
   Building2,
-  Zap
+  Zap,
+  Info,
+  Save,
+  Smartphone
 } from "lucide-react";
 import { useGetAllOrders, useAdminUpdateOrderStatus, useGetAllShops, useVerifyShop, useDisableShop, useGetAllMobileMoneyRequests, useReassignMobileMoney, useUpdateMobileMoneyStatus, useGetSettings, useUpdateSettings, useGetPayouts, useTogglePayoutPaid, useGetAdminAnalytics } from "@/api/AdminApi";
 import { useGetAllStaticOrdersAdmin, useReassignStaticOrder } from "@/api/StaticOrderApi";
@@ -46,6 +49,7 @@ import { useQuery } from "react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { Progress } from "@radix-ui/react-progress";
+import { Popover, PopoverTrigger, PopoverContent } from "@radix-ui/react-popover";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 
@@ -78,25 +82,21 @@ const SuperAdminDashboard = () => {
 
   // Shops
   const { shops, isLoading: loadingShops, error: shopsError } = useGetAllShops();
-  // Settings
+  // Settings section
   const { data: settings } = useGetSettings();
   const { update: updateSettings } = useUpdateSettings();
   const [deliveryPct, setDeliveryPct] = useState<number>(settings?.deliveryFeePercentage || 50);
-  const [servicePct, setServicePct] = useState<number>(settings?.serviceFeePercentage || 50);
   const [defaultDeliveryFee, setDefaultDeliveryFee] = useState<number>(settings?.defaultDeliveryFee || 5);
-  const [defaultServiceFeePercent, setDefaultServiceFeePercent] = useState<number>(settings?.defaultServiceFeePercent || 0);
   const [mmSharePct, setMmSharePct] = useState<number>(settings?.mobileMoneyFeeSharePercentage || 60);
-
+  
   useEffect(() => {
     if (settings) {
       setDeliveryPct(settings.deliveryFeePercentage ?? 50);
-      setServicePct(settings.serviceFeePercentage ?? 50);
       setDefaultDeliveryFee(settings.defaultDeliveryFee ?? 5);
-      setDefaultServiceFeePercent(settings.defaultServiceFeePercent ?? 0);
       setMmSharePct(settings.mobileMoneyFeeSharePercentage ?? 60);
     }
   }, [settings]);
-
+  
   // Payouts (weekly)
   const { data: payoutsData, refetch: refetchPayouts, isLoading: loadingPayouts } = useGetPayouts();
   const { toggle: togglePayoutPaid } = useTogglePayoutPaid();
@@ -633,92 +633,264 @@ const SuperAdminDashboard = () => {
 
             {/* Payouts & Settings Tab */}
             <TabsContent value="payouts" className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Delivery Wages Settings</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-3 gap-4 items-end">
-                    <div>
-                      <label className="text-sm text-gray-600">Delivery fee share (%)</label>
-                      <Input type="number" value={deliveryPct} onChange={(e)=>setDeliveryPct(Number(e.target.value))} />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Service fee share (%)</label>
-                      <Input type="number" value={servicePct} onChange={(e)=>setServicePct(Number(e.target.value))} />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Default delivery fee</label>
-                      <Input type="number" value={defaultDeliveryFee} onChange={(e)=>setDefaultDeliveryFee(Number(e.target.value))} />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Default service fee % of order</label>
-                      <Input type="number" value={defaultServiceFeePercent} onChange={(e)=>setDefaultServiceFeePercent(Number(e.target.value))} />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Mobile money share (%)</label>
-                      <Input type="number" value={mmSharePct} onChange={(e)=>setMmSharePct(Number(e.target.value))} />
-                    </div>
-                    <div className="flex gap-2">
-                      <Button onClick={async()=>{ 
-                        await updateSettings({ 
-                          deliveryFeePercentage: deliveryPct, 
-                          serviceFeePercentage: servicePct,
-                          defaultDeliveryFee,
-                          defaultServiceFeePercent,
-                          mobileMoneyFeeSharePercentage: mmSharePct
-                        });
-                        // minimal feedback handled by toasts in page? use alert for now
-                        try { (await import("sonner")).toast.success("Settings updated"); } catch {}
-                      }}>
-                        Save Percentages
-                      </Button>
-                      <Button variant="outline" onClick={async()=>{ await refetchPayouts(); await refetchAnalytics(); try { (await import("sonner")).toast.success("Refreshed payouts and analytics"); } catch {} }}>
-                        Refresh Payouts
-                      </Button>
-                    </div>
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Delivery Wages Settings</CardTitle>
+          <CardDescription>Configure how earnings are calculated for delivery personnel</CardDescription>
+        </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm">
+              <Info className="w-4 h-4 mr-2" />
+              How It Works
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80">
+            <div className="space-y-2">
+              <h4 className="font-medium">Delivery Personnel Earnings</h4>
+              <p className="text-sm text-gray-600">Earnings are calculated from three sources:</p>
+              <ul className="text-sm text-gray-600 space-y-1 list-disc pl-5">
+                <li>Share of delivery fees from shop orders</li>
+                <li>Share of delivery fees from static orders</li>
+                <li>Share of service fees from mobile money transactions</li>
+              </ul>
+              <p className="text-xs text-gray-500 mt-2">These percentages determine how much of each fee goes to the delivery personnel.</p>
+            </div>
+          </PopoverContent>
+        </Popover>
+      </CardHeader>
+      <CardContent>
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Shop & Static Orders */}
+          <div className="space-y-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200">
+              <h3 className="font-medium flex items-center gap-2 mb-3">
+                <Truck className="w-5 h-5 text-blue-500" />
+                Delivery Fees (Shop & Static Orders)
+              </h3>
+              
+              <div className="space-y-4">
+                <div>
+                  <div className="flex justify-between">
+                    <label className="text-sm text-gray-700">Personnel Share (%)</label>
+                    <span className="text-xs text-blue-600 font-medium">{deliveryPct}% goes to delivery personnel</span>
                   </div>
-                </CardContent>
-              </Card>
+                  <div className="flex items-center gap-2 mt-1">
+                    <Input 
+                      type="number" 
+                      value={deliveryPct} 
+                      onChange={(e) => setDeliveryPct(Number(e.target.value))} 
+                      min="0"
+                      max="100"
+                    />
+                    <span className="text-gray-500">%</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">Applies to both shop and static orders</p>
+                </div>
+                
+                <div>
+                  <label className="text-sm text-gray-700">Default Delivery Fee</label>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-gray-500">₵</span>
+                    <Input 
+                      type="number" 
+                      value={defaultDeliveryFee} 
+                      onChange={(e) => setDefaultDeliveryFee(Number(e.target.value))} 
+                      min="0"
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">Used when no delivery fee is specified</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Mobile Money */}
+          <div className="space-y-4">
+            <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200">
+              <h3 className="font-medium flex items-center gap-2 mb-3">
+                <Smartphone className="w-5 h-5 text-green-500" />
+                Mobile Money Service Fees
+              </h3>
+              
+              <div>
+                <div className="flex justify-between">
+                  <label className="text-sm text-gray-700">Personnel Share (%)</label>
+                  <span className="text-xs text-green-600 font-medium">{mmSharePct}% goes to delivery personnel</span>
+                </div>
+                <div className="flex items-center gap-2 mt-1">
+                  <Input 
+                    type="number" 
+                    value={mmSharePct} 
+                    onChange={(e) => setMmSharePct(Number(e.target.value))} 
+                    min="0"
+                    max="100"
+                  />
+                  <span className="text-gray-500">%</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">Percentage of mobile money service fees</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="md:col-span-2 flex gap-3 mt-4">
+            <Button 
+              onClick={async() => { 
+                await updateSettings({ 
+                  deliveryFeePercentage: deliveryPct,
+                  defaultDeliveryFee,
+                  mobileMoneyFeeSharePercentage: mmSharePct,
+                  // Keep these for backward compatibility
+                  serviceFeePercentage: settings?.serviceFeePercentage ?? 50,
+                  defaultServiceFeePercent: settings?.defaultServiceFeePercent ?? 0
+                });
+                try { (await import("sonner")).toast.success("Settings updated"); } catch {}
+              }}
+              className="bg-orange-500 hover:bg-orange-600"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              Save Settings
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              onClick={async() => { 
+                await refetchPayouts(); 
+                await refetchAnalytics(); 
+                try { (await import("sonner")).toast.success("Refreshed payouts and analytics"); } catch {}
+              }}
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh Payouts
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Weekly Payouts</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {loadingPayouts ? (
-                    <div className="flex items-center gap-2 text-gray-500"><Loader2 className="w-4 h-4 animate-spin"/> Loading...</div>
-                  ) : (
-                    <div className="grid md:grid-cols-2 gap-3">
-                      {(payoutsData?.payouts || []).map((p:any)=> (
-                        <Card key={p._id} className="border">
-                          <CardHeader className="pb-2">
-                            <CardTitle className="text-sm flex items-center justify-between">
-                              <span className="flex items-center gap-2"><Truck className="w-4 h-4"/> {p.deliveryPersonnel?.name || 'Unknown'}</span>
-                              <Badge variant={p.isPaid?"success":"secondary"}>{p.isPaid?"Paid":"Unpaid"}</Badge>
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="pt-0 text-sm">
-                            <div className="flex items-center justify-between">
-                              <span>Amount Due</span>
-                              <span className="font-semibold">₵{(p.amountDue||0).toFixed(2)}</span>
-                            </div>
-                            <div className="text-xs text-gray-500 mt-1">
-                              {p.breakdown?.ordersCount || 0} orders • Delivery ₵{(p.breakdown?.deliveryFeeShare||0).toFixed(2)} • Service ₵{(p.breakdown?.serviceFeeShare||0).toFixed(2)}
-                            </div>
-                            <div className="mt-3">
-                              <Button size="sm" onClick={async()=>{ await togglePayoutPaid(p._id); refetchPayouts(); }}>
-                                {p.isPaid? "Mark Unpaid" : "Mark Paid"}
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Wallet className="w-5 h-5 text-orange-500" />
+          Weekly Payouts
+        </CardTitle>
+        <CardDescription>Manage weekly payments to delivery personnel</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {loadingPayouts ? (
+          <div className="flex items-center justify-center gap-2 text-gray-500 py-8">
+            <Loader2 className="w-5 h-5 animate-spin"/> 
+            <span>Loading payouts...</span>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-4">
+            {(payoutsData?.payouts || []).length > 0 ? (
+              (payoutsData?.payouts || []).map((p: any) => (
+                <Card key={p._id} className={`border ${p.isPaid ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'}`}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <User className="w-4 h-4" />
+                        {p.deliveryPersonnel?.name || 'Unknown'}
+                      </CardTitle>
+                      <Badge variant={p.isPaid ? "success" : "secondary"} className={p.isPaid ? "bg-green-500" : "bg-amber-500"}>
+                        {p.isPaid ? "Paid" : "Unpaid"}
+                      </Badge>
                     </div>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
+                    <CardDescription className="text-xs">
+                      Week: {new Date(p.weekStart).toLocaleDateString()} - {new Date(p.weekEnd).toLocaleDateString()}
+                    </CardDescription>
+                  </CardHeader>
+                  
+                  <CardContent className="pt-3">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm text-gray-600">Total Due</span>
+                      <span className="text-xl font-bold">₵{(p.amountDue || 0).toFixed(2)}</span>
+                    </div>
+                    
+                    {/* Earnings Breakdown - matching the backend structure */}
+                    <div className="space-y-2 mb-4">
+                      {/* Shop Orders (Delivery Fee Share) */}
+                      {p.breakdown?.deliveryFeeShare > 0 && (
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <span>Shop Orders ({p.breakdown.ordersCount || 0})</span>
+                          </div>
+                          <span className="font-medium">₵{(p.breakdown.deliveryFeeShare || 0).toFixed(2)}</span>
+                        </div>
+                      )}
+                      
+                      {/* Shop Orders (Service Fee Share) */}
+                      {p.breakdown?.serviceFeeShare > 0 && (
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
+                            <span>Service Fees</span>
+                          </div>
+                          <span className="font-medium">₵{(p.breakdown.serviceFeeShare || 0).toFixed(2)}</span>
+                        </div>
+                      )}
+                      
+                      {/* Static Orders */}
+                      {p.breakdown?.staticFeeShare > 0 && (
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                            <span>Static Orders</span>
+                          </div>
+                          <span className="font-medium">₵{(p.breakdown.staticFeeShare || 0).toFixed(2)}</span>
+                        </div>
+                      )}
+                      
+                      {/* Mobile Money */}
+                      {p.breakdown?.mmFeeShare > 0 && (
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Mobile Money</span>
+                          </div>
+                          <span className="font-medium">₵{(p.breakdown.mmFeeShare || 0).toFixed(2)}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <Button 
+                      size="sm" 
+                      className={p.isPaid ? "bg-amber-500 hover:bg-amber-600" : "bg-green-600 hover:bg-green-700"}
+                      onClick={async() => { 
+                        await togglePayoutPaid(p._id); 
+                        refetchPayouts(); 
+                      }}
+                    >
+                      {p.isPaid ? (
+                        <>
+                          <XCircle className="w-4 h-4 mr-2" />
+                          Mark as Unpaid
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Mark as Paid
+                        </>
+                      )}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              <div className="md:col-span-2 flex flex-col items-center justify-center py-8 text-gray-500">
+                <Wallet className="w-12 h-12 text-gray-300 mb-2" />
+                <p>No payouts available for this period</p>
+                <p className="text-sm mt-1">Payouts are generated weekly for active delivery personnel</p>
+              </div>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  </TabsContent>
 
             {/* Static Orders Tab */}
             <TabsContent value="static-orders" className="space-y-4">
