@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { Navigate } from "react-router-dom";
+import TutorialTrigger from "@/components/TutorialTrigger";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -69,7 +71,12 @@ interface MobileMoneyRequest {
 }
 
 const SuperAdminDashboard = () => {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  
+  // Security check: Only superadmin can access this page
+  if (user?.role !== 'superadmin') {
+    return <Navigate to="/" replace />;
+  }
   const { orders, metrics, isLoading, error } = useGetAllOrders();
   const { updateOrderStatus: adminUpdateStatus } = useAdminUpdateOrderStatus();
   const [filteredOrders, setFilteredOrders] = useState(orders);
@@ -333,12 +340,14 @@ const SuperAdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <TutorialTrigger page="super_admin" />
       <div className="container mx-auto p-6 max-w-7xl">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
+          data-tutorial="admin-welcome"
         >
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
             Admin Dashboard

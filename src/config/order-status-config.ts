@@ -9,6 +9,7 @@ type OrderStatusInfo = {
 export const ORDER_STATUS: OrderStatusInfo[] = [
   { label: "Pending", value: "pending", progressValue: 10 },
   { label: "Placed", value: "placed", progressValue: 20 },
+  { label: "Received", value: "received", progressValue: 25 },
   { label: "Preparing", value: "preparing", progressValue: 35 },
   { label: "Ready for Pickup", value: "readyForPickup", progressValue: 45 },
   { label: "Seen", value: "seen", progressValue: 50 },

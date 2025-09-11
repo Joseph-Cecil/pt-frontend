@@ -5,6 +5,7 @@ import SearchBar, { SearchForm } from "@/components/SearchBar";
 import SearchResultCard from "@/components/SearchResultCard";
 import SearchResultCardSkeleton from "@/components/SearchResultCardSkeleton";
 import SearchResultInfo from "@/components/SearchResultInfo";
+import TutorialTrigger from "@/components/TutorialTrigger";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { MapPin, Search, Filter, X, Store, ShoppingBag, Star, TrendingUp } from "lucide-react";
@@ -179,6 +180,7 @@ const SearchPage = () => {
 
   return (
     <div className="min-h-[calc(100vh-200px)]">
+      <TutorialTrigger page="search" />
       <div className="container mx-auto px-4 py-4 max-w-7xl">
         {/* Compact Header */}
         <div className="mb-4 space-y-3">
@@ -204,18 +206,23 @@ const SearchPage = () => {
             </button>
           </div>
           
-          <SearchBar
-            searchQuery={searchState.searchQuery}
-            onSubmit={setSearchQuery}
-            placeHolder="Search for items or shops"
-            onReset={resetSearch}
-          />
+          <div data-tutorial="search-header">
+            <SearchBar
+              searchQuery={searchState.searchQuery}
+              onSubmit={setSearchQuery}
+              placeHolder="Search for items or shops"
+              onReset={resetSearch}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6">
           {/* Desktop Filters */}
           <aside className="hidden lg:block">
-            <div className="sticky top-4 bg-white rounded-lg border border-gray-200 p-4">
+            <div 
+              className="sticky top-4 bg-white rounded-lg border border-gray-200 p-4"
+              data-tutorial="filters"
+            >
               <CuisineFilter
                 selectedCuisines={searchState.selectedCuisines}
                 onChange={setSelectedCusines}
@@ -258,7 +265,10 @@ const SearchPage = () => {
                   areaName={areaName}
                 />
                 {results?.data && results.data.length > 0 ? (
-                  <div className="space-y-3">
+                  <div 
+                    className="space-y-3"
+                    data-tutorial="restaurant-card"
+                  >
                     {results.data.map((restaurant) => (
                       <SearchResultCard key={restaurant._id} restaurant={restaurant} />
                     ))}

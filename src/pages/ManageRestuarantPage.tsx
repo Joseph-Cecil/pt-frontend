@@ -4,6 +4,9 @@ import {
   useGetMyRestaurantOrders,
   useUpdateMyRestaurant,
 } from "@/api/MyRestuarantApi";
+import { useAuth } from "@/auth/AuthProvider";
+import { Navigate } from "react-router-dom";
+import TutorialTrigger from "@/components/TutorialTrigger";
 import OrderItemCard from "@/components/OrderItemCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,6 +53,13 @@ import {
 } from 'recharts';
 
 const ManageRestaurantPage = () => {
+  const { user } = useAuth();
+  
+  // Security check: Only shop_owner can access this page
+  if (user?.role !== 'shop_owner') {
+    return <Navigate to="/" replace />;
+  }
+  
   const { createRestaurant, isLoading: isCreateLoading } = useCreateMyRestaurant();
   const { restaurant } = useGetMyRestaurant();
   const { updateRestaurant, isLoading: isUpdateLoading } = useUpdateMyRestaurant();
@@ -294,12 +304,14 @@ const ManageRestaurantPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <TutorialTrigger page="manage_restaurant" />
       <div className="container mx-auto p-6 max-w-7xl">
         {/* Header */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
+          data-tutorial="restaurant-dashboard"
         >
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
             Restaurant Dashboard
