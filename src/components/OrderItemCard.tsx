@@ -65,9 +65,14 @@ const OrderItemCard = ({ order }: Props) => {
   const getStatusColor = (status: OrderStatus) => {
     const colors = {
       pending: "bg-yellow-100 text-yellow-800 border-yellow-300",
-      preparing: "bg-blue-100 text-blue-800 border-blue-300",
+      placed: "bg-blue-100 text-blue-800 border-blue-300",
+      received: "bg-indigo-100 text-indigo-800 border-indigo-300",
+      preparing: "bg-orange-100 text-orange-800 border-orange-300",
       readyForPickup: "bg-purple-100 text-purple-800 border-purple-300",
+      seen: "bg-cyan-100 text-cyan-800 border-cyan-300",
+      inProgress: "bg-amber-100 text-amber-800 border-amber-300",
       outForDelivery: "bg-orange-100 text-orange-800 border-orange-300",
+      paid: "bg-emerald-100 text-emerald-800 border-emerald-300",
       delivered: "bg-green-100 text-green-800 border-green-300",
       cancelled: "bg-red-100 text-red-800 border-red-300"
     };
@@ -293,7 +298,7 @@ const OrderItemCard = ({ order }: Props) => {
             <SelectContent position="popper">
               {ORDER_STATUS.filter((s) => {
                 if (user?.role === "shop_owner") {
-                  return ["pending", "preparing", "readyForPickup"].includes(s.value);
+                  return ["received", "preparing", "readyForPickup"].includes(s.value);
                 }
                 if (user?.role === "superadmin") {
                   return true;

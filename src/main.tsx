@@ -8,6 +8,8 @@ import AppRoutes from './AppRoutes'
 import { AuthProvider } from './auth/AuthProvider'
 import { QueryClient, QueryClientProvider } from 'react-query'
 import { Toaster } from './components/ui/sonner'
+import { TutorialProvider } from './contexts/TutorialContext'
+import TutorialOverlay from './components/TutorialOverlay'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -65,10 +67,13 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <Router>
       <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-      <AppRoutes/>
-      <Toaster visibleToasts={1} position="top-right" richColors/>
-      </AuthProvider>
+        <AuthProvider>
+          <TutorialProvider>
+            <AppRoutes/>
+            <TutorialOverlay />
+            <Toaster visibleToasts={1} position="top-right" richColors/>
+          </TutorialProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </Router>
   </React.StrictMode>,

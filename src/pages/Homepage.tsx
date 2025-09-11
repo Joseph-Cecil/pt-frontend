@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, ShoppingBag, MapPin, Smile } from "lucide-react";
 import { motion } from "framer-motion";
 import appDownloadImage from "../../src/assets/appDownload.png";
+import TutorialTrigger from "@/components/TutorialTrigger";
 
 // --- Animation Variants (No changes needed here) ---
 const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.2 } } };
@@ -15,6 +16,7 @@ const featureCardVariants = { hidden: { scale: 0.8, opacity: 0 }, visible: { sca
 function Homepage() {
   return (
     <div className="flex flex-col min-h-screen bg-white text-gray-800 font-sans">
+      <TutorialTrigger page="homepage" />
       <main className="flex-grow">
         <HeroSection />
         <HowItWorksSection />
@@ -46,20 +48,23 @@ const HeroSection = () => {
         <p className="text-lg md:text-xl text-gray-700 max-w-2xl">
           From Amelia, Daavi or Maa Akos to your doorstep. For everything you need, <span className="font-semibold">we dey for you.</span>
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 mt-6">
+        <div 
+          className="flex flex-col sm:flex-row gap-4 mt-6"
+          data-tutorial="cta-buttons"
+        >
           <Button
             size="lg"
             className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
             onClick={handleFindShopOrder}
           >
-            Place Your Order <ArrowRight className="ml-2 h-5 w-5" />
+           Find Your Favorite Shop<ArrowRight className="ml-2 h-5 w-5" />
           </Button>
           <Button
             size="lg"
             className="bg-white text-orange-600 border border-orange-300 font-bold px-8 py-6 rounded-full shadow hover:shadow-md transition-all duration-300"
             onClick={handleInstantOrder}
           >
-            Place Special Order <ArrowRight className="ml-2 h-5 w-5" />
+            Quick Order <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
           <Button
             size="lg"
@@ -115,7 +120,10 @@ const FeaturesSection = () => {
       <div className="max-w-5xl mx-auto text-center">
         <h2 className="text-3xl md:text-4xl font-bold mb-4">What Makes Us Special</h2>
         <p className="text-gray-600 mb-16">We're more than just delivery. We're your connection to the Area.</p>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div 
+          className="grid grid-cols-1 md:grid-cols-4 gap-8"
+          data-tutorial="hero-features"
+        >
           {features.map((feature, index) => (
             <motion.div
               key={index}

@@ -32,7 +32,7 @@ export type Restaurant = {
     lastUpdated: string;
 }
 
-export type OrderStatus = "pending" | "placed" | "preparing" | "readyForPickup" | "seen" | "inProgress" | "outForDelivery" | "paid" | "delivered"
+export type OrderStatus = "pending" | "placed" | "received" | "preparing" | "readyForPickup" | "seen" | "inProgress" | "outForDelivery" | "paid" | "delivered"
 
 export type Order = {
     deliveryPersonnel: any;

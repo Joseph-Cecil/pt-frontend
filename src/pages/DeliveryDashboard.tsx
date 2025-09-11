@@ -1,5 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { Navigate } from "react-router-dom";
+import TutorialTrigger from "@/components/TutorialTrigger";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -56,6 +58,11 @@ const DEFAULT_DELIVERY_FEE = 5.00;
 
 const DeliveryDashboard = () => {
   const { token, user } = useAuth();
+  
+  // Security check: Only delivery personnel can access this page
+  if (user?.role !== 'delivery') {
+    return <Navigate to="/" replace />;
+  }
   const queryClient = useQueryClient();
   const { orders = [], isLoading, error } = useGetDeliveryOrders();
   const [currentTab, setCurrentTab] = useState("active");
@@ -493,7 +500,11 @@ const DeliveryDashboard = () => {
 
   return (
     <div className="container mx-auto p-4">
-      <div className="mb-6">
+      <TutorialTrigger page="delivery_dashboard" />
+      <div 
+        className="mb-6"
+        data-tutorial="delivery-welcome"
+      >
         <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
           🚴 Delivery Dashboard
         </h1>
