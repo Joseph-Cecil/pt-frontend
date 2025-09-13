@@ -13,6 +13,7 @@ import { z } from "zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import TutorialTrigger from "@/components/TutorialTrigger";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -180,6 +181,9 @@ export default function StaticDelivery() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-amber-50 pb-16">
       <div ref={pageTopRef}></div>
+      
+      {/* Tutorial Trigger */}
+      <TutorialTrigger page="special_delivery" variant="floating" position="top-right" />
       
       {/* Sticky Navigation */}
       <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-orange-100 shadow-sm">
@@ -358,7 +362,7 @@ export default function StaticDelivery() {
           onValueChange={handleTabChange}
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/80 backdrop-blur-sm border border-orange-100 h-14 rounded-xl overflow-hidden">
+          <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/80 backdrop-blur-sm border border-orange-100 h-14 rounded-xl overflow-hidden" data-tutorial="tabs-navigation">
             <TabsTrigger 
               value="create" 
               className="flex items-center justify-center gap-2 h-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-amber-500 data-[state=active]:text-white"
@@ -389,7 +393,7 @@ export default function StaticDelivery() {
                 <h2 className="text-xl font-semibold text-gray-800">Create New Special Order</h2>
               </div>
               
-              <div className="p-4 sm:p-6">
+              <div className="p-4 sm:p-6" data-tutorial="order-form">
                 <StaticDeliveryForm onSave={handleCreateOrder} />
               </div>
             </motion.div>
@@ -411,7 +415,7 @@ export default function StaticDelivery() {
               
               <div className="p-4 sm:p-6">
                 {/* Track Form with Phone Input */}
-                <div className="mb-6">
+                <div className="mb-6" data-tutorial="tracking-section">
                   <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-4 rounded-xl border border-orange-100 mb-5">
                     <div className="flex flex-col sm:flex-row items-center gap-3">
                       <div className="relative flex-1 w-full">
@@ -507,7 +511,7 @@ const EnhancedOrdersList = ({ orders, isLoading, onShare, phone, isMobile }) => 
   return (
     <div className="space-y-6">
       {/* Share button for all orders */}
-      <div className="flex justify-end">
+      <div className="flex justify-end" data-tutorial="share-tracking">
         <button
           onClick={() => onShare(phone)}
           className="flex items-center gap-2 px-4 py-2 text-sm text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
@@ -595,6 +599,7 @@ const OrderCard = ({ order, index, isMobile }) => {
         "hover:border-orange-200 hover:shadow-lg transition-all duration-300",
         expanded && "border-orange-200 shadow-lg"
       )}
+      data-tutorial="order-status"
     >
       {/* Status Badge - Absolute positioned */}
       <div className="absolute top-4 right-4">

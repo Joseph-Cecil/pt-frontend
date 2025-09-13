@@ -1,21 +1,62 @@
 {
-    "name": "Palas-Town-Buy",
-    "short_name": "Sprall Buy",
+    "name": "AGO Deliver - Your Neighborhood Delivered",
+    "short_name": "AGO Deliver",
+    "description": "Fast, reliable delivery service for your neighborhood. Order food, request mobile money, and track everything live.",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
+    "orientation": "portrait-primary",
     "background_color": "#ffffff",
-    "theme_color": "#000000",
+    "theme_color": "#ea580c",
+    "categories": ["food", "shopping", "lifestyle"],
+    "lang": "en",
+    "dir": "ltr",
     "icons": [
       {
         "src": "/logo.jpg",
-        "type": "image/png",
-        "sizes": "192x192"
+        "type": "image/jpeg",
+        "sizes": "192x192",
+        "purpose": "any maskable"
       },
       {
         "src": "/logo.jpg",
-        "type": "image/png",
-        "sizes": "512x512"
+        "type": "image/jpeg",
+        "sizes": "512x512",
+        "purpose": "any maskable"
+      }
+    ],
+    "screenshots": [
+      {
+        "src": "/logo.jpg",
+        "type": "image/jpeg",
+        "sizes": "1280x720",
+        "form_factor": "wide"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Quick Order",
+        "short_name": "Order",
+        "description": "Place a quick order",
+        "url": "/make-request",
+        "icons": [
+          {
+            "src": "/logo.jpg",
+            "sizes": "96x96"
+          }
+        ]
+      },
+      {
+        "name": "Mobile Money",
+        "short_name": "MoMo",
+        "description": "Request mobile money",
+        "url": "/mobile-money/request",
+        "icons": [
+          {
+            "src": "/logo.jpg",
+            "sizes": "96x96"
+          }
+        ]
       }
     ]
   }

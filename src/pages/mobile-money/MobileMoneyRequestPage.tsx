@@ -9,6 +9,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { CheckCircle, AlertCircle, ArrowRight, Smartphone, Coins, FileText, User, Phone, Wallet } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useAuth } from "@/auth/AuthProvider";// Assuming you have an auth context
+import TutorialTrigger from "@/components/TutorialTrigger";
 
 const STORAGE_KEY = "mobileMoneyRequestProgress";
 
@@ -199,6 +200,9 @@ const MobileMoneyRequestPage = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
+        {/* Tutorial Trigger */}
+        <TutorialTrigger page="mobile_money" variant="floating" position="top-right" />
+        
         {/* Agodeliver Logo */}
         <div className="flex justify-center mb-4">
           <div className="flex items-center">
@@ -268,7 +272,7 @@ const MobileMoneyRequestPage = () => {
                   transition={{ duration: 0.3 }}
                   className="space-y-5"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-2" data-tutorial="customer-details">
                     <div className="flex items-center">
                       <User className="w-5 h-5 text-orange-500 mr-2" />
                       <label className="text-sm font-medium">Customer Name</label>
@@ -286,7 +290,7 @@ const MobileMoneyRequestPage = () => {
                     )}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2" data-tutorial="customer-details">
                     <div className="flex items-center">
                       <Phone className="w-5 h-5 text-orange-500 mr-2" />
                       <label className="text-sm font-medium">Phone Number</label>
@@ -305,7 +309,7 @@ const MobileMoneyRequestPage = () => {
                     )}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2" data-tutorial="network-selection">
                     <div className="flex items-center">
                       <Smartphone className="w-5 h-5 text-orange-500 mr-2" />
                       <label className="text-sm font-medium">Network Provider</label>
@@ -362,7 +366,7 @@ const MobileMoneyRequestPage = () => {
                   transition={{ duration: 0.3 }}
                   className="space-y-5"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-2" data-tutorial="transaction-type">
                     <div className="flex items-center">
                       <Coins className="w-5 h-5 text-orange-500 mr-2" />
                       <label className="text-sm font-medium">Transaction Type</label>
@@ -401,7 +405,7 @@ const MobileMoneyRequestPage = () => {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2" data-tutorial="amount-input">
                     <div className="flex items-center">
                       <Coins className="w-5 h-5 text-orange-500 mr-2" />
                       <label className="text-sm font-medium">Amount (GHS)</label>
@@ -440,7 +444,7 @@ const MobileMoneyRequestPage = () => {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2" data-tutorial="notes-section">
                     <div className="flex items-center">
                       <FileText className="w-5 h-5 text-orange-500 mr-2" />
                       <label className="text-sm font-medium">Notes (optional)</label>
@@ -486,7 +490,7 @@ const MobileMoneyRequestPage = () => {
                     <p className="text-sm text-gray-500">Please confirm your mobile money transaction details</p>
                   </div>
 
-                  <div className="bg-orange-50 dark:bg-orange-900/20 rounded-xl p-4 space-y-3 border border-orange-100">
+                  <div className="bg-orange-50 dark:bg-orange-900/20 rounded-xl p-4 space-y-3 border border-orange-100" data-tutorial="review-confirm">
                     <div className="flex justify-between items-center">
                       <span className="text-gray-600">Transaction Type</span>
                       <span className="font-medium capitalize text-orange-700">{type}</span>

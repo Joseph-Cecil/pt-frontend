@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 
 interface TutorialStep {
   id: string;
@@ -8,6 +8,8 @@ interface TutorialStep {
   position: 'top' | 'bottom' | 'left' | 'right';
   action?: () => void;
   skipable?: boolean;
+  highlight?: boolean;
+  scrollTo?: boolean;
 }
 
 interface TutorialConfig {
@@ -25,10 +27,11 @@ interface TutorialContextType {
   skipTutorial: () => void;
   completeTutorial: () => void;
   hasSeenTutorial: (page: string) => boolean;
+  resetTutorial: (page: string) => void;
+  resetAllTutorials: () => void;
 }
 
 const TutorialContext = createContext<TutorialContextType | undefined>(undefined);
-
 // Tutorial configurations for each page
 const TUTORIAL_CONFIGS: Record<string, TutorialConfig> = {
   homepage: {
@@ -234,6 +237,221 @@ const TUTORIAL_CONFIGS: Record<string, TutorialConfig> = {
         position: 'top'
       }
     ]
+  },
+  search_area: {
+    page: 'search_area',
+    steps: [
+      {
+        id: 'welcome',
+        target: 'body',
+        title: '🛍️ Welcome to Shop Directory!',
+        content: 'Let me guide you through finding shops and products in your area. This is your one-stop destination for local shopping!',
+        position: 'top',
+        skipable: true
+      },
+      {
+        id: 'area-selection',
+        target: '[data-tutorial="area-dropdown"]',
+        title: '📍 Select Your Area',
+        content: 'Start by choosing your shopping area from this dropdown. This will show you all available shops in that location.',
+        position: 'bottom',
+        highlight: true
+      },
+      {
+        id: 'shop-dropdown',
+        target: '[data-tutorial="shop-dropdown"]',
+        title: '🏪 Quick Shop Access',
+        content: 'Once you\'ve selected an area, you can jump directly to a specific shop using this dropdown, or browse all shops below.',
+        position: 'bottom'
+      },
+      {
+        id: 'search-bar',
+        target: '[data-tutorial="search-bar"]',
+        title: '🔍 Search for Items',
+        content: 'Use the search bar to find specific items across all shops in your selected area. Try searching for "rice" or "water"!',
+        position: 'top'
+      },
+      {
+        id: 'filters',
+        target: '[data-tutorial="filters-section"]',
+        title: '🎯 Filter Results',
+        content: 'Narrow down your search using these filters. You can filter by cuisine type, price range, and more!',
+        position: 'right'
+      },
+      {
+        id: 'mobile-filters',
+        target: '[data-tutorial="mobile-filters-button"]',
+        title: '📱 Mobile Filters',
+        content: 'On mobile devices, tap this button to access all filtering options.',
+        position: 'left',
+        skipable: true
+      },
+      {
+        id: 'shop-results',
+        target: '[data-tutorial="shop-results"]',
+        title: '🛒 Browse Shops',
+        content: 'Here you\'ll see all shops in your selected area. Click on any shop to view their products and place an order.',
+        position: 'top'
+      },
+      {
+        id: 'quick-areas',
+        target: '[data-tutorial="quick-areas"]',
+        title: '⚡ Quick Area Selection',
+        content: 'For faster access, you can also click on these popular areas to start browsing immediately.',
+        position: 'top'
+      }
+    ]
+  },
+  mobile_money: {
+    page: 'mobile_money',
+    steps: [
+      {
+        id: 'welcome',
+        target: 'body',
+        title: '💰 Welcome to Mobile Money Service!',
+        content: 'Welcome to AGO Deliver\'s Mobile Money service! Let me show you how to request mobile money transactions.',
+        position: 'top',
+        skipable: true
+      },
+      {
+        id: 'customer-details',
+        target: '[data-tutorial="customer-details"]',
+        title: '👤 Customer Information',
+        content: 'Start by entering the customer\'s name and phone number. Make sure the phone number is correct for the transaction.',
+        position: 'bottom'
+      },
+      {
+        id: 'network-selection',
+        target: '[data-tutorial="network-selection"]',
+        title: '📱 Network Provider',
+        content: 'Select the mobile money network provider (MTN, Vodafone, or AirtelTigo) that the customer uses.',
+        position: 'bottom'
+      },
+      {
+        id: 'transaction-type',
+        target: '[data-tutorial="transaction-type"]',
+        title: '💸 Transaction Type',
+        content: 'Choose whether this is a deposit (money going into the account) or withdrawal (money coming out of the account).',
+        position: 'top'
+      },
+      {
+        id: 'amount-input',
+        target: '[data-tutorial="amount-input"]',
+        title: '💵 Amount',
+        content: 'Enter the transaction amount in Ghana Cedis. You can use the quick amount buttons for common values.',
+        position: 'top'
+      },
+      {
+        id: 'notes-section',
+        target: '[data-tutorial="notes-section"]',
+        title: '📝 Additional Notes',
+        content: 'Add any helpful notes about the transaction. This information will be shared with the delivery personnel.',
+        position: 'top'
+      },
+      {
+        id: 'review-confirm',
+        target: '[data-tutorial="review-confirm"]',
+        title: '✅ Review & Confirm',
+        content: 'Review all the details before confirming. Once submitted, a delivery personnel will be assigned to handle the transaction.',
+        position: 'top'
+      }
+    ]
+  },
+  special_delivery: {
+    page: 'special_delivery',
+    steps: [
+      {
+        id: 'welcome',
+        target: 'body',
+        title: '🚚 Welcome to Special Delivery!',
+        content: 'Welcome to AGO Deliver\'s Special Delivery service! Let me show you how to create and track special orders.',
+        position: 'top',
+        skipable: true
+      },
+      {
+        id: 'tabs-navigation',
+        target: '[data-tutorial="tabs-navigation"]',
+        title: '📋 Service Options',
+        content: 'Choose between creating a new special order or tracking an existing one using these tabs.',
+        position: 'bottom'
+      },
+      {
+        id: 'order-form',
+        target: '[data-tutorial="order-form"]',
+        title: '📝 Create Order',
+        content: 'Fill out the order form with details about what you need delivered, your location, and contact information.',
+        position: 'top'
+      },
+      {
+        id: 'tracking-section',
+        target: '[data-tutorial="tracking-section"]',
+        title: '🔍 Track Orders',
+        content: 'Enter your phone number to track all your special delivery orders and see their current status.',
+        position: 'top'
+      },
+      {
+        id: 'order-status',
+        target: '[data-tutorial="order-status"]',
+        title: '📊 Order Status',
+        content: 'View detailed information about your orders including delivery progress, estimated time, and current status.',
+        position: 'top'
+      },
+      {
+        id: 'share-tracking',
+        target: '[data-tutorial="share-tracking"]',
+        title: '🔗 Share Tracking',
+        content: 'Share tracking links with others so they can follow the delivery progress in real-time.',
+        position: 'top'
+      }
+    ]
+  },
+  app_installation: {
+    page: 'app_installation',
+    steps: [
+      {
+        id: 'welcome',
+        target: 'body',
+        title: '📱 Install Our App!',
+        content: 'Welcome to AGO Deliver! Install our app for the best experience with offline access, push notifications, and faster loading.',
+        position: 'top',
+        skipable: true
+      },
+      {
+        id: 'install-benefits',
+        target: '[data-tutorial="install-benefits"]',
+        title: '✨ Why Install?',
+        content: 'Installing our app gives you offline access, push notifications for order updates, and a faster, more reliable experience.',
+        position: 'bottom'
+      },
+      {
+        id: 'install-button',
+        target: '[data-tutorial="install-button"]',
+        title: '⬇️ Install Now',
+        content: 'Click this button to install the app on your device. It will be added to your home screen for quick access.',
+        position: 'top'
+      },
+      {
+        id: 'browser-instructions',
+        target: '[data-tutorial="browser-instructions"]',
+        title: '🔧 Manual Installation',
+        content: 'If the install button doesn\'t appear, look for the install option in your browser menu (usually three dots) or add to home screen.',
+        position: 'top'
+      },
+      {
+        id: 'ios-instructions',
+        target: '[data-tutorial="ios-instructions"]',
+        title: '🍎 iPhone Users',
+        content: 'On iPhone, tap the Share button (square with arrow) and select "Add to Home Screen" to install the app.',
+        position: 'top'
+      },
+      {
+        id: 'android-instructions',
+        target: '[data-tutorial="android-instructions"]',
+        title: '🤖 Android Users',
+        content: 'On Android, tap the menu (three dots) and select "Install app" or "Add to Home screen" to install.',
+        position: 'top'
+      }
+    ]
   }
 };
 
@@ -241,66 +459,112 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [isActive, setIsActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [currentTutorial, setCurrentTutorial] = useState<TutorialConfig | null>(null);
+  const [seenTutorials, setSeenTutorials] = useState<Record<string, boolean>>({});
+
+  // Load seen tutorials from localStorage on mount
+  useEffect(() => {
+    const stored = JSON.parse(localStorage.getItem('seenTutorials') || '{}');
+    setSeenTutorials(stored);
+  }, []);
+
+  // Save to localStorage whenever seenTutorials changes
+  useEffect(() => {
+    localStorage.setItem('seenTutorials', JSON.stringify(seenTutorials));
+  }, [seenTutorials]);
 
   // Check if user has seen tutorial for a specific page
-  const hasSeenTutorial = (page: string): boolean => {
-    const seenTutorials = JSON.parse(localStorage.getItem('seenTutorials') || '{}');
+  const hasSeenTutorial = useCallback((page: string): boolean => {
     return seenTutorials[page] === true;
-  };
+  }, [seenTutorials]);
 
   // Start tutorial for a specific page
-  const startTutorial = (page: string) => {
-    if (hasSeenTutorial(page)) {
-      return; // Don't show if already seen
-    }
-
+  const startTutorial = useCallback((page: string) => {
     const config = TUTORIAL_CONFIGS[page];
     if (config) {
       setCurrentTutorial(config);
       setCurrentStep(0);
       setIsActive(true);
+      
+      // Scroll to first element if needed
+      const firstStep = config.steps[0];
+      if (firstStep.scrollTo !== false) {
+        setTimeout(() => {
+          const element = document.querySelector(firstStep.target);
+          element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      }
     }
-  };
+  }, []);
 
   // Navigate to next step
-  const nextStep = () => {
+  const nextStep = useCallback(() => {
     if (currentTutorial && currentStep < currentTutorial.steps.length - 1) {
-      setCurrentStep(currentStep + 1);
+      const nextStepIndex = currentStep + 1;
+      setCurrentStep(nextStepIndex);
+      
+      // Scroll to next element if needed
+      const nextStepConfig = currentTutorial.steps[nextStepIndex];
+      if (nextStepConfig.scrollTo !== false) {
+        setTimeout(() => {
+          const element = document.querySelector(nextStepConfig.target);
+          element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      }
+      
+      // Execute action if defined
+      nextStepConfig.action?.();
     } else {
       completeTutorial();
     }
-  };
+  }, [currentTutorial, currentStep]);
 
   // Navigate to previous step
-  const prevStep = () => {
+  const prevStep = useCallback(() => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
-  };
+  }, [currentStep]);
 
   // Skip current tutorial
-  const skipTutorial = () => {
+  const skipTutorial = useCallback(() => {
     if (currentTutorial) {
-      const seenTutorials = JSON.parse(localStorage.getItem('seenTutorials') || '{}');
-      seenTutorials[currentTutorial.page] = true;
-      localStorage.setItem('seenTutorials', JSON.stringify(seenTutorials));
+      setSeenTutorials(prev => ({
+        ...prev,
+        [currentTutorial.page]: true
+      }));
     }
     setIsActive(false);
     setCurrentTutorial(null);
     setCurrentStep(0);
-  };
+  }, [currentTutorial]);
 
   // Complete current tutorial
-  const completeTutorial = () => {
+  const completeTutorial = useCallback(() => {
     if (currentTutorial) {
-      const seenTutorials = JSON.parse(localStorage.getItem('seenTutorials') || '{}');
-      seenTutorials[currentTutorial.page] = true;
-      localStorage.setItem('seenTutorials', JSON.stringify(seenTutorials));
+      setSeenTutorials(prev => ({
+        ...prev,
+        [currentTutorial.page]: true
+      }));
     }
     setIsActive(false);
     setCurrentTutorial(null);
     setCurrentStep(0);
-  };
+  }, [currentTutorial]);
+
+  // Reset tutorial for a specific page
+  const resetTutorial = useCallback((page: string) => {
+    setSeenTutorials(prev => {
+      const updated = { ...prev };
+      delete updated[page];
+      return updated;
+    });
+  }, []);
+
+  // Reset all tutorials
+  const resetAllTutorials = useCallback(() => {
+    setSeenTutorials({});
+    localStorage.removeItem('seenTutorials');
+  }, []);
 
   const value: TutorialContextType = {
     isActive,
@@ -311,7 +575,9 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
     prevStep,
     skipTutorial,
     completeTutorial,
-    hasSeenTutorial
+    hasSeenTutorial,
+    resetTutorial,
+    resetAllTutorials
   };
 
   return (

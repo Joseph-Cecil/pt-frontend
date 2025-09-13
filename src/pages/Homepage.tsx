@@ -6,6 +6,7 @@ import { ArrowRight, ShoppingBag, MapPin, Smile } from "lucide-react";
 import { motion } from "framer-motion";
 import appDownloadImage from "../../src/assets/appDownload.png";
 import TutorialTrigger from "@/components/TutorialTrigger";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 // --- Animation Variants (No changes needed here) ---
 const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.2 } } };
@@ -17,6 +18,7 @@ function Homepage() {
   return (
     <div className="flex flex-col min-h-screen bg-white text-gray-800 font-sans">
       <TutorialTrigger page="homepage" />
+      <PWAInstallPrompt />
       <main className="flex-grow">
         <HeroSection />
         <HowItWorksSection />
@@ -157,34 +159,61 @@ const AppDownloadSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-full text-sm font-medium mb-4">
-            <span className="animate-pulse">🚀</span>
-            Coming Soon
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-medium mb-4">
+            <span className="animate-pulse">📱</span>
+            Install Now Available
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Our App Go Come Soon!</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Install Our App Today!</h2>
           <p className="text-gray-600 mb-8 max-w-md mx-auto md:mx-0">
-            The Sprall Inc Dev Team is actively working on our mobile app.
-            <span className="block mt-2 text-orange-600 font-semibold">Expected Launch: 2026</span>
+            Get the full AGO Deliver experience with our Progressive Web App. 
+            <span className="block mt-2 text-orange-600 font-semibold">Works on all devices!</span>
           </p>
+          
+          {/* PWA Benefits */}
+          <div className="mb-6" data-tutorial="install-benefits">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div className="flex items-center gap-2 text-gray-600">
+                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                <span>Offline access</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-600">
+                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                <span>Push notifications</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-600">
+                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                <span>Home screen icon</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-600">
+                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                <span>Faster loading</span>
+              </div>
+            </div>
+          </div>
+
           <div className="flex flex-col sm:flex-row justify-center md:justify-start items-center gap-4">
             <Button
               size="lg"
-              className="bg-gray-400 text-white cursor-not-allowed w-full sm:w-auto relative overflow-hidden group"
-              disabled
+              className="bg-orange-600 hover:bg-orange-700 text-white w-full sm:w-auto"
+              data-tutorial="install-button"
             >
-              <span className="relative z-10">Download for iPhone</span>
-              <span className="absolute inset-0 bg-gray-500 opacity-0 group-hover:opacity-20 transition-opacity"></span>
-              <span className="absolute top-1 right-2 text-xs bg-orange-500 text-white px-2 py-0.5 rounded-full">Soon</span>
+              <span>Install App Now</span>
+              <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
             <Button
               size="lg"
               variant="outline"
-              className="border-gray-400 text-gray-600 cursor-not-allowed w-full sm:w-auto relative"
-              disabled
+              className="border-orange-300 text-orange-600 hover:bg-orange-50 w-full sm:w-auto"
+              data-tutorial="browser-instructions"
             >
-              <span>Download for Android</span>
-              <span className="absolute top-1 right-2 text-xs bg-orange-500 text-white px-2 py-0.5 rounded-full">Soon</span>
+              <span>Learn How to Install</span>
             </Button>
+          </div>
+
+          {/* Platform-specific hints */}
+          <div className="mt-4 text-xs text-gray-500">
+            <p data-tutorial="ios-instructions">🍎 iPhone: Use Share button → Add to Home Screen</p>
+            <p data-tutorial="android-instructions">🤖 Android: Use browser menu → Install app</p>
           </div>
         </motion.div>
         <motion.div

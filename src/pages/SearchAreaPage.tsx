@@ -7,6 +7,7 @@ import SearchResultCardSkeleton from "@/components/SearchResultCardSkeleton";
 import { useState, useRef, useEffect } from "react";
 import { SearchState } from "./SearchPage";
 import { ChevronDown, MapPin, Store, Check, Search, Filter, X } from "lucide-react";
+import TutorialTrigger from "@/components/TutorialTrigger";
 
 // Custom Dropdown Component with enhanced styling
 const CustomDropdown = ({ 
@@ -211,19 +212,27 @@ const SearchAreaPage = () => {
   return (
     <div className="min-h-[calc(100vh-120px)] bg-gray-50 py-8">
       <div className="container mx-auto px-4 max-w-7xl">
-        {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Shop Directory</h1>
-          <p className="text-gray-600">
-            {isAreaSelected 
-              ? `Browsing shops in ${selectedArea}${isSearchingOrFiltering ? ` • Showing results for "${searchState.searchQuery}"` : ''}`
-              : 'Find shops and products near you by selecting an area'}
-          </p>
+        {/* Page Header with Tutorial Trigger */}
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Shop Directory</h1>
+            <p className="text-gray-600">
+              {isAreaSelected 
+                ? `Browsing shops in ${selectedArea}${isSearchingOrFiltering ? ` • Showing results for "${searchState.searchQuery}"` : ''}`
+                : 'Find shops and products near you by selecting an area'}
+            </p>
+          </div>
+          <TutorialTrigger 
+            page="search_area" 
+            showButton={true}
+            autoStart={true}
+            delay={500}
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8">
           {/* Sidebar - Desktop */}
-          <aside className="hidden lg:block space-y-6">
+          <aside className="hidden lg:block space-y-6" data-tutorial="filters-section">
             {/* Filters Section */}
             <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
               <div className="p-5 border-b border-gray-100">
@@ -269,6 +278,7 @@ const SearchAreaPage = () => {
                 <button
                   onClick={() => setShowMobileFilters(true)}
                   className="lg:hidden flex items-center gap-2 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors"
+                  data-tutorial="mobile-filters-button"
                 >
                   <Filter className="w-4 h-4" />
                   Filters
@@ -282,37 +292,43 @@ const SearchAreaPage = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
                 {/* Area Dropdown */}
-                <CustomDropdown
-                  value={selectedArea}
-                  onChange={handleAreaSelection}
-                  options={areaOptions}
-                  placeholder="Select an area to begin"
-                  icon={MapPin}
-                  label="Shopping Area"
-                />
+                <div data-tutorial="area-dropdown">
+                  <CustomDropdown
+                    value={selectedArea}
+                    onChange={handleAreaSelection}
+                    options={areaOptions}
+                    placeholder="Select an area to begin"
+                    icon={MapPin}
+                    label="Shopping Area"
+                  />
+                </div>
 
                 {/* Shop Dropdown */}
-                <CustomDropdown
-                  value=""
-                  onChange={(shopId) => {
-                    if (shopId) {
-                      navigate(`/detail/${shopId}`);
-                    }
-                  }}
-                  options={shopOptions}
-                  placeholder={selectedArea ? "Select a shop (optional)" : "Select an area first"}
-                  disabled={!selectedArea || !shopOptions || shopOptions.length === 0}
-                  icon={Store}
-                  label="Shop (Optional)"
-                />
+                <div data-tutorial="shop-dropdown">
+                  <CustomDropdown
+                    value=""
+                    onChange={(shopId) => {
+                      if (shopId) {
+                        navigate(`/detail/${shopId}`);
+                      }
+                    }}
+                    options={shopOptions}
+                    placeholder={selectedArea ? "Select a shop (optional)" : "Select an area first"}
+                    disabled={!selectedArea || !shopOptions || shopOptions.length === 0}
+                    icon={Store}
+                    label="Shop (Optional)"
+                  />
+                </div>
               </div>
 
               {/* Item Search Bar */}
-              <SearchBar
-                searchQuery={searchState.searchQuery}
-                onSubmit={handleItemSearchSubmit}
-                placeHolder={selectedArea ? `Search for items in ${selectedArea}...` : "Select an area to begin searching"}
-              />
+              <div data-tutorial="search-bar">
+                <SearchBar
+                  searchQuery={searchState.searchQuery}
+                  onSubmit={handleItemSearchSubmit}
+                  placeHolder={selectedArea ? `Search for items in ${selectedArea}...` : "Select an area to begin searching"}
+                />
+              </div>
             </div>
 
             {/* Mobile Filters Overlay */}
@@ -351,136 +367,138 @@ const SearchAreaPage = () => {
                         Apply Filters
                       </button>
                     </div>
-                  </div>
+                    </div>
                 </div>
               </div>
             )}
 
             {/* Content Area */}
-            {!isAreaSelected ? (
-              // Case 1: No area selected
-              <div className="bg-white rounded-xl shadow-md border border-gray-200 p-12 text-center">
-                <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <MapPin className="w-10 h-10 text-orange-500" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">Select a Shopping Area</h3>
-                <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                  Choose an area from the dropdown above to explore shops and products available in your location.
-                </p>
-                <div className="flex flex-wrap justify-center gap-3 max-w-md mx-auto">
-                  {areaOptions.slice(0, 5).map((area) => (
-                    <button
-                      key={area.value}
-                      onClick={() => handleAreaSelection(area.value)}
-                      className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-full text-sm font-medium text-gray-700 transition-colors"
-                    >
-                      {area.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : !isSearchingOrFiltering ? (
-              // Case 2: Area selected, no search/filter
-              <div className="space-y-6">
-                <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center">
-                      <MapPin className="w-5 h-5 text-orange-500 mr-2" />
-                      <h3 className="text-xl font-bold text-gray-900">Shops in {selectedArea}</h3>
-                    </div>
-                    <span className="text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-700 font-medium">
-                      {results?.pagination?.total !== undefined ? results.pagination.total : 0} shops
-                    </span>
+            <div data-tutorial="shop-results">
+              {!isAreaSelected ? (
+                // Case 1: No area selected
+                <div className="bg-white rounded-xl shadow-md border border-gray-200 p-12 text-center">
+                  <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <MapPin className="w-10 h-10 text-orange-500" />
                   </div>
-
-                  {isLoadingResults ? (
-                    <SearchResultCardSkeleton />
-                  ) : results?.data && results.data.length > 0 ? (
-                    <div className="space-y-4">
-                      {results.data.map((restaurant) => (
-                        <SearchResultCard 
-                          key={(restaurant as any)._id} 
-                          restaurant={restaurant as any} 
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-12">
-                      <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Store className="w-10 h-10 text-gray-400" />
-                      </div>
-                      <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                        No shops found
-                      </h3>
-                      <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                        We couldn't find any shops in {selectedArea}. Try selecting a different area.
-                      </p>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-3">Select a Shopping Area</h3>
+                  <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                    Choose an area from the dropdown above to explore shops and products available in your location.
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-3 max-w-md mx-auto" data-tutorial="quick-areas">
+                    {areaOptions.slice(0, 5).map((area) => (
                       <button
-                        onClick={() => setSelectedArea("")}
-                        className="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors shadow-md"
+                        key={area.value}
+                        onClick={() => handleAreaSelection(area.value)}
+                        className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-full text-sm font-medium text-gray-700 transition-colors"
                       >
-                        Change Area
+                        {area.label}
                       </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-              // Case 3: Area selected with search/filter
-              <div className="space-y-6">
-                <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <h3 className="text-xl font-bold text-gray-900 flex items-center">
-                        <Search className="w-5 h-5 text-orange-500 mr-2" />
-                        Results for "{searchState.searchQuery}"
-                      </h3>
-                      <p className="text-sm text-gray-600 mt-1">
-                        Searching in {selectedArea}
-                        {searchState.selectedCuisines.length > 0 && ` • Filtered by ${searchState.selectedCuisines.length} categories`}
-                      </p>
-                    </div>
-                    <span className="text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-700 font-medium">
-                      {results?.pagination?.total !== undefined ? results.pagination.total : 0} results
-                    </span>
+                    ))}
                   </div>
-
-                  {isLoadingResults ? (
-                    <SearchResultCardSkeleton />
-                  ) : results?.data && results.data.length > 0 ? (
-                    <div className="space-y-4">
-                      {results.data.map((restaurant) => (
-                        <SearchResultCard 
-                          key={(restaurant as any)._id} 
-                          restaurant={restaurant as any} 
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-12">
-                      <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Search className="w-10 h-10 text-gray-400" />
-                      </div>
-                      <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                        No results found
-                      </h3>
-                      <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                        We couldn't find any matches for "{searchState.searchQuery}" in {selectedArea}.
-                        {searchState.selectedCuisines.length > 0 && " Try adjusting your filters or search terms."}
-                      </p>
-                      <button
-                        onClick={() => {
-                          setSearchState(prev => ({ ...prev, searchQuery: "", selectedCuisines: [], page: 1 }));
-                        }}
-                        className="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors shadow-md"
-                      >
-                        Clear Search
-                      </button>
-                    </div>
-                  )}
                 </div>
-              </div>
-            )}
+              ) : !isSearchingOrFiltering ? (
+                // Case 2: Area selected, no search/filter
+                <div className="space-y-6">
+                  <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center">
+                        <MapPin className="w-5 h-5 text-orange-500 mr-2" />
+                        <h3 className="text-xl font-bold text-gray-900">Shops in {selectedArea}</h3>
+                      </div>
+                      <span className="text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-700 font-medium">
+                        {results?.pagination?.total !== undefined ? results.pagination.total : 0} shops
+                      </span>
+                    </div>
+
+                    {isLoadingResults ? (
+                      <SearchResultCardSkeleton />
+                    ) : results?.data && results.data.length > 0 ? (
+                      <div className="space-y-4">
+                        {results.data.map((restaurant) => (
+                          <SearchResultCard 
+                            key={(restaurant as any)._id} 
+                            restaurant={restaurant as any} 
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-12">
+                        <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Store className="w-10 h-10 text-gray-400" />
+                        </div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                          No shops found
+                        </h3>
+                        <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                          We couldn't find any shops in {selectedArea}. Try selecting a different area.
+                        </p>
+                        <button
+                          onClick={() => setSelectedArea("")}
+                          className="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors shadow-md"
+                        >
+                          Change Area
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                // Case 3: Area selected with search/filter
+                <div className="space-y-6">
+                  <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <h3 className="text-xl font-bold text-gray-900 flex items-center">
+                          <Search className="w-5 h-5 text-orange-500 mr-2" />
+                          Results for "{searchState.searchQuery}"
+                        </h3>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Searching in {selectedArea}
+                          {searchState.selectedCuisines.length > 0 && ` • Filtered by ${searchState.selectedCuisines.length} categories`}
+                        </p>
+                      </div>
+                      <span className="text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-700 font-medium">
+                        {results?.pagination?.total !== undefined ? results.pagination.total : 0} results
+                      </span>
+                    </div>
+
+                    {isLoadingResults ? (
+                      <SearchResultCardSkeleton />
+                    ) : results?.data && results.data.length > 0 ? (
+                      <div className="space-y-4">
+                        {results.data.map((restaurant) => (
+                          <SearchResultCard 
+                            key={(restaurant as any)._id} 
+                            restaurant={restaurant as any} 
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-12">
+                        <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Search className="w-10 h-10 text-gray-400" />
+                        </div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                          No results found
+                        </h3>
+                        <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                          We couldn't find any matches for "{searchState.searchQuery}" in {selectedArea}.
+                          {searchState.selectedCuisines.length > 0 && " Try adjusting your filters or search terms."}
+                        </p>
+                        <button
+                          onClick={() => {
+                            setSearchState(prev => ({ ...prev, searchQuery: "", selectedCuisines: [], page: 1 }));
+                          }}
+                          className="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors shadow-md"
+                        >
+                          Clear Search
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </main>
         </div>
       </div>

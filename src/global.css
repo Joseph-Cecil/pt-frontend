@@ -83,6 +83,7 @@
 /* Mobile viewport and safe-area handling */
 html, body, #root {
   height: 100dvh; /* use dynamic viewport on mobile */
+  min-height: 100vh; /* fallback for older browsers */
 }
 
 /* Use CSS variables for safe areas across devices */
@@ -108,6 +109,45 @@ html, body, #root {
 /* Prevent iOS zoom on inputs by default text size 16px */
 input, select, textarea, button {
   font-size: 16px;
+}
+
+/* Mobile-specific improvements */
+@media (max-width: 768px) {
+  /* Ensure proper touch targets */
+  button, a, input, select, textarea {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Improve text readability on mobile */
+  body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  
+  /* Better spacing for mobile */
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  /* Prevent horizontal scroll */
+  .max-w-xl, .max-w-2xl, .max-w-3xl, .max-w-4xl {
+    max-width: calc(100vw - 2rem);
+  }
+}
+
+/* Tutorial overlay mobile improvements */
+@media (max-width: 768px) {
+  .tutorial-overlay {
+    /* Ensure tutorial tooltip is properly positioned on mobile */
+    .tutorial-tooltip {
+      max-width: calc(100vw - 2rem);
+      left: 1rem !important;
+      right: 1rem !important;
+      transform: none !important;
+    }
+  }
 }
 
 @keyframes float {
