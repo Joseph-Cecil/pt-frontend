@@ -1,16 +1,32 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/auth/AuthProvider";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Mail, Lock, User, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Loader2, Mail, Lock, User, AlertCircle, CheckCircle2, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 const RegisterPage = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Extract returnTo parameter from URL
+  const [returnTo, setReturnTo] = useState("/");
+  const [isCheckout, setIsCheckout] = useState(false);
+  
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const returnPath = searchParams.get("returnTo");
+    if (returnPath) {
+      setReturnTo(returnPath);
+      // Check if return path contains checkout
+      setIsCheckout(returnPath.includes("checkout") || returnPath.includes("order"));
+    }
+  }, [location]);
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -23,7 +39,9 @@ const RegisterPage = () => {
     setError(null);
     try {
       await register(email, password, { name });
-      navigate("/");
+      
+      // Navigate back to the returnTo path
+      navigate(returnTo);
     } catch (e: any) {
       setError(e?.message || "Registration failed. Please try again.");
     } finally {
@@ -55,12 +73,26 @@ const RegisterPage = () => {
             Create your account
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mt-2">
-            Join Sprall-Buy for fast food delivery
+            Join AGO Deliver for fast food delivery
           </p>
         </div>
 
         {/* Registration Form */}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+          {/* Checkout Notice */}
+          {isCheckout && (
+            <div className="mb-6">
+              <Alert className="bg-orange-50 border-orange-200 text-orange-800">
+                <div className="flex items-center gap-2">
+                  <ArrowRight className="h-4 w-4 text-orange-600" />
+                  <AlertDescription className="text-sm font-medium">
+                    Create an account to complete your checkout
+                  </AlertDescription>
+                </div>
+              </Alert>
+            </div>
+          )}
+
           <form onSubmit={submit} className="space-y-6">
             {/* Name Field */}
             <div className="space-y-2">
@@ -190,7 +222,7 @@ const RegisterPage = () => {
                   Creating account...
                 </>
               ) : (
-                "Create account"
+                isCheckout ? "Create account & continue checkout" : "Create account"
               )}
             </Button>
           </form>
@@ -207,10 +239,10 @@ const RegisterPage = () => {
             </div>
           </div>
 
-          {/* Sign In Link */}
+          {/* Sign In Link - Pass returnTo parameter */}
           <div className="text-center">
             <Link
-              to="/login"
+              to={`/login${returnTo !== "/" ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}
               className="text-sm font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300"
             >
               Sign in instead

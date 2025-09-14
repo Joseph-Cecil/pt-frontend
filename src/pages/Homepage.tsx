@@ -1,12 +1,16 @@
 import { Input } from "@/components/ui/input"; // Make sure to import the Input component
-import { Send, Wallet } from "lucide-react"; // Import the Send icon
+import { Check, Send, Wallet, X } from "lucide-react"; // Import the Send icon
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ShoppingBag, MapPin, Smile } from "lucide-react";
+import { ArrowRight, ShoppingBag, MapPin, Smile, Download, Info } from "lucide-react";
 import { motion } from "framer-motion";
 import appDownloadImage from "../../src/assets/appDownload.png";
 import TutorialTrigger from "@/components/TutorialTrigger";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
+import { useState } from "react";
+import { DialogHeader } from "@/components/ui/dialog";
+import { usePWAInstall } from "@/hooks/usePWAInstall";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@radix-ui/react-dialog";
 
 // --- Animation Variants (No changes needed here) ---
 const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.2 } } };
@@ -149,6 +153,30 @@ const FeaturesSection = () => {
 
 
 const AppDownloadSection = () => {
+  const [showInstructions, setShowInstructions] = useState(false);
+  const {
+    isInstallable,
+    isInstalled,
+    platform,
+    install,
+    getInstallInstructions,
+  } = usePWAInstall();
+
+  const handleInstallClick = async () => {
+    if (isInstallable) {
+      const success = await install();
+      if (!success) {
+        // If install failed or was cancelled, show instructions
+        setShowInstructions(true);
+      }
+    } else {
+      // Show instructions inline
+      setShowInstructions(true);
+    }
+  };
+
+  const platformInfo = getInstallInstructions();
+
   return (
     <section className="py-20 px-6 bg-white overflow-hidden">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-12 md:gap-8">
@@ -161,61 +189,133 @@ const AppDownloadSection = () => {
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-medium mb-4">
             <span className="animate-pulse">📱</span>
-            Install Now Available
+            {isInstalled ? 'App Installed' : 'Install Now Available'}
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Install Our App Today!</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            {isInstalled ? 'Thanks for Installing!' : 'Install Our App Today!'}
+          </h2>
           <p className="text-gray-600 mb-8 max-w-md mx-auto md:mx-0">
-            Get the full AGO Deliver experience with our Progressive Web App. 
-            <span className="block mt-2 text-orange-600 font-semibold">Works on all devices!</span>
+            {isInstalled 
+              ? 'You now have the full AGO Deliver experience. Open the app from your home screen anytime!'
+              : 'Get the full AGO Deliver experience with our Progressive Web App.'}
+            <span className="block mt-2 text-orange-600 font-semibold">
+              {isInstalled ? 'Enjoy faster access!' : 'Works on all devices!'}
+            </span>
           </p>
           
           {/* PWA Benefits */}
-          <div className="mb-6" data-tutorial="install-benefits">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div className="flex items-center gap-2 text-gray-600">
-                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                <span>Offline access</span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600">
-                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                <span>Push notifications</span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600">
-                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                <span>Home screen icon</span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600">
-                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                <span>Faster loading</span>
+          {!isInstalled && !showInstructions && (
+            <div className="mb-6" data-tutorial="install-benefits">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Check className="w-4 h-4 text-orange-500" />
+                  <span>Offline access</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Check className="w-4 h-4 text-orange-500" />
+                  <span>Push notifications</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Check className="w-4 h-4 text-orange-500" />
+                  <span>Home screen icon</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Check className="w-4 h-4 text-orange-500" />
+                  <span>Faster loading</span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* Installation Instructions - Inline */}
+          {showInstructions && !isInstalled && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 bg-orange-50 rounded-lg p-4 border border-orange-200"
+            >
+              <div className="flex justify-between items-start mb-3">
+                <h4 className="font-semibold text-sm flex items-center gap-2">
+                  <span className="text-lg">{platformInfo.icon}</span>
+                  {platformInfo.platform} Installation Steps
+                </h4>
+                <button
+                  onClick={() => setShowInstructions(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <ol className="space-y-2 text-sm">
+                {platformInfo.steps.map((step, index) => (
+                  <li key={index} className="flex gap-2">
+                    <span className="text-orange-600 font-semibold">{index + 1}.</span>
+                    <span className="text-gray-700">{step}</span>
+                  </li>
+                ))}
+              </ol>
+              {isInstallable && (
+                <Button
+                  size="sm"
+                  className="mt-3 bg-orange-600 hover:bg-orange-700 text-white"
+                  onClick={install}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Try Install Again
+                </Button>
+              )}
+            </motion.div>
+          )}
 
           <div className="flex flex-col sm:flex-row justify-center md:justify-start items-center gap-4">
-            <Button
-              size="lg"
-              className="bg-orange-600 hover:bg-orange-700 text-white w-full sm:w-auto"
-              data-tutorial="install-button"
-            >
-              <span>Install App Now</span>
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="border-orange-300 text-orange-600 hover:bg-orange-50 w-full sm:w-auto"
-              data-tutorial="browser-instructions"
-            >
-              <span>Learn How to Install</span>
-            </Button>
+            {!isInstalled ? (
+              <>
+                <Button
+                  size="lg"
+                  className="bg-orange-600 hover:bg-orange-700 text-white w-full sm:w-auto group"
+                  onClick={handleInstallClick}
+                  data-tutorial="install-button"
+                >
+                  <Download className="mr-2 h-4 w-4 group-hover:animate-bounce" />
+                  <span>{isInstallable ? 'Install App Now' : `Install on ${platformInfo.platform}`}</span>
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+                {!showInstructions && (
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="border-orange-300 text-orange-600 hover:bg-orange-50 w-full sm:w-auto"
+                    onClick={() => setShowInstructions(true)}
+                    data-tutorial="browser-instructions"
+                  >
+                    <Info className="mr-2 h-4 w-4" />
+                    <span>How to Install</span>
+                  </Button>
+                )}
+              </>
+            ) : (
+              <div className="flex items-center gap-3 bg-green-50 px-6 py-3 rounded-lg border border-green-200">
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <Check className="w-5 h-5 text-green-600" />
+                </div>
+                <div>
+                  <p className="font-semibold text-green-800">App Successfully Installed!</p>
+                  <p className="text-sm text-green-600">Find it on your home screen</p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Platform-specific hints */}
-          <div className="mt-4 text-xs text-gray-500">
-            <p data-tutorial="ios-instructions">🍎 iPhone: Use Share button → Add to Home Screen</p>
-            <p data-tutorial="android-instructions">🤖 Android: Use browser menu → Install app</p>
-          </div>
+          {!isInstalled && !showInstructions && (
+            <div className="mt-4 text-xs text-gray-500 space-y-1">
+              <p data-tutorial="ios-instructions">🍎 iPhone: Use Share button → Add to Home Screen</p>
+              <p data-tutorial="android-instructions">🤖 Android: Use browser menu → Install app</p>
+              <p data-tutorial="desktop-instructions">💻 Desktop: Look for install icon in address bar</p>
+            </div>
+          )}
         </motion.div>
+        
         <motion.div
           className="flex justify-center relative"
           initial={{ opacity: 0, scale: 0.8 }}
@@ -228,11 +328,20 @@ const AppDownloadSection = () => {
             alt="App on a smartphone"
             className="w-full max-w-[280px] md:max-w-sm rounded-lg opacity-90"
           />
+          {/* Optional: Add floating elements around the image */}
+          <div className="absolute -top-4 -right-4 bg-orange-100 rounded-full p-3 shadow-lg">
+            <Download className="w-6 h-6 text-orange-600" />
+          </div>
+          <div className="absolute -bottom-4 -left-4 bg-green-100 rounded-full p-3 shadow-lg">
+            <Check className="w-6 h-6 text-green-600" />
+          </div>
         </motion.div>
       </div>
     </section>
   );
 };
+
+
 const Footer = () => {
     return (
         <footer className="bg-gray-800 text-gray-300 py-8 px-6">

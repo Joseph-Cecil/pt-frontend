@@ -12,53 +12,64 @@ interface PWAInstallPromptProps {
 }
 
 const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) => {
-  const [showPrompt, setShowPrompt] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const { hasSeenTutorial } = useTutorial();
   const {
     isInstallable,
     isInstalled,
-    isFirstVisit,
+    shouldShowPrompt,
     platform,
     install,
+    dismissPrompt,
     getInstallInstructions,
   } = usePWAInstall();
 
-  // Show prompt for first-time visitors or if tutorial hasn't been seen
+  // Show prompt based on shouldShowPrompt from the hook
   useEffect(() => {
-    if ((isFirstVisit || !hasSeenTutorial('app_installation')) && !isInstalled) {
-      setTimeout(() => setShowPrompt(true), 2000);
+    if (shouldShowPrompt && !isInstalled) {
+      // Delay showing the prompt for better UX
+      const timer = setTimeout(() => setIsVisible(true), 2000);
+      return () => clearTimeout(timer);
     }
-  }, [isFirstVisit, hasSeenTutorial, isInstalled]);
+  }, [shouldShowPrompt, isInstalled]);
 
   // Handle install button click
   const handleInstallClick = useCallback(async () => {
     const success = await install();
     if (success) {
-      setShowPrompt(false);
+      setIsVisible(false);
     }
   }, [install]);
 
+  // Handle dismiss
+  const handleDismiss = useCallback(() => {
+    dismissPrompt();
+    setIsVisible(false);
+  }, [dismissPrompt]);
+
   const platformInfo = getInstallInstructions();
 
-  // Don't show if already installed
-  if (isInstalled) {
+  // Don't render if we shouldn't show the prompt
+  if (!shouldShowPrompt || isInstalled) {
     return null;
   }
 
   return (
     <>
-      {/* Tutorial Trigger */}
-      <TutorialTrigger 
-        page="app_installation" 
-        variant="floating" 
-        position="top-right"
-        autoStart={isFirstVisit && !hasSeenTutorial('app_installation')}
-        delay={3000}
-      />
+      {/* Tutorial Trigger - only show if prompt is visible */}
+      {isVisible && (
+        <TutorialTrigger 
+          page="app_installation" 
+          variant="floating" 
+          position="top-right"
+          autoStart={!hasSeenTutorial('app_installation')}
+          delay={3000}
+        />
+      )}
 
       {/* Installation Prompt */}
       <AnimatePresence>
-        {showPrompt && (
+        {isVisible && (
           <motion.div
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -78,8 +89,9 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                     </div>
                   </div>
                   <button
-                    onClick={() => setShowPrompt(false)}
+                    onClick={handleDismiss}
                     className="text-gray-400 hover:text-gray-600 transition-colors"
+                    aria-label="Close install prompt"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -89,28 +101,37 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                 <div className="mb-4" data-tutorial="install-benefits">
                   <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
                     <Wifi className="w-4 h-4" />
-                    <span>Offline access</span>
+                    <span>Works offline</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
                     <Bell className="w-4 h-4" />
-                    <span>Push notifications</span>
+                    <span>Get instant notifications</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Smartphone className="w-4 h-4" />
-                    <span>Home screen access</span>
+                    <span>Quick access from home screen</span>
                   </div>
                 </div>
 
-                {/* Install Button */}
+                {/* Install Button or Instructions */}
                 {isInstallable ? (
-                  <Button
-                    onClick={handleInstallClick}
-                    className="w-full bg-orange-600 hover:bg-orange-700 text-white"
-                    data-tutorial="install-button"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    {platformInfo.buttonText}
-                  </Button>
+                  <div className="space-y-2">
+                    <Button
+                      onClick={handleInstallClick}
+                      className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+                      data-tutorial="install-button"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      {platformInfo.buttonText}
+                    </Button>
+                    
+                    <button
+                      onClick={handleDismiss}
+                      className="w-full text-sm text-gray-500 hover:text-gray-700 transition-colors py-2"
+                    >
+                      Not now
+                    </button>
+                  </div>
                 ) : (
                   <div className="space-y-3">
                     {/* Platform-specific instructions */}
@@ -145,16 +166,16 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                         </div>
                       </div>
                     </div>
+
+                    {/* Dismiss button for manual instructions */}
+                    <button
+                      onClick={handleDismiss}
+                      className="w-full text-sm text-gray-500 hover:text-gray-700 transition-colors py-2"
+                    >
+                      Got it, thanks
+                    </button>
                   </div>
                 )}
-
-                {/* Dismiss button */}
-                <button
-                  onClick={() => setShowPrompt(false)}
-                  className="w-full mt-2 text-xs text-gray-500 hover:text-gray-700 transition-colors"
-                >
-                  Maybe later
-                </button>
               </CardContent>
             </Card>
           </motion.div>

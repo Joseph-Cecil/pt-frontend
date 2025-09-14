@@ -13,6 +13,7 @@ interface PWAInstallState {
   isInstallable: boolean;
   isInstalled: boolean;
   isFirstVisit: boolean;
+  shouldShowPrompt: boolean;
   userAgent: string;
   platform: 'ios' | 'android' | 'desktop';
   deferredPrompt: BeforeInstallPromptEvent | null;
@@ -23,6 +24,7 @@ export const usePWAInstall = () => {
     isInstallable: false,
     isInstalled: false,
     isFirstVisit: false,
+    shouldShowPrompt: false,
     userAgent: '',
     platform: 'desktop',
     deferredPrompt: null,
@@ -54,12 +56,41 @@ export const usePWAInstall = () => {
     return !hasVisited;
   }, []);
 
+  // Check if we should show the install prompt
+  const checkShouldShowPrompt = useCallback(() => {
+    const isInstalled = checkIfInstalled();
+    const hasDeclinedInstall = localStorage.getItem('pwa_install_declined') === 'true';
+    const hasInstalledBefore = localStorage.getItem('pwa_installed') === 'true';
+    const lastPromptTime = localStorage.getItem('pwa_last_prompt_time');
+    
+    // Don't show if already installed
+    if (isInstalled || hasInstalledBefore) {
+      return false;
+    }
+    
+    // Don't show if user has declined
+    if (hasDeclinedInstall) {
+      return false;
+    }
+    
+    // Don't show if we've already shown it recently (within 7 days)
+    if (lastPromptTime) {
+      const daysSinceLastPrompt = (Date.now() - parseInt(lastPromptTime)) / (1000 * 60 * 60 * 24);
+      if (daysSinceLastPrompt < 7) {
+        return false;
+      }
+    }
+    
+    return true;
+  }, [checkIfInstalled]);
+
   // Initialize state
   useEffect(() => {
     const userAgent = navigator.userAgent;
     const platform = detectPlatform(userAgent);
     const isInstalled = checkIfInstalled();
     const isFirstVisit = checkFirstVisit();
+    const shouldShowPrompt = checkShouldShowPrompt();
 
     setState(prev => ({
       ...prev,
@@ -67,23 +98,28 @@ export const usePWAInstall = () => {
       platform,
       isInstalled,
       isFirstVisit,
+      shouldShowPrompt,
     }));
 
     // Mark as visited
     if (isFirstVisit) {
       localStorage.setItem('pwa_has_visited', 'true');
     }
-  }, [detectPlatform, checkIfInstalled, checkFirstVisit]);
+  }, [detectPlatform, checkIfInstalled, checkFirstVisit, checkShouldShowPrompt]);
 
   // Listen for beforeinstallprompt event
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setState(prev => ({
-        ...prev,
-        deferredPrompt: e as BeforeInstallPromptEvent,
-        isInstallable: true,
-      }));
+      
+      // Only set the deferred prompt if we should show it
+      if (checkShouldShowPrompt()) {
+        setState(prev => ({
+          ...prev,
+          deferredPrompt: e as BeforeInstallPromptEvent,
+          isInstallable: true,
+        }));
+      }
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -91,29 +127,39 @@ export const usePWAInstall = () => {
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
-  }, []);
+  }, [checkShouldShowPrompt]);
 
   // Install function
   const install = useCallback(async () => {
     if (!state.deferredPrompt) return false;
 
     try {
+      // Mark that we've shown the prompt
+      localStorage.setItem('pwa_last_prompt_time', Date.now().toString());
+      
       await state.deferredPrompt.prompt();
       const { outcome } = await state.deferredPrompt.userChoice;
       
       if (outcome === 'accepted') {
+        // Mark as installed
+        localStorage.setItem('pwa_installed', 'true');
         setState(prev => ({
           ...prev,
           isInstalled: true,
           isInstallable: false,
+          shouldShowPrompt: false,
           deferredPrompt: null,
         }));
         return true;
+      } else {
+        // Mark as declined
+        localStorage.setItem('pwa_install_declined', 'true');
       }
       
       setState(prev => ({
         ...prev,
         isInstallable: false,
+        shouldShowPrompt: false,
         deferredPrompt: null,
       }));
       return false;
@@ -122,6 +168,26 @@ export const usePWAInstall = () => {
       return false;
     }
   }, [state.deferredPrompt]);
+
+  // Dismiss the prompt without installing
+  const dismissPrompt = useCallback(() => {
+    localStorage.setItem('pwa_install_declined', 'true');
+    setState(prev => ({
+      ...prev,
+      shouldShowPrompt: false,
+      isInstallable: false,
+    }));
+  }, []);
+
+  // Reset the declined status (useful for testing or giving users another chance)
+  const resetPromptStatus = useCallback(() => {
+    localStorage.removeItem('pwa_install_declined');
+    localStorage.removeItem('pwa_last_prompt_time');
+    setState(prev => ({
+      ...prev,
+      shouldShowPrompt: checkShouldShowPrompt(),
+    }));
+  }, [checkShouldShowPrompt]);
 
   // Get platform-specific instructions
   const getInstallInstructions = useCallback(() => {
@@ -165,6 +231,8 @@ export const usePWAInstall = () => {
   return {
     ...state,
     install,
+    dismissPrompt,
+    resetPromptStatus,
     getInstallInstructions,
   };
 };

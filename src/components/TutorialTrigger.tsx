@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { useTutorial } from '@/contexts/TutorialContext';
 import { useLocation } from 'react-router-dom';
 import { Button } from './ui/button';
-import { Sparkles, X, RotateCcw } from 'lucide-react';
+import { Sparkles, X, RotateCcw, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface TutorialTriggerProps {
@@ -33,8 +33,6 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
   const { 
     startTutorial, 
     hasSeenTutorial, 
-    hasSeenAnyTutorial,
-    canShowTutorialAgain,
     isActive, 
     currentTutorial,
     skipTutorial,
@@ -42,69 +40,121 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
   } = useTutorial();
   
   const location = useLocation();
-  const hasStartedRef = useRef(false);
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const [showFloating, setShowFloating] = useState(false);
+  const sessionKeyRef = useRef(`tutorial_${page}_session_shown`);
+  const globalKeyRef = useRef('tutorial_global_dismissed');
 
-  // Reset tutorial for this page
-  const handleResetTutorial = useCallback(() => {
-    resetTutorial(page);
-    hasStartedRef.current = false;
-  }, [page, resetTutorial]);
+  // Check if this tutorial has been shown in this session
+  const hasBeenShownInSession = useCallback(() => {
+    return sessionStorage.getItem(sessionKeyRef.current) === 'true';
+  }, []);
+
+  // Check if all tutorials have been globally dismissed
+  const areAllTutorialsDismissed = useCallback(() => {
+    return localStorage.getItem(globalKeyRef.current) === 'true';
+  }, []);
+
+  // Mark tutorial as shown in this session
+  const markAsShownInSession = useCallback(() => {
+    sessionStorage.setItem(sessionKeyRef.current, 'true');
+  }, []);
+
+  // Dismiss all tutorials globally
+  const dismissAllTutorials = useCallback(() => {
+    localStorage.setItem(globalKeyRef.current, 'true');
+  }, []);
 
   // Start tutorial with callback
   const handleStartTutorial = useCallback(() => {
+    markAsShownInSession();
     startTutorial(page);
     onTutorialStart?.();
-  }, [page, startTutorial, onTutorialStart]);
+    setShowFloating(false);
+  }, [page, startTutorial, onTutorialStart, markAsShownInSession]);
 
-  // Auto-start tutorial logic
+  // Dismiss floating prompt permanently
+  const handleDismissFloating = useCallback(() => {
+    setShowFloating(false);
+    skipTutorial();
+    markAsShownInSession();
+    dismissAllTutorials(); // Permanently disable auto-start tutorials
+  }, [skipTutorial, markAsShownInSession, dismissAllTutorials]);
+
+  // Dismiss floating prompt temporarily
+  const handleDismissTemporary = useCallback(() => {
+    setShowFloating(false);
+    markAsShownInSession(); // Only mark for this session
+  }, [markAsShownInSession]);
+
+  // Handle tutorial initialization
   useEffect(() => {
+    // Check various conditions to determine if tutorial should be shown
+    const hasSeen = hasSeenTutorial(page);
+    const hasShownInSession = hasBeenShownInSession();
+    const globallyDismissed = areAllTutorialsDismissed();
+    
     // Clear any existing timeout
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-
-    // Check if we should auto-start (only if no tutorial has been seen globally)
-    const shouldAutoStart = 
-      autoStart && 
-      !hasSeenAnyTutorial() && 
-      !hasStartedRef.current &&
+    let timeoutId: NodeJS.Timeout | null = null;
+    
+    // Only show if:
+    // 1. autoStart is enabled
+    // 2. User hasn't seen this tutorial
+    // 3. It hasn't been shown in this session
+    // 4. User hasn't globally dismissed tutorials
+    // 5. No tutorial is currently active
+    // 6. We're not forcing it to show
+    const shouldShowTutorial = 
+      (autoStart || forceShow) && 
+      !hasSeen && 
+      !hasShownInSession && 
+      !globallyDismissed &&
       !isActive;
-
-    if (shouldAutoStart) {
-      hasStartedRef.current = true;
-      timeoutRef.current = setTimeout(() => {
-        handleStartTutorial();
-      }, delay);
+    
+    if (shouldShowTutorial) {
+      // Mark as shown for this session to prevent multiple appearances
+      markAsShownInSession();
+      
+      if (variant === 'floating') {
+        // Show floating prompt instead of auto-starting
+        timeoutId = setTimeout(() => setShowFloating(true), delay);
+      } else if (autoStart) {
+        // Auto-start the tutorial
+        timeoutId = setTimeout(handleStartTutorial, delay);
+      }
     }
-
+    
     // Cleanup
     return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
+      if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [page, autoStart, hasSeenTutorial, delay, isActive, handleStartTutorial]);
-
-  // Reset when location changes
-  useEffect(() => {
-    hasStartedRef.current = false;
-  }, [location.pathname]);
+  }, [
+    page, 
+    autoStart, 
+    forceShow,
+    delay, 
+    isActive, 
+    variant, 
+    hasSeenTutorial, 
+    hasBeenShownInSession, 
+    areAllTutorialsDismissed,
+    markAsShownInSession,
+    handleStartTutorial
+  ]);
 
   // Handle tutorial completion
   useEffect(() => {
-    if (!isActive && currentTutorial?.page === page && hasStartedRef.current) {
-      onTutorialComplete?.();
+    if (!isActive && currentTutorial?.page === page && onTutorialComplete) {
+      onTutorialComplete();
     }
   }, [isActive, currentTutorial, page, onTutorialComplete]);
 
-  // Don't render if conditions aren't met
-  if (!forceShow && hasSeenAnyTutorial() && !showButton) {
+  // Don't render anything if conditions aren't met and we're not showing a button
+  if (!forceShow && hasSeenTutorial(page) && !showButton) {
     return null;
   }
 
-  // Floating variant with dismiss button
-  if (variant === 'floating' && !hasSeenAnyTutorial()) {
+  // Floating variant
+  if (variant === 'floating' && showFloating) {
     const positionClasses = {
       'top-right': 'top-4 right-4',
       'top-left': 'top-4 left-4',
@@ -127,18 +177,30 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
               <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
                 Take a quick tour to learn how to use this page
               </p>
-              <Button
-                size="sm"
-                onClick={handleStartTutorial}
-                className="w-full"
-              >
-                <Sparkles className="w-4 h-4 mr-2" />
-                Start Tour
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={handleStartTutorial}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Start Tour
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleDismissTemporary}
+                  className="flex-shrink-0"
+                >
+                  Not now
+                </Button>
+              </div>
             </div>
             <button
-              onClick={() => skipTutorial()}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              onClick={handleDismissFloating}
+              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1"
+              aria-label="Dismiss tutorial prompt"
+              title="Don't show again"
             >
               <X className="w-4 h-4" />
             </button>
@@ -150,13 +212,7 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
 
   // Default button variant
   if (showButton) {
-    const hasSeenAny = hasSeenAnyTutorial();
-    const canShowAgain = canShowTutorialAgain();
-    
-    // Don't show button if tutorial has been seen and 20 minutes have passed
-    if (hasSeenAny && !canShowAgain) {
-      return null;
-    }
+    const hasSeen = hasSeenTutorial(page);
     
     return (
       <div className={cn('inline-flex items-center gap-2', className)}>
@@ -167,21 +223,21 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
           disabled={isActive}
           className={cn(
             'flex items-center gap-2 transition-all',
-            hasSeenAny 
+            hasSeen 
               ? 'bg-gray-50 hover:bg-gray-100 dark:bg-gray-900/20 dark:hover:bg-gray-900/40 border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400'
-              : 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 animate-pulse'
+              : 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400'
           )}
         >
-          <Sparkles className="w-4 h-4" />
-          {isActive ? 'Tutorial Active' : hasSeenAny ? 'Show Tutorial Again' : 'Take a Tour'}
+          {hasSeen ? <Info className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+          {isActive ? 'Tutorial Active' : hasSeen ? 'Show Tutorial' : 'Take a Tour'}
         </Button>
         
-        {hasSeenAny && canShowAgain && (
+        {hasSeen && (
           <Button
             variant="ghost"
             size="sm"
-            onClick={handleResetTutorial}
-            title="Reset tutorial"
+            onClick={() => resetTutorial(page)}
+            title="Reset tutorial for this page"
             className="p-2"
           >
             <RotateCcw className="w-4 h-4" />
