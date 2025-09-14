@@ -27,6 +27,8 @@ interface TutorialContextType {
   skipTutorial: () => void;
   completeTutorial: () => void;
   hasSeenTutorial: (page: string) => boolean;
+  hasSeenAnyTutorial: () => boolean;
+  canShowTutorialAgain: () => boolean;
   resetTutorial: (page: string) => void;
   resetAllTutorials: () => void;
 }
@@ -460,22 +462,46 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [currentStep, setCurrentStep] = useState(0);
   const [currentTutorial, setCurrentTutorial] = useState<TutorialConfig | null>(null);
   const [seenTutorials, setSeenTutorials] = useState<Record<string, boolean>>({});
+  const [tutorialCompletionTime, setTutorialCompletionTime] = useState<number | null>(null);
 
-  // Load seen tutorials from localStorage on mount
+  // Load seen tutorials and completion time from localStorage on mount
   useEffect(() => {
     const stored = JSON.parse(localStorage.getItem('seenTutorials') || '{}');
+    const completionTime = localStorage.getItem('tutorialCompletionTime');
     setSeenTutorials(stored);
+    setTutorialCompletionTime(completionTime ? parseInt(completionTime) : null);
   }, []);
 
-  // Save to localStorage whenever seenTutorials changes
+  // Save to localStorage whenever seenTutorials or completion time changes
   useEffect(() => {
     localStorage.setItem('seenTutorials', JSON.stringify(seenTutorials));
   }, [seenTutorials]);
+
+  useEffect(() => {
+    if (tutorialCompletionTime) {
+      localStorage.setItem('tutorialCompletionTime', tutorialCompletionTime.toString());
+    } else {
+      localStorage.removeItem('tutorialCompletionTime');
+    }
+  }, [tutorialCompletionTime]);
 
   // Check if user has seen tutorial for a specific page
   const hasSeenTutorial = useCallback((page: string): boolean => {
     return seenTutorials[page] === true;
   }, [seenTutorials]);
+
+  // Check if user has seen any tutorial (global completion)
+  const hasSeenAnyTutorial = useCallback((): boolean => {
+    return Object.keys(seenTutorials).length > 0;
+  }, [seenTutorials]);
+
+  // Check if "Show Tutorial Again" button should be available (within 20 minutes)
+  const canShowTutorialAgain = useCallback((): boolean => {
+    if (!tutorialCompletionTime) return false;
+    const twentyMinutesInMs = 20 * 60 * 1000; // 20 minutes in milliseconds
+    const currentTime = Date.now();
+    return (currentTime - tutorialCompletionTime) < twentyMinutesInMs;
+  }, [tutorialCompletionTime]);
 
   // Start tutorial for a specific page
   const startTutorial = useCallback((page: string) => {
@@ -545,6 +571,8 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
         ...prev,
         [currentTutorial.page]: true
       }));
+      // Set completion time for the "Show Tutorial Again" button timer
+      setTutorialCompletionTime(Date.now());
     }
     setIsActive(false);
     setCurrentTutorial(null);
@@ -563,7 +591,9 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
   // Reset all tutorials
   const resetAllTutorials = useCallback(() => {
     setSeenTutorials({});
+    setTutorialCompletionTime(null);
     localStorage.removeItem('seenTutorials');
+    localStorage.removeItem('tutorialCompletionTime');
   }, []);
 
   const value: TutorialContextType = {
@@ -576,6 +606,8 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
     skipTutorial,
     completeTutorial,
     hasSeenTutorial,
+    hasSeenAnyTutorial,
+    canShowTutorialAgain,
     resetTutorial,
     resetAllTutorials
   };

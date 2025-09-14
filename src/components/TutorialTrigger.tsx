@@ -33,6 +33,8 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
   const { 
     startTutorial, 
     hasSeenTutorial, 
+    hasSeenAnyTutorial,
+    canShowTutorialAgain,
     isActive, 
     currentTutorial,
     skipTutorial,
@@ -62,10 +64,10 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
       clearTimeout(timeoutRef.current);
     }
 
-    // Check if we should auto-start
+    // Check if we should auto-start (only if no tutorial has been seen globally)
     const shouldAutoStart = 
       autoStart && 
-      !hasSeenTutorial(page) && 
+      !hasSeenAnyTutorial() && 
       !hasStartedRef.current &&
       !isActive;
 
@@ -97,12 +99,12 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
   }, [isActive, currentTutorial, page, onTutorialComplete]);
 
   // Don't render if conditions aren't met
-  if (!forceShow && hasSeenTutorial(page) && !showButton) {
+  if (!forceShow && hasSeenAnyTutorial() && !showButton) {
     return null;
   }
 
   // Floating variant with dismiss button
-  if (variant === 'floating' && !hasSeenTutorial(page)) {
+  if (variant === 'floating' && !hasSeenAnyTutorial()) {
     const positionClasses = {
       'top-right': 'top-4 right-4',
       'top-left': 'top-4 left-4',
@@ -148,7 +150,13 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
 
   // Default button variant
   if (showButton) {
-    const hasSeen = hasSeenTutorial(page);
+    const hasSeenAny = hasSeenAnyTutorial();
+    const canShowAgain = canShowTutorialAgain();
+    
+    // Don't show button if tutorial has been seen and 20 minutes have passed
+    if (hasSeenAny && !canShowAgain) {
+      return null;
+    }
     
     return (
       <div className={cn('inline-flex items-center gap-2', className)}>
@@ -159,16 +167,16 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
           disabled={isActive}
           className={cn(
             'flex items-center gap-2 transition-all',
-            hasSeen 
+            hasSeenAny 
               ? 'bg-gray-50 hover:bg-gray-100 dark:bg-gray-900/20 dark:hover:bg-gray-900/40 border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400'
               : 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 animate-pulse'
           )}
         >
           <Sparkles className="w-4 h-4" />
-          {isActive ? 'Tutorial Active' : hasSeen ? 'Show Tutorial Again' : 'Take a Tour'}
+          {isActive ? 'Tutorial Active' : hasSeenAny ? 'Show Tutorial Again' : 'Take a Tour'}
         </Button>
         
-        {hasSeen && (
+        {hasSeenAny && canShowAgain && (
           <Button
             variant="ghost"
             size="sm"
