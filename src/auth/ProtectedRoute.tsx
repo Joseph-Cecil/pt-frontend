@@ -34,6 +34,13 @@ if (path.includes('/manage-shop')) {
     }
 }
 
+// Handler dashboard - only handlers can access
+if (path.includes('/handler-dashboard')) {
+    if (userRole !== 'handler') {
+        return <Navigate to="/" replace />
+    }
+}
+
 return (<Outlet/>);
 }
 

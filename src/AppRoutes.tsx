@@ -13,6 +13,7 @@ import OrderStatusPage from "./pages/OrderStatusPage";
 import SearchAreaPage from "./pages/SearchAreaPage";
 import DeliveryDashboard from "./pages/DeliveryDashboard";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
+import HandlerDashboard from "./pages/HandlerDashboard";
 import MobileMoneyRequestPage from "./pages/mobile-money/MobileMoneyRequestPage";
 import MobileMoneyStatusPage from "./pages/mobile-money/MobileMoneyStatusPage";
 
@@ -108,6 +109,15 @@ const AppRoutes = () => {
           element={
             <Layout>
               <SuperAdminDashboard />
+            </Layout>
+          }
+        />
+
+        <Route
+          path="/handler-dashboard"
+          element={
+            <Layout>
+              <HandlerDashboard />
             </Layout>
           }
         />

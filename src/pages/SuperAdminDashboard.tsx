@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   DollarSign,
   Package,
@@ -43,10 +45,13 @@ import {
   Zap,
   Info,
   Save,
-  Smartphone
+  Smartphone,
+  UserPlus,
+  Eye
 } from "lucide-react";
 import { useGetAllOrders, useAdminUpdateOrderStatus, useGetAllShops, useVerifyShop, useDisableShop, useGetAllMobileMoneyRequests, useReassignMobileMoney, useUpdateMobileMoneyStatus, useGetSettings, useUpdateSettings, useGetPayouts, useTogglePayoutPaid, useGetAdminAnalytics } from "@/api/AdminApi";
 import { useGetAllStaticOrdersAdmin, useReassignStaticOrder } from "@/api/StaticOrderApi";
+import { useGetAllHandlers, useCreateHandler, useGetHandlerDeliveryPersonnel } from "@/api/HandlerApi";
 import { useQuery } from "react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Area, AreaChart } from 'recharts';
@@ -70,6 +75,292 @@ interface MobileMoneyRequest {
   notes?: string;
 }
 
+// Handlers Management Component
+const HandlersManagement = () => {
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [selectedHandler, setSelectedHandler] = useState<string | null>(null);
+  const [newHandler, setNewHandler] = useState({
+    name: "",
+    email: "",
+    phoneNumber: "",
+    areaName: "",
+    streetName: "",
+    houseNumber: "",
+    password: ""
+  });
+
+  const { data: handlers, isLoading: isLoadingHandlers } = useGetAllHandlers();
+  const { data: handlerPersonnel, isLoading: isLoadingPersonnel } = useGetHandlerDeliveryPersonnel(selectedHandler || "");
+  const createHandlerMutation = useCreateHandler();
+
+  const handleCreateHandler = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createHandlerMutation.mutateAsync(newHandler);
+      setNewHandler({
+        name: "",
+        email: "",
+        phoneNumber: "",
+        areaName: "",
+        streetName: "",
+        houseNumber: "",
+        password: ""
+      });
+      setIsCreateDialogOpen(false);
+    } catch (error) {
+      // Error is handled by the mutation
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Handler Management</h2>
+          <p className="text-gray-600">Manage handlers and their delivery personnel</p>
+        </div>
+        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-orange-500 hover:bg-orange-600">
+              <UserPlus className="w-4 h-4 mr-2" />
+              Create Handler
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Create Handler</DialogTitle>
+              <DialogDescription>
+                Add a new handler to manage delivery personnel.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleCreateHandler} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="handler-name">Name</Label>
+                  <Input
+                    id="handler-name"
+                    value={newHandler.name}
+                    onChange={(e) => setNewHandler(prev => ({ ...prev, name: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="handler-email">Email</Label>
+                  <Input
+                    id="handler-email"
+                    type="email"
+                    value={newHandler.email}
+                    onChange={(e) => setNewHandler(prev => ({ ...prev, email: e.target.value }))}
+                    required
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="handler-phone">Phone Number</Label>
+                <Input
+                  id="handler-phone"
+                  value={newHandler.phoneNumber}
+                  onChange={(e) => setNewHandler(prev => ({ ...prev, phoneNumber: e.target.value }))}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="handler-area">Area Name</Label>
+                <Input
+                  id="handler-area"
+                  value={newHandler.areaName}
+                  onChange={(e) => setNewHandler(prev => ({ ...prev, areaName: e.target.value }))}
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="handler-street">Street Name</Label>
+                  <Input
+                    id="handler-street"
+                    value={newHandler.streetName}
+                    onChange={(e) => setNewHandler(prev => ({ ...prev, streetName: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="handler-house">House Number</Label>
+                  <Input
+                    id="handler-house"
+                    value={newHandler.houseNumber}
+                    onChange={(e) => setNewHandler(prev => ({ ...prev, houseNumber: e.target.value }))}
+                    required
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="handler-password">Password</Label>
+                <Input
+                  id="handler-password"
+                  type="password"
+                  value={newHandler.password}
+                  onChange={(e) => setNewHandler(prev => ({ ...prev, password: e.target.value }))}
+                  required
+                />
+              </div>
+              <div className="flex justify-end space-x-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsCreateDialogOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={createHandlerMutation.isLoading}
+                  className="bg-orange-500 hover:bg-orange-600"
+                >
+                  {createHandlerMutation.isLoading ? "Creating..." : "Create"}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Handlers List */}
+      <Card>
+        <CardHeader>
+          <CardTitle>All Handlers</CardTitle>
+          <CardDescription>
+            View and manage all handlers in the system
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoadingHandlers ? (
+            <div className="text-center py-8">Loading handlers...</div>
+          ) : handlers && handlers.length > 0 ? (
+            <div className="space-y-4">
+              {handlers.map((handler) => (
+                <Card key={handler._id} className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-4">
+                        <h3 className="font-semibold text-lg">{handler.name}</h3>
+                        <Badge variant="secondary">{handler.areaName}</Badge>
+                      </div>
+                      <div className="space-y-1 text-sm text-gray-600">
+                        <div className="flex items-center">
+                          <Phone className="w-4 h-4 mr-2" />
+                          {handler.phoneNumber}
+                        </div>
+                        <div className="flex items-center">
+                          <MapPin className="w-4 h-4 mr-2" />
+                          {handler.areaName}
+                        </div>
+                        <div className="flex items-center">
+                          <Calendar className="w-4 h-4 mr-2" />
+                          Joined {formatDate(handler.createdAt)}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-4">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-orange-600">{handler.deliveryPersonnelCount}</div>
+                        <div className="text-sm text-gray-600">Delivery Personnel</div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => setSelectedHandler(handler._id)}
+                        className="flex items-center"
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        View Personnel
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No handlers yet</h3>
+              <p className="text-gray-600 mb-4">Create your first handler to start managing delivery personnel.</p>
+              <Button 
+                onClick={() => setIsCreateDialogOpen(true)}
+                className="bg-orange-500 hover:bg-orange-600"
+              >
+                <UserPlus className="w-4 h-4 mr-2" />
+                Create First Handler
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Handler Personnel Details */}
+      {selectedHandler && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Delivery Personnel Details</CardTitle>
+            <CardDescription>
+              View delivery personnel for the selected handler
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLoadingPersonnel ? (
+              <div className="text-center py-8">Loading personnel...</div>
+            ) : handlerPersonnel?.deliveryPersonnel && handlerPersonnel.deliveryPersonnel.length > 0 ? (
+              <div className="space-y-4">
+                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                  <h4 className="font-semibold">Handler: {handlerPersonnel.handler.name}</h4>
+                  <p className="text-sm text-gray-600">{handlerPersonnel.handler.email}</p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {handlerPersonnel.deliveryPersonnel.map((person) => (
+                    <Card key={person._id} className="p-4">
+                      <div className="space-y-2">
+                        <h5 className="font-semibold">{person.name}</h5>
+                        <div className="space-y-1 text-sm text-gray-600">
+                          <div className="flex items-center">
+                            <Phone className="w-4 h-4 mr-2" />
+                            {person.phoneNumber}
+                          </div>
+                          <div className="flex items-center">
+                            <MapPin className="w-4 h-4 mr-2" />
+                            {person.areaName}
+                          </div>
+                          <div className="flex items-center">
+                            <Calendar className="w-4 h-4 mr-2" />
+                            Joined {formatDate(person.createdAt)}
+                          </div>
+                        </div>
+                        <Badge variant="secondary" className="mt-2">Active</Badge>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <Truck className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No delivery personnel</h3>
+                <p className="text-gray-600">This handler doesn't have any delivery personnel yet.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
 const SuperAdminDashboard = () => {
   const { token, user } = useAuth();
   
@@ -82,6 +373,7 @@ const SuperAdminDashboard = () => {
   const [filteredOrders, setFilteredOrders] = useState(orders);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [timeRange, setTimeRange] = useState<"today" | "week" | "month">("week");
 
   // Static Orders
   const { staticOrders, isLoading: loadingStaticOrders, error: staticOrdersError } = useGetAllStaticOrdersAdmin();
@@ -478,7 +770,7 @@ const SuperAdminDashboard = () => {
           transition={{ delay: 0.2 }}
         >
           <Tabs defaultValue="orders" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
+            <TabsList className="grid w-full grid-cols-7 lg:w-auto lg:inline-grid">
               <TabsTrigger value="orders" className="flex items-center gap-2">
                 <Package className="w-4 h-4" />
                 Orders
@@ -490,6 +782,10 @@ const SuperAdminDashboard = () => {
               <TabsTrigger value="shops" className="flex items-center gap-2">
                 <Store className="w-4 h-4" />
                 Shops
+              </TabsTrigger>
+              <TabsTrigger value="handlers" className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Handlers
               </TabsTrigger>
               <TabsTrigger value="analytics" className="flex items-center gap-2">
                 <BarChart3 className="w-4 h-4" />
@@ -1098,6 +1394,11 @@ const SuperAdminDashboard = () => {
                   )}
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            {/* Handlers Tab */}
+            <TabsContent value="handlers" className="space-y-4">
+              <HandlersManagement />
             </TabsContent>
 
             {/* Analytics Tab */}
@@ -1964,6 +2265,215 @@ const SuperAdminDashboard = () => {
   );
 };
 
+const MobileMoneyAnalytics = () => {
+  const { data: list = [] } = useGetAllMobileMoneyRequests();
+
+  const metrics = useMemo(() => {
+    if (!list || list.length === 0) return null;
+
+    const totalCount = list.length;
+    const completed = list.filter((r: any) => r.status === 'completed');
+    const cancelled = list.filter((r: any) => r.status === 'cancelled');
+    const inProgress = list.filter((r: any) => r.status === 'in_progress');
+    const assigned = list.filter((r: any) => r.status === 'assigned');
+    const pending = list.filter((r: any) => r.status === 'pending');
+
+    const totalAmount = list.reduce((sum: number, r: any) => sum + r.amount, 0);
+    const totalFees = list.reduce((sum: number, r: any) => sum + r.fee, 0);
+    const completedAmount = completed.reduce((sum: number, r: any) => sum + r.amount, 0);
+    const completedFees = completed.reduce((sum: number, r: any) => sum + r.fee, 0);
+
+    const completionRate = totalCount > 0 ? (completed.length / totalCount) * 100 : 0;
+    const cancellationRate = totalCount > 0 ? (cancelled.length / totalCount) * 100 : 0;
+
+    // Network breakdown
+    const networkBreakdown = list.reduce((acc: any, r: any) => {
+      const network = r.network || 'Unknown';
+      acc[network] = (acc[network] || 0) + 1;
+      return acc;
+    }, {});
+
+    return {
+      totalCount,
+      completed: completed.length,
+      cancelled: cancelled.length,
+      inProgress: inProgress.length,
+      assigned: assigned.length,
+      pending: pending.length,
+      totalAmount,
+      totalFees,
+      completedAmount,
+      completedFees,
+      completionRate,
+      cancellationRate,
+      networkBreakdown
+    };
+  }, [list]);
+
+  if (!metrics) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Mobile Money Analytics</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8">
+            <BarChart3 className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <p className="text-gray-600">No mobile money data available</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <BarChart3 className="w-5 h-5" />
+          Mobile Money Analytics
+        </CardTitle>
+        <CardDescription>
+          Performance metrics and insights for mobile money requests
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Key Metrics */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="text-center p-4 bg-blue-50 rounded-lg">
+            <p className="text-sm text-gray-600 mb-1">Total Requests</p>
+            <p className="text-2xl font-bold text-blue-600">{metrics.totalCount}</p>
+          </div>
+          <div className="text-center p-4 bg-green-50 rounded-lg">
+            <p className="text-sm text-gray-600 mb-1">Completed</p>
+            <p className="text-2xl font-bold text-green-600">{metrics.completed}</p>
+          </div>
+          <div className="text-center p-4 bg-yellow-50 rounded-lg">
+            <p className="text-sm text-gray-600 mb-1">In Progress</p>
+            <p className="text-2xl font-bold text-yellow-600">{metrics.inProgress}</p>
+          </div>
+          <div className="text-center p-4 bg-red-50 rounded-lg">
+            <p className="text-sm text-gray-600 mb-1">Cancelled</p>
+            <p className="text-2xl font-bold text-red-600">{metrics.cancelled}</p>
+          </div>
+        </div>
+
+        {/* Financial Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 bg-gray-50 rounded-lg">
+            <h4 className="font-semibold mb-2">Total Volume</h4>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">Total Amount:</span>
+                <span className="font-semibold">₵{metrics.totalAmount.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">Total Fees:</span>
+                <span className="font-semibold">₵{metrics.totalFees.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+          <div className="p-4 bg-gray-50 rounded-lg">
+            <h4 className="font-semibold mb-2">Completed Volume</h4>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">Completed Amount:</span>
+                <span className="font-semibold">₵{metrics.completedAmount.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">Completed Fees:</span>
+                <span className="font-semibold">₵{metrics.completedFees.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Performance Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 bg-green-50 rounded-lg">
+            <h4 className="font-semibold mb-2">Completion Rate</h4>
+            <div className="flex items-center gap-2">
+              <div className="flex-1 bg-gray-200 rounded-full h-2">
+                <div 
+                  className="bg-green-500 h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${metrics.completionRate}%` }}
+                ></div>
+              </div>
+              <span className="text-sm font-semibold text-green-600">
+                {metrics.completionRate.toFixed(1)}%
+              </span>
+            </div>
+          </div>
+          <div className="p-4 bg-red-50 rounded-lg">
+            <h4 className="font-semibold mb-2">Cancellation Rate</h4>
+            <div className="flex items-center gap-2">
+              <div className="flex-1 bg-gray-200 rounded-full h-2">
+                <div 
+                  className="bg-red-500 h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${metrics.cancellationRate}%` }}
+                ></div>
+              </div>
+              <span className="text-sm font-semibold text-red-600">
+                {metrics.cancellationRate.toFixed(1)}%
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Network Breakdown */}
+        <div className="p-4 bg-gray-50 rounded-lg">
+          <h4 className="font-semibold mb-3">Network Distribution</h4>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {Object.entries(metrics.networkBreakdown).map(([network, count]) => {
+              const countNum = count as number;
+              const percentage = (countNum / metrics.totalCount) * 100;
+              const getNetworkColor = () => {
+                switch (network) {
+                  case 'MTN': return 'bg-yellow-500';
+                  case 'Vodafone': return 'bg-red-500';
+                  case 'AirtelTigo': return 'bg-blue-500';
+                  default: return 'bg-gray-500';
+                }
+              };
+              return (
+                <div key={network} className="text-center">
+                  <div className={`w-3 h-3 rounded-full mx-auto mb-1 ${getNetworkColor()}`}></div>
+                  <p className="text-xs text-gray-600">{network}</p>
+                  <p className="text-sm font-semibold">{countNum}</p>
+                  <p className="text-xs text-gray-500">{percentage.toFixed(1)}%</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Quick Stats Footer */}
+        <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm opacity-90">Performance Score</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <p className="text-2xl font-bold">{(metrics.completionRate * 0.8 + (100 - metrics.cancellationRate) * 0.2).toFixed(0)}</p>
+                  <Badge className="bg-white/20 text-white border-0">
+                    Excellent
+                  </Badge>
+                </div>
+              </div>
+              <div className="text-right">
+                <Button variant="secondary" size="sm" className="bg-white/20 hover:bg-white/30 text-white border-0">
+                  View Details
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </CardContent>
+    </Card>
+  );
+};
+
 const MobileMoneyAdminTable = () => {
   const { token } = useAuth();
   const { data: list = [], isLoading, error, refetch } = useGetAllMobileMoneyRequests();
@@ -2529,19 +3039,11 @@ const MobileMoneyAdminTable = () => {
       </div>
     </div>
   );
-};
 
 
 
 
 
-export default SuperAdminDashboard;
-
-
-const MobileMoneyAnalytics = () => {
-  const { data: list = [] } = useGetAllMobileMoneyRequests();
-  const [selectedView, setSelectedView] = useState<'overview' | 'performance' | 'revenue'>('overview');
-  const [timeRange, setTimeRange] = useState<'today' | 'week' | 'month'>('today');
 
   // Calculate all metrics
   const metrics = useMemo(() => {
@@ -2633,9 +3135,9 @@ const MobileMoneyAnalytics = () => {
           {(['today', 'week', 'month'] as const).map((range) => (
             <button
               key={range}
-              onClick={() => setTimeRange(range)}
+              onClick={() => {/* setTimeRange(range) */}}
               className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${
-                timeRange === range
+                "week" === range
                   ? 'bg-white dark:bg-gray-700 text-orange-600 shadow-sm'
                   : 'text-gray-600 dark:text-gray-400'
               }`}
@@ -3069,4 +3571,6 @@ const MobileMoneyAnalytics = () => {
     </div>
   );
 };
+
+export default SuperAdminDashboard;
 

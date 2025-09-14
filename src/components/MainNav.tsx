@@ -14,13 +14,16 @@ import {
   Star,
   Menu,
   UtensilsCrossed, // A nice placeholder icon for a logo
+  Users,
+  Truck,
+  Shield,
 } from "lucide-react";
 
 // Other Components
 import UsernameMenu from "./Username";
 
 const MainNav = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
   // Data-driven navigation links for easier maintenance
@@ -48,10 +51,42 @@ const MainNav = () => {
       icon: <Store className="w-4 h-4" />,
       label: "Create/Manage Shop",
       auth: true,
+      roles: ["shop_owner"], // Only visible to shop owners
+    },
+    {
+      href: "/delivery-dashboard",
+      icon: <Truck className="w-4 h-4" />,
+      label: "Delivery Dashboard",
+      auth: true,
+      roles: ["delivery"], // Only visible to delivery personnel
+    },
+    {
+      href: "/handler-dashboard",
+      icon: <Users className="w-4 h-4" />,
+      label: "Handler Dashboard",
+      auth: true,
+      roles: ["handler"], // Only visible to handlers
+    },
+    {
+      href: "/super-admin",
+      icon: <Shield className="w-4 h-4" />,
+      label: "Super Admin",
+      auth: true,
+      roles: ["superadmin"], // Only visible to super admins
     },
   ];
 
-  const filteredNavLinks = navLinks.filter(link => !link.auth || isAuthenticated);
+  const filteredNavLinks = navLinks.filter(link => {
+    if (!link.auth || !isAuthenticated) return !link.auth;
+    
+    // If link has specific roles, check if user role matches
+    if (link.roles && user?.role) {
+      return link.roles.includes(user.role);
+    }
+    
+    // If no specific roles, show to all authenticated users
+    return true;
+  });
 
   return (
     <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
