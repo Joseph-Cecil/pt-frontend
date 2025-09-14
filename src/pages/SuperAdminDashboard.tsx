@@ -770,36 +770,38 @@ const SuperAdminDashboard = () => {
           transition={{ delay: 0.2 }}
         >
           <Tabs defaultValue="orders" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-7 lg:w-auto lg:inline-grid">
-              <TabsTrigger value="orders" className="flex items-center gap-2">
-                <Package className="w-4 h-4" />
-                Orders
-              </TabsTrigger>
-              <TabsTrigger value="static-orders" className="flex items-center gap-2">
-                <Truck className="w-4 h-4" />
-                Static Orders
-              </TabsTrigger>
-              <TabsTrigger value="shops" className="flex items-center gap-2">
-                <Store className="w-4 h-4" />
-                Shops
-              </TabsTrigger>
-              <TabsTrigger value="handlers" className="flex items-center gap-2">
-                <Users className="w-4 h-4" />
-                Handlers
-              </TabsTrigger>
-              <TabsTrigger value="analytics" className="flex items-center gap-2">
-                <BarChart3 className="w-4 h-4" />
-                Analytics
-              </TabsTrigger>
-              <TabsTrigger value="mobile-money" className="flex items-center gap-2">
-                <DollarSign className="w-4 h-4" />
-                Mobile Money
-              </TabsTrigger>
-              <TabsTrigger value="payouts" className="flex items-center gap-2">
-                <Wallet className="w-4 h-4" />
-                Payouts
-              </TabsTrigger>
-            </TabsList>
+          <TabsList className="w-full overflow-x-auto flex h-auto p-1 bg-gray-100 rounded-lg">
+  <div className="flex space-x-1 min-w-max">
+    <TabsTrigger value="orders" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <Package className="w-4 h-4" />
+      <span className="hidden sm:inline">Orders</span>
+    </TabsTrigger>
+    <TabsTrigger value="static-orders" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <Truck className="w-4 h-4" />
+      <span className="hidden sm:inline">Static Orders</span>
+    </TabsTrigger>
+    <TabsTrigger value="shops" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <Store className="w-4 h-4" />
+      <span className="hidden sm:inline">Shops</span>
+    </TabsTrigger>
+    <TabsTrigger value="handlers" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <Users className="w-4 h-4" />
+      <span className="hidden sm:inline">Handlers</span>
+    </TabsTrigger>
+    <TabsTrigger value="analytics" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <BarChart3 className="w-4 h-4" />
+      <span className="hidden sm:inline">Analytics</span>
+    </TabsTrigger>
+    <TabsTrigger value="mobile-money" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <DollarSign className="w-4 h-4" />
+      <span className="hidden sm:inline">Mobile Money</span>
+    </TabsTrigger>
+    <TabsTrigger value="payouts" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <Wallet className="w-4 h-4" />
+      <span className="hidden sm:inline">Payouts</span>
+    </TabsTrigger>
+  </div>
+</TabsList>
 
             {/* Orders Tab */}
             <TabsContent value="orders" className="space-y-4">
