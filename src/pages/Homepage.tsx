@@ -89,7 +89,7 @@ const HeroSection = () => {
 
 const HowItWorksSection = () => {
   const steps = [
-    { icon: <ShoppingBag size={40} className="text-orange-600" />, title: "1. Tell Us Wetin You Want", description: "Just list the items you need and from which shop or market." },
+    { icon: <ShoppingBag size={40} className="text-orange-600" />, title: "1. Tell Us What You Want", description: "Just list the items you need and from which shop or market." },
     { icon: <Smile size={40} className="text-orange-600" />, title: "2. We Go Shop For You", description: "Our rider acts as your personal shopper, finding everything on your list." },
     { icon: <MapPin size={40} className="text-orange-600" />, title: "3. We Bring Am Quick!", description: "Relax and track your order as it comes straight to your gate. No long thing." },
   ];
