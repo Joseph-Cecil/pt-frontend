@@ -3573,4 +3573,3 @@ const MobileMoneyAdminTable = () => {
 };
 
 export default SuperAdminDashboard;
-

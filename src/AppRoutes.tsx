@@ -1,21 +1,40 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { Suspense, lazy } from "react";
 import Layout from "./layouts/layout";
-import Homepage from "./pages/Homepage";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
-import UserProfilePage from "./pages/UserProfilePage";
 import ProtectedRoute from "./auth/ProtectedRoute";
-import ManageRestaurantPage from "./pages/ManageRestuarantPage";
-import StaticDelivery from "./pages/StaticDelivery";
-import SearchPage from "./pages/SearchPage";
-import DetailPage from "./pages/DetailPage";
-import OrderStatusPage from "./pages/OrderStatusPage";
-import SearchAreaPage from "./pages/SearchAreaPage";
-import DeliveryDashboard from "./pages/DeliveryDashboard";
-import SuperAdminDashboard from "./pages/SuperAdminDashboard";
-import HandlerDashboard from "./pages/HandlerDashboard";
-import MobileMoneyRequestPage from "./pages/mobile-money/MobileMoneyRequestPage";
-import MobileMoneyStatusPage from "./pages/mobile-money/MobileMoneyStatusPage";
+import { RouteSkeleton, ErrorBoundary } from "./components/loading";
+
+// Lazy load all pages for better performance
+const Homepage = lazy(() => import("./pages/Homepage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const UserProfilePage = lazy(() => import("./pages/UserProfilePage"));
+const ManageRestaurantPage = lazy(() => import("./pages/ManageRestuarantPage"));
+const StaticDelivery = lazy(() => import("./pages/StaticDelivery"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const DetailPage = lazy(() => import("./pages/DetailPage"));
+const OrderStatusPage = lazy(() => import("./pages/OrderStatusPage"));
+const SearchAreaPage = lazy(() => import("./pages/SearchAreaPage"));
+const DeliveryDashboard = lazy(() => import("./pages/DeliveryDashboard"));
+const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard"));
+const HandlerDashboard = lazy(() => import("./pages/HandlerDashboard"));
+const MobileMoneyRequestPage = lazy(() => import("./pages/mobile-money/MobileMoneyRequestPage"));
+const MobileMoneyStatusPage = lazy(() => import("./pages/mobile-money/MobileMoneyStatusPage"));
+
+// Wrapper component for lazy loading with error boundary
+const LazyRoute = ({ 
+  children, 
+  routeType = 'dashboard' 
+}: { 
+  children: React.ReactNode; 
+  routeType?: 'dashboard' | 'search' | 'detail' | 'form' | 'list';
+}) => (
+  <ErrorBoundary>
+    <Suspense fallback={<RouteSkeleton routeType={routeType} />}>
+      {children}
+    </Suspense>
+  </ErrorBoundary>
+);
 
 const AppRoutes = () => {
   return (
@@ -23,107 +42,163 @@ const AppRoutes = () => {
       <Route
         path="/"
         element={
-          <Layout showHero>
-            <Homepage />
-          </Layout>
+          <LazyRoute routeType="dashboard">
+            <Layout showHero>
+              <Homepage />
+            </Layout>
+          </LazyRoute>
         }
       />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/search/areaName"
-        element={<Layout showHero={false}><SearchAreaPage/></Layout>}
-        />
+      
+      <Route 
+        path="/login" 
+        element={
+          <LazyRoute routeType="form">
+            <LoginPage />
+          </LazyRoute>
+        } 
+      />
+      
+      <Route 
+        path="/register" 
+        element={
+          <LazyRoute routeType="form">
+            <RegisterPage />
+          </LazyRoute>
+        } 
+      />
+      
+      <Route 
+        path="/search/areaName"
+        element={
+          <LazyRoute routeType="search">
+            <Layout showHero={false}>
+              <SearchAreaPage />
+            </Layout>
+          </LazyRoute>
+        }
+      />
+      
       <Route
         path="/search/:areaName"
         element={
-          <Layout showHero={false}>
-            <SearchPage />
-          </Layout>
+          <LazyRoute routeType="search">
+            <Layout showHero={false}>
+              <SearchPage />
+            </Layout>
+          </LazyRoute>
         }
       />
 
       <Route
         path="/detail/:restaurantId"
         element={
-          <Layout showHero={false}>
-            <DetailPage />
-          </Layout>
+          <LazyRoute routeType="detail">
+            <Layout showHero={false}>
+              <DetailPage />
+            </Layout>
+          </LazyRoute>
         }
       />
-        <Route
-          path="/mobile-money/request"
-          element={
+      
+      <Route
+        path="/mobile-money/request"
+        element={
+          <LazyRoute routeType="form">
             <Layout>
               <MobileMoneyRequestPage />
             </Layout>
-          }
-        />
-        <Route
-          path="/mobile-money/status"
-          element={
+          </LazyRoute>
+        }
+      />
+      
+      <Route
+        path="/mobile-money/status"
+        element={
+          <LazyRoute routeType="list">
             <Layout>
               <MobileMoneyStatusPage />
             </Layout>
-          }
-        />
+          </LazyRoute>
+        }
+      />
 
       <Route element={<ProtectedRoute />}>
         <Route
           path="/user-profile"
           element={
-            <Layout>
-              <UserProfilePage />
-            </Layout>
+            <LazyRoute routeType="form">
+              <Layout>
+                <UserProfilePage />
+              </Layout>
+            </LazyRoute>
           }
         />
 
         <Route
           path="/order-status"
           element={
-            <Layout>
-              <OrderStatusPage />
-            </Layout>
+            <LazyRoute routeType="list">
+              <Layout>
+                <OrderStatusPage />
+              </Layout>
+            </LazyRoute>
           }
         />
 
         <Route
           path="/manage-shop"
           element={
-            <Layout>
-              <ManageRestaurantPage />
-            </Layout>
+            <LazyRoute routeType="form">
+              <Layout>
+                <ManageRestaurantPage />
+              </Layout>
+            </LazyRoute>
           }
         />
 
         <Route
           path="/delivery-dashboard"
           element={
-            <Layout>
-              <DeliveryDashboard />
-            </Layout>
+            <LazyRoute routeType="dashboard">
+              <Layout>
+                <DeliveryDashboard />
+              </Layout>
+            </LazyRoute>
           }
         />
 
         <Route
           path="/super-admin"
           element={
-            <Layout>
-              <SuperAdminDashboard />
-            </Layout>
+            <LazyRoute routeType="dashboard">
+              <Layout>
+                <SuperAdminDashboard />
+              </Layout>
+            </LazyRoute>
           }
         />
 
         <Route
           path="/handler-dashboard"
           element={
-            <Layout>
-              <HandlerDashboard />
-            </Layout>
+            <LazyRoute routeType="dashboard">
+              <Layout>
+                <HandlerDashboard />
+              </Layout>
+            </LazyRoute>
           }
         />
       </Route>
 
-      <Route path="/make-request" element={<StaticDelivery />} />
+      <Route 
+        path="/make-request" 
+        element={
+          <LazyRoute routeType="form">
+            <StaticDelivery />
+          </LazyRoute>
+        } 
+      />
 
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

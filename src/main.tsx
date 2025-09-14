@@ -10,14 +10,39 @@ import { QueryClient, QueryClientProvider } from 'react-query'
 import { Toaster } from './components/ui/sonner'
 import { TutorialProvider } from './contexts/TutorialContext'
 import TutorialOverlay from './components/TutorialOverlay'
+import { usePerformanceOptimization } from './hooks/usePerformanceOptimization'
 
+// Optimized query client with better caching and performance
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false
-    }
-  }
+      refetchOnWindowFocus: false,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      cacheTime: 10 * 60 * 1000, // 10 minutes
+      retry: (failureCount, error: any) => {
+        // Don't retry on 4xx errors
+        if (error?.response?.status >= 400 && error?.response?.status < 500) {
+          return false;
+        }
+        return failureCount < 3;
+      },
+    },
+    mutations: {
+      retry: false,
+    },
+  },
 });
+
+// Performance optimization component
+const PerformanceOptimizer = () => {
+  usePerformanceOptimization({
+    enablePreloading: true,
+    enableImageOptimization: true,
+    enableCodeSplitting: true,
+    enableServiceWorker: true
+  });
+  return null;
+};
 
 // Service Worker Registration and Update Handling
 const registerServiceWorker = async () => {
@@ -63,12 +88,25 @@ const registerServiceWorker = async () => {
 // Register service worker when page loads
 window.addEventListener('load', registerServiceWorker);
 
+// Add performance monitoring
+if (process.env.NODE_ENV === 'production') {
+  // Monitor Core Web Vitals
+  import('web-vitals').then(({ getCLS, getFID, getFCP, getLCP, getTTFB }) => {
+    getCLS(console.log);
+    getFID(console.log);
+    getFCP(console.log);
+    getLCP(console.log);
+    getTTFB(console.log);
+  });
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <Router>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TutorialProvider>
+            <PerformanceOptimizer />
             <AppRoutes/>
             <TutorialOverlay />
             <Toaster visibleToasts={1} position="top-right" richColors/>
