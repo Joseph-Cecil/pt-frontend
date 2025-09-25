@@ -70,11 +70,29 @@ const registerServiceWorker = async () => {
       });
 
       // Handle service worker state changes
-      let refreshing = false;
+      // Replace auto-reload with a gentle banner prompting the user once
+      let prompted = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
-          refreshing = true;
-          window.location.reload();
+        if (!prompted) {
+          prompted = true;
+          const banner = document.createElement('div');
+          banner.className = 'update-notification';
+          banner.innerHTML = `
+            <div class="fixed bottom-4 right-4 bg-orange-600 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
+              <p class="font-semibold mb-2">App updated</p>
+              <p class="text-sm mb-3">Reload to see the latest version.</p>
+              <div class="flex gap-2">
+                <button id="reload-now" class="px-4 py-2 bg-white text-orange-600 rounded hover:bg-gray-100 transition-colors">Reload</button>
+                <button id="reload-later" class="px-4 py-2 bg-orange-700 rounded hover:bg-orange-800 transition-colors">Later</button>
+              </div>
+            </div>`;
+          document.body.appendChild(banner);
+          document.getElementById('reload-now')?.addEventListener('click', () => {
+            window.location.reload();
+          });
+          document.getElementById('reload-later')?.addEventListener('click', () => {
+            banner.remove();
+          });
         }
       });
 

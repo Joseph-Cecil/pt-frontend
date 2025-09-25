@@ -1,12 +1,10 @@
-// Push Notification Service for AGO Deliver PWA
+// Firebase Push Notification Service for AGO Deliver PWA
+import { messaging, getToken, onMessage } from '../config/firebase';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 
-export interface PushSubscriptionData {
-  endpoint: string;
-  keys: {
-    p256dh: string;
-    auth: string;
-  };
+export interface FCMTokenData {
+  token: string;
 }
 
 export interface NotificationPermission {
@@ -15,46 +13,87 @@ export interface NotificationPermission {
   default: boolean;
 }
 
+// Legacy interface for backward compatibility
+export interface PushSubscriptionData {
+  endpoint: string;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+}
+
 class PushNotificationService {
-  private vapidPublicKey: string | null = null;
-  private registration: ServiceWorkerRegistration | null = null;
+  private vapidKey: string | null = null;
 
   constructor() {
-    this.initializeServiceWorker();
+    this.initializeFirebaseMessaging();
   }
 
-  private async initializeServiceWorker(): Promise<void> {
-    if ('serviceWorker' in navigator) {
-      try {
-        this.registration = await navigator.serviceWorker.register('/service-worker.js');
-        console.log('Service Worker registered successfully');
-        
-        // Listen for service worker updates
-        this.registration.addEventListener('updatefound', () => {
-          const newWorker = this.registration!.installing;
-          if (newWorker) {
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                // New service worker is available
-                this.showUpdateNotification();
-              }
-            });
-          }
-        });
-      } catch (error) {
-        console.error('Service Worker registration failed:', error);
+  private async initializeFirebaseMessaging(): Promise<void> {
+    if (!messaging) {
+      console.error('Firebase messaging not initialized');
+      return;
+    }
+
+    try {
+      // Register the Firebase messaging service worker
+      if ('serviceWorker' in navigator) {
+        await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+        console.log('Firebase messaging service worker registered successfully');
       }
+
+      // Handle foreground messages
+      onMessage(messaging, (payload) => {
+        console.log('Message received in foreground:', payload);
+        
+        // Show notification in foreground
+        if (payload.notification) {
+          const notificationTitle = payload.notification.title || 'AGO Deliver';
+          const notificationOptions = {
+            body: payload.notification.body || 'You have a new notification',
+            icon: '/logo.jpg',
+            badge: '/logo.jpg',
+            tag: payload.data?.type || 'ago-deliver-notification',
+            requireInteraction: payload.data?.type === 'new_order',
+            data: payload.data,
+            actions: payload.data?.type === 'new_order' ? [
+              {
+                action: 'view',
+                title: 'View Order',
+                icon: '/logo.jpg'
+              },
+              {
+                action: 'dismiss',
+                title: 'Dismiss'
+              }
+            ] : []
+          };
+
+          // Show notification
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(notificationTitle, notificationOptions);
+          }
+        }
+      });
+    } catch (error) {
+      console.error('Firebase messaging initialization failed:', error);
     }
   }
 
   private showUpdateNotification(): void {
-    if (confirm('A new version of the app is available. Would you like to update?')) {
-      // Tell the service worker to skip waiting and activate
-      if (this.registration?.waiting) {
-        this.registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-        window.location.reload();
-      }
-    }
+    const banner = document.createElement('div');
+    banner.innerHTML = `
+      <div class="fixed bottom-4 right-4 bg-orange-600 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
+        <p class="font-semibold mb-2">New version available</p>
+        <p class="text-sm mb-3">Reload to get the latest improvements.</p>
+        <div class="flex gap-2">
+          <button id="fcm-update-now" class="px-4 py-2 bg-white text-orange-600 rounded hover:bg-gray-100 transition-colors">Reload</button>
+          <button id="fcm-update-later" class="px-4 py-2 bg-orange-700 rounded hover:bg-orange-800 transition-colors">Later</button>
+        </div>
+      </div>`;
+    document.body.appendChild(banner);
+    document.getElementById('fcm-update-now')?.addEventListener('click', () => window.location.reload());
+    document.getElementById('fcm-update-later')?.addEventListener('click', () => banner.remove());
   }
 
   async checkNotificationPermission(): Promise<NotificationPermission> {
@@ -80,28 +119,28 @@ class PushNotificationService {
     }
   }
 
-  async getVapidPublicKey(): Promise<string> {
-    if (this.vapidPublicKey) {
-      return this.vapidPublicKey;
+  async getVapidKey(): Promise<string> {
+    if (this.vapidKey) {
+      return this.vapidKey;
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/push/vapid-key`);
+      const response = await fetch(`${API_BASE_URL}/api/push/firebase-config`);
       if (!response.ok) {
-        throw new Error('Failed to get VAPID key');
+        throw new Error('Failed to get Firebase config');
       }
       const data = await response.json();
-      this.vapidPublicKey = data.publicKey;
-      return this.vapidPublicKey;
+      this.vapidKey = data.vapidKey;
+      return this.vapidKey;
     } catch (error) {
-      console.error('Error getting VAPID key:', error);
+      console.error('Error getting Firebase config:', error);
       throw error;
     }
   }
 
-  async subscribeToPushNotifications(token: string): Promise<PushSubscriptionData | null> {
-    if (!this.registration) {
-      throw new Error('Service Worker not registered');
+  async subscribeToPushNotifications(token: string): Promise<FCMTokenData | null> {
+    if (!messaging) {
+      throw new Error('Firebase messaging not initialized');
     }
 
     try {
@@ -113,53 +152,38 @@ class PushNotificationService {
         }
       }
 
-      const vapidPublicKey = await this.getVapidPublicKey();
-      const applicationServerKey = this.urlBase64ToUint8Array(vapidPublicKey);
-      const subscription = await this.registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: applicationServerKey
-      });
+      const vapidKey = await this.getVapidKey();
+      const fcmToken = await getToken(messaging, { vapidKey });
 
-      // Send subscription to server
-      const response = await fetch(`${API_BASE_URL}/api/push/subscribe`, {
+      if (!fcmToken) {
+        throw new Error('Failed to get FCM token');
+      }
+
+      // Send FCM token to server
+      const response = await fetch(`${API_BASE_URL}/api/push/fcm-token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(subscription)
+        body: JSON.stringify({ fcmToken })
       });
 
       if (!response.ok) {
-        throw new Error('Failed to save subscription');
+        throw new Error('Failed to save FCM token');
       }
 
-      console.log('Successfully subscribed to push notifications');
-      return {
-        endpoint: subscription.endpoint,
-        keys: {
-          p256dh: subscription.getKey('p256dh') ? btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('p256dh')!))) : '',
-          auth: subscription.getKey('auth') ? btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('auth')!))) : ''
-        }
-      };
+      console.log('Successfully subscribed to FCM notifications');
+      return { token: fcmToken };
     } catch (error) {
-      console.error('Error subscribing to push notifications:', error);
+      console.error('Error subscribing to FCM notifications:', error);
       throw error;
     }
   }
 
   async unsubscribeFromPushNotifications(token: string): Promise<boolean> {
-    if (!this.registration) {
-      return false;
-    }
-
     try {
-      const subscription = await this.registration.pushManager.getSubscription();
-      if (subscription) {
-        await subscription.unsubscribe();
-      }
-
-      const response = await fetch(`${API_BASE_URL}/api/push/unsubscribe`, {
+      const response = await fetch(`${API_BASE_URL}/api/push/fcm-token`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -167,33 +191,33 @@ class PushNotificationService {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to remove subscription');
+        throw new Error('Failed to remove FCM token');
       }
 
-      console.log('Successfully unsubscribed from push notifications');
+      console.log('Successfully unsubscribed from FCM notifications');
       return true;
     } catch (error) {
-      console.error('Error unsubscribing from push notifications:', error);
+      console.error('Error unsubscribing from FCM notifications:', error);
       return false;
     }
   }
 
-  async getSubscriptionStatus(token: string): Promise<{ hasSubscription: boolean; subscription: any }> {
+  async getSubscriptionStatus(token: string): Promise<{ hasFCMToken: boolean; hasPushSubscription: boolean; fcmToken: string | null; pushSubscription: any }> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/push/status`, {
+      const response = await fetch(`${API_BASE_URL}/api/push/fcm-status`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
 
       if (!response.ok) {
-        throw new Error('Failed to get subscription status');
+        throw new Error('Failed to get FCM token status');
       }
 
       return await response.json();
     } catch (error) {
-      console.error('Error getting subscription status:', error);
-      return { hasSubscription: false, subscription: null };
+      console.error('Error getting FCM token status:', error);
+      return { hasFCMToken: false, hasPushSubscription: false, fcmToken: null, pushSubscription: null };
     }
   }
 
@@ -218,36 +242,22 @@ class PushNotificationService {
     }
   }
 
-  private urlBase64ToUint8Array(base64String: string): ArrayBuffer {
-    const padding = '='.repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding)
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
-
-    const rawData = window.atob(base64);
-    const outputArray = new Uint8Array(rawData.length);
-
-    for (let i = 0; i < rawData.length; ++i) {
-      outputArray[i] = rawData.charCodeAt(i);
-    }
-    return outputArray.buffer;
-  }
-
   // Check if push notifications are supported
   isSupported(): boolean {
-    return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    return 'serviceWorker' in navigator && 'Notification' in window && messaging !== null;
   }
 
-  // Get current subscription
-  async getCurrentSubscription(): Promise<PushSubscription | null> {
-    if (!this.registration) {
+  // Get current FCM token
+  async getCurrentFCMToken(): Promise<string | null> {
+    if (!messaging) {
       return null;
     }
 
     try {
-      return await this.registration.pushManager.getSubscription();
+      const vapidKey = await this.getVapidKey();
+      return await getToken(messaging, { vapidKey });
     } catch (error) {
-      console.error('Error getting current subscription:', error);
+      console.error('Error getting current FCM token:', error);
       return null;
     }
   }

@@ -19,7 +19,7 @@ self.addEventListener('install', (event) => {
       })
       .then(() => {
         console.log('Service Worker installed successfully');
-        return self.skipWaiting();
+        // Do not call skipWaiting automatically; wait for explicit message
       })
   );
 });

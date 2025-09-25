@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
-import pushNotificationService, { PushSubscriptionData } from '@/services/pushNotificationService';
+import pushNotificationService, { FCMTokenData } from '@/services/pushNotificationService';
 
 export interface UsePushNotificationsReturn {
   isSupported: boolean;
@@ -39,10 +39,10 @@ export const usePushNotifications = (): UsePushNotificationsReturn => {
     try {
       setIsLoading(true);
       const status = await pushNotificationService.getSubscriptionStatus(token);
-      setIsSubscribed(status.hasSubscription);
+      setIsSubscribed(status.hasFCMToken);
     } catch (err) {
-      console.error('Error checking subscription status:', err);
-      setError('Failed to check subscription status');
+      console.error('Error checking FCM token status:', err);
+      setError('Failed to check FCM token status');
     } finally {
       setIsLoading(false);
     }
@@ -58,8 +58,8 @@ export const usePushNotifications = (): UsePushNotificationsReturn => {
       setIsLoading(true);
       setError(null);
       
-      const subscription = await pushNotificationService.subscribeToPushNotifications(token);
-      if (subscription) {
+      const fcmTokenData = await pushNotificationService.subscribeToPushNotifications(token);
+      if (fcmTokenData) {
         setIsSubscribed(true);
         setPermission('granted');
         return true;

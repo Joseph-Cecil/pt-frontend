@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { User } from "../types";
+import { pushNotificationService } from "../services/pushNotificationService";
 
 type AuthContextType = {
   token: string | null;
@@ -17,18 +18,7 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
-const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
-
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
+// Legacy VAPID/web-push removed; using FCM via pushNotificationService
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem("auth_token"));
@@ -77,93 +67,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const subscribeToPushNotifications = useCallback(async (): Promise<boolean> => {
-    if (!VAPID_PUBLIC_KEY) {
-      console.warn("VAPID public key not configured");
-      return false;
-    }
-
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      console.warn("Push notifications not supported in this browser");
-      return false;
-    }
-
-    if (notificationPermission !== "granted") {
-      console.warn("Notification permission not granted");
-      return false;
-    }
-
     try {
-      const registration = await navigator.serviceWorker.ready;
-      
-      // Check if already subscribed
-      const existingSubscription = await registration.pushManager.getSubscription();
-      if (existingSubscription) {
-        console.log("Already subscribed to push notifications");
-        return true;
-      }
-
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
-
-      // Send subscription to backend
-      if (token) {
-        const response = await fetch(`${API_BASE_URL}/api/push/subscribe`, {
-          method: "POST",
-          headers: { 
-            "Content-Type": "application/json", 
-            Authorization: `Bearer ${token}` 
-          },
-          body: JSON.stringify(subscription),
-        });
-
-        if (response.ok) {
-          console.log("Push notification subscription successful");
-          return true;
-        } else {
-          console.error("Failed to save subscription to backend");
-          return false;
-        }
-      } else {
-        console.warn("No auth token available to save subscription");
-        return false;
-      }
-    } catch (error) {
-      console.error("Error subscribing to push notifications:", error);
+      if (!token) return false;
+      const res = await pushNotificationService.subscribeToPushNotifications(token);
+      return !!res?.token;
+    } catch (e) {
+      console.error(e);
       return false;
     }
-  }, [VAPID_PUBLIC_KEY, notificationPermission, token]);
+  }, [token]);
 
   const unsubscribeFromPushNotifications = useCallback(async (): Promise<boolean> => {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      return false;
-    }
-
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      
-      if (subscription) {
-        await subscription.unsubscribe();
-        
-        // Remove subscription from backend
-        if (token) {
-          await fetch(`${API_BASE_URL}/api/push/unsubscribe`, {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${token}` },
-          });
-        }
-        
-        console.log("Unsubscribed from push notifications");
-        return true;
-      }
-      
-      return true;
-    } catch (error) {
-      console.error("Error unsubscribing from push notifications", error);
-      return false;
-    }
+    if (!token) return false;
+    return await pushNotificationService.unsubscribeFromPushNotifications(token);
   }, [token]);
 
   const afterAuth = useCallback(async (jwt: string) => {
