@@ -2,6 +2,7 @@ import { useGetMyUser, useUpdateMyUser } from "@/api/MyUserApi";
 import UserProfileSkeleton from "@/components/UserProfileSkeleton";
 import UserProfileForm from "@/forms/user-profile-form/UserProfileForm";
 import { useNavigate } from "react-router-dom";
+import NotificationSettings from "@/components/NotificationSettings";
 
 const UserProfilePage = () => {
   const navigate = useNavigate();
@@ -33,11 +34,14 @@ const UserProfilePage = () => {
   }
 
   return (
-    <UserProfileForm
-      currentUser={currentUser}
-      onSave={updateUser}
-      isLoading={isUpdateLoading}
-    />
+    <div className="space-y-6">
+      <UserProfileForm
+        currentUser={currentUser}
+        onSave={updateUser}
+        isLoading={isUpdateLoading}
+      />
+      <NotificationSettings />
+    </div>
   );
 };
 

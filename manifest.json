@@ -8,15 +8,56 @@
     "orientation": "portrait-primary",
     "background_color": "#ffffff",
     "theme_color": "#ea580c",
-    "categories": ["food", "shopping", "lifestyle"],
+    "categories": ["food", "shopping", "lifestyle", "business"],
     "lang": "en",
     "dir": "ltr",
+    "prefer_related_applications": false,
+    "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+    "edge_side_panel": {
+      "preferred_width": 400
+    },
     "icons": [
+      {
+        "src": "/logo.jpg",
+        "type": "image/jpeg",
+        "sizes": "72x72",
+        "purpose": "any"
+      },
+      {
+        "src": "/logo.jpg",
+        "type": "image/jpeg",
+        "sizes": "96x96",
+        "purpose": "any"
+      },
+      {
+        "src": "/logo.jpg",
+        "type": "image/jpeg",
+        "sizes": "128x128",
+        "purpose": "any"
+      },
+      {
+        "src": "/logo.jpg",
+        "type": "image/jpeg",
+        "sizes": "144x144",
+        "purpose": "any"
+      },
+      {
+        "src": "/logo.jpg",
+        "type": "image/jpeg",
+        "sizes": "152x152",
+        "purpose": "any"
+      },
       {
         "src": "/logo.jpg",
         "type": "image/jpeg",
         "sizes": "192x192",
         "purpose": "any maskable"
+      },
+      {
+        "src": "/logo.jpg",
+        "type": "image/jpeg",
+        "sizes": "384x384",
+        "purpose": "any"
       },
       {
         "src": "/logo.jpg",
@@ -30,7 +71,15 @@
         "src": "/logo.jpg",
         "type": "image/jpeg",
         "sizes": "1280x720",
-        "form_factor": "wide"
+        "form_factor": "wide",
+        "label": "AGO Deliver Dashboard"
+      },
+      {
+        "src": "/logo.jpg",
+        "type": "image/jpeg",
+        "sizes": "750x1334",
+        "form_factor": "narrow",
+        "label": "Mobile Order Interface"
       }
     ],
     "shortcuts": [
@@ -57,7 +106,57 @@
             "sizes": "96x96"
           }
         ]
+      },
+      {
+        "name": "Track Orders",
+        "short_name": "Track",
+        "description": "Track your orders",
+        "url": "/orders",
+        "icons": [
+          {
+            "src": "/logo.jpg",
+            "sizes": "96x96"
+          }
+        ]
+      },
+      {
+        "name": "Profile",
+        "short_name": "Profile",
+        "description": "View your profile",
+        "url": "/user-profile",
+        "icons": [
+          {
+            "src": "/logo.jpg",
+            "sizes": "96x96"
+          }
+        ]
       }
-    ]
+    ],
+    "related_applications": [],
+    "protocol_handlers": [
+      {
+        "protocol": "web+agodeliver",
+        "url": "/?action=%s"
+      }
+    ],
+    "file_handlers": [
+      {
+        "action": "/",
+        "accept": {
+          "text/csv": [".csv"],
+          "application/json": [".json"]
+        }
+      }
+    ],
+    "share_target": {
+      "action": "/share",
+      "method": "POST",
+      "enctype": "multipart/form-data",
+      "params": {
+        "title": "title",
+        "text": "text",
+        "url": "url"
+      }
+    }
   }
   

@@ -65,7 +65,7 @@ const MobileNav = () => {
                   <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
                     <span className="text-xl">🍔</span>
                   </div>
-                  <span className="text-gray-900">Sprall-Buy</span>
+                  <span className="text-gray-900">AgoDeliver</span>
                 </div>
               )}
             </SheetTitle>
@@ -105,7 +105,7 @@ const MobileNav = () => {
                 </div>
 
                 {/* Navigation Links */}
-                <MobileNavLinks />
+                <MobileNavLinks onNavigate={() => setIsOpen(false)} />
               </div>
             ) : (
               <div className="space-y-6">

@@ -47,7 +47,8 @@ const PerformanceOptimizer = () => {
 
 // Service Worker Registration and Update Handling
 const registerServiceWorker = async () => {
-  if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+  // Register service worker in all environments to support dev testing
+  if ('serviceWorker' in navigator) {
     try {
       const registration = await navigator.serviceWorker.register('/service-worker.js');
       console.log('ServiceWorker registration successful with scope:', registration.scope);

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import { 
   ShoppingBag, 
@@ -15,8 +15,13 @@ import {
   Shield
 } from "lucide-react";
 
-function MobileNavLinks() {
+type MobileNavLinksProps = {
+  onNavigate?: () => void;
+};
+
+function MobileNavLinks({ onNavigate }: MobileNavLinksProps) {
   const { logout, user } = useAuth();
+  const navigate = useNavigate();
   
   // Determine user roles for conditional rendering
   const isDelivery = user?.role === "delivery";
@@ -96,6 +101,11 @@ function MobileNavLinks() {
           <Link
             key={link.to}
             to={link.to}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(link.to);
+              onNavigate?.();
+            }}
             className="group block p-4 bg-white hover:bg-gray-50 rounded-xl border border-gray-100 hover:border-gray-200 transition-all duration-200"
           >
             <div className="flex items-center justify-between">
@@ -119,7 +129,10 @@ function MobileNavLinks() {
       {/* Sign Out Button */}
       <div className="pt-4 border-t border-gray-100">
         <button
-          onClick={() => logout()}
+          onClick={() => {
+            logout();
+            onNavigate?.();
+          }}
           className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all duration-200 group"
         >
           <LogOut className="w-5 h-5 group-hover:text-red-600 transition-colors" />
