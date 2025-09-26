@@ -24,6 +24,7 @@ export interface PushSubscriptionData {
 
 class PushNotificationService {
   private vapidKey: string | null = null;
+  private swRegistration: ServiceWorkerRegistration | null = null;
 
   constructor() {
     this.initializeFirebaseMessaging();
@@ -36,9 +37,9 @@ class PushNotificationService {
     }
 
     try {
-      // Register the Firebase messaging service worker
+      // Register the Firebase messaging service worker and keep the registration
       if ('serviceWorker' in navigator) {
-        await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+        this.swRegistration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
         console.log('Firebase messaging service worker registered successfully');
       }
 
@@ -153,7 +154,17 @@ class PushNotificationService {
       }
 
       const vapidKey = await this.getVapidKey();
-      const fcmToken = await getToken(messaging, { vapidKey });
+      if (!vapidKey) {
+        throw new Error('Missing VAPID key configuration');
+      }
+
+      // Ensure we have a registration to scope FCM token generation
+      if (!this.swRegistration) {
+        this.swRegistration = await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js')
+          || await navigator.serviceWorker.ready;
+      }
+
+      const fcmToken = await getToken(messaging, { vapidKey, serviceWorkerRegistration: this.swRegistration as any });
 
       if (!fcmToken) {
         throw new Error('Failed to get FCM token');
@@ -175,9 +186,23 @@ class PushNotificationService {
 
       console.log('Successfully subscribed to FCM notifications');
       return { token: fcmToken };
-    } catch (error) {
-      console.error('Error subscribing to FCM notifications:', error);
-      throw error;
+    } catch (error: any) {
+      const code = error?.code || error?.message || String(error);
+      console.error('Error subscribing to FCM notifications:', code);
+      // Surface common causes in a friendly way
+      if (code.includes('messaging/permission-blocked') || code.includes('denied')) {
+        throw new Error('Notification permission denied');
+      }
+      if (code.includes('messaging/unsupported-browser')) {
+        throw new Error('This browser does not support push notifications');
+      }
+      if (code.includes('messaging/failed-serviceworker-registration')) {
+        throw new Error('Service worker registration failed. Hard refresh and try again');
+      }
+      if (code.includes('messaging/token')) {
+        throw new Error('Failed to get FCM token. Check VAPID key and Firebase config');
+      }
+      throw new Error('Push service error');
     }
   }
 
@@ -255,7 +280,11 @@ class PushNotificationService {
 
     try {
       const vapidKey = await this.getVapidKey();
-      return await getToken(messaging, { vapidKey });
+      if (!this.swRegistration) {
+        this.swRegistration = await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js')
+          || await navigator.serviceWorker.ready;
+      }
+      return await getToken(messaging, { vapidKey, serviceWorkerRegistration: this.swRegistration as any });
     } catch (error) {
       console.error('Error getting current FCM token:', error);
       return null;
