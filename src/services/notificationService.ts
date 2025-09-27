@@ -1,10 +1,8 @@
 // Enhanced Notification Service for FCM Integration
 import pushNotificationService from './pushNotificationService';
 import { 
-  NotificationPayload, 
   FCMNotificationData, 
-  NotificationService,
-  FCMError 
+  NotificationService, 
 } from '../types/firebase';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";

@@ -3,8 +3,6 @@ import { useAuth } from '@/auth/AuthProvider';
 import pushNotificationService from '@/services/pushNotificationService';
 import { 
   UsePushNotificationsReturn, 
-  FCMTokenData, 
-  FCMError 
 } from '@/types/firebase';
 
 // Remove duplicate interface since it's now imported from types
