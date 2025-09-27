@@ -14,10 +14,13 @@ const NotificationSettings: React.FC = () => {
     isLoading,
     error,
     permission,
+    fcmToken,
     subscribe,
     unsubscribe,
     sendTestNotification,
-    checkPermission
+    checkPermission,
+    refreshToken,
+    clearError
   } = usePushNotifications();
 
   const handleToggleNotifications = async () => {
@@ -43,6 +46,19 @@ const NotificationSettings: React.FC = () => {
 
   const handleRequestPermission = async () => {
     await checkPermission();
+  };
+
+  const handleRefreshToken = async () => {
+    const newToken = await refreshToken();
+    if (newToken) {
+      toast.success('FCM token refreshed successfully');
+    } else {
+      toast.error('Failed to refresh FCM token');
+    }
+  };
+
+  const handleClearError = () => {
+    clearError();
   };
 
   if (!isSupported) {
@@ -84,7 +100,17 @@ const NotificationSettings: React.FC = () => {
         {error && (
           <Alert variant="destructive">
             <XCircle className="h-4 w-4" />
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription className="flex items-center justify-between">
+              <span>{error}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleClearError}
+                className="ml-2 h-6 px-2 text-xs"
+              >
+                Dismiss
+              </Button>
+            </AlertDescription>
           </Alert>
         )}
 
@@ -139,6 +165,25 @@ const NotificationSettings: React.FC = () => {
               <TestTube className="h-4 w-4" />
               Send Test Notification
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefreshToken}
+              disabled={isLoading}
+              className="flex items-center gap-2"
+            >
+              <Bell className="h-4 w-4" />
+              Refresh Token
+            </Button>
+          </div>
+        )}
+
+        {fcmToken && (
+          <div className="text-xs text-muted-foreground">
+            <p className="font-medium">FCM Token:</p>
+            <p className="break-all font-mono bg-muted p-2 rounded mt-1">
+              {fcmToken.substring(0, 50)}...
+            </p>
           </div>
         )}
 

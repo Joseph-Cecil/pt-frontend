@@ -1,18 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
-import pushNotificationService, { FCMTokenData } from '@/services/pushNotificationService';
+import pushNotificationService from '@/services/pushNotificationService';
+import { 
+  UsePushNotificationsReturn, 
+  FCMTokenData, 
+  FCMError 
+} from '@/types/firebase';
 
-export interface UsePushNotificationsReturn {
-  isSupported: boolean;
-  isSubscribed: boolean;
-  isLoading: boolean;
-  error: string | null;
-  permission: 'granted' | 'denied' | 'default';
-  subscribe: () => Promise<boolean>;
-  unsubscribe: () => Promise<boolean>;
-  sendTestNotification: () => Promise<boolean>;
-  checkPermission: () => Promise<void>;
-}
+// Remove duplicate interface since it's now imported from types
 
 export const usePushNotifications = (): UsePushNotificationsReturn => {
   const { token } = useAuth();
@@ -20,6 +15,7 @@ export const usePushNotifications = (): UsePushNotificationsReturn => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [permission, setPermission] = useState<'granted' | 'denied' | 'default'>('default');
+  const [fcmToken, setFcmToken] = useState<string | null>(null);
   const [isSupported] = useState(pushNotificationService.isSupported());
 
   const checkPermission = useCallback(async () => {
@@ -123,6 +119,35 @@ export const usePushNotifications = (): UsePushNotificationsReturn => {
     }
   }, [token, isSupported]);
 
+  const refreshToken = useCallback(async (): Promise<string | null> => {
+    if (!isSupported) {
+      setError('Push notifications not supported');
+      return null;
+    }
+
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const newToken = await pushNotificationService.refreshFCMToken();
+      if (newToken) {
+        setFcmToken(newToken);
+        console.log('🔄 FCM token refreshed in hook');
+      }
+      return newToken;
+    } catch (err: any) {
+      console.error('Error refreshing FCM token:', err);
+      setError(err.message || 'Failed to refresh FCM token');
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isSupported]);
+
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
   // Initialize on mount
   useEffect(() => {
     if (isSupported) {
@@ -137,15 +162,37 @@ export const usePushNotifications = (): UsePushNotificationsReturn => {
     }
   }, [token, isSupported, checkSubscriptionStatus]);
 
+  // Set up token refresh listener
+  useEffect(() => {
+    if (!isSupported) return;
+
+    const unsubscribe = pushNotificationService.onTokenRefresh((newToken) => {
+      setFcmToken(newToken);
+      console.log('🔄 Token refreshed in hook:', newToken);
+    });
+
+    return unsubscribe;
+  }, [isSupported]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      // Cleanup is handled by the service singleton
+    };
+  }, []);
+
   return {
     isSupported,
     isSubscribed,
     isLoading,
     error,
     permission,
+    fcmToken,
     subscribe,
     unsubscribe,
     sendTestNotification,
-    checkPermission
+    checkPermission,
+    refreshToken,
+    clearError
   };
 };

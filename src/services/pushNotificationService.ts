@@ -1,17 +1,26 @@
 // Firebase Push Notification Service for AGO Deliver PWA
-import { messaging, getToken, onMessage } from '../config/firebase';
+import { 
+  messaging, 
+  getToken, 
+  onMessage, 
+  getFCMToken, 
+  onFCMMessage, 
+  onFCMTokenRefresh, 
+  triggerTokenRefresh,
+  isFCMSupported,
+  FCMError 
+} from '../config/firebase';
+import { 
+  FCMTokenData, 
+  NotificationPermission, 
+  FCMStatusResponse, 
+  NotificationService,
+  FCMTokenSaveRequest,
+  FCMTokenSaveResponse,
+  ApiResponse
+} from '../types/firebase';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
-
-export interface FCMTokenData {
-  token: string;
-}
-
-export interface NotificationPermission {
-  granted: boolean;
-  denied: boolean;
-  default: boolean;
-}
 
 // Legacy interface for backward compatibility
 export interface PushSubscriptionData {
@@ -22,9 +31,13 @@ export interface PushSubscriptionData {
   };
 }
 
-class PushNotificationService {
+class PushNotificationService implements NotificationService {
   private vapidKey: string | null = null;
   private swRegistration: ServiceWorkerRegistration | null = null;
+  private tokenRefreshUnsubscribe: (() => void) | null = null;
+  private messageUnsubscribe: (() => void) | null = null;
+  private tokenRefreshCallbacks: Set<(token: string) => void> = new Set();
+  private messageCallbacks: Set<(payload: any) => void> = new Set();
 
   constructor() {
     this.initializeFirebaseMessaging();
@@ -32,7 +45,7 @@ class PushNotificationService {
 
   private async initializeFirebaseMessaging(): Promise<void> {
     if (!messaging) {
-      console.error('Firebase messaging not initialized');
+      console.error('❌ Firebase messaging not initialized');
       return;
     }
 
@@ -40,44 +53,75 @@ class PushNotificationService {
       // Register the Firebase messaging service worker and keep the registration
       if ('serviceWorker' in navigator) {
         this.swRegistration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-        console.log('Firebase messaging service worker registered successfully');
+        console.log('✅ Firebase messaging service worker registered successfully');
+        
+        // Send Firebase configuration to service worker
+        if (this.swRegistration.active) {
+          this.swRegistration.active.postMessage({
+            type: 'FIREBASE_CONFIG',
+            config: {
+              apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+              authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+              projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+              storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+              messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+              appId: import.meta.env.VITE_FIREBASE_APP_ID
+            }
+          });
+        }
       }
 
-      // Handle foreground messages
-      onMessage(messaging, (payload) => {
-        console.log('Message received in foreground:', payload);
-        
-        // Show notification in foreground
-        if (payload.notification) {
-          const notificationTitle = payload.notification.title || 'AGO Deliver';
-          const notificationOptions = {
-            body: payload.notification.body || 'You have a new notification',
-            icon: '/logo.jpg',
-            badge: '/logo.jpg',
-            tag: payload.data?.type || 'ago-deliver-notification',
-            requireInteraction: payload.data?.type === 'new_order',
-            data: payload.data,
-            actions: payload.data?.type === 'new_order' ? [
-              {
-                action: 'view',
-                title: 'View Order',
-                icon: '/logo.jpg'
-              },
-              {
-                action: 'dismiss',
-                title: 'Dismiss'
-              }
-            ] : []
-          };
+      // Set up token refresh listener
+      this.tokenRefreshUnsubscribe = onFCMTokenRefresh((newToken) => {
+        console.log('🔄 FCM token refreshed in service:', newToken);
+        this.tokenRefreshCallbacks.forEach(callback => callback(newToken));
+      });
 
-          // Show notification
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification(notificationTitle, notificationOptions);
-          }
+      // Handle foreground messages
+      this.messageUnsubscribe = onFCMMessage((payload) => {
+        console.log('📨 Message received in foreground:', payload);
+        
+        // Notify all message callbacks
+        this.messageCallbacks.forEach(callback => callback(payload));
+        
+        // Show notification in foreground if no custom handler
+        if (payload.notification && this.messageCallbacks.size === 0) {
+          this.showForegroundNotification(payload);
         }
       });
     } catch (error) {
-      console.error('Firebase messaging initialization failed:', error);
+      console.error('❌ Firebase messaging initialization failed:', error);
+      throw new FCMError('Failed to initialize Firebase messaging', 'initialization_failed');
+    }
+  }
+
+  private showForegroundNotification(payload: any): void {
+    if (!payload.notification) return;
+
+    const notificationTitle = payload.notification.title || 'AGO Deliver';
+    const notificationOptions = {
+      body: payload.notification.body || 'You have a new notification',
+      icon: '/logo.jpg',
+      badge: '/logo.jpg',
+      tag: payload.data?.type || 'ago-deliver-notification',
+      requireInteraction: payload.data?.type === 'new_order',
+      data: payload.data,
+      actions: payload.data?.type === 'new_order' ? [
+        {
+          action: 'view',
+          title: 'View Order',
+          icon: '/logo.jpg'
+        },
+        {
+          action: 'dismiss',
+          title: 'Dismiss'
+        }
+      ] : []
+    };
+
+    // Show notification
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(notificationTitle, notificationOptions);
     }
   }
 
@@ -269,26 +313,67 @@ class PushNotificationService {
 
   // Check if push notifications are supported
   isSupported(): boolean {
-    return 'serviceWorker' in navigator && 'Notification' in window && messaging !== null;
+    return isFCMSupported();
   }
 
-  // Get current FCM token
+  // Get current FCM token with enhanced error handling
   async getCurrentFCMToken(): Promise<string | null> {
-    if (!messaging) {
-      return null;
-    }
-
     try {
-      const vapidKey = await this.getVapidKey();
-      if (!this.swRegistration) {
-        this.swRegistration = await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js')
-          || await navigator.serviceWorker.ready;
-      }
-      return await getToken(messaging, { vapidKey, serviceWorkerRegistration: this.swRegistration as any });
+      return await getFCMToken();
     } catch (error) {
-      console.error('Error getting current FCM token:', error);
+      console.error('❌ Error getting current FCM token:', error);
       return null;
     }
+  }
+
+  // Refresh FCM token
+  async refreshFCMToken(): Promise<string | null> {
+    try {
+      // Use the manual token refresh trigger
+      const newToken = await triggerTokenRefresh();
+      if (newToken) {
+        console.log('🔄 FCM token refreshed successfully');
+        this.tokenRefreshCallbacks.forEach(callback => callback(newToken));
+      }
+      return newToken;
+    } catch (error) {
+      console.error('❌ Error refreshing FCM token:', error);
+      return null;
+    }
+  }
+
+  // Subscribe to token refresh events
+  onTokenRefresh(callback: (token: string) => void): () => void {
+    this.tokenRefreshCallbacks.add(callback);
+    
+    return () => {
+      this.tokenRefreshCallbacks.delete(callback);
+    };
+  }
+
+  // Subscribe to FCM messages
+  onMessage(callback: (payload: any) => void): () => void {
+    this.messageCallbacks.add(callback);
+    
+    return () => {
+      this.messageCallbacks.delete(callback);
+    };
+  }
+
+  // Cleanup method
+  cleanup(): void {
+    if (this.tokenRefreshUnsubscribe) {
+      this.tokenRefreshUnsubscribe();
+      this.tokenRefreshUnsubscribe = null;
+    }
+    
+    if (this.messageUnsubscribe) {
+      this.messageUnsubscribe();
+      this.messageUnsubscribe = null;
+    }
+    
+    this.tokenRefreshCallbacks.clear();
+    this.messageCallbacks.clear();
   }
 }
 
