@@ -231,19 +231,20 @@ class PushNotificationService implements NotificationService {
       console.log('Successfully subscribed to FCM notifications');
       return { token: fcmToken };
     } catch (error: any) {
-      const code = error?.code || error?.message || String(error);
+      const raw = error?.code ?? error?.message ?? String(error);
+      const code = typeof raw === 'string' ? raw : JSON.stringify(raw);
       console.error('Error subscribing to FCM notifications:', code);
       // Surface common causes in a friendly way
-      if (code.includes('messaging/permission-blocked') || code.includes('denied')) {
+      if (typeof code === 'string' && (code.includes('messaging/permission-blocked') || code.includes('denied'))) {
         throw new Error('Notification permission denied');
       }
-      if (code.includes('messaging/unsupported-browser')) {
+      if (typeof code === 'string' && code.includes('messaging/unsupported-browser')) {
         throw new Error('This browser does not support push notifications');
       }
-      if (code.includes('messaging/failed-serviceworker-registration')) {
+      if (typeof code === 'string' && code.includes('messaging/failed-serviceworker-registration')) {
         throw new Error('Service worker registration failed. Hard refresh and try again');
       }
-      if (code.includes('messaging/token')) {
+      if (typeof code === 'string' && code.includes('messaging/token')) {
         throw new Error('Failed to get FCM token. Check VAPID key and Firebase config');
       }
       throw new Error('Push service error');

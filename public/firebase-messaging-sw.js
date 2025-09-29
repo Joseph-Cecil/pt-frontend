@@ -88,7 +88,8 @@ self.addEventListener('notificationclick', (event) => {
       clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
         // If app is already open, focus it and navigate to the URL
         for (const client of clientList) {
-          if (client.url.includes(self.location.origin) && 'focus' in client) {
+          const urlString = typeof client.url === 'string' ? client.url : '';
+          if (urlString.includes(self.location.origin) && 'focus' in client) {
             // Send message to the client to navigate to the URL
             client.postMessage({
               type: 'NOTIFICATION_CLICK',
