@@ -9,6 +9,9 @@ const UserProfilePage = () => {
   const { currentUser, isLoading: isGetLoading } = useGetMyUser();
   const { updateUser, isLoading: isUpdateLoading } = useUpdateMyUser();
 
+  console.log('VAPID Key:', import.meta.env.VITE_FIREBASE_VAPID_KEY);
+
+
   if (isGetLoading) {
     return <UserProfileSkeleton/>;
   }
