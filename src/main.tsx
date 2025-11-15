@@ -1,18 +1,26 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import './styles.css';
-import './pmndrs.css';
-import './global.css'
 import { BrowserRouter as Router } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from 'react-query'
+
+// Styles
+import './styles.css'
+import './pmndrs.css'
+import './global.css'
+
+// Core Components
 import AppRoutes from './AppRoutes'
 import { AuthProvider } from './auth/AuthProvider'
-import { QueryClient, QueryClientProvider } from 'react-query'
-import { Toaster } from './components/ui/sonner'
 import { TutorialProvider } from './contexts/TutorialContext'
 import TutorialOverlay from './components/TutorialOverlay'
+import { Toaster } from './components/ui/sonner'
+
+// Performance
 import { usePerformanceOptimization } from './hooks/usePerformanceOptimization'
 
-// Optimized query client with better caching and performance
+// ============================================
+// Query Client Configuration
+// ============================================
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -20,7 +28,6 @@ const queryClient = new QueryClient({
       staleTime: 5 * 60 * 1000, // 5 minutes
       cacheTime: 10 * 60 * 1000, // 10 minutes
       retry: (failureCount, error: any) => {
-        // Don't retry on 4xx errors
         if (error?.response?.status >= 400 && error?.response?.status < 500) {
           return false;
         }
@@ -33,110 +40,64 @@ const queryClient = new QueryClient({
   },
 });
 
-// Performance optimization component
-const PerformanceOptimizer = () => {
-  usePerformanceOptimization({
-    enablePreloading: true,
-    enableImageOptimization: true,
-    enableCodeSplitting: true,
-    enableServiceWorker: false // Set to false since we handle it separately
-  });
+// ============================================
+// Service Worker Update Notification
+// ============================================
+interface ServiceWorkerUpdaterProps {
+  isUpdateAvailable: boolean;
+  onUpdate: () => void;
+  onDismiss: () => void;
+  isReloading: boolean;
+}
 
-  return null;
-};
-
-// Service Worker Registration and Update Handling
-const registerServiceWorker = async () => {
-  // Register service worker in all environments to support dev testing
-  if ('serviceWorker' in navigator) {
-    try {
-      const registration = await navigator.serviceWorker.register('/service-worker.js');
-      console.log('ServiceWorker registration successful with scope:', registration.scope);
-
-      // Handle service worker updates
-      registration.addEventListener('updatefound', () => {
-        const newWorker = registration.installing;
-        if (newWorker) {
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              // New service worker available
-              console.log('New service worker available');
-              
-              // Show custom update notification
-              showUpdateNotification(newWorker);
-            }
-          });
-        }
-      });
-
-      // Handle service worker state changes
-      // Replace auto-reload with a gentle banner prompting the user once
-      let prompted = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!prompted) {
-          prompted = true;
-          const banner = document.createElement('div');
-          banner.className = 'update-notification';
-          banner.innerHTML = `
-            <div class="fixed bottom-4 right-4 bg-orange-600 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
-              <p class="font-semibold mb-2">App updated</p>
-              <p class="text-sm mb-3">Reload to see the latest version.</p>
-              <div class="flex gap-2">
-                <button id="reload-now" class="px-4 py-2 bg-white text-orange-600 rounded hover:bg-gray-100 transition-colors">Reload</button>
-                <button id="reload-later" class="px-4 py-2 bg-orange-700 rounded hover:bg-orange-800 transition-colors">Later</button>
-              </div>
-            </div>`;
-          document.body.appendChild(banner);
-          document.getElementById('reload-now')?.addEventListener('click', () => {
-            window.location.reload();
-          });
-          document.getElementById('reload-later')?.addEventListener('click', () => {
-            banner.remove();
-          });
-        }
-      });
-
-    } catch (error) {
-      console.error('ServiceWorker registration failed:', error);
-    }
+const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({ 
+  isUpdateAvailable, 
+  onUpdate, 
+  onDismiss,
+  isReloading
+}) => {
+  // Show reloading state
+  if (isReloading) {
+    return (
+      <div className="fixed bottom-4 right-4 bg-gray-800 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
+        <div className="flex items-center gap-3">
+          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+          <p className="font-semibold">Applying update...</p>
+        </div>
+      </div>
+    );
   }
-};
 
-// Custom update notification
-const showUpdateNotification = (worker: ServiceWorker) => {
-  const updateBanner = document.createElement('div');
-  updateBanner.className = 'update-notification';
-  updateBanner.innerHTML = `
-    <div class="fixed bottom-4 right-4 bg-orange-600 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
-      <p class="font-semibold mb-2">New version available!</p>
-      <p class="text-sm mb-3">Update to get the latest features and improvements.</p>
-      <div class="flex gap-2">
-        <button id="update-now" class="px-4 py-2 bg-white text-orange-600 rounded hover:bg-gray-100 transition-colors">
+  // Show update notification
+  if (!isUpdateAvailable) {
+    return null;
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 bg-orange-600 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
+      <p className="font-semibold mb-2">New version available!</p>
+      <p className="text-sm mb-3">Update to get the latest features and improvements.</p>
+      <div className="flex gap-2">
+        <button
+          onClick={onUpdate}
+          className="px-4 py-2 bg-white text-orange-600 rounded hover:bg-gray-100 transition-colors font-medium"
+        >
           Update Now
         </button>
-        <button id="update-later" class="px-4 py-2 bg-orange-700 rounded hover:bg-orange-800 transition-colors">
+        <button
+          onClick={onDismiss}
+          className="px-4 py-2 bg-orange-700 rounded hover:bg-orange-800 transition-colors"
+        >
           Later
         </button>
       </div>
     </div>
-  `;
-  
-  document.body.appendChild(updateBanner);
-  
-  document.getElementById('update-now')?.addEventListener('click', () => {
-    worker.postMessage({ type: 'SKIP_WAITING' });
-    updateBanner.remove();
-  });
-  
-  document.getElementById('update-later')?.addEventListener('click', () => {
-    updateBanner.remove();
-  });
+  );
 };
 
-// Register service worker when page loads
-window.addEventListener('load', registerServiceWorker);
-
+// ============================================
 // Error Boundary
+// ============================================
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { hasError: boolean; error: Error | null }
@@ -152,22 +113,33 @@ class ErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('Application error:', error, errorInfo);
+    
+    // Send to error tracking service (e.g., Sentry)
+    if (import.meta.env.PROD) {
+      // window.Sentry?.captureException(error, { extra: errorInfo });
+    }
   }
 
   render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="text-center p-8">
+          <div className="text-center p-8 max-w-md">
+            <div className="text-6xl mb-4">⚠️</div>
             <h1 className="text-2xl font-bold text-gray-800 mb-4">
               Oops! Something went wrong
             </h1>
             <p className="text-gray-600 mb-6">
               We're sorry for the inconvenience. Please refresh the page to continue.
             </p>
+            {import.meta.env.DEV && this.state.error && (
+              <pre className="text-left text-xs bg-gray-100 p-4 rounded mb-4 overflow-auto max-h-40">
+                {this.state.error.toString()}
+              </pre>
+            )}
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
+              className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium"
             >
               Refresh Page
             </button>
@@ -180,28 +152,73 @@ class ErrorBoundary extends React.Component<
   }
 }
 
-// Get root element
+// ============================================
+// Main App Component
+// ============================================
+const App = () => {
+  const { 
+    updateInfo, 
+    isReloading, 
+    applyUpdate, 
+    dismissUpdate,
+    metrics,
+    isOptimized
+  } = usePerformanceOptimization({
+    enablePreloading: true,
+    enableImageOptimization: true,
+    enableCodeSplitting: true,
+    enableServiceWorker: true, // ✅ Now enabled!
+    enableWebVitals: true,
+    enableResourceHints: true,
+    logToConsole: import.meta.env.DEV, // Only log in development
+    sendToAnalytics: import.meta.env.PROD, // Only send analytics in production
+  });
+
+  // Optional: Log optimization status in dev mode
+  React.useEffect(() => {
+    if (import.meta.env.DEV && isOptimized) {
+      console.log('📊 Performance Metrics:', metrics);
+    }
+  }, [isOptimized, metrics]);
+
+  return (
+    <Router>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <TutorialProvider>
+            <AppRoutes />
+            <TutorialOverlay />
+            <Toaster 
+              visibleToasts={1} 
+              position="top-right" 
+              richColors 
+            />
+            <ServiceWorkerUpdater 
+              isUpdateAvailable={!!updateInfo?.available}
+              onUpdate={applyUpdate}
+              onDismiss={dismissUpdate}
+              isReloading={isReloading}
+            />
+          </TutorialProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </Router>
+  );
+};
+
+// ============================================
+// Root Rendering
+// ============================================
 const rootElement = document.getElementById('root');
+
 if (!rootElement) {
-  throw new Error('Failed to find the root element');
+  throw new Error('Failed to find the root element. Make sure you have <div id="root"></div> in your HTML.');
 }
 
-// Render app
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <Router>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <TutorialProvider>
-              <PerformanceOptimizer />
-              <AppRoutes/>
-              <TutorialOverlay />
-              <Toaster visibleToasts={1} position="top-right" richColors/>
-            </TutorialProvider>
-          </AuthProvider>
-        </QueryClientProvider>
-      </Router>
+      <App />
     </ErrorBoundary>
   </React.StrictMode>
 );

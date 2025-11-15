@@ -1,8 +1,9 @@
+// components/TutorialTrigger.tsx
+
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { useTutorial } from '@/contexts/TutorialContext';
-import { useLocation } from 'react-router-dom';
 import { Button } from './ui/button';
-import { Sparkles, X, RotateCcw, Info } from 'lucide-react';
+import { Sparkles, X, RotateCcw, Info, Award } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface TutorialTriggerProps {
@@ -12,7 +13,7 @@ interface TutorialTriggerProps {
   autoStart?: boolean;
   delay?: number;
   forceShow?: boolean;
-  variant?: 'default' | 'floating' | 'inline';
+  variant?: 'default' | 'floating' | 'inline' | 'badge';
   position?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
   onTutorialStart?: () => void;
   onTutorialComplete?: () => void;
@@ -32,39 +33,35 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
 }) => {
   const { 
     startTutorial, 
-    hasSeenTutorial, 
+    hasSeenTutorial,
+    hasCompletedTutorial,
     isActive, 
     currentTutorial,
     skipTutorial,
-    resetTutorial 
+    resetTutorial,
+    getTutorialProgress,
   } = useTutorial();
   
-  const location = useLocation();
   const [showFloating, setShowFloating] = useState(false);
   const sessionKeyRef = useRef(`tutorial_${page}_session_shown`);
   const globalKeyRef = useRef('tutorial_global_dismissed');
 
-  // Check if this tutorial has been shown in this session
   const hasBeenShownInSession = useCallback(() => {
     return sessionStorage.getItem(sessionKeyRef.current) === 'true';
   }, []);
 
-  // Check if all tutorials have been globally dismissed
   const areAllTutorialsDismissed = useCallback(() => {
     return localStorage.getItem(globalKeyRef.current) === 'true';
   }, []);
 
-  // Mark tutorial as shown in this session
   const markAsShownInSession = useCallback(() => {
     sessionStorage.setItem(sessionKeyRef.current, 'true');
   }, []);
 
-  // Dismiss all tutorials globally
   const dismissAllTutorials = useCallback(() => {
     localStorage.setItem(globalKeyRef.current, 'true');
   }, []);
 
-  // Start tutorial with callback
   const handleStartTutorial = useCallback(() => {
     markAsShownInSession();
     startTutorial(page);
@@ -72,37 +69,26 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
     setShowFloating(false);
   }, [page, startTutorial, onTutorialStart, markAsShownInSession]);
 
-  // Dismiss floating prompt permanently
   const handleDismissFloating = useCallback(() => {
     setShowFloating(false);
     skipTutorial();
     markAsShownInSession();
-    dismissAllTutorials(); // Permanently disable auto-start tutorials
+    dismissAllTutorials();
   }, [skipTutorial, markAsShownInSession, dismissAllTutorials]);
 
-  // Dismiss floating prompt temporarily
   const handleDismissTemporary = useCallback(() => {
     setShowFloating(false);
-    markAsShownInSession(); // Only mark for this session
+    markAsShownInSession();
   }, [markAsShownInSession]);
 
-  // Handle tutorial initialization
+  // Auto-start logic
   useEffect(() => {
-    // Check various conditions to determine if tutorial should be shown
     const hasSeen = hasSeenTutorial(page);
     const hasShownInSession = hasBeenShownInSession();
     const globallyDismissed = areAllTutorialsDismissed();
     
-    // Clear any existing timeout
     let timeoutId: NodeJS.Timeout | null = null;
     
-    // Only show if:
-    // 1. autoStart is enabled
-    // 2. User hasn't seen this tutorial
-    // 3. It hasn't been shown in this session
-    // 4. User hasn't globally dismissed tutorials
-    // 5. No tutorial is currently active
-    // 6. We're not forcing it to show
     const shouldShowTutorial = 
       (autoStart || forceShow) && 
       !hasSeen && 
@@ -111,19 +97,15 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
       !isActive;
     
     if (shouldShowTutorial) {
-      // Mark as shown for this session to prevent multiple appearances
       markAsShownInSession();
       
       if (variant === 'floating') {
-        // Show floating prompt instead of auto-starting
         timeoutId = setTimeout(() => setShowFloating(true), delay);
       } else if (autoStart) {
-        // Auto-start the tutorial
         timeoutId = setTimeout(handleStartTutorial, delay);
       }
     }
     
-    // Cleanup
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
     };
@@ -141,27 +123,26 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
     handleStartTutorial
   ]);
 
-  // Handle tutorial completion
+  // Completion callback
   useEffect(() => {
     if (!isActive && currentTutorial?.page === page && onTutorialComplete) {
       onTutorialComplete();
     }
   }, [isActive, currentTutorial, page, onTutorialComplete]);
 
-  // Don't render anything if conditions aren't met and we're not showing a button
   if (!forceShow && hasSeenTutorial(page) && !showButton) {
     return null;
   }
 
+  const positionClasses = {
+    'top-right': 'top-4 right-4',
+    'top-left': 'top-4 left-4',
+    'bottom-right': 'bottom-4 right-4',
+    'bottom-left': 'bottom-4 left-4'
+  };
+
   // Floating variant
   if (variant === 'floating' && showFloating) {
-    const positionClasses = {
-      'top-right': 'top-4 right-4',
-      'top-left': 'top-4 left-4',
-      'bottom-right': 'bottom-4 right-4',
-      'bottom-left': 'bottom-4 left-4'
-    };
-
     return (
       <div 
         className={cn(
@@ -173,7 +154,10 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 max-w-sm">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1">
-              <h4 className="font-semibold text-sm mb-1">Need help getting started?</h4>
+              <h4 className="font-semibold text-sm mb-1 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-blue-500" />
+                Need help getting started?
+              </h4>
               <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
                 Take a quick tour to learn how to use this page
               </p>
@@ -210,9 +194,33 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
     );
   }
 
+  // Badge variant (completion indicator)
+  if (variant === 'badge') {
+    const progress = getTutorialProgress(page);
+    const isCompleted = hasCompletedTutorial(page);
+
+    return (
+      <button
+        onClick={handleStartTutorial}
+        className={cn(
+          "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all",
+          isCompleted 
+            ? "bg-green-100 text-green-700 hover:bg-green-200"
+            : "bg-blue-100 text-blue-700 hover:bg-blue-200",
+          className
+        )}
+        title={isCompleted ? "Tutorial completed" : "Start tutorial"}
+      >
+        {isCompleted ? <Award className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
+        {isCompleted ? 'Completed' : 'Take Tour'}
+      </button>
+    );
+  }
+
   // Default button variant
   if (showButton) {
     const hasSeen = hasSeenTutorial(page);
+    const isCompleted = hasCompletedTutorial(page);
     
     return (
       <div className={cn('inline-flex items-center gap-2', className)}>
@@ -223,13 +231,15 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
           disabled={isActive}
           className={cn(
             'flex items-center gap-2 transition-all',
-            hasSeen 
-              ? 'bg-gray-50 hover:bg-gray-100 dark:bg-gray-900/20 dark:hover:bg-gray-900/40 border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400'
-              : 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400'
+            isCompleted
+              ? 'bg-green-50 hover:bg-green-100 border-green-200 text-green-600'
+              : hasSeen 
+              ? 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-600'
+              : 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-600'
           )}
         >
-          {hasSeen ? <Info className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
-          {isActive ? 'Tutorial Active' : hasSeen ? 'Show Tutorial' : 'Take a Tour'}
+          {isCompleted ? <Award className="w-4 h-4" /> : hasSeen ? <Info className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+          {isActive ? 'Tutorial Active' : isCompleted ? 'Review Tutorial' : hasSeen ? 'Show Tutorial' : 'Take a Tour'}
         </Button>
         
         {hasSeen && (

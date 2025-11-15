@@ -1,8 +1,20 @@
-// TutorialOverlay.tsx
-import React, { useEffect, useState, useRef } from 'react';
+// components/TutorialOverlay.tsx
+
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useTutorial } from '@/contexts/TutorialContext';
-import { Button } from '@/components/ui/button';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from './ui/button';
+import { Progress } from './ui/progress';
+import { 
+  X, 
+  ChevronLeft, 
+  ChevronRight, 
+  SkipForward, 
+  CheckCircle2,
+  Lightbulb,
+  Pause,
+  Play
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 const TutorialOverlay: React.FC = () => {
@@ -13,235 +25,273 @@ const TutorialOverlay: React.FC = () => {
     nextStep,
     prevStep,
     skipTutorial,
+    completeTutorial,
+    pauseTutorial,
+    resumeTutorial,
   } = useTutorial();
 
-  const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
+  const [isPaused, setIsPaused] = useState(false);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const highlightRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isActive || !currentTutorial) return;
+  const currentStepConfig = currentTutorial?.steps[currentStep];
 
-    const updateTargetPosition = () => {
-      const step = currentTutorial.steps[currentStep];
-      const targetElement = document.querySelector(step.target);
+  // Calculate tooltip position based on target element
+  const calculatePosition = useCallback(() => {
+    if (!currentStepConfig || !isActive) return;
 
-      if (targetElement) {
-        const rect = targetElement.getBoundingClientRect();
-        setTargetRect(rect);
-        
-        // Add highlight class to target element
-        targetElement.classList.add('tutorial-highlight');
-        
-        // Ensure target element is visible above overlay
-        (targetElement as HTMLElement).style.position = 'relative';
-        (targetElement as HTMLElement).style.zIndex = '10001';
-      }
-    };
-
-    // Initial position
-    updateTargetPosition();
-
-    // Update on scroll/resize
-    window.addEventListener('scroll', updateTargetPosition);
-    window.addEventListener('resize', updateTargetPosition);
-
-    // Cleanup
-    return () => {
-      // Remove highlight from all elements
-      document.querySelectorAll('.tutorial-highlight').forEach(el => {
-        el.classList.remove('tutorial-highlight');
-        (el as HTMLElement).style.position = '';
-        (el as HTMLElement).style.zIndex = '';
-      });
-      
-      window.removeEventListener('scroll', updateTargetPosition);
-      window.removeEventListener('resize', updateTargetPosition);
-    };
-  }, [isActive, currentStep, currentTutorial]);
-
-  // Handle step transitions
-  useEffect(() => {
-    if (isActive) {
-      setIsTransitioning(true);
-      const timer = setTimeout(() => setIsTransitioning(false), 300);
-      return () => clearTimeout(timer);
+    const targetElement = document.querySelector(currentStepConfig.target);
+    if (!targetElement) {
+      console.warn(`Target element not found: ${currentStepConfig.target}`);
+      return;
     }
-  }, [currentStep, isActive]);
 
-  if (!isActive || !currentTutorial || !targetRect) return null;
-
-  const step = currentTutorial.steps[currentStep];
-  const isFirstStep = currentStep === 0;
-  const isLastStep = currentStep === currentTutorial.steps.length - 1;
-
-  // Calculate tooltip position
-  const getTooltipPosition = () => {
-    const padding = 20;
-    const isMobile = window.innerWidth < 768;
-    const tooltipWidth = isMobile ? Math.min(320, window.innerWidth - 40) : 320;
-    const tooltipHeight = 200; // Approximate height
+    const rect = targetElement.getBoundingClientRect();
+    const tooltipRect = tooltipRef.current?.getBoundingClientRect();
+    
+    if (!tooltipRect) return;
 
     let top = 0;
     let left = 0;
 
-    switch (step.position) {
+    const offset = 20;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    switch (currentStepConfig.position) {
       case 'top':
-        top = targetRect.top - tooltipHeight - padding;
-        left = targetRect.left + (targetRect.width / 2) - (tooltipWidth / 2);
+        top = rect.top - tooltipRect.height - offset;
+        left = rect.left + (rect.width / 2) - (tooltipRect.width / 2);
         break;
       case 'bottom':
-        top = targetRect.bottom + padding;
-        left = targetRect.left + (targetRect.width / 2) - (tooltipWidth / 2);
+        top = rect.bottom + offset;
+        left = rect.left + (rect.width / 2) - (tooltipRect.width / 2);
         break;
       case 'left':
-        top = targetRect.top + (targetRect.height / 2) - (tooltipHeight / 2);
-        left = targetRect.left - tooltipWidth - padding;
+        top = rect.top + (rect.height / 2) - (tooltipRect.height / 2);
+        left = rect.left - tooltipRect.width - offset;
         break;
       case 'right':
-        top = targetRect.top + (targetRect.height / 2) - (tooltipHeight / 2);
-        left = targetRect.right + padding;
+        top = rect.top + (rect.height / 2) - (tooltipRect.height / 2);
+        left = rect.right + offset;
         break;
     }
 
     // Keep tooltip within viewport
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-
-    if (left < padding) left = padding;
-    if (left + tooltipWidth > viewportWidth - padding) {
-      left = viewportWidth - tooltipWidth - padding;
+    if (left < 10) left = 10;
+    if (left + tooltipRect.width > viewportWidth - 10) {
+      left = viewportWidth - tooltipRect.width - 10;
     }
-    if (top < padding) top = padding;
-    if (top + tooltipHeight > viewportHeight - padding) {
-      top = viewportHeight - tooltipHeight - padding;
+    if (top < 10) top = 10;
+    if (top + tooltipRect.height > viewportHeight - 10) {
+      top = viewportHeight - tooltipRect.height - 10;
     }
 
-    // On mobile, center the tooltip horizontally if it would go off screen
-    if (isMobile) {
-      left = Math.max(padding, Math.min(left, viewportWidth - tooltipWidth - padding));
-    }
+    setTooltipPosition({ top, left });
 
-    return { top, left };
+    // Update highlight position
+    if (highlightRef.current && currentStepConfig.highlight) {
+      highlightRef.current.style.top = `${rect.top - 4}px`;
+      highlightRef.current.style.left = `${rect.left - 4}px`;
+      highlightRef.current.style.width = `${rect.width + 8}px`;
+      highlightRef.current.style.height = `${rect.height + 8}px`;
+    }
+  }, [currentStepConfig, isActive]);
+
+  // Recalculate position on step change or window resize
+  useEffect(() => {
+    if (isActive) {
+      calculatePosition();
+      window.addEventListener('resize', calculatePosition);
+      window.addEventListener('scroll', calculatePosition, true);
+
+      return () => {
+        window.removeEventListener('resize', calculatePosition);
+        window.removeEventListener('scroll', calculatePosition, true);
+      };
+    }
+  }, [isActive, calculatePosition]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    if (!isActive || isPaused) return;
+
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        skipTutorial();
+      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        nextStep();
+      } else if (e.key === 'ArrowLeft') {
+        if (currentStep > 0) prevStep();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [isActive, isPaused, currentStep, nextStep, prevStep, skipTutorial]);
+
+  const handlePauseResume = () => {
+    if (isPaused) {
+      resumeTutorial();
+    } else {
+      pauseTutorial();
+    }
+    setIsPaused(!isPaused);
   };
 
-  const tooltipPosition = getTooltipPosition();
+  if (!isActive || !currentTutorial || !currentStepConfig) {
+    return null;
+  }
+
+  const progress = ((currentStep + 1) / currentTutorial.steps.length) * 100;
+  const isFirstStep = currentStep === 0;
+  const isLastStep = currentStep === currentTutorial.steps.length - 1;
 
   return (
-    <>
-      {/* Dark overlay with cutout */}
-      <div
-        ref={overlayRef}
-        className="fixed inset-0 z-[9999] pointer-events-none"
-        style={{ isolation: 'isolate' }}
-      >
-        {/* Background overlay */}
-        <div className="absolute inset-0 bg-black/60 pointer-events-auto" />
-        
-        {/* Cutout for highlighted element */}
-        <div
-          className={cn(
-            "absolute bg-transparent transition-all duration-300",
-            isTransitioning && "opacity-0"
-          )}
+    <AnimatePresence>
+      {/* Backdrop */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998]"
+        onClick={skipTutorial}
+      />
+
+      {/* Highlight */}
+      {currentStepConfig.highlight && (
+        <motion.div
+          ref={highlightRef}
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed pointer-events-none z-[9999]"
           style={{
-            top: targetRect.top - 8,
-            left: targetRect.left - 8,
-            width: targetRect.width + 16,
-            height: targetRect.height + 16,
-            boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.6)',
+            boxShadow: '0 0 0 4px rgba(59, 130, 246, 0.5), 0 0 0 9999px rgba(0, 0, 0, 0.6)',
             borderRadius: '8px',
+            transition: 'all 0.3s ease',
           }}
         />
-      </div>
+      )}
 
       {/* Tooltip */}
-      <div
-        className={cn(
-          "fixed z-[10002] bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-4 sm:p-6 w-80 max-w-[calc(100vw-2rem)] pointer-events-auto",
-          "transition-all duration-300 transform",
-          isTransitioning ? "opacity-0 scale-95" : "opacity-100 scale-100"
-        )}
+      <motion.div
+        ref={tooltipRef}
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.9 }}
+        className="fixed z-[10000] max-w-md"
         style={{
           top: `${tooltipPosition.top}px`,
           left: `${tooltipPosition.left}px`,
-          width: window.innerWidth < 768 ? 'calc(100vw - 2rem)' : '320px',
         }}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Close button */}
-        <button
-          onClick={skipTutorial}
-          className="absolute top-2 right-2 p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-        >
-          <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-        </button>
-
-        {/* Content */}
-        <div className="mb-4">
-          <h3 className="text-lg font-semibold mb-2">{step.title}</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {step.content}
-          </p>
-        </div>
-
-        {/* Progress indicator */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex gap-1">
-            {currentTutorial.steps.map((_, index) => (
-              <div
-                key={index}
-                className={cn(
-                  "h-1.5 w-8 rounded-full transition-colors",
-                  index === currentStep
-                    ? "bg-blue-500"
-                    : index < currentStep
-                    ? "bg-blue-300"
-                    : "bg-gray-300 dark:bg-gray-600"
-                )}
-              />
-            ))}
-          </div>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
-            {currentStep + 1} of {currentTutorial.steps.length}
-          </span>
-        </div>
-
-        {/* Navigation buttons */}
-        <div className="flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={prevStep}
-            disabled={isFirstStep}
-            className="flex items-center gap-1"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Previous
-          </Button>
-
-          <div className="flex gap-2">
-            {step.skipable !== false && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={skipTutorial}
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-white">
+              <Lightbulb className="w-5 h-5" />
+              <span className="font-semibold text-sm">
+                Step {currentStep + 1} of {currentTutorial.steps.length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handlePauseResume}
+                className="text-white/80 hover:text-white transition-colors p-1"
+                title={isPaused ? 'Resume' : 'Pause'}
               >
-                Skip Tour
+                {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+              </button>
+              <button
+                onClick={skipTutorial}
+                className="text-white/80 hover:text-white transition-colors p-1"
+                title="Skip tutorial"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="px-4 pt-3">
+            <Progress value={progress} className="h-1" />
+          </div>
+
+          {/* Content */}
+          <div className="p-4">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+              {currentStepConfig.title}
+            </h3>
+            <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              {currentStepConfig.content}
+            </p>
+          </div>
+
+          {/* Footer */}
+          <div className="px-4 pb-4 flex items-center justify-between gap-3">
+            <div className="flex gap-2">
+              {!isFirstStep && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={prevStep}
+                  disabled={isPaused}
+                  className="flex items-center gap-1"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Back
+                </Button>
+              )}
+            </div>
+
+            <div className="flex gap-2">
+              {currentStepConfig.skipable && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={skipTutorial}
+                  className="flex items-center gap-1"
+                >
+                  <SkipForward className="w-4 h-4" />
+                  Skip
+                </Button>
+              )}
+              <Button
+                size="sm"
+                onClick={isLastStep ? completeTutorial : nextStep}
+                disabled={isPaused}
+                className={cn(
+                  "flex items-center gap-1",
+                  isLastStep && "bg-green-600 hover:bg-green-700"
+                )}
+              >
+                {isLastStep ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    Finish
+                  </>
+                ) : (
+                  <>
+                    Next
+                    <ChevronRight className="w-4 h-4" />
+                  </>
+                )}
               </Button>
-            )}
-            
-            <Button
-              size="sm"
-              onClick={nextStep}
-              className="flex items-center gap-1"
-            >
-              {isLastStep ? 'Finish' : 'Next'}
-              {!isLastStep && <ChevronRight className="w-4 h-4" />}
-            </Button>
+            </div>
+          </div>
+
+          {/* Keyboard Hints */}
+          <div className="px-4 pb-3 flex items-center justify-center gap-4 text-xs text-gray-400">
+            <span>← Prev</span>
+            <span>→ Next</span>
+            <span>Esc Skip</span>
           </div>
         </div>
-      </div>
-    </>
+      </motion.div>
+    </AnimatePresence>
   );
 };
 

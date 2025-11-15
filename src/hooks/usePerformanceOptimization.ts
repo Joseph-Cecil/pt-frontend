@@ -1,11 +1,21 @@
 // hooks/usePerformanceOptimization.ts
-import { useEffect, useCallback, useRef } from 'react';
+
+import { useEffect, useCallback, useRef, useState } from 'react';
+
+// ============================================
+// Types & Interfaces
+// ============================================
 
 interface PerformanceOptimizationOptions {
   enablePreloading?: boolean;
   enableImageOptimization?: boolean;
   enableCodeSplitting?: boolean;
   enableServiceWorker?: boolean;
+  enableWebVitals?: boolean;
+  enableResourceHints?: boolean;
+  enablePrefetch?: boolean;
+  logToConsole?: boolean;
+  sendToAnalytics?: boolean;
 }
 
 interface PerformanceMetric {
@@ -13,177 +23,585 @@ interface PerformanceMetric {
   value: number;
   id?: string;
   delta?: number;
+  rating?: 'good' | 'needs-improvement' | 'poor';
 }
 
-export const usePerformanceOptimization = (options: PerformanceOptimizationOptions = {}) => {
+interface WebVitalsMetrics {
+  LCP: number | null;
+  INP: number | null;
+  CLS: number | null;
+  FCP: number | null;
+  TTFB: number | null;
+}
+
+interface ServiceWorkerUpdateInfo {
+  worker: ServiceWorker;
+  available: boolean;
+}
+
+// ============================================
+// Main Hook
+// ============================================
+
+export const usePerformanceOptimization = (
+  options: PerformanceOptimizationOptions = {}
+) => {
   const {
     enablePreloading = true,
     enableImageOptimization = true,
     enableCodeSplitting = true,
-    enableServiceWorker = true
+    enableServiceWorker = true,
+    enableWebVitals = true,
+    enableResourceHints = true,
+    enablePrefetch = true,
+    logToConsole = true,
+    sendToAnalytics = false
   } = options;
 
-  // Keep track of observers for cleanup
+  // State
+  const [metrics, setMetrics] = useState<WebVitalsMetrics>({
+    LCP: null,
+    INP: null,
+    CLS: null,
+    FCP: null,
+    TTFB: null
+  });
+
+  const [isOptimized, setIsOptimized] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<ServiceWorkerUpdateInfo | null>(null);
+  const [isReloading, setIsReloading] = useState(false);
+
+  // Refs for cleanup
   const observersRef = useRef<IntersectionObserver[]>([]);
+  const performanceObserverRef = useRef<PerformanceObserver | null>(null);
+  const swRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
 
-  // Preload critical resources
+  // ============================================
+  // Logging Utility
+  // ============================================
+
+  const log = useCallback((message: string, data?: any) => {
+    if (logToConsole) {
+      console.log(`[Performance] ${message}`, data || '');
+    }
+  }, [logToConsole]);
+
+  // ============================================
+  // Analytics Integration
+  // ============================================
+
+  const sendToAnalyticsService = useCallback((metric: PerformanceMetric) => {
+    if (!sendToAnalytics) return;
+
+    // Google Analytics (gtag.js)
+    if (typeof window !== 'undefined' && (window as any).gtag) {
+      (window as any).gtag('event', metric.name, {
+        event_category: 'Web Vitals',
+        event_label: metric.id || 'unknown',
+        value: Math.round(metric.value),
+        metric_rating: metric.rating,
+        non_interaction: true,
+      });
+    }
+
+    // Google Analytics (ga.js - legacy)
+    if (typeof window !== 'undefined' && (window as any).ga) {
+      (window as any).ga('send', 'event', {
+        eventCategory: 'Web Vitals',
+        eventAction: metric.name,
+        eventValue: Math.round(metric.value),
+        eventLabel: metric.rating,
+        nonInteraction: true,
+      });
+    }
+
+    // Custom analytics endpoint
+    if (typeof window !== 'undefined') {
+      fetch('/api/analytics/performance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          metric: metric.name,
+          value: metric.value,
+          rating: metric.rating,
+          timestamp: Date.now(),
+          url: window.location.href,
+          userAgent: navigator.userAgent
+        })
+      }).catch(() => {
+        // Silent fail
+      });
+    }
+  }, [sendToAnalytics]);
+
+  // ============================================
+  // Web Vitals Monitoring
+  // ============================================
+
+  const getRating = (name: string, value: number): 'good' | 'needs-improvement' | 'poor' => {
+    const thresholds: Record<string, [number, number]> = {
+      LCP: [2500, 4000],
+      INP: [200, 500],
+      CLS: [0.1, 0.25],
+      FCP: [1800, 3000],
+      TTFB: [800, 1800]
+    };
+
+    const [good, poor] = thresholds[name] || [0, 0];
+    if (value <= good) return 'good';
+    if (value <= poor) return 'needs-improvement';
+    return 'poor';
+  };
+
+  const reportMetric = useCallback((metric: PerformanceMetric) => {
+    const rating = metric.rating || getRating(metric.name, metric.value);
+    const fullMetric = { ...metric, rating };
+
+    log(`${metric.name}: ${metric.value.toFixed(2)}ms (${rating})`, fullMetric);
+
+    setMetrics(prev => ({
+      ...prev,
+      [metric.name]: metric.value
+    }));
+
+    sendToAnalyticsService(fullMetric);
+  }, [log, sendToAnalyticsService]);
+
+  const measureWebVitals = useCallback(() => {
+    if (!enableWebVitals || typeof window === 'undefined') return;
+
+    try {
+      import('web-vitals').then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
+        onCLS((metric) => reportMetric({ 
+          name: 'CLS', 
+          value: metric.value,
+          id: metric.id,
+          delta: metric.delta,
+          rating: metric.rating
+        }));
+        
+        onINP((metric) => reportMetric({ 
+          name: 'INP', 
+          value: metric.value,
+          id: metric.id,
+          delta: metric.delta,
+          rating: metric.rating
+        }));
+        
+        onFCP((metric) => reportMetric({ 
+          name: 'FCP', 
+          value: metric.value,
+          id: metric.id,
+          delta: metric.delta,
+          rating: metric.rating
+        }));
+        
+        onLCP((metric) => reportMetric({ 
+          name: 'LCP', 
+          value: metric.value,
+          id: metric.id,
+          delta: metric.delta,
+          rating: metric.rating
+        }));
+        
+        onTTFB((metric) => reportMetric({ 
+          name: 'TTFB', 
+          value: metric.value,
+          id: metric.id,
+          delta: metric.delta,
+          rating: metric.rating
+        }));
+
+        log('✅ Web Vitals monitoring initialized (LCP, INP, CLS, FCP, TTFB)');
+      }).catch(error => {
+        log('⚠️ Failed to load web-vitals library. Install: npm install web-vitals', error);
+        measureBasicPerformance();
+      });
+    } catch (error) {
+      log('❌ Error initializing Web Vitals', error);
+    }
+  }, [enableWebVitals, reportMetric, log]);
+
+  const measureBasicPerformance = useCallback(() => {
+    if (typeof window === 'undefined' || !window.performance) return;
+
+    const measure = () => {
+      try {
+        const perfData = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+        
+        if (perfData) {
+          const ttfb = perfData.responseStart - perfData.requestStart;
+          reportMetric({ name: 'TTFB', value: ttfb });
+
+          const dcl = perfData.domContentLoadedEventEnd - perfData.domContentLoadedEventStart;
+          reportMetric({ name: 'DCL', value: dcl });
+
+          const loadComplete = perfData.loadEventEnd - perfData.loadEventStart;
+          reportMetric({ name: 'Load', value: loadComplete });
+        }
+
+        const fcp = performance.getEntriesByName('first-contentful-paint')[0];
+        if (fcp) {
+          reportMetric({ name: 'FCP', value: fcp.startTime });
+        }
+
+        if ('PerformanceObserver' in window) {
+          try {
+            const lcpObserver = new PerformanceObserver((list) => {
+              const entries = list.getEntries();
+              const lastEntry = entries[entries.length - 1] as any;
+              reportMetric({ 
+                name: 'LCP', 
+                value: lastEntry.renderTime || lastEntry.loadTime 
+              });
+            });
+            
+            lcpObserver.observe({ entryTypes: ['largest-contentful-paint'] });
+            performanceObserverRef.current = lcpObserver;
+          } catch (e) {
+            // LCP not supported
+          }
+        }
+      } catch (error) {
+        console.error('Error measuring performance:', error);
+      }
+    };
+
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(measure);
+    } else {
+      setTimeout(measure, 0);
+    }
+  }, [reportMetric]);
+
+  // ============================================
+  // Resource Preloading
+  // ============================================
+
   const preloadCriticalResources = useCallback(() => {
-    if (!enablePreloading) return;
+    if (!enablePreloading || typeof document === 'undefined') return;
 
-    // Preload critical fonts
-    const fontLink = document.createElement('link');
-    fontLink.rel = 'preload';
-    fontLink.href = '/fonts/inter-var.woff2';
-    fontLink.as = 'font';
-    fontLink.type = 'font/woff2';
-    fontLink.crossOrigin = 'anonymous';
-    document.head.appendChild(fontLink);
+    const addPreload = (href: string, as: string, type?: string, crossorigin?: string) => {
+      if (document.querySelector(`link[href="${href}"]`)) return;
 
-    // Preload critical images
-    const criticalImages = [
-      '/logo.jpg',
-      '/back.webp'
-    ];
-
-    criticalImages.forEach(src => {
       const link = document.createElement('link');
       link.rel = 'preload';
-      link.href = src;
-      link.as = 'image';
+      link.href = href;
+      link.as = as;
+      if (type) link.type = type;
+      if (crossorigin) link.crossOrigin = crossorigin;
+      
+      link.onerror = () => log(`Failed to preload: ${href}`);
+      
+      document.head.appendChild(link);
+    };
+
+    addPreload('/fonts/inter-var.woff2', 'font', 'font/woff2', 'anonymous');
+
+    const criticalImages = ['/logo.jpg', '/back.webp'];
+    criticalImages.forEach(src => addPreload(src, 'image'));
+
+    log('Critical resources preloaded');
+  }, [enablePreloading, log]);
+
+  // ============================================
+  // Resource Hints
+  // ============================================
+
+  const addResourceHints = useCallback(() => {
+    if (!enableResourceHints || typeof document === 'undefined') return;
+
+    const hints = [
+      { rel: 'dns-prefetch', href: 'https://fonts.googleapis.com' },
+      { rel: 'dns-prefetch', href: 'https://fonts.gstatic.com' },
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
+      { rel: 'dns-prefetch', href: 'https://res.cloudinary.com' },
+    ];
+
+    const apiUrl = import.meta.env.VITE_API_BASE_URL;
+    if (apiUrl) {
+      hints.push({ rel: 'preconnect', href: apiUrl });
+    }
+
+    hints.forEach(hint => {
+      if (document.querySelector(`link[href="${hint.href}"][rel="${hint.rel}"]`)) return;
+
+      const link = document.createElement('link');
+      link.rel = hint.rel;
+      link.href = hint.href;
+      if ((hint as any).crossorigin) {
+        link.crossOrigin = (hint as any).crossorigin;
+      }
       document.head.appendChild(link);
     });
-  }, [enablePreloading]);
 
-  // Optimize images
+    log('Resource hints added');
+  }, [enableResourceHints, log]);
+
+  // ============================================
+  // Image Optimization
+  // ============================================
+
   const optimizeImages = useCallback(() => {
-    if (!enableImageOptimization) return;
+    if (!enableImageOptimization || typeof window === 'undefined') return;
 
-    // Add loading="lazy" to all images that don't have it
     const images = document.querySelectorAll('img:not([loading])');
     images.forEach(img => {
       img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
     });
 
-    // Add intersection observer for better image loading
     if ('IntersectionObserver' in window) {
-      const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const img = entry.target as HTMLImageElement;
-            if (img.dataset.src) {
-              img.src = img.dataset.src;
-              img.removeAttribute('data-src');
+      const imageObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const img = entry.target as HTMLImageElement;
+              
+              if (img.dataset.src) {
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+              }
+
+              if (img.dataset.srcset) {
+                img.srcset = img.dataset.srcset;
+                img.removeAttribute('data-srcset');
+              }
+
               imageObserver.unobserve(img);
             }
-          }
-        });
-      });
+          });
+        },
+        {
+          rootMargin: '50px',
+          threshold: 0.01
+        }
+      );
 
       const lazyImages = document.querySelectorAll('img[data-src]');
       lazyImages.forEach(img => imageObserver.observe(img));
       
-      // Store observer for cleanup
       observersRef.current.push(imageObserver);
+      
+      if (lazyImages.length > 0) {
+        log(`Lazy loading ${lazyImages.length} images`);
+      }
     }
-  }, [enableImageOptimization]);
+  }, [enableImageOptimization, log]);
 
-  // Register service worker
+  // ============================================
+  // Service Worker Registration (UPDATED)
+  // ============================================
+
   const registerServiceWorker = useCallback(() => {
-    if (!enableServiceWorker || !('serviceWorker' in navigator)) return;
+    if (!enableServiceWorker || typeof window === 'undefined' || !('serviceWorker' in navigator)) {
+      return;
+    }
 
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/service-worker.js')
-        .then(registration => {
-          console.log('SW registered: ', registration);
-        })
-        .catch(registrationError => {
-          console.log('SW registration failed: ', registrationError);
+    const swUrl = '/service-worker.js';
+
+    window.addEventListener('load', async () => {
+      try {
+        const registration = await navigator.serviceWorker.register(swUrl);
+        swRegistrationRef.current = registration;
+        log('✅ Service Worker registered', registration.scope);
+
+        // Handle updates
+        registration.addEventListener('updatefound', () => {
+          const newWorker = registration.installing;
+          if (newWorker) {
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                log('✨ New service worker update detected');
+                setUpdateInfo({ worker: newWorker, available: true });
+              }
+            });
+          }
         });
+
+        // Handle controller change (new SW has taken over)
+        let reloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (reloading) return;
+          log('🔄 Service worker controller changed, reloading page...');
+          reloading = true;
+          setIsReloading(true);
+          window.location.reload();
+        });
+
+      } catch (error) {
+        log('❌ Service Worker registration failed', error);
+      }
     });
-  }, [enableServiceWorker]);
+  }, [enableServiceWorker, log]);
 
-  // Optimize bundle loading
+  // ============================================
+  // Service Worker Update Actions (NEW)
+  // ============================================
+
+  const applyUpdate = useCallback(() => {
+    if (updateInfo?.worker) {
+      log('🚀 Applying service worker update...');
+      updateInfo.worker.postMessage({ type: 'SKIP_WAITING' });
+      setUpdateInfo(null);
+    }
+  }, [updateInfo, log]);
+
+  const dismissUpdate = useCallback(() => {
+    log('👍 Service worker update dismissed');
+    setUpdateInfo(null);
+  }, [log]);
+
+  // ============================================
+  // Code Splitting & Bundle Optimization
+  // ============================================
+
   const optimizeBundleLoading = useCallback(() => {
-    if (!enableCodeSplitting) return;
+    if (!enableCodeSplitting || typeof window === 'undefined') return;
 
-    // Add resource hints for better loading
-    const addResourceHints = () => {
-      const hints = [
-        { rel: 'dns-prefetch', href: 'https://fonts.googleapis.com' },
-        { rel: 'dns-prefetch', href: 'https://fonts.gstatic.com' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' }
-      ];
-
-      hints.forEach(hint => {
-        const link = document.createElement('link');
-        link.rel = hint.rel;
-        link.href = hint.href;
-        if (hint.crossorigin) {
-          link.crossOrigin = hint.crossorigin;
-        }
-        document.head.appendChild(link);
-      });
+    const prefetchRoute = (route: string) => {
+      if (document.querySelector(`link[href="${route}"]`)) return;
+      
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = route;
+      link.as = 'document';
+      document.head.appendChild(link);
     };
 
-    addResourceHints();
-  }, [enableCodeSplitting]);
-
-  // Performance measurement utility
-  const measurePerformance = useCallback((name: string, fn: () => void) => {
-    if ('performance' in window) {
-      performance.mark(`${name}-start`);
-      fn();
-      performance.mark(`${name}-end`);
-      performance.measure(name, `${name}-start`, `${name}-end`);
-      const measure = performance.getEntriesByName(name)[0];
-      console.log(`${name} took ${measure.duration}ms`);
-    } else {
-      fn();
-    }
-  }, []);
-
-  // Report performance metrics
-  const reportMetric = useCallback((metric: PerformanceMetric) => {
-    // Log to console
-    console.log(`[Performance] ${metric.name}:`, metric.value);
-
-    // Send to analytics if available
-    if (typeof gtag !== 'undefined') {
-      gtag('event', 'performance', {
-        event_category: 'Web Vitals',
-        event_label: metric.name,
-        value: Math.round(metric.value),
-        non_interaction: true,
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => {
+        const commonRoutes = ['/orders', '/dashboard', '/settings'];
+        commonRoutes.forEach(route => prefetchRoute(route));
+        log('Prefetched common routes');
       });
     }
-  }, []);
+  }, [enableCodeSplitting, log]);
 
-  // Initialize all optimizations
+  // ============================================
+  // Performance Measurement Utility
+  // ============================================
+
+  const measurePerformance = useCallback((name: string, fn: () => void | Promise<void>) => {
+    if (typeof window === 'undefined' || !window.performance) {
+      fn();
+      return;
+    }
+
+    const startMark = `${name}-start`;
+    const endMark = `${name}-end`;
+
+    performance.mark(startMark);
+    
+    const complete = () => {
+      performance.mark(endMark);
+      performance.measure(name, startMark, endMark);
+      const measure = performance.getEntriesByName(name)[0];
+      log(`⏱️ ${name} took ${measure.duration.toFixed(2)}ms`);
+      
+      performance.clearMarks(startMark);
+      performance.clearMarks(endMark);
+      performance.clearMeasures(name);
+    };
+
+    const result = fn();
+    
+    if (result instanceof Promise) {
+      result.then(complete).catch(complete);
+    } else {
+      complete();
+    }
+  }, [log]);
+
+  // ============================================
+  // Memory Monitoring
+  // ============================================
+
+  const monitorMemory = useCallback(() => {
+    if (typeof window === 'undefined') return;
+
+    const memory = (performance as any).memory;
+    if (memory) {
+      const usedMB = (memory.usedJSHeapSize / 1048576).toFixed(2);
+      const totalMB = (memory.jsHeapSizeLimit / 1048576).toFixed(2);
+      log(`💾 Memory: ${usedMB}MB / ${totalMB}MB`);
+    }
+  }, [log]);
+
+  // ============================================
+  // Initialize All Optimizations
+  // ============================================
+
   useEffect(() => {
+    if (isOptimized) return;
+
+    log('🚀 Initializing performance optimizations...');
+
+    addResourceHints();
     preloadCriticalResources();
     optimizeImages();
     registerServiceWorker();
     optimizeBundleLoading();
+    measureWebVitals();
 
-    // Cleanup
+    if (import.meta.env.DEV) {
+      const memoryInterval = setInterval(monitorMemory, 30000);
+      return () => clearInterval(memoryInterval);
+    }
+
+    setIsOptimized(true);
+    log('✅ Performance optimizations complete');
+
     return () => {
       observersRef.current.forEach(observer => observer.disconnect());
       observersRef.current = [];
+      performanceObserverRef.current?.disconnect();
     };
-  }, [preloadCriticalResources, optimizeImages, registerServiceWorker, optimizeBundleLoading]);
+  }, [
+    isOptimized,
+    addResourceHints,
+    preloadCriticalResources,
+    optimizeImages,
+    registerServiceWorker,
+    optimizeBundleLoading,
+    measureWebVitals,
+    monitorMemory,
+    log
+  ]);
 
-  // Return optimization utilities INCLUDING reportMetric
   return {
+    metrics,
+    isOptimized,
+    updateInfo,
+    isReloading,
+    applyUpdate,
+    dismissUpdate,
     preloadCriticalResources,
     optimizeImages,
     registerServiceWorker,
     optimizeBundleLoading,
     measurePerformance,
-    reportMetric // <-- This was missing!
+    reportMetric,
+    monitorMemory,
+    log
   };
 };
 
-function gtag(arg0: string, arg1: string, arg2: { event_category: string; event_label: string; value: number; non_interaction: boolean; }) {
-  throw new Error('Function not implemented.');
-}
+// ============================================
+// Standalone Web Vitals Reporter
+// ============================================
+
+export const reportWebVitals = (onPerfEntry?: (metric: PerformanceMetric) => void) => {
+  if (onPerfEntry && typeof window !== 'undefined') {
+    import('web-vitals').then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
+      onCLS(onPerfEntry as any);
+      onINP(onPerfEntry as any);
+      onFCP(onPerfEntry as any);
+      onLCP(onPerfEntry as any);
+      onTTFB(onPerfEntry as any);
+    }).catch(() => {
+      console.warn('web-vitals library not found. Install: npm install web-vitals');
+    });
+  }
+};

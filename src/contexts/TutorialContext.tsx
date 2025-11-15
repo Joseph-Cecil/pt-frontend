@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+// contexts/TutorialContext.tsx
+
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react';
+
+// ============================================
+// Types & Interfaces
+// ============================================
 
 interface TutorialStep {
   id: string;
@@ -10,34 +16,93 @@ interface TutorialStep {
   skipable?: boolean;
   highlight?: boolean;
   scrollTo?: boolean;
+  delay?: number; // Delay before showing this step
+  validation?: () => boolean; // Optional validation before proceeding
 }
 
 interface TutorialConfig {
   page: string;
+  title?: string;
+  description?: string;
   steps: TutorialStep[];
+  priority?: number; // Higher priority tutorials shown first
+  prerequisites?: string[]; // Other tutorials that should be completed first
+}
+
+interface TutorialProgress {
+  page: string;
+  completedSteps: string[];
+  lastStepIndex: number;
+  completedAt?: number;
+  skipped?: boolean;
+  timeSpent?: number; // Total time spent on tutorial (ms)
+}
+
+interface TutorialAnalytics {
+  page: string;
+  started: number;
+  completed: number;
+  skipped: number;
+  averageCompletion: number;
+  dropOffPoints: Record<string, number>; // Step ID -> drop count
+  averageTimePerStep: Record<string, number>; // Step ID -> avg time (ms)
 }
 
 interface TutorialContextType {
   isActive: boolean;
   currentStep: number;
   currentTutorial: TutorialConfig | null;
-  startTutorial: (page: string) => void;
+  progress: Record<string, TutorialProgress>;
+  
+  // Core actions
+  startTutorial: (page: string, force?: boolean) => void;
   nextStep: () => void;
   prevStep: () => void;
   skipTutorial: () => void;
   completeTutorial: () => void;
+  pauseTutorial: () => void;
+  resumeTutorial: () => void;
+  
+  // Query methods
   hasSeenTutorial: (page: string) => boolean;
+  hasCompletedTutorial: (page: string) => boolean;
   hasSeenAnyTutorial: () => boolean;
   canShowTutorialAgain: () => boolean;
+  getTutorialProgress: (page: string) => TutorialProgress | null;
+  getNextSuggestedTutorial: () => string | null;
+  
+  // Management
   resetTutorial: (page: string) => void;
   resetAllTutorials: () => void;
+  
+  // Analytics
+  trackEvent: (event: string, data?: Record<string, any>) => void;
+  getAnalytics: (page: string) => TutorialAnalytics | null;
 }
 
 const TutorialContext = createContext<TutorialContextType | undefined>(undefined);
-// Tutorial configurations for each page
+
+// ============================================
+// Storage Keys
+// ============================================
+
+const STORAGE_KEYS = {
+  PROGRESS: 'tutorial_progress',
+  ANALYTICS: 'tutorial_analytics',
+  GLOBAL_SETTINGS: 'tutorial_global_settings',
+  LAST_SHOWN: 'tutorial_last_shown',
+} as const;
+
+// ============================================
+// Tutorial Configurations
+// ============================================
+
 const TUTORIAL_CONFIGS: Record<string, TutorialConfig> = {
   homepage: {
     page: 'homepage',
+    title: 'Welcome Tour',
+    description: 'Learn the basics of AGO Deliver',
+    priority: 1,
     steps: [
       {
         id: 'welcome',
@@ -45,370 +110,41 @@ const TUTORIAL_CONFIGS: Record<string, TutorialConfig> = {
         title: '🎉 Welcome to AGO Deliver!',
         content: 'Welcome to the best food delivery platform in Ghana! Let me show you around.',
         position: 'top',
-        skipable: true
+        skipable: true,
+        scrollTo: false,
       },
       {
         id: 'search',
         target: '[data-tutorial="search-area"]',
         title: '🔍 Find Food Near You',
         content: 'Start by searching for your area to discover amazing restaurants nearby.',
-        position: 'bottom'
+        position: 'bottom',
+        highlight: true,
       },
       {
         id: 'hero-features',
         target: '[data-tutorial="hero-features"]',
         title: '✨ Key Features',
         content: 'Discover our key features: fast delivery, mobile money payments, and real-time tracking.',
-        position: 'top'
+        position: 'top',
       },
       {
         id: 'cta-buttons',
         target: '[data-tutorial="cta-buttons"]',
         title: '🚀 Get Started',
         content: 'Ready to order? Click here to start browsing restaurants or make a quick order.',
-        position: 'top'
-      }
-    ]
-  },
-  search: {
-    page: 'search',
-    steps: [
-      {
-        id: 'search-header',
-        target: '[data-tutorial="search-header"]',
-        title: '🍽️ Browse Restaurants',
-        content: 'Here you can see all available restaurants in your area. Use filters to find exactly what you want!',
-        position: 'bottom'
-      },
-      {
-        id: 'filters',
-        target: '[data-tutorial="filters"]',
-        title: '🔧 Filter Options',
-        content: 'Use these filters to narrow down your search by cuisine, price range, or delivery time.',
-        position: 'bottom'
-      },
-      {
-        id: 'restaurant-cards',
-        target: '[data-tutorial="restaurant-card"]',
-        title: '🏪 Restaurant Cards',
-        content: 'Click on any restaurant card to view their menu and place an order.',
-        position: 'top'
-      }
-    ]
-  },
-  restaurant_detail: {
-    page: 'restaurant_detail',
-    steps: [
-      {
-        id: 'restaurant-info',
-        target: '[data-tutorial="restaurant-info"]',
-        title: '🏪 Restaurant Details',
-        content: 'Here you can see restaurant information, ratings, and delivery details.',
-        position: 'bottom'
-      },
-      {
-        id: 'menu-items',
-        target: '[data-tutorial="menu-items"]',
-        title: '🍕 Browse Menu',
-        content: 'Browse through the restaurant\'s menu. Click on items to add them to your cart.',
-        position: 'top'
-      },
-      {
-        id: 'cart',
-        target: '[data-tutorial="cart"]',
-        title: '🛒 Your Cart',
-        content: 'Your selected items will appear here. Review and proceed to checkout when ready.',
-        position: 'top'
-      }
-    ]
-  },
-  order_status: {
-    page: 'order_status',
-    steps: [
-      {
-        id: 'order-tracking',
-        target: '[data-tutorial="order-tracking"]',
-        title: '📦 Track Your Order',
-        content: 'Here you can see all your orders and their current status. Click on any order for details.',
-        position: 'bottom'
-      },
-      {
-        id: 'order-actions',
-        target: '[data-tutorial="order-actions"]',
-        title: '⚡ Order Actions',
-        content: 'You can rate orders, reorder, or contact support directly from here.',
-        position: 'top'
-      }
-    ]
-  },
-  manage_restaurant: {
-    page: 'manage_restaurant',
-    steps: [
-      {
-        id: 'restaurant-dashboard',
-        target: '[data-tutorial="restaurant-dashboard"]',
-        title: '🏪 Restaurant Dashboard',
-        content: 'Welcome to your restaurant management dashboard! Here you can manage your restaurant and orders.',
-        position: 'bottom'
-      },
-      {
-        id: 'analytics',
-        target: '[data-tutorial="analytics"]',
-        title: '📊 Analytics',
-        content: 'View your restaurant\'s performance with detailed analytics and insights.',
-        position: 'top'
-      },
-      {
-        id: 'order-management',
-        target: '[data-tutorial="order-management"]',
-        title: '📋 Order Management',
-        content: 'Manage incoming orders, update their status, and track your restaurant\'s performance.',
-        position: 'top'
-      },
-      {
-        id: 'restaurant-settings',
-        target: '[data-tutorial="restaurant-settings"]',
-        title: '⚙️ Restaurant Settings',
-        content: 'Update your restaurant information, menu items, and other settings here.',
-        position: 'top'
-      }
-    ]
-  },
-  delivery_dashboard: {
-    page: 'delivery_dashboard',
-    steps: [
-      {
-        id: 'delivery-welcome',
-        target: '[data-tutorial="delivery-welcome"]',
-        title: '🚚 Delivery Dashboard',
-        content: 'Welcome to your delivery dashboard! Here you can manage your assigned orders and track earnings.',
-        position: 'bottom'
-      },
-      {
-        id: 'active-orders',
-        target: '[data-tutorial="active-orders"]',
-        title: '📦 Active Orders',
-        content: 'View and manage your currently assigned orders. Update their status as you complete deliveries.',
-        position: 'top'
-      },
-      {
-        id: 'earnings',
-        target: '[data-tutorial="earnings"]',
-        title: '💰 Earnings',
-        content: 'Track your weekly earnings and payout information here.',
-        position: 'top'
-      },
-      {
-        id: 'mobile-money',
-        target: '[data-tutorial="mobile-money"]',
-        title: '📱 Mobile Money',
-        content: 'Handle mobile money requests and transactions assigned to you.',
-        position: 'top'
-      }
-    ]
-  },
-  super_admin: {
-    page: 'super_admin',
-    steps: [
-      {
-        id: 'admin-welcome',
-        target: '[data-tutorial="admin-welcome"]',
-        title: '👑 Super Admin Dashboard',
-        content: 'Welcome to the super admin dashboard! Here you can manage the entire platform.',
-        position: 'bottom'
-      },
-      {
-        id: 'system-overview',
-        target: '[data-tutorial="system-overview"]',
-        title: '📊 System Overview',
-        content: 'Monitor system-wide metrics, orders, and platform performance.',
-        position: 'top'
-      },
-      {
-        id: 'user-management',
-        target: '[data-tutorial="user-management"]',
-        title: '👥 User Management',
-        content: 'Manage users, restaurants, and delivery personnel across the platform.',
-        position: 'top'
-      },
-      {
-        id: 'financial-controls',
-        target: '[data-tutorial="financial-controls"]',
-        title: '💳 Financial Controls',
-        content: 'Monitor payments, payouts, and financial transactions.',
-        position: 'top'
-      }
-    ]
-  },
-  search_area: {
-    page: 'search_area',
-    steps: [
-      {
-        id: 'welcome',
-        target: 'body',
-        title: '🛍️ Welcome to Shop Directory!',
-        content: 'Let me guide you through finding shops and products in your area. This is your one-stop destination for local shopping!',
         position: 'top',
-        skipable: true
+        highlight: true,
       },
-      {
-        id: 'area-selection',
-        target: '[data-tutorial="area-dropdown"]',
-        title: '📍 Select Your Area',
-        content: 'Start by choosing your shopping area from this dropdown. This will show you all available shops in that location.',
-        position: 'bottom',
-        highlight: true
-      },
-      {
-        id: 'shop-dropdown',
-        target: '[data-tutorial="shop-dropdown"]',
-        title: '🏪 Quick Shop Access',
-        content: 'Once you\'ve selected an area, you can jump directly to a specific shop using this dropdown, or browse all shops below.',
-        position: 'bottom'
-      },
-      {
-        id: 'search-bar',
-        target: '[data-tutorial="search-bar"]',
-        title: '🔍 Search for Items',
-        content: 'Use the search bar to find specific items across all shops in your selected area. Try searching for "rice" or "water"!',
-        position: 'top'
-      },
-      {
-        id: 'filters',
-        target: '[data-tutorial="filters-section"]',
-        title: '🎯 Filter Results',
-        content: 'Narrow down your search using these filters. You can filter by cuisine type, price range, and more!',
-        position: 'right'
-      },
-      {
-        id: 'mobile-filters',
-        target: '[data-tutorial="mobile-filters-button"]',
-        title: '📱 Mobile Filters',
-        content: 'On mobile devices, tap this button to access all filtering options.',
-        position: 'left',
-        skipable: true
-      },
-      {
-        id: 'shop-results',
-        target: '[data-tutorial="shop-results"]',
-        title: '🛒 Browse Shops',
-        content: 'Here you\'ll see all shops in your selected area. Click on any shop to view their products and place an order.',
-        position: 'top'
-      },
-      {
-        id: 'quick-areas',
-        target: '[data-tutorial="quick-areas"]',
-        title: '⚡ Quick Area Selection',
-        content: 'For faster access, you can also click on these popular areas to start browsing immediately.',
-        position: 'top'
-      }
-    ]
+    ],
   },
-  mobile_money: {
-    page: 'mobile_money',
-    steps: [
-      {
-        id: 'welcome',
-        target: 'body',
-        title: '💰 Welcome to Mobile Money Service!',
-        content: 'Welcome to AGO Deliver\'s Mobile Money service! Let me show you how to request mobile money transactions.',
-        position: 'top',
-        skipable: true
-      },
-      {
-        id: 'customer-details',
-        target: '[data-tutorial="customer-details"]',
-        title: '👤 Customer Information',
-        content: 'Start by entering the customer\'s name and phone number. Make sure the phone number is correct for the transaction.',
-        position: 'bottom'
-      },
-      {
-        id: 'network-selection',
-        target: '[data-tutorial="network-selection"]',
-        title: '📱 Network Provider',
-        content: 'Select the mobile money network provider (MTN, Vodafone, or AirtelTigo) that the customer uses.',
-        position: 'bottom'
-      },
-      {
-        id: 'transaction-type',
-        target: '[data-tutorial="transaction-type"]',
-        title: '💸 Transaction Type',
-        content: 'Choose whether this is a deposit (money going into the account) or withdrawal (money coming out of the account).',
-        position: 'top'
-      },
-      {
-        id: 'amount-input',
-        target: '[data-tutorial="amount-input"]',
-        title: '💵 Amount',
-        content: 'Enter the transaction amount in Ghana Cedis. You can use the quick amount buttons for common values.',
-        position: 'top'
-      },
-      {
-        id: 'notes-section',
-        target: '[data-tutorial="notes-section"]',
-        title: '📝 Additional Notes',
-        content: 'Add any helpful notes about the transaction. This information will be shared with the delivery personnel.',
-        position: 'top'
-      },
-      {
-        id: 'review-confirm',
-        target: '[data-tutorial="review-confirm"]',
-        title: '✅ Review & Confirm',
-        content: 'Review all the details before confirming. Once submitted, a delivery personnel will be assigned to handle the transaction.',
-        position: 'top'
-      }
-    ]
-  },
-  special_delivery: {
-    page: 'special_delivery',
-    steps: [
-      {
-        id: 'welcome',
-        target: 'body',
-        title: '🚚 Welcome to Special Delivery!',
-        content: 'Welcome to AGO Deliver\'s Special Delivery service! Let me show you how to create and track special orders.',
-        position: 'top',
-        skipable: true
-      },
-      {
-        id: 'tabs-navigation',
-        target: '[data-tutorial="tabs-navigation"]',
-        title: '📋 Service Options',
-        content: 'Choose between creating a new special order or tracking an existing one using these tabs.',
-        position: 'bottom'
-      },
-      {
-        id: 'order-form',
-        target: '[data-tutorial="order-form"]',
-        title: '📝 Create Order',
-        content: 'Fill out the order form with details about what you need delivered, your location, and contact information.',
-        position: 'top'
-      },
-      {
-        id: 'tracking-section',
-        target: '[data-tutorial="tracking-section"]',
-        title: '🔍 Track Orders',
-        content: 'Enter your phone number to track all your special delivery orders and see their current status.',
-        position: 'top'
-      },
-      {
-        id: 'order-status',
-        target: '[data-tutorial="order-status"]',
-        title: '📊 Order Status',
-        content: 'View detailed information about your orders including delivery progress, estimated time, and current status.',
-        position: 'top'
-      },
-      {
-        id: 'share-tracking',
-        target: '[data-tutorial="share-tracking"]',
-        title: '🔗 Share Tracking',
-        content: 'Share tracking links with others so they can follow the delivery progress in real-time.',
-        position: 'top'
-      }
-    ]
-  },
+  
   app_installation: {
     page: 'app_installation',
+    title: 'Install Our App',
+    description: 'Get the best experience with our PWA',
+    priority: 2,
+    prerequisites: ['homepage'],
     steps: [
       {
         id: 'welcome',
@@ -416,200 +152,556 @@ const TUTORIAL_CONFIGS: Record<string, TutorialConfig> = {
         title: '📱 Install Our App!',
         content: 'Welcome to AGO Deliver! Install our app for the best experience with offline access, push notifications, and faster loading.',
         position: 'top',
-        skipable: true
+        skipable: true,
+        scrollTo: false,
       },
       {
         id: 'install-benefits',
         target: '[data-tutorial="install-benefits"]',
         title: '✨ Why Install?',
         content: 'Installing our app gives you offline access, push notifications for order updates, and a faster, more reliable experience.',
-        position: 'bottom'
+        position: 'bottom',
       },
       {
         id: 'install-button',
         target: '[data-tutorial="install-button"]',
         title: '⬇️ Install Now',
         content: 'Click this button to install the app on your device. It will be added to your home screen for quick access.',
-        position: 'top'
+        position: 'top',
+        highlight: true,
       },
       {
         id: 'browser-instructions',
         target: '[data-tutorial="browser-instructions"]',
         title: '🔧 Manual Installation',
         content: 'If the install button doesn\'t appear, look for the install option in your browser menu (usually three dots) or add to home screen.',
-        position: 'top'
+        position: 'top',
+      },
+    ],
+  },
+
+  search_area: {
+    page: 'search_area',
+    title: 'Shop Directory Guide',
+    description: 'Learn to find and order from local shops',
+    priority: 3,
+    prerequisites: ['homepage'],
+    steps: [
+      {
+        id: 'welcome',
+        target: 'body',
+        title: '🛍️ Welcome to Shop Directory!',
+        content: 'Let me guide you through finding shops and products in your area. This is your one-stop destination for local shopping!',
+        position: 'top',
+        skipable: true,
+        scrollTo: false,
       },
       {
-        id: 'ios-instructions',
-        target: '[data-tutorial="ios-instructions"]',
-        title: '🍎 iPhone Users',
-        content: 'On iPhone, tap the Share button (square with arrow) and select "Add to Home Screen" to install the app.',
-        position: 'top'
+        id: 'area-selection',
+        target: '[data-tutorial="area-dropdown"]',
+        title: '📍 Select Your Area',
+        content: 'Start by choosing your shopping area from this dropdown. This will show you all available shops in that location.',
+        position: 'bottom',
+        highlight: true,
       },
       {
-        id: 'android-instructions',
-        target: '[data-tutorial="android-instructions"]',
-        title: '🤖 Android Users',
-        content: 'On Android, tap the menu (three dots) and select "Install app" or "Add to Home screen" to install.',
-        position: 'top'
-      }
-    ]
-  }
+        id: 'shop-dropdown',
+        target: '[data-tutorial="shop-dropdown"]',
+        title: '🏪 Quick Shop Access',
+        content: 'Once you\'ve selected an area, you can jump directly to a specific shop using this dropdown, or browse all shops below.',
+        position: 'bottom',
+      },
+      {
+        id: 'search-bar',
+        target: '[data-tutorial="search-bar"]',
+        title: '🔍 Search for Items',
+        content: 'Use the search bar to find specific items across all shops in your selected area. Try searching for "rice" or "water"!',
+        position: 'top',
+        highlight: true,
+      },
+      {
+        id: 'filters',
+        target: '[data-tutorial="filters-section"]',
+        title: '🎯 Filter Results',
+        content: 'Narrow down your search using these filters. You can filter by cuisine type, price range, and more!',
+        position: 'right',
+      },
+      {
+        id: 'shop-results',
+        target: '[data-tutorial="shop-results"]',
+        title: '🛒 Browse Shops',
+        content: 'Here you\'ll see all shops in your selected area. Click on any shop to view their products and place an order.',
+        position: 'top',
+      },
+    ],
+  },
+
+  mobile_money: {
+    page: 'mobile_money',
+    title: 'Mobile Money Service',
+    description: 'Request mobile money transactions',
+    priority: 5,
+    steps: [
+      {
+        id: 'welcome',
+        target: 'body',
+        title: '💰 Welcome to Mobile Money Service!',
+        content: 'Welcome to AGO Deliver\'s Mobile Money service! Let me show you how to request mobile money transactions.',
+        position: 'top',
+        skipable: true,
+        scrollTo: false,
+      },
+      {
+        id: 'customer-details',
+        target: '[data-tutorial="customer-details"]',
+        title: '👤 Customer Information',
+        content: 'Start by entering the customer\'s name and phone number. Make sure the phone number is correct for the transaction.',
+        position: 'bottom',
+        highlight: true,
+      },
+      {
+        id: 'network-selection',
+        target: '[data-tutorial="network-selection"]',
+        title: '📱 Network Provider',
+        content: 'Select the mobile money network provider (MTN, Vodafone, or AirtelTigo) that the customer uses.',
+        position: 'bottom',
+      },
+      {
+        id: 'transaction-type',
+        target: '[data-tutorial="transaction-type"]',
+        title: '💸 Transaction Type',
+        content: 'Choose whether this is a deposit (money going into the account) or withdrawal (money coming out of the account).',
+        position: 'top',
+        highlight: true,
+      },
+      {
+        id: 'amount-input',
+        target: '[data-tutorial="amount-input"]',
+        title: '💵 Amount',
+        content: 'Enter the transaction amount in Ghana Cedis. You can use the quick amount buttons for common values.',
+        position: 'top',
+      },
+      {
+        id: 'review-confirm',
+        target: '[data-tutorial="review-confirm"]',
+        title: '✅ Review & Confirm',
+        content: 'Review all the details before confirming. Once submitted, a delivery personnel will be assigned to handle the transaction.',
+        position: 'top',
+      },
+    ],
+  },
+
+  // Add other tutorial configs here...
 };
 
+// ============================================
+// Tutorial Provider
+// ============================================
+
 export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  // State
   const [isActive, setIsActive] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [currentTutorial, setCurrentTutorial] = useState<TutorialConfig | null>(null);
-  const [seenTutorials, setSeenTutorials] = useState<Record<string, boolean>>({});
-  const [tutorialCompletionTime, setTutorialCompletionTime] = useState<number | null>(null);
+  const [progress, setProgress] = useState<Record<string, TutorialProgress>>({});
+  const [analytics, setAnalytics] = useState<Record<string, TutorialAnalytics>>({});
 
-  // Load seen tutorials and completion time from localStorage on mount
-  useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem('seenTutorials') || '{}');
-    const completionTime = localStorage.getItem('tutorialCompletionTime');
-    setSeenTutorials(stored);
-    setTutorialCompletionTime(completionTime ? parseInt(completionTime) : null);
-  }, []);
+  // Refs
+  const stepStartTime = useRef<number>(Date.now());
+  const tutorialStartTime = useRef<number>(Date.now());
 
-  // Save to localStorage whenever seenTutorials or completion time changes
-  useEffect(() => {
-    localStorage.setItem('seenTutorials', JSON.stringify(seenTutorials));
-  }, [seenTutorials]);
+  // ============================================
+  // Load from Storage
+  // ============================================
 
   useEffect(() => {
-    if (tutorialCompletionTime) {
-      localStorage.setItem('tutorialCompletionTime', tutorialCompletionTime.toString());
-    } else {
-      localStorage.removeItem('tutorialCompletionTime');
+    const storedProgress = localStorage.getItem(STORAGE_KEYS.PROGRESS);
+    const storedAnalytics = localStorage.getItem(STORAGE_KEYS.ANALYTICS);
+
+    if (storedProgress) {
+      try {
+        setProgress(JSON.parse(storedProgress));
+      } catch (e) {
+        console.error('Failed to parse tutorial progress:', e);
+      }
     }
-  }, [tutorialCompletionTime]);
 
-  // Check if user has seen tutorial for a specific page
-  const hasSeenTutorial = useCallback((page: string): boolean => {
-    return seenTutorials[page] === true;
-  }, [seenTutorials]);
-
-  // Check if user has seen any tutorial (global completion)
-  const hasSeenAnyTutorial = useCallback((): boolean => {
-    return Object.keys(seenTutorials).length > 0;
-  }, [seenTutorials]);
-
-  // Check if "Show Tutorial Again" button should be available (within 20 minutes)
-  const canShowTutorialAgain = useCallback((): boolean => {
-    if (!tutorialCompletionTime) return false;
-    const twentyMinutesInMs = 20 * 60 * 1000; // 20 minutes in milliseconds
-    const currentTime = Date.now();
-    return (currentTime - tutorialCompletionTime) < twentyMinutesInMs;
-  }, [tutorialCompletionTime]);
-
-  // Start tutorial for a specific page
-  const startTutorial = useCallback((page: string) => {
-    const config = TUTORIAL_CONFIGS[page];
-    if (config) {
-      setCurrentTutorial(config);
-      setCurrentStep(0);
-      setIsActive(true);
-      
-      // Scroll to first element if needed
-      const firstStep = config.steps[0];
-      if (firstStep.scrollTo !== false) {
-        setTimeout(() => {
-          const element = document.querySelector(firstStep.target);
-          element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 100);
+    if (storedAnalytics) {
+      try {
+        setAnalytics(JSON.parse(storedAnalytics));
+      } catch (e) {
+        console.error('Failed to parse tutorial analytics:', e);
       }
     }
   }, []);
 
-  // Navigate to next step
+  // ============================================
+  // Save to Storage
+  // ============================================
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(progress));
+  }, [progress]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.ANALYTICS, JSON.stringify(analytics));
+  }, [analytics]);
+
+  // ============================================
+  // Analytics Tracking
+  // ============================================
+
+  const trackEvent = useCallback((event: string, data?: Record<string, any>) => {
+    // Google Analytics
+    if (typeof window !== 'undefined' && (window as any).gtag) {
+      (window as any).gtag('event', event, {
+        event_category: 'Tutorial',
+        ...data,
+      });
+    }
+
+    // Custom analytics endpoint
+    if (typeof window !== 'undefined') {
+      fetch('/api/analytics/tutorial', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event,
+          timestamp: Date.now(),
+          url: window.location.href,
+          ...data,
+        }),
+      }).catch(() => {
+        // Silent fail
+      });
+    }
+
+    console.log('[Tutorial Analytics]', event, data);
+  }, []);
+
+  const updateAnalytics = useCallback((
+    page: string,
+    type: 'started' | 'completed' | 'skipped',
+    stepId?: string,
+    timeSpent?: number
+  ) => {
+    setAnalytics(prev => {
+      const current = prev[page] || {
+        page,
+        started: 0,
+        completed: 0,
+        skipped: 0,
+        averageCompletion: 0,
+        dropOffPoints: {},
+        averageTimePerStep: {},
+      };
+
+      const updated = { ...current };
+
+      if (type === 'started') updated.started++;
+      if (type === 'completed') updated.completed++;
+      if (type === 'skipped') updated.skipped++;
+
+      if (stepId && timeSpent) {
+        const currentAvg = updated.averageTimePerStep[stepId] || 0;
+        const count = (updated.dropOffPoints[stepId] || 0) + 1;
+        updated.averageTimePerStep[stepId] = (currentAvg * (count - 1) + timeSpent) / count;
+      }
+
+      if (type === 'completed' || type === 'skipped') {
+        updated.averageCompletion = updated.completed / Math.max(updated.started, 1);
+      }
+
+      return { ...prev, [page]: updated };
+    });
+  }, []);
+
+  // ============================================
+  // Query Methods
+  // ============================================
+
+  const hasSeenTutorial = useCallback((page: string): boolean => {
+    return !!progress[page];
+  }, [progress]);
+
+  const hasCompletedTutorial = useCallback((page: string): boolean => {
+    const prog = progress[page];
+    return prog ? !!prog.completedAt && !prog.skipped : false;
+  }, [progress]);
+
+  const hasSeenAnyTutorial = useCallback((): boolean => {
+    return Object.keys(progress).length > 0;
+  }, [progress]);
+
+  const canShowTutorialAgain = useCallback((): boolean => {
+    const lastShown = localStorage.getItem(STORAGE_KEYS.LAST_SHOWN);
+    if (!lastShown) return true;
+
+    const twentyMinutes = 20 * 60 * 1000;
+    return Date.now() - parseInt(lastShown) > twentyMinutes;
+  }, []);
+
+  const getTutorialProgress = useCallback((page: string): TutorialProgress | null => {
+    return progress[page] || null;
+  }, [progress]);
+
+  const getNextSuggestedTutorial = useCallback((): string | null => {
+    // Get all tutorials sorted by priority
+    const sorted = Object.values(TUTORIAL_CONFIGS)
+      .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+
+    // Find first tutorial that:
+    // 1. User hasn't completed
+    // 2. Prerequisites are met
+    for (const config of sorted) {
+      if (hasCompletedTutorial(config.page)) continue;
+
+      // Check prerequisites
+      if (config.prerequisites) {
+        const allPrereqsMet = config.prerequisites.every(prereq => 
+          hasCompletedTutorial(prereq)
+        );
+        if (!allPrereqsMet) continue;
+      }
+
+      return config.page;
+    }
+
+    return null;
+  }, [progress, hasCompletedTutorial]);
+
+  // ============================================
+  // Core Actions
+  // ============================================
+
+  const startTutorial = useCallback((page: string, force: boolean = false) => {
+    const config = TUTORIAL_CONFIGS[page];
+    if (!config) {
+      console.warn(`Tutorial config not found for page: ${page}`);
+      return;
+    }
+
+    // Check prerequisites
+    if (!force && config.prerequisites) {
+      const allPrereqsMet = config.prerequisites.every(prereq => 
+        hasCompletedTutorial(prereq)
+      );
+      if (!allPrereqsMet) {
+        console.warn(`Prerequisites not met for tutorial: ${page}`);
+        return;
+      }
+    }
+
+    setCurrentTutorial(config);
+    setCurrentStep(0);
+    setIsActive(true);
+    setIsPaused(false);
+    tutorialStartTime.current = Date.now();
+    stepStartTime.current = Date.now();
+
+    // Update analytics
+    updateAnalytics(page, 'started');
+    trackEvent('tutorial_started', { page, steps: config.steps.length });
+
+    // Mark last shown time
+    localStorage.setItem(STORAGE_KEYS.LAST_SHOWN, Date.now().toString());
+
+    // Scroll to first element
+    const firstStep = config.steps[0];
+    if (firstStep.scrollTo !== false) {
+      setTimeout(() => {
+        const element = document.querySelector(firstStep.target);
+        element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, firstStep.delay || 100);
+    }
+  }, [hasCompletedTutorial, updateAnalytics, trackEvent]);
+
   const nextStep = useCallback(() => {
-    if (currentTutorial && currentStep < currentTutorial.steps.length - 1) {
+    if (!currentTutorial) return;
+
+    const currentStepConfig = currentTutorial.steps[currentStep];
+    const stepTime = Date.now() - stepStartTime.current;
+
+    // Update analytics for this step
+    updateAnalytics(
+      currentTutorial.page,
+      'started',
+      currentStepConfig.id,
+      stepTime
+    );
+
+    trackEvent('tutorial_step_completed', {
+      page: currentTutorial.page,
+      step: currentStepConfig.id,
+      stepIndex: currentStep,
+      timeSpent: stepTime,
+    });
+
+    if (currentStep < currentTutorial.steps.length - 1) {
       const nextStepIndex = currentStep + 1;
-      setCurrentStep(nextStepIndex);
-      
-      // Scroll to next element if needed
       const nextStepConfig = currentTutorial.steps[nextStepIndex];
+
+      // Validate before proceeding (if validation defined)
+      if (nextStepConfig.validation && !nextStepConfig.validation()) {
+        console.warn('Step validation failed, cannot proceed');
+        return;
+      }
+
+      setCurrentStep(nextStepIndex);
+      stepStartTime.current = Date.now();
+
+      // Scroll to next element
       if (nextStepConfig.scrollTo !== false) {
         setTimeout(() => {
           const element = document.querySelector(nextStepConfig.target);
           element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 100);
+        }, nextStepConfig.delay || 100);
       }
-      
-      // Execute action if defined
+
+      // Execute action
       nextStepConfig.action?.();
     } else {
       completeTutorial();
     }
-  }, [currentTutorial, currentStep]);
+  }, [currentTutorial, currentStep, updateAnalytics, trackEvent]);
 
-  // Navigate to previous step
   const prevStep = useCallback(() => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
+      stepStartTime.current = Date.now();
+      
+      trackEvent('tutorial_step_back', {
+        page: currentTutorial?.page,
+        step: currentTutorial?.steps[currentStep - 1]?.id,
+      });
     }
-  }, [currentStep]);
+  }, [currentStep, currentTutorial, trackEvent]);
 
-  // Skip current tutorial
+  const pauseTutorial = useCallback(() => {
+    setIsPaused(true);
+    trackEvent('tutorial_paused', { page: currentTutorial?.page });
+  }, [currentTutorial, trackEvent]);
+
+  const resumeTutorial = useCallback(() => {
+    setIsPaused(false);
+    stepStartTime.current = Date.now();
+    trackEvent('tutorial_resumed', { page: currentTutorial?.page });
+  }, [currentTutorial, trackEvent]);
+
   const skipTutorial = useCallback(() => {
-    if (currentTutorial) {
-      setSeenTutorials(prev => ({
-        ...prev,
-        [currentTutorial.page]: true
-      }));
-    }
+    if (!currentTutorial) return;
+
+    const totalTime = Date.now() - tutorialStartTime.current;
+
+    setProgress(prev => ({
+      ...prev,
+      [currentTutorial.page]: {
+        page: currentTutorial.page,
+        completedSteps: currentTutorial.steps.slice(0, currentStep + 1).map(s => s.id),
+        lastStepIndex: currentStep,
+        completedAt: Date.now(),
+        skipped: true,
+        timeSpent: totalTime,
+      },
+    }));
+
+    updateAnalytics(currentTutorial.page, 'skipped');
+    trackEvent('tutorial_skipped', {
+      page: currentTutorial.page,
+      atStep: currentStep,
+      totalSteps: currentTutorial.steps.length,
+      timeSpent: totalTime,
+    });
+
     setIsActive(false);
     setCurrentTutorial(null);
     setCurrentStep(0);
-  }, [currentTutorial]);
+  }, [currentTutorial, currentStep, updateAnalytics, trackEvent]);
 
-  // Complete current tutorial
   const completeTutorial = useCallback(() => {
-    if (currentTutorial) {
-      setSeenTutorials(prev => ({
-        ...prev,
-        [currentTutorial.page]: true
-      }));
-      // Set completion time for the "Show Tutorial Again" button timer
-      setTutorialCompletionTime(Date.now());
-    }
+    if (!currentTutorial) return;
+
+    const totalTime = Date.now() - tutorialStartTime.current;
+
+    setProgress(prev => ({
+      ...prev,
+      [currentTutorial.page]: {
+        page: currentTutorial.page,
+        completedSteps: currentTutorial.steps.map(s => s.id),
+        lastStepIndex: currentTutorial.steps.length - 1,
+        completedAt: Date.now(),
+        skipped: false,
+        timeSpent: totalTime,
+      },
+    }));
+
+    updateAnalytics(currentTutorial.page, 'completed');
+    trackEvent('tutorial_completed', {
+      page: currentTutorial.page,
+      totalSteps: currentTutorial.steps.length,
+      timeSpent: totalTime,
+    });
+
     setIsActive(false);
     setCurrentTutorial(null);
     setCurrentStep(0);
-  }, [currentTutorial]);
+  }, [currentTutorial, updateAnalytics, trackEvent]);
 
-  // Reset tutorial for a specific page
   const resetTutorial = useCallback((page: string) => {
-    setSeenTutorials(prev => {
+    setProgress(prev => {
       const updated = { ...prev };
       delete updated[page];
       return updated;
     });
-  }, []);
 
-  // Reset all tutorials
+    trackEvent('tutorial_reset', { page });
+  }, [trackEvent]);
+
   const resetAllTutorials = useCallback(() => {
-    setSeenTutorials({});
-    setTutorialCompletionTime(null);
-    localStorage.removeItem('seenTutorials');
-    localStorage.removeItem('tutorialCompletionTime');
-  }, []);
+    setProgress({});
+    setAnalytics({});
+    localStorage.removeItem(STORAGE_KEYS.PROGRESS);
+    localStorage.removeItem(STORAGE_KEYS.ANALYTICS);
+    localStorage.removeItem(STORAGE_KEYS.LAST_SHOWN);
+    
+    trackEvent('all_tutorials_reset');
+  }, [trackEvent]);
+
+  const getAnalytics = useCallback((page: string): TutorialAnalytics | null => {
+    return analytics[page] || null;
+  }, [analytics]);
+
+  // ============================================
+  // Context Value
+  // ============================================
 
   const value: TutorialContextType = {
     isActive,
     currentStep,
     currentTutorial,
+    progress,
+    
     startTutorial,
     nextStep,
     prevStep,
     skipTutorial,
     completeTutorial,
+    pauseTutorial,
+    resumeTutorial,
+    
     hasSeenTutorial,
+    hasCompletedTutorial,
     hasSeenAnyTutorial,
     canShowTutorialAgain,
+    getTutorialProgress,
+    getNextSuggestedTutorial,
+    
     resetTutorial,
-    resetAllTutorials
+    resetAllTutorials,
+    
+    trackEvent,
+    getAnalytics,
   };
 
   return (
