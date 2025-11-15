@@ -57,8 +57,6 @@ interface InstallInstructions {
 }
 
 interface PWAMetrics {
-  pageViews: number;
-  timeOnSite: number;
   promptShownCount: number;
   installAttempts: number;
   installSuccesses: number;

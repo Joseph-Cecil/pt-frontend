@@ -254,16 +254,7 @@ function Footer() {
         </div>
 
         {/* Dev Info (only in development) */}
-        {import.meta.env.DEV && (
-          <div className="mt-6 p-4 bg-gray-100 rounded-lg">
-            <p className="text-xs text-gray-500 font-mono">
-              🔧 Dev Mode | 
-              {isInstalled ? ' ✅ PWA Installed' : ' ⚠️ PWA Not Installed'} | 
-              Page Views: {metrics.pageViews || 0} | 
-              Time: {Math.round((metrics.timeOnSite || 0) / 60)}min
-            </p>
-          </div>
-        )}
+
       </div>
 
       {/* Background decoration */}
