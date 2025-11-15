@@ -1,178 +1,203 @@
-import { Link, useNavigate } from "react-router-dom";
+// components/MainNav.tsx
+
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
-
-// UI Components from shadcn/ui
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Separator } from "@/components/ui/separator";
-
-// Icons from lucide-react
+import { usePWA } from "@/contexts/PWAContext";
+import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Store,
   ShoppingCart,
   MapPin,
   Star,
-  Menu,
-  UtensilsCrossed, // A nice placeholder icon for a logo
-  Users,
   Truck,
+  Users,
   Shield,
+  Download,
+  Sparkles,
 } from "lucide-react";
-
-// Other Components
+import { cn } from "@/lib/utils";
+import TutorialTrigger from "./TutorialTrigger";
 import UsernameMenu from "./Username";
+import { Button } from "./ui/button";
 
 const MainNav = () => {
   const { isAuthenticated, user } = useAuth();
-  const navigate = useNavigate();
+  const { isInstallable, isInstalled, install } = usePWA();
+  const location = useLocation();
 
-  // Data-driven navigation links for easier maintenance
+  // Navigation links configuration
   const navLinks = [
     {
       href: "/search/areaName",
       icon: <MapPin className="w-4 h-4" />,
       label: "Find Shop",
-      auth: false, // Visible to everyone
+      auth: false,
+      badge: null,
     },
     {
       href: "/order-status",
       icon: <ShoppingCart className="w-4 h-4" />,
       label: "My Orders",
-      auth: true, // Only visible if authenticated
+      auth: true,
+      badge: null, // Could be order count
     },
     {
       href: "/make-request",
       icon: <Star className="w-4 h-4" />,
       label: "Special Request",
       auth: true,
+      badge: null,
     },
     {
       href: "/manage-shop",
       icon: <Store className="w-4 h-4" />,
-      label: "Create/Manage Shop",
+      label: "Manage Shop",
       auth: true,
-      roles: ["shop_owner"], // Only visible to shop owners
+      roles: ["shop_owner"],
+      badge: null,
     },
     {
       href: "/delivery-dashboard",
       icon: <Truck className="w-4 h-4" />,
-      label: "Delivery Dashboard",
+      label: "Delivery",
       auth: true,
-      roles: ["delivery"], // Only visible to delivery personnel
+      roles: ["delivery"],
+      badge: null,
     },
     {
       href: "/handler-dashboard",
       icon: <Users className="w-4 h-4" />,
-      label: "Handler Dashboard",
+      label: "Handler",
       auth: true,
-      roles: ["handler"], // Only visible to handlers
+      roles: ["handler"],
+      badge: null,
     },
     {
       href: "/super-admin",
       icon: <Shield className="w-4 h-4" />,
-      label: "Super Admin",
+      label: "Admin",
       auth: true,
-      roles: ["superadmin"], // Only visible to super admins
+      roles: ["superadmin"],
+      badge: "Admin",
     },
   ];
 
-  const filteredNavLinks = navLinks.filter(link => {
-    if (!link.auth || !isAuthenticated) return !link.auth;
+  // Filter links based on authentication and role
+  const filteredNavLinks = navLinks.filter((link) => {
+    // Show public links to everyone
+    if (!link.auth) return true;
+    
+    // Hide authenticated links if not logged in
+    if (!isAuthenticated) return false;
     
     // If link has specific roles, check if user role matches
     if (link.roles && user?.role) {
       return link.roles.includes(user.role);
     }
     
-    // If no specific roles, show to all authenticated users
+    // Show to all authenticated users
     return true;
   });
 
+  const handleInstallClick = async () => {
+    if (isInstallable) {
+      await install();
+    }
+  };
+
+  const isActive = (href: string) => {
+    if (href === '/') return location.pathname === '/';
+    return location.pathname.startsWith(href);
+  };
+
   return (
-    <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
-
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-2 md:flex">
-          {filteredNavLinks.map((link) => (
-            <Link
-              key={link.href}
-              to={link.href}
-              className={buttonVariants({ variant: "ghost", className: "flex items-center gap-2" })}
-            >
-              {link.icon}
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Auth Buttons & Mobile Menu */}
-        <div className="flex items-center gap-2">
-          {/* Desktop Auth */}
-          <div className="hidden md:block">
-            {!isAuthenticated ? (
-              <Button 
-                onClick={() => navigate("/login")} 
-                className="bg-orange-500 hover:bg-orange-600 text-white"
-              >
-                Sign In
-              </Button>
-            ) : (
-              <UsernameMenu />
+    <nav className="flex items-center gap-1" data-tutorial="main-navigation">
+      {/* Navigation Links */}
+      {filteredNavLinks.map((link) => {
+        const active = isActive(link.href);
+        
+        return (
+          <Link
+            key={link.href}
+            to={link.href}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "flex items-center gap-2 relative group",
+              active && "bg-orange-50 text-orange-700 hover:bg-orange-100 hover:text-orange-800"
             )}
-          </div>
+            aria-current={active ? "page" : undefined}
+          >
+            <span className={cn(
+              "transition-transform group-hover:scale-110",
+              active && "text-orange-600"
+            )}>
+              {link.icon}
+            </span>
+            <span className="hidden lg:inline">{link.label}</span>
+            
+            {/* Badge */}
+            {link.badge && (
+              <Badge 
+                variant="secondary" 
+                className="ml-1 px-1.5 py-0 text-xs bg-orange-100 text-orange-700"
+              >
+                {link.badge}
+              </Badge>
+            )}
+            
+            {/* Active Indicator */}
+            {active && (
+              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4/5 h-0.5 bg-orange-600 rounded-full" />
+            )}
+          </Link>
+        );
+      })}
 
-          {/* Mobile Menu Trigger */}
-          <div className="md:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <Menu className="h-5 w-5" />
-                  <span className="sr-only">Open navigation menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="w-full sm:w-[320px]">
-                <SheetHeader>
-                  <SheetTitle className="text-left text-orange-500">Menu</SheetTitle>
-                </SheetHeader>
-                <div className="flex flex-col gap-4 py-6">
-                  {/* Mobile Navigation Links */}
-                  {filteredNavLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      to={link.href}
-                      className="flex items-center gap-3 rounded-md p-2 text-md font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      {link.icon}
-                      <span>{link.label}</span>
-                    </Link>
-                  ))}
-                  
-                  <Separator className="my-2" />
+      {/* Divider */}
+      {filteredNavLinks.length > 0 && (
+        <div className="w-px h-6 bg-gray-200 mx-2" />
+      )}
 
-                  {/* Mobile Auth Section */}
-                  {!isAuthenticated ? (
-                    <Button 
-                      onClick={() => navigate("/login")} 
-                      className="w-full bg-orange-500 hover:bg-orange-600 text-white"
-                    >
-                      Sign In
-                    </Button>
-                  ) : (
-                     // If you want the username menu in the sheet, you can place it here.
-                     // For simplicity, a sign out button might be better.
-                     // This is just a placeholder example.
-                    <div className="text-center">
-                        <UsernameMenu />
-                    </div>
-                  )}
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
-        </div>
+      {/* Install App Button */}
+      {!isInstalled && isInstallable && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleInstallClick}
+          className="hidden xl:flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+        >
+          <Download className="h-4 w-4" />
+          <span>Install</span>
+        </Button>
+      )}
+
+      {/* Tutorial Trigger */}
+      <div className="hidden xl:block">
+        <TutorialTrigger
+          page={location.pathname.split('/')[1] || 'homepage'}
+          variant="badge"
+          autoStart={false}
+        />
       </div>
-    </header>
+
+      {/* User Menu / Sign In */}
+      <div className="ml-2">
+        {isAuthenticated ? (
+          <UsernameMenu />
+        ) : (
+          <Link
+            to="/login"
+            className={buttonVariants({
+              size: "sm",
+              className: "bg-orange-500 hover:bg-orange-600 text-white",
+            })}
+          >
+            Sign In
+          </Link>
+        )}
+      </div>
+    </nav>
   );
 };
 
