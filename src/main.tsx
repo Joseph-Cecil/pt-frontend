@@ -1,3 +1,5 @@
+// main.tsx
+
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter as Router } from 'react-router-dom'
@@ -12,6 +14,7 @@ import './global.css'
 import AppRoutes from './AppRoutes'
 import { AuthProvider } from './auth/AuthProvider'
 import { TutorialProvider } from './contexts/TutorialContext'
+import { PWAProvider } from './contexts/PWAContext' // ✅ Import PWAProvider
 import TutorialOverlay from './components/TutorialOverlay'
 import { Toaster } from './components/ui/sonner'
 
@@ -25,8 +28,8 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
+      staleTime: 5 * 60 * 1000,
+      cacheTime: 10 * 60 * 1000,
       retry: (failureCount, error: any) => {
         if (error?.response?.status >= 400 && error?.response?.status < 500) {
           return false;
@@ -56,7 +59,6 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
   onDismiss,
   isReloading
 }) => {
-  // Show reloading state
   if (isReloading) {
     return (
       <div className="fixed bottom-4 right-4 bg-gray-800 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
@@ -68,7 +70,6 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
     );
   }
 
-  // Show update notification
   if (!isUpdateAvailable) {
     return null;
   }
@@ -113,33 +114,22 @@ class ErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('Application error:', error, errorInfo);
-    
-    // Send to error tracking service (e.g., Sentry)
-    if (import.meta.env.PROD) {
-      // window.Sentry?.captureException(error, { extra: errorInfo });
-    }
   }
 
   render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="text-center p-8 max-w-md">
-            <div className="text-6xl mb-4">⚠️</div>
+          <div className="text-center p-8">
             <h1 className="text-2xl font-bold text-gray-800 mb-4">
               Oops! Something went wrong
             </h1>
             <p className="text-gray-600 mb-6">
               We're sorry for the inconvenience. Please refresh the page to continue.
             </p>
-            {import.meta.env.DEV && this.state.error && (
-              <pre className="text-left text-xs bg-gray-100 p-4 rounded mb-4 overflow-auto max-h-40">
-                {this.state.error.toString()}
-              </pre>
-            )}
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium"
+              className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
             >
               Refresh Page
             </button>
@@ -147,7 +137,6 @@ class ErrorBoundary extends React.Component<
         </div>
       );
     }
-
     return this.props.children;
   }
 }
@@ -160,46 +149,38 @@ const App = () => {
     updateInfo, 
     isReloading, 
     applyUpdate, 
-    dismissUpdate,
-    metrics,
-    isOptimized
+    dismissUpdate 
   } = usePerformanceOptimization({
     enablePreloading: true,
     enableImageOptimization: true,
     enableCodeSplitting: true,
-    enableServiceWorker: true, // ✅ Now enabled!
+    enableServiceWorker: true,
     enableWebVitals: true,
     enableResourceHints: true,
-    logToConsole: import.meta.env.DEV, // Only log in development
-    sendToAnalytics: import.meta.env.PROD, // Only send analytics in production
+    logToConsole: import.meta.env.DEV,
+    sendToAnalytics: import.meta.env.PROD,
   });
-
-  // Optional: Log optimization status in dev mode
-  React.useEffect(() => {
-    if (import.meta.env.DEV && isOptimized) {
-      console.log('📊 Performance Metrics:', metrics);
-    }
-  }, [isOptimized, metrics]);
 
   return (
     <Router>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <TutorialProvider>
-            <AppRoutes />
-            <TutorialOverlay />
-            <Toaster 
-              visibleToasts={1} 
-              position="top-right" 
-              richColors 
-            />
-            <ServiceWorkerUpdater 
-              isUpdateAvailable={!!updateInfo?.available}
-              onUpdate={applyUpdate}
-              onDismiss={dismissUpdate}
-              isReloading={isReloading}
-            />
-          </TutorialProvider>
+          {/* ✅ PWAProvider must wrap everything that uses usePWA() */}
+          <PWAProvider>
+            <TutorialProvider>
+              <AppRoutes />
+              <TutorialOverlay />
+              <Toaster visibleToasts={1} position="top-right" richColors />
+              
+              {/* Service Worker Update Banner */}
+              <ServiceWorkerUpdater 
+                isUpdateAvailable={!!updateInfo?.available}
+                onUpdate={applyUpdate}
+                onDismiss={dismissUpdate}
+                isReloading={isReloading}
+              />
+            </TutorialProvider>
+          </PWAProvider>
         </AuthProvider>
       </QueryClientProvider>
     </Router>
@@ -212,7 +193,7 @@ const App = () => {
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {
-  throw new Error('Failed to find the root element. Make sure you have <div id="root"></div> in your HTML.');
+  throw new Error('Failed to find the root element');
 }
 
 ReactDOM.createRoot(rootElement).render(

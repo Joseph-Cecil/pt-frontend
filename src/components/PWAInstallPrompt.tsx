@@ -7,7 +7,7 @@ import { Download, Smartphone, Wifi, Bell, X, Zap, ChevronDown } from 'lucide-re
 import { motion, AnimatePresence } from 'framer-motion';
 import TutorialTrigger from './TutorialTrigger';
 import { useTutorial } from '@/contexts/TutorialContext';
-import { usePWA } from '@/contexts/PWAcontext';
+import { usePWA } from '@/contexts/PWAContext';
 
 
 interface PWAInstallPromptProps {
