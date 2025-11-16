@@ -11,7 +11,6 @@ import {
   Shield,
   CreditCard,
   Headphones,
-  ArrowUp,
   Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,10 +31,6 @@ function Footer() {
     // Handle newsletter signup
     console.log("Newsletter signup:", email);
     setEmail("");
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -260,14 +255,6 @@ function Footer() {
       {/* Background decoration */}
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-300 to-transparent"></div>
 
-      {/* Scroll to Top Button */}
-      <button
-        onClick={scrollToTop}
-        className="fixed bottom-6 right-6 p-3 bg-orange-500 hover:bg-orange-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all z-40 group"
-        aria-label="Scroll to top"
-      >
-        <ArrowUp className="h-5 w-5 group-hover:-translate-y-1 transition-transform" />
-      </button>
     </footer>
   );
 }

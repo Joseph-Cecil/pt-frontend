@@ -23,21 +23,24 @@ const LoginPage = () => {
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
     const returnPath = searchParams.get("returnTo");
-    if (returnPath) {
+    
+    // Validate returnTo to prevent open redirects
+    if (returnPath && returnPath.startsWith('/') && !returnPath.startsWith('//')) {
       setReturnTo(returnPath);
     }
   }, [location]);
-
+  
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    
     try {
       await login(email, password);
-      // Navigate to returnTo path instead of hardcoded "/"
-      navigate(returnTo);
-    } catch (e: any) {
-      setError(e?.message || "Login failed. Please try again.");
+      navigate(returnTo, { replace: true });
+    } catch (e) {
+      const error = e as Error;
+      setError(error?.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }

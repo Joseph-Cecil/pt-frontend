@@ -1,10 +1,17 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import { Suspense, lazy } from "react";
+// AppRoutes.tsx
+
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Suspense, lazy, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Layout from "./layouts/layout";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import { RouteSkeleton, ErrorBoundary } from "./components/loading";
+import { useTutorial } from "./contexts/TutorialContext";
 
-// Lazy load all pages for better performance
+// ============================================
+// Lazy Load Pages
+// ============================================
+
 const Homepage = lazy(() => import("./pages/Homepage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
@@ -20,29 +27,193 @@ const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard"));
 const HandlerDashboard = lazy(() => import("./pages/HandlerDashboard"));
 const MobileMoneyRequestPage = lazy(() => import("./pages/mobile-money/MobileMoneyRequestPage"));
 const MobileMoneyStatusPage = lazy(() => import("./pages/mobile-money/MobileMoneyStatusPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
-// Wrapper component for lazy loading with error boundary
+// ============================================
+// Route Metadata
+// ============================================
+
+interface RouteMetadata {
+  title: string;
+  description?: string;
+  tutorial?: string;
+  requiresAuth?: boolean;
+}
+
+const ROUTE_METADATA: Record<string, RouteMetadata> = {
+  '/': {
+    title: 'Home - Sprall-Buy',
+    description: 'Your neighborhood delivery service',
+    tutorial: 'homepage',
+  },
+  '/login': {
+    title: 'Sign In - Sprall-Buy',
+    description: 'Sign in to your account',
+  },
+  '/register': {
+    title: 'Create Account - Sprall-Buy',
+    description: 'Join Sprall-Buy today',
+  },
+  '/search/areaName': {
+    title: 'Find Shops - Sprall-Buy',
+    description: 'Browse shops in your area',
+    tutorial: 'search_area',
+  },
+  '/user-profile': {
+    title: 'My Profile - Sprall-Buy',
+    requiresAuth: true,
+  },
+  '/order-status': {
+    title: 'My Orders - Sprall-Buy',
+    tutorial: 'order_status',
+    requiresAuth: true,
+  },
+  '/manage-shop': {
+    title: 'Manage Shop - Sprall-Buy',
+    tutorial: 'manage_restaurant',
+    requiresAuth: true,
+  },
+  '/delivery-dashboard': {
+    title: 'Delivery Dashboard - Sprall-Buy',
+    tutorial: 'delivery_dashboard',
+    requiresAuth: true,
+  },
+  '/super-admin': {
+    title: 'Admin Dashboard - Sprall-Buy',
+    tutorial: 'super_admin',
+    requiresAuth: true,
+  },
+  '/handler-dashboard': {
+    title: 'Handler Dashboard - Sprall-Buy',
+    requiresAuth: true,
+  },
+  '/mobile-money/request': {
+    title: 'Request Mobile Money - Sprall-Buy',
+    tutorial: 'mobile_money',
+  },
+  '/mobile-money/status': {
+    title: 'Mobile Money Status - Sprall-Buy',
+  },
+  '/make-request': {
+    title: 'Special Request - Sprall-Buy',
+    tutorial: 'special_delivery',
+  },
+};
+
+// ============================================
+// Analytics & Page Tracking
+// ============================================
+
+const usePageTracking = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    // Set page title
+    const path = location.pathname;
+    const metadata = ROUTE_METADATA[path] || { title: 'Sprall-Buy' };
+    document.title = metadata.title;
+
+    // Set meta description
+    if (metadata.description) {
+      let metaDescription = document.querySelector('meta[name="description"]');
+      if (!metaDescription) {
+        metaDescription = document.createElement('meta');
+        metaDescription.setAttribute('name', 'description');
+        document.head.appendChild(metaDescription);
+      }
+      metaDescription.setAttribute('content', metadata.description);
+    }
+
+    // Track page view with Google Analytics
+    if (typeof window !== 'undefined' && (window as any).gtag) {
+      (window as any).gtag('config', 'GA_MEASUREMENT_ID', {
+        page_path: location.pathname + location.search,
+        page_title: metadata.title,
+      });
+    }
+
+    // Custom analytics
+    if (typeof window !== 'undefined') {
+      fetch('/api/analytics/pageview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          path: location.pathname,
+          search: location.search,
+          title: metadata.title,
+          timestamp: Date.now(),
+          referrer: document.referrer,
+        }),
+      }).catch(() => {
+        // Silent fail
+      });
+    }
+
+    console.log('[Page View]', metadata.title, location.pathname);
+  }, [location]);
+};
+
+// ============================================
+// Lazy Route Wrapper
+// ============================================
+
+interface LazyRouteProps {
+  children: React.ReactNode;
+  routeType?: 'dashboard' | 'search' | 'detail' | 'form' | 'list';
+  tutorialPage?: string;
+}
+
 const LazyRoute = ({ 
   children, 
-  routeType = 'dashboard' 
-}: { 
-  children: React.ReactNode; 
-  routeType?: 'dashboard' | 'search' | 'detail' | 'form' | 'list';
-}) => (
-  <ErrorBoundary>
-    <Suspense fallback={<RouteSkeleton routeType={routeType} />}>
-      {children}
-    </Suspense>
-  </ErrorBoundary>
-);
+  routeType = 'dashboard',
+  tutorialPage,
+}: LazyRouteProps) => {
+  const location = useLocation();
+  const { startTutorial, hasSeenTutorial } = useTutorial();
+
+  // Auto-start tutorial if applicable
+  useEffect(() => {
+    if (tutorialPage && !hasSeenTutorial(tutorialPage)) {
+      const timer = setTimeout(() => {
+        startTutorial(tutorialPage);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [tutorialPage, hasSeenTutorial, startTutorial]);
+
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<RouteSkeleton routeType={routeType} />}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.2 }}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </Suspense>
+    </ErrorBoundary>
+  );
+};
+
+// ============================================
+// Main AppRoutes Component
+// ============================================
 
 const AppRoutes = () => {
+  usePageTracking();
+
   return (
     <Routes>
+      {/* Public Routes */}
       <Route
         path="/"
         element={
-          <LazyRoute routeType="dashboard">
+          <LazyRoute routeType="dashboard" tutorialPage="homepage">
             <Layout showHero>
               <Homepage />
             </Layout>
@@ -68,10 +239,11 @@ const AppRoutes = () => {
         } 
       />
       
+      {/* Search & Browse Routes */}
       <Route 
         path="/search/areaName"
         element={
-          <LazyRoute routeType="search">
+          <LazyRoute routeType="search" tutorialPage="search_area">
             <Layout showHero={false}>
               <SearchAreaPage />
             </Layout>
@@ -82,7 +254,7 @@ const AppRoutes = () => {
       <Route
         path="/search/:areaName"
         element={
-          <LazyRoute routeType="search">
+          <LazyRoute routeType="search" tutorialPage="search">
             <Layout showHero={false}>
               <SearchPage />
             </Layout>
@@ -93,7 +265,7 @@ const AppRoutes = () => {
       <Route
         path="/detail/:restaurantId"
         element={
-          <LazyRoute routeType="detail">
+          <LazyRoute routeType="detail" tutorialPage="restaurant_detail">
             <Layout showHero={false}>
               <DetailPage />
             </Layout>
@@ -101,10 +273,11 @@ const AppRoutes = () => {
         }
       />
       
+      {/* Mobile Money Routes */}
       <Route
         path="/mobile-money/request"
         element={
-          <LazyRoute routeType="form">
+          <LazyRoute routeType="form" tutorialPage="mobile_money">
             <Layout>
               <MobileMoneyRequestPage />
             </Layout>
@@ -123,6 +296,17 @@ const AppRoutes = () => {
         }
       />
 
+      {/* Special Request */}
+      <Route 
+        path="/make-request" 
+        element={
+          <LazyRoute routeType="form" tutorialPage="special_delivery">
+            <StaticDelivery />
+          </LazyRoute>
+        } 
+      />
+
+      {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
         <Route
           path="/user-profile"
@@ -138,7 +322,7 @@ const AppRoutes = () => {
         <Route
           path="/order-status"
           element={
-            <LazyRoute routeType="list">
+            <LazyRoute routeType="list" tutorialPage="order_status">
               <Layout>
                 <OrderStatusPage />
               </Layout>
@@ -149,7 +333,7 @@ const AppRoutes = () => {
         <Route
           path="/manage-shop"
           element={
-            <LazyRoute routeType="form">
+            <LazyRoute routeType="form" tutorialPage="manage_restaurant">
               <Layout>
                 <ManageRestaurantPage />
               </Layout>
@@ -160,7 +344,7 @@ const AppRoutes = () => {
         <Route
           path="/delivery-dashboard"
           element={
-            <LazyRoute routeType="dashboard">
+            <LazyRoute routeType="dashboard" tutorialPage="delivery_dashboard">
               <Layout>
                 <DeliveryDashboard />
               </Layout>
@@ -171,7 +355,7 @@ const AppRoutes = () => {
         <Route
           path="/super-admin"
           element={
-            <LazyRoute routeType="dashboard">
+            <LazyRoute routeType="dashboard" tutorialPage="super_admin">
               <Layout>
                 <SuperAdminDashboard />
               </Layout>
@@ -191,16 +375,18 @@ const AppRoutes = () => {
         />
       </Route>
 
+      {/* 404 Not Found */}
       <Route 
-        path="/make-request" 
+        path="/404" 
         element={
-          <LazyRoute routeType="form">
-            <StaticDelivery />
+          <LazyRoute routeType="dashboard">
+            <NotFoundPage />
           </LazyRoute>
         } 
       />
-
-      <Route path="*" element={<Navigate to="/" />} />
+      
+      {/* Redirect all unknown routes to 404 */}
+      <Route path="*" element={<Navigate to="/404" replace />} />
     </Routes>
   );
 };
