@@ -1,4 +1,4 @@
-// AppRoutes.tsx
+// src/AppRoutes.tsx
 
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Suspense, lazy, useEffect } from "react";
@@ -101,19 +101,17 @@ const ROUTE_METADATA: Record<string, RouteMetadata> = {
 };
 
 // ============================================
-// Analytics & Page Tracking
+// Page Tracking
 // ============================================
 
 const usePageTracking = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // Set page title
     const path = location.pathname;
     const metadata = ROUTE_METADATA[path] || { title: 'Sprall-Buy' };
     document.title = metadata.title;
 
-    // Set meta description
     if (metadata.description) {
       let metaDescription = document.querySelector('meta[name="description"]');
       if (!metaDescription) {
@@ -124,37 +122,12 @@ const usePageTracking = () => {
       metaDescription.setAttribute('content', metadata.description);
     }
 
-    // Track page view with Google Analytics
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('config', 'GA_MEASUREMENT_ID', {
-        page_path: location.pathname + location.search,
-        page_title: metadata.title,
-      });
-    }
-
-    // Custom analytics
-    if (typeof window !== 'undefined') {
-      fetch('/api/analytics/pageview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          path: location.pathname,
-          search: location.search,
-          title: metadata.title,
-          timestamp: Date.now(),
-          referrer: document.referrer,
-        }),
-      }).catch(() => {
-        // Silent fail
-      });
-    }
-
     console.log('[Page View]', metadata.title, location.pathname);
   }, [location]);
 };
 
 // ============================================
-// Lazy Route Wrapper
+// Lazy Route Wrapper (Content Only)
 // ============================================
 
 interface LazyRouteProps {
@@ -171,7 +144,6 @@ const LazyRoute = ({
   const location = useLocation();
   const { startTutorial, hasSeenTutorial } = useTutorial();
 
-  // Auto-start tutorial if applicable
   useEffect(() => {
     if (tutorialPage && !hasSeenTutorial(tutorialPage)) {
       const timer = setTimeout(() => {
@@ -201,6 +173,44 @@ const LazyRoute = ({
 };
 
 // ============================================
+// Page Wrapper with Layout
+// ============================================
+
+interface PageWrapperProps {
+  children: React.ReactNode;
+  showHero?: boolean;
+  routeType?: 'dashboard' | 'search' | 'detail' | 'form' | 'list';
+  tutorialPage?: string;
+  withLayout?: boolean;
+}
+
+const PageWrapper = ({
+  children,
+  showHero = false,
+  routeType = 'dashboard',
+  tutorialPage,
+  withLayout = true,
+}: PageWrapperProps) => {
+  if (!withLayout) {
+    // For login/register pages without layout
+    return (
+      <LazyRoute routeType={routeType} tutorialPage={tutorialPage}>
+        {children}
+      </LazyRoute>
+    );
+  }
+
+  // ✅ Layout stays visible, only content loads
+  return (
+    <Layout showHero={showHero}>
+      <LazyRoute routeType={routeType} tutorialPage={tutorialPage}>
+        {children}
+      </LazyRoute>
+    </Layout>
+  );
+};
+
+// ============================================
 // Main AppRoutes Component
 // ============================================
 
@@ -209,33 +219,35 @@ const AppRoutes = () => {
 
   return (
     <Routes>
-      {/* Public Routes */}
+      {/* ============================================ */}
+      {/* PUBLIC ROUTES */}
+      {/* ============================================ */}
+      
       <Route
         path="/"
         element={
-          <LazyRoute routeType="dashboard" tutorialPage="homepage">
-            <Layout showHero>
-              <Homepage />
-            </Layout>
-          </LazyRoute>
+          <PageWrapper showHero tutorialPage="homepage">
+            <Homepage />
+          </PageWrapper>
         }
       />
       
+      {/* Login/Register (No Layout) */}
       <Route 
         path="/login" 
         element={
-          <LazyRoute routeType="form">
+          <PageWrapper withLayout={false} routeType="form">
             <LoginPage />
-          </LazyRoute>
+          </PageWrapper>
         } 
       />
       
       <Route 
         path="/register" 
         element={
-          <LazyRoute routeType="form">
+          <PageWrapper withLayout={false} routeType="form">
             <RegisterPage />
-          </LazyRoute>
+          </PageWrapper>
         } 
       />
       
@@ -243,33 +255,27 @@ const AppRoutes = () => {
       <Route 
         path="/search/areaName"
         element={
-          <LazyRoute routeType="search" tutorialPage="search_area">
-            <Layout showHero={false}>
-              <SearchAreaPage />
-            </Layout>
-          </LazyRoute>
+          <PageWrapper routeType="search" tutorialPage="search_area">
+            <SearchAreaPage />
+          </PageWrapper>
         }
       />
       
       <Route
         path="/search/:areaName"
         element={
-          <LazyRoute routeType="search" tutorialPage="search">
-            <Layout showHero={false}>
-              <SearchPage />
-            </Layout>
-          </LazyRoute>
+          <PageWrapper routeType="search" tutorialPage="search">
+            <SearchPage />
+          </PageWrapper>
         }
       />
 
       <Route
         path="/detail/:restaurantId"
         element={
-          <LazyRoute routeType="detail" tutorialPage="restaurant_detail">
-            <Layout showHero={false}>
-              <DetailPage />
-            </Layout>
-          </LazyRoute>
+          <PageWrapper routeType="detail" tutorialPage="restaurant_detail">
+            <DetailPage />
+          </PageWrapper>
         }
       />
       
@@ -277,22 +283,18 @@ const AppRoutes = () => {
       <Route
         path="/mobile-money/request"
         element={
-          <LazyRoute routeType="form" tutorialPage="mobile_money">
-            <Layout>
-              <MobileMoneyRequestPage />
-            </Layout>
-          </LazyRoute>
+          <PageWrapper routeType="form" tutorialPage="mobile_money">
+            <MobileMoneyRequestPage />
+          </PageWrapper>
         }
       />
       
       <Route
         path="/mobile-money/status"
         element={
-          <LazyRoute routeType="list">
-            <Layout>
-              <MobileMoneyStatusPage />
-            </Layout>
-          </LazyRoute>
+          <PageWrapper routeType="list">
+            <MobileMoneyStatusPage />
+          </PageWrapper>
         }
       />
 
@@ -300,92 +302,85 @@ const AppRoutes = () => {
       <Route 
         path="/make-request" 
         element={
-          <LazyRoute routeType="form" tutorialPage="special_delivery">
+          <PageWrapper withLayout={false} routeType="form" tutorialPage="special_delivery">
             <StaticDelivery />
-          </LazyRoute>
+          </PageWrapper>
         } 
       />
 
-      {/* Protected Routes */}
+      {/* ============================================ */}
+      {/* PROTECTED ROUTES */}
+      {/* ============================================ */}
+      
       <Route element={<ProtectedRoute />}>
         <Route
           path="/user-profile"
           element={
-            <LazyRoute routeType="form">
-              <Layout>
-                <UserProfilePage />
-              </Layout>
-            </LazyRoute>
+            <PageWrapper routeType="form">
+              <UserProfilePage />
+            </PageWrapper>
           }
         />
 
         <Route
           path="/order-status"
           element={
-            <LazyRoute routeType="list" tutorialPage="order_status">
-              <Layout>
-                <OrderStatusPage />
-              </Layout>
-            </LazyRoute>
+            <PageWrapper routeType="list" tutorialPage="order_status">
+              <OrderStatusPage />
+            </PageWrapper>
           }
         />
 
         <Route
           path="/manage-shop"
           element={
-            <LazyRoute routeType="form" tutorialPage="manage_restaurant">
-              <Layout>
-                <ManageRestaurantPage />
-              </Layout>
-            </LazyRoute>
+            <PageWrapper routeType="form" tutorialPage="manage_restaurant">
+              <ManageRestaurantPage />
+            </PageWrapper>
           }
         />
 
         <Route
           path="/delivery-dashboard"
           element={
-            <LazyRoute routeType="dashboard" tutorialPage="delivery_dashboard">
-              <Layout>
-                <DeliveryDashboard />
-              </Layout>
-            </LazyRoute>
+            <PageWrapper routeType="dashboard" tutorialPage="delivery_dashboard">
+              <DeliveryDashboard />
+            </PageWrapper>
           }
         />
 
         <Route
           path="/super-admin"
           element={
-            <LazyRoute routeType="dashboard" tutorialPage="super_admin">
-              <Layout>
-                <SuperAdminDashboard />
-              </Layout>
-            </LazyRoute>
+            <PageWrapper routeType="dashboard" tutorialPage="super_admin">
+              <SuperAdminDashboard />
+            </PageWrapper>
           }
         />
 
         <Route
           path="/handler-dashboard"
           element={
-            <LazyRoute routeType="dashboard">
-              <Layout>
-                <HandlerDashboard />
-              </Layout>
-            </LazyRoute>
+            <PageWrapper routeType="dashboard">
+              <HandlerDashboard />
+            </PageWrapper>
           }
         />
       </Route>
 
-      {/* 404 Not Found */}
+      {/* ============================================ */}
+      {/* 404 NOT FOUND */}
+      {/* ============================================ */}
+      
       <Route 
         path="/404" 
         element={
-          <LazyRoute routeType="dashboard">
+          <PageWrapper routeType="dashboard">
             <NotFoundPage />
-          </LazyRoute>
+          </PageWrapper>
         } 
       />
       
-      {/* Redirect all unknown routes to 404 */}
       <Route path="*" element={<Navigate to="/404" replace />} />
     </Routes>
   );

@@ -1,0 +1,330 @@
+// components/PayoutsTab.tsx
+import { useState, useMemo } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Wallet,
+  User,
+  CheckCircle,
+  XCircle,
+  RefreshCw,
+  Loader2,
+  Info,
+  Save,
+  Smartphone,
+  Truck,
+  TrendingUp
+} from "lucide-react";
+import { useGetSettings, useUpdateSettings, useGetPayouts, useTogglePayoutPaid } from "@/api/AdminApi";
+import { motion, AnimatePresence } from "framer-motion";
+
+const PayoutsTab = () => {
+  const { data: settings } = useGetSettings();
+  const { update: updateSettings } = useUpdateSettings();
+  const { data: payoutsData, refetch: refetchPayouts, isLoading: loadingPayouts } = useGetPayouts();
+  const { toggle: togglePayoutPaid } = useTogglePayoutPaid();
+
+  const [deliveryPct, setDeliveryPct] = useState<number>(settings?.deliveryFeePercentage || 50);
+  const [defaultDeliveryFee, setDefaultDeliveryFee] = useState<number>(settings?.defaultDeliveryFee || 5);
+  const [mmSharePct, setMmSharePct] = useState<number>(settings?.mobileMoneyFeeSharePercentage || 60);
+
+  // Update local state when settings load
+  useMemo(() => {
+    if (settings) {
+      setDeliveryPct(settings.deliveryFeePercentage ?? 50);
+      setDefaultDeliveryFee(settings.defaultDeliveryFee ?? 5);
+      setMmSharePct(settings.mobileMoneyFeeSharePercentage ?? 60);
+    }
+  }, [settings]);
+
+  const handleSaveSettings = async () => {
+    await updateSettings({
+      deliveryFeePercentage: deliveryPct,
+      defaultDeliveryFee,
+      mobileMoneyFeeSharePercentage: mmSharePct,
+      serviceFeePercentage: settings?.serviceFeePercentage ?? 50,
+      defaultServiceFeePercent: settings?.defaultServiceFeePercent ?? 0
+    });
+  };
+
+  const payoutsSummary = useMemo(() => {
+    const payouts = payoutsData?.payouts || [];
+    return {
+      total: payouts.length,
+      paid: payouts.filter((p: any) => p.isPaid).length,
+      unpaid: payouts.filter((p: any) => !p.isPaid).length,
+      totalAmount: payouts.reduce((sum: number, p: any) => sum + (p.amountDue || 0), 0),
+      paidAmount: payouts.filter((p: any) => p.isPaid).reduce((sum: number, p: any) => sum + (p.amountDue || 0), 0),
+      unpaidAmount: payouts.filter((p: any) => !p.isPaid).reduce((sum: number, p: any) => sum + (p.amountDue || 0), 0),
+    };
+  }, [payoutsData]);
+
+  return (
+    <div className="space-y-6">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+          <p className="text-sm text-blue-600 mb-1">Total Payouts</p>
+          <p className="text-2xl font-bold text-blue-700">{payoutsSummary.total}</p>
+        </Card>
+        <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+          <p className="text-sm text-green-600 mb-1">Paid</p>
+          <p className="text-2xl font-bold text-green-700">{payoutsSummary.paid}</p>
+        </Card>
+        <Card className="p-4 bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200">
+          <p className="text-sm text-amber-600 mb-1">Unpaid</p>
+          <p className="text-2xl font-bold text-amber-700">{payoutsSummary.unpaid}</p>
+        </Card>
+        <Card className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+          <p className="text-sm text-purple-600 mb-1">Total Amount</p>
+          <p className="text-xl font-bold text-purple-700">₵{payoutsSummary.totalAmount.toFixed(2)}</p>
+        </Card>
+      </div>
+
+      {/* Settings Card */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Delivery Wages Settings</CardTitle>
+            <CardDescription>Configure earnings calculation for delivery personnel</CardDescription>
+          </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Info className="w-4 h-4 mr-2" />
+                How It Works
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80">
+              <div className="space-y-2">
+                <h4 className="font-medium">Delivery Personnel Earnings</h4>
+                <p className="text-sm text-gray-600">Earnings calculated from:</p>
+                <ul className="text-sm text-gray-600 space-y-1 list-disc pl-5">
+                  <li>Share of delivery fees from shop orders</li>
+                  <li>Share of delivery fees from static orders</li>
+                  <li>Share of service fees from mobile money</li>
+                </ul>
+              </div>
+            </PopoverContent>
+          </Popover>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Shop & Static Orders */}
+            <div className="space-y-4">
+              <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200">
+                <h3 className="font-medium flex items-center gap-2 mb-3">
+                  <Truck className="w-5 h-5 text-blue-500" />
+                  Delivery Fees (Shop & Static)
+                </h3>
+                
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between mb-1">
+                      <Label className="text-sm">Personnel Share (%)</Label>
+                      <span className="text-xs text-blue-600 font-medium">{deliveryPct}%</span>
+                    </div>
+                    <Input 
+                      type="number" 
+                      value={deliveryPct} 
+                      onChange={(e) => setDeliveryPct(Number(e.target.value))} 
+                      min="0"
+                      max="100"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label className="text-sm">Default Delivery Fee (₵)</Label>
+                    <Input 
+                      type="number" 
+                      value={defaultDeliveryFee} 
+                      onChange={(e) => setDefaultDeliveryFee(Number(e.target.value))} 
+                      min="0"
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Mobile Money */}
+            <div className="space-y-4">
+              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200">
+                <h3 className="font-medium flex items-center gap-2 mb-3">
+                  <Smartphone className="w-5 h-5 text-green-500" />
+                  Mobile Money Service Fees
+                </h3>
+                
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <Label className="text-sm">Personnel Share (%)</Label>
+                    <span className="text-xs text-green-600 font-medium">{mmSharePct}%</span>
+                  </div>
+                  <Input 
+                    type="number" 
+                    value={mmSharePct} 
+                    onChange={(e) => setMmSharePct(Number(e.target.value))} 
+                    min="0"
+                    max="100"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-3 mt-6">
+            <Button 
+              onClick={handleSaveSettings}
+              className="bg-orange-500 hover:bg-orange-600"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              Save Settings
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              onClick={() => refetchPayouts()}
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh Payouts
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Payouts List */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Wallet className="w-5 h-5 text-orange-500" />
+            Weekly Payouts
+          </CardTitle>
+          <CardDescription>Manage weekly payments to delivery personnel</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loadingPayouts ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 animate-spin text-orange-600" />
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-4">
+              <AnimatePresence mode="popLayout">
+                {(payoutsData?.payouts || []).length > 0 ? (
+                  (payoutsData?.payouts || []).map((payout: any, index: number) => (
+                    <motion.div
+                      key={payout._id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: -100 }}
+                      transition={{ delay: index * 0.05 }}
+                    >
+                      <Card className={`border ${payout.isPaid ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'}`}>
+                        <CardHeader className="pb-2">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-base flex items-center gap-2">
+                              <User className="w-4 h-4" />
+                              {payout.deliveryPersonnel?.name || 'Unknown'}
+                            </CardTitle>
+                            <Badge variant={payout.isPaid ? "success" : "secondary"} className={payout.isPaid ? "bg-green-500" : "bg-amber-500"}>
+                              {payout.isPaid ? "Paid" : "Unpaid"}
+                            </Badge>
+                          </div>
+                          <CardDescription className="text-xs">
+                            {new Date(payout.weekStart).toLocaleDateString()} - {new Date(payout.weekEnd).toLocaleDateString()}
+                          </CardDescription>
+                        </CardHeader>
+                        
+                        <CardContent className="pt-3">
+                          <div className="flex items-center justify-between mb-3">
+                            <span className="text-sm text-gray-600">Total Due</span>
+                            <span className="text-xl font-bold">₵{(payout.amountDue || 0).toFixed(2)}</span>
+                          </div>
+                          
+                          {/* Earnings Breakdown */}
+                          <div className="space-y-2 mb-4">
+                            {payout.breakdown?.deliveryFeeShare > 0 && (
+                              <div className="flex items-center justify-between text-sm">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                  <span>Shop Orders ({payout.breakdown.ordersCount || 0})</span>
+                                </div>
+                                <span className="font-medium">₵{(payout.breakdown.deliveryFeeShare || 0).toFixed(2)}</span>
+                              </div>
+                            )}
+                            
+                            {payout.breakdown?.serviceFeeShare > 0 && (
+                              <div className="flex items-center justify-between text-sm">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
+                                  <span>Service Fees</span>
+                                </div>
+                                <span className="font-medium">₵{(payout.breakdown.serviceFeeShare || 0).toFixed(2)}</span>
+                              </div>
+                            )}
+                            
+                            {payout.breakdown?.staticFeeShare > 0 && (
+                              <div className="flex items-center justify-between text-sm">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                                  <span>Static Orders</span>
+                                </div>
+                                <span className="font-medium">₵{(payout.breakdown.staticFeeShare || 0).toFixed(2)}</span>
+                              </div>
+                            )}
+                            
+                            {payout.breakdown?.mmFeeShare > 0 && (
+                              <div className="flex items-center justify-between text-sm">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                  <span>Mobile Money</span>
+                                </div>
+                                <span className="font-medium">₵{(payout.breakdown.mmFeeShare || 0).toFixed(2)}</span>
+                              </div>
+                            )}
+                          </div>
+                          
+                          <Button 
+                            size="sm" 
+                            className={payout.isPaid ? "bg-amber-500 hover:bg-amber-600 w-full" : "bg-green-600 hover:bg-green-700 w-full"}
+                            onClick={async() => { 
+                              await togglePayoutPaid(payout._id); 
+                              refetchPayouts(); 
+                            }}
+                          >
+                            {payout.isPaid ? (
+                              <>
+                                <XCircle className="w-4 h-4 mr-2" />
+                                Mark as Unpaid
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle className="w-4 h-4 mr-2" />
+                                Mark as Paid
+                              </>
+                            )}
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))
+                ) : (
+                  <div className="md:col-span-2 flex flex-col items-center justify-center py-12 text-gray-500">
+                    <Wallet className="w-12 h-12 text-gray-300 mb-2" />
+                    <p>No payouts available</p>
+                    <p className="text-sm mt-1">Payouts are generated weekly</p>
+                  </div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default PayoutsTab;

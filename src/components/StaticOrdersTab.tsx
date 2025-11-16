@@ -1,0 +1,290 @@
+// components/StaticOrdersTab.tsx
+import { useState, useMemo, memo } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Search, Truck, Loader2, MapPin, Calendar, User } from "lucide-react";
+import { useGetAllStaticOrdersAdmin, useReassignStaticOrder } from "@/api/StaticOrderApi";
+import { useGetAllHandlers } from "@/api/HandlerApi";
+import { useQuery } from "react-query";
+import { useAuth } from "@/auth/AuthProvider";
+import { useDebounce } from "@/hooks/useDebounce";
+import { motion, AnimatePresence } from "framer-motion";
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+
+const ITEMS_PER_PAGE = 20;
+
+const StaticOrderCard = memo(({ 
+  order, 
+  deliveryPersonnel, 
+  onReassign, 
+  isReassigning 
+}: any) => (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, x: -100 }}
+    layout
+  >
+    <Card className="p-4">
+      <div className="space-y-3">
+        {/* Header */}
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="font-mono text-xs text-gray-500">#{order._id.slice(-6)}</p>
+            <h3 className="font-semibold text-lg">{order.staticOrder}</h3>
+          </div>
+          <Badge variant={order.status === 'delivered' ? 'success' : 'default'}>
+            {order.status}
+          </Badge>
+        </div>
+
+        {/* Info */}
+        <div className="space-y-2 text-sm">
+          <div className="flex items-center gap-2 text-gray-600">
+            <User className="w-4 h-4" />
+            <span>{order.name}</span>
+          </div>
+          <div className="flex items-center gap-2 text-gray-600">
+            <MapPin className="w-4 h-4" />
+            <span>{order.deliveryLocation || order.location}</span>
+          </div>
+          <div className="flex items-center gap-2 text-gray-600">
+            <Calendar className="w-4 h-4" />
+            <span className="text-xs">{new Date(order.createdAt).toLocaleDateString()}</span>
+          </div>
+          {order.deliveryPersonnel && (
+            <div className="flex items-center gap-2 text-gray-600">
+              <Truck className="w-4 h-4" />
+              <span>{order.deliveryPersonnel.name}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Assignment */}
+        <Select
+          value={order.deliveryPersonnel?._id || ""}
+          onValueChange={(value) => onReassign(order._id, value)}
+          disabled={isReassigning}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Assign Personnel" />
+          </SelectTrigger>
+          <SelectContent>
+            {deliveryPersonnel.map((person: any) => (
+              <SelectItem key={person._id} value={person._id}>
+                {person.name} ({person.areaName})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </Card>
+  </motion.div>
+));
+StaticOrderCard.displayName = "StaticOrderCard";
+
+const StaticOrdersTab = memo(() => {
+  const { token } = useAuth();
+  const { staticOrders, isLoading: loadingStaticOrders } = useGetAllStaticOrdersAdmin();
+  const { reassignStaticOrder, isLoading: reassigningStatic } = useReassignStaticOrder();
+  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  
+  const debouncedSearch = useDebounce(searchTerm, 300);
+
+  // Fetch delivery personnel
+  const { data: deliveryPersonnelList = [] } = useQuery(["deliveryPersonnelList"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/delivery/personnel`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Failed to fetch delivery personnel");
+    return res.json();
+  });
+
+  // Filtered and paginated orders
+  const { filteredOrders, totalPages, stats } = useMemo(() => {
+    let filtered = staticOrders || [];
+
+    if (debouncedSearch) {
+      const search = debouncedSearch.toLowerCase();
+      filtered = filtered.filter((order: any) =>
+        order.staticOrder?.toLowerCase().includes(search) ||
+        order.name?.toLowerCase().includes(search) ||
+        order.location?.toLowerCase().includes(search) ||
+        order._id.includes(search)
+      );
+    }
+
+    if (statusFilter !== "all") {
+      filtered = filtered.filter((order: any) => order.status === statusFilter);
+    }
+
+    const total = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    const paginated = filtered.slice(start, start + ITEMS_PER_PAGE);
+
+    // Calculate stats
+    const stats = {
+      total: staticOrders?.length || 0,
+      delivered: staticOrders?.filter((o: any) => o.status === 'delivered').length || 0,
+      pending: staticOrders?.filter((o: any) => o.status === 'pending').length || 0,
+      assigned: staticOrders?.filter((o: any) => o.deliveryPersonnel).length || 0,
+    };
+
+    return { filteredOrders: paginated, totalPages: total, stats };
+  }, [staticOrders, debouncedSearch, statusFilter, currentPage]);
+
+  const handleReassign = async (orderId: string, personnelId: string) => {
+    if (!personnelId) return;
+    await reassignStaticOrder({
+      orderId,
+      deliveryPersonnelId: personnelId
+    });
+  };
+
+  if (loadingStaticOrders) {
+    return (
+      <div className="flex justify-center py-12">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-orange-600 mx-auto mb-2" />
+          <p className="text-sm text-gray-600">Loading static orders...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+          <p className="text-sm text-blue-600 mb-1">Total Orders</p>
+          <p className="text-2xl font-bold text-blue-700">{stats.total}</p>
+        </Card>
+        <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+          <p className="text-sm text-green-600 mb-1">Delivered</p>
+          <p className="text-2xl font-bold text-green-700">{stats.delivered}</p>
+        </Card>
+        <Card className="p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200">
+          <p className="text-sm text-yellow-600 mb-1">Pending</p>
+          <p className="text-2xl font-bold text-yellow-700">{stats.pending}</p>
+        </Card>
+        <Card className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+          <p className="text-sm text-purple-600 mb-1">Assigned</p>
+          <p className="text-2xl font-bold text-purple-700">{stats.assigned}</p>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder="Search static orders..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="pl-10"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={(val) => {
+              setStatusFilter(val);
+              setCurrentPage(1);
+            }}>
+              <SelectTrigger className="w-full md:w-[180px]">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="assigned">Assigned</SelectItem>
+                <SelectItem value="delivered">Delivered</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Orders Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <AnimatePresence mode="popLayout">
+          {filteredOrders.length > 0 ? (
+            filteredOrders.map((order: any) => (
+              <StaticOrderCard
+                key={order._id}
+                order={order}
+                deliveryPersonnel={deliveryPersonnelList}
+                onReassign={handleReassign}
+                isReassigning={reassigningStatic}
+              />
+            ))
+          ) : (
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="col-span-full"
+            >
+              <Card className="p-12">
+                <div className="text-center">
+                  <Truck className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p className="text-gray-500">No static orders found</p>
+                  {(searchTerm || statusFilter !== 'all') && (
+                    <Button
+                      variant="outline"
+                      className="mt-4"
+                      onClick={() => {
+                        setSearchTerm('');
+                        setStatusFilter('all');
+                        setCurrentPage(1);
+                      }}
+                    >
+                      Clear Filters
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex justify-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
+            Previous
+          </Button>
+          <span className="flex items-center px-4 text-sm">
+            Page {currentPage} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages}
+          >
+            Next
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+});
+
+StaticOrdersTab.displayName = "StaticOrdersTab";
+export default StaticOrdersTab;

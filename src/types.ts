@@ -36,6 +36,7 @@ export type Restaurant = {
 export type OrderStatus = "pending" | "placed" | "received" | "preparing" | "readyForPickup" | "seen" | "inProgress" | "outForDelivery" | "paid" | "delivered"
 
 export type Order = {
+    updatedAt: string;
     deliveryPersonnel: any;
     paidAmount: any;
     _id: string;
@@ -48,6 +49,8 @@ export type Order = {
         quantity: string;
     }[];
     deliveryDetails: {
+        email: string;
+        email: string;
         name: string;
         phoneNumber: string;
         areaName: string;

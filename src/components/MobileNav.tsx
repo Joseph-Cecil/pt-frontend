@@ -34,6 +34,7 @@ import {
   MapPin,
   Star,
   Users,
+  Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -129,15 +130,15 @@ const MobileNav = () => {
       {
         to: "/make-request",
         icon: ShoppingBag,
-        label: "Make An Order",
+        label: "Instant Order",
         description: "Browse and order food",
         color: "text-orange-600 bg-orange-50",
       },
       {
-        to: "/make-request",
-        icon: Star,
-        label: "Special Request",
-        description: "Custom order requests",
+        to: "/mobile-money/request",
+        icon: Wallet,
+        label: "Request Mobile Money",
+        description: "Get an Agent bring service to you",
         color: "text-yellow-600 bg-yellow-50",
       },
       {
@@ -361,7 +362,7 @@ const MobileNav = () => {
             )}
 
             {/* Help & Settings (if authenticated) */}
-            {isAuthenticated && (
+            {/* {isAuthenticated && (
               <>
                 <button
                   onClick={() => handleLinkClick('/settings')}
@@ -378,7 +379,7 @@ const MobileNav = () => {
                   <span className="text-gray-700 group-hover:text-gray-900 font-medium">Help & Support</span>
                 </button>
               </>
-            )}
+            )} */}
           </div>
         </nav>
 

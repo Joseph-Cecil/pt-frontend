@@ -33,11 +33,6 @@ const ROUTE_PERMISSIONS: RouteConfig[] = [
     redirectTo: '/',
   },
   {
-    path: '/manage-shop',
-    allowedRoles: ['shop_owner'],
-    redirectTo: '/',
-  },
-  {
     path: '/handler-dashboard',
     allowedRoles: ['handler'],
     redirectTo: '/',
