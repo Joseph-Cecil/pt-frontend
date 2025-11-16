@@ -50,7 +50,6 @@ export type Order = {
     }[];
     deliveryDetails: {
         email: string;
-        email: string;
         name: string;
         phoneNumber: string;
         areaName: string;
