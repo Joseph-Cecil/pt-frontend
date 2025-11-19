@@ -1,23 +1,25 @@
-// pages/Homepage.tsx
+// src/pages/Homepage.tsx
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { ArrowRight, ShoppingBag, MapPin, Smile, Wallet } from 'lucide-react';
+import { ArrowRight, ShoppingBag, MapPin, Smile, Wallet, Flame, Heart, Search, Zap, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import TutorialTrigger from '@/components/TutorialTrigger';
 import PWAInstallPrompt from '@/components/PWAInstallPrompt';
 import AppDownloadSection from '@/components/AppDownloaderSection';
 
-// Animation variants
-const containerVariants = { 
-  hidden: { opacity: 0 }, 
-  visible: { opacity: 1, transition: { staggerChildren: 0.2 } } 
+// ============================================
+// Animation Variants
+// ============================================
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const itemVariants = { 
-  hidden: { y: 20, opacity: 0 }, 
-  visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 100 } } 
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: { y: 0, opacity: 1, transition: { duration: 0.4, ease: "easeOut" } }
 };
 
 const featureCardVariants = { 
@@ -31,16 +33,14 @@ const featureCardVariants = {
 
 function Homepage() {
   return (
-    <div className="flex flex-col min-h-screen bg-white text-gray-800 font-sans">
+    <div className="flex flex-col min-h-screen bg-white text-gray-800 font-sans selection:bg-orange-100 selection:text-orange-900">
       <TutorialTrigger page="homepage" />
-      {/* ✅ PWAInstallPrompt now uses context, which is provided in main.tsx */}
       <PWAInstallPrompt />
       
       <main className="flex-grow">
         <HeroSection />
         <HowItWorksSection />
         <FeaturesSection />
-        {/* ✅ AppDownloadSection now uses context, which is provided in main.tsx */}
         <AppDownloadSection />
       </main>
       
@@ -56,54 +56,166 @@ function Homepage() {
 const HeroSection = () => {
   const navigate = useNavigate();
   
+  // Navigation Handlers
   const handleInstantOrder = () => navigate("/make-request");
   const handleFindShopOrder = () => navigate("/search/areaName");
   const handleRequestMobileMoney = () => navigate("/mobile-money/request");
+  // These handlers are kept for when the features go live
+  const handleGasRefill = () => navigate("/gas-fill");
+  const handleWellness = () => navigate("/wellness");
 
   return (
-    <section className="relative text-center py-24 md:py-32 px-6 bg-orange-50 overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-orange-50/70 to-white"></div>
-      <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center gap-6">
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter">
-          Your Neighborhood,
-          <br />
-          <span className="text-orange-600">Delivered Sharp Sharp!</span>
-        </h1>
-        <p className="text-lg md:text-xl text-gray-700 max-w-2xl">
-          From Amelia, Daavi or Maa Akos to your doorstep. For everything you need, 
-          <span className="font-semibold"> we dey for you.</span>
-        </p>
-        <div 
-          className="flex flex-col sm:flex-row gap-4 mt-6"
+    // pt-6 ensures text is high up on mobile
+    <section className="relative text-center pt-6 pb-16 md:pt-32 md:pb-24 px-4 sm:px-6 bg-orange-50/50 overflow-hidden">
+      
+      {/* Background Patterns */}
+      <div className="absolute inset-0 bg-[radial-gradient(#f97316_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.03] pointer-events-none"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-orange-50/50 to-white pointer-events-none"></div>
+
+      <div className="relative z-10 max-w-5xl mx-auto flex flex-col items-center gap-4 md:gap-8">
+        
+        {/* Text Content */}
+        <div className="space-y-2 md:space-y-4 max-w-3xl">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter text-gray-900 leading-tight">
+            Your Neighborhood, <br className="hidden sm:block" />
+            <span className="text-orange-600 inline-block decoration-orange-200 underline decoration-4 underline-offset-4 ml-1 sm:ml-0">
+              Delivered.
+            </span>
+          </h1>
+          <p className="text-sm sm:text-lg md:text-xl text-gray-600 max-w-xl mx-auto px-2">
+            From local shops to your doorstep. For everything you need, 
+            <span className="font-semibold text-gray-900"> we dey for you.</span>
+          </p>
+        </div>
+        
+        {/* Service Tiles Grid */}
+        <motion.div 
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 w-full max-w-5xl mt-2 md:mt-6"
           data-tutorial="cta-buttons"
         >
-          <Button
-            size="lg"
-            className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+          {/* 1. Find Shop - Active */}
+          <ServiceTile 
+            icon={<Search className="w-5 h-5 sm:w-6 sm:h-6" />}
+            title="Find Shop"
+            desc="Browse Areas"
             onClick={handleFindShopOrder}
-          >
-            Find Your Favorite Shop
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
-          <Button
-            size="lg"
-            className="bg-white text-orange-600 border border-orange-300 font-bold px-8 py-6 rounded-full shadow hover:shadow-md transition-all duration-300"
+          />
+
+          {/* 2. Quick Order - Active */}
+          <ServiceTile 
+            icon={<Zap className="w-5 h-5 sm:w-6 sm:h-6" />}
+            title="Quick Order"
+            desc="Custom List"
             onClick={handleInstantOrder}
-          >
-            Quick Order 
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
-          <Button
-            size="lg"
-            className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+          />
+
+          {/* 3. MoMo - Active */}
+          <ServiceTile 
+            icon={<Wallet className="w-5 h-5 sm:w-6 sm:h-6" />}
+            title="MoMo Cash"
+            desc="Withdraw"
             onClick={handleRequestMobileMoney}
-          >
-            <Wallet className="mr-2 h-5 w-5" />
-            Request Mobile Money
-          </Button>
-        </div>
+          />
+
+          {/* 4. Gas - COMING SOON */}
+          <ServiceTile 
+            icon={<Flame className="w-5 h-5 sm:w-6 sm:h-6" />}
+            title="Gas Refill"
+            desc="Cylinders"
+            onClick={handleGasRefill}
+            comingSoon={true}
+          />
+
+          {/* 5. Sexual Health - COMING SOON - Explicit but formal wording */}
+          <ServiceTile 
+            icon={<Heart className="w-5 h-5 sm:w-6 sm:h-6" />}
+            title="Sexual Health"
+            desc="Protection & Care"
+            onClick={handleWellness}
+            variant="dark"
+            comingSoon={true}
+          />
+        </motion.div>
       </div>
     </section>
+  );
+};
+
+// ============================================
+// Helper: Service Tile Component
+// ============================================
+
+interface ServiceTileProps {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+  onClick: () => void;
+  variant?: 'light' | 'dark';
+  comingSoon?: boolean;
+}
+
+const ServiceTile = ({ icon, title, desc, onClick, variant = 'light', comingSoon = false }: ServiceTileProps) => {
+  const isDark = variant === 'dark';
+  
+  // Container Styles
+  let containerClasses = isDark
+    ? "bg-gray-900 border-gray-900 text-white"
+    : "bg-white border-gray-100 text-gray-800";
+
+  // Interaction Styles (Hover vs Disabled)
+  if (comingSoon) {
+    containerClasses += " opacity-80 cursor-not-allowed grayscale-[0.2]";
+  } else {
+    containerClasses += isDark 
+      ? " hover:bg-gray-800 shadow-md cursor-pointer" 
+      : " hover:border-orange-200 shadow-sm hover:shadow-md cursor-pointer";
+  }
+
+  // Icon Background
+  const iconBgClasses = isDark
+    ? "bg-white/10 text-orange-400"
+    : "bg-orange-50 text-orange-600 group-hover:bg-orange-600 group-hover:text-white";
+
+  const descClasses = isDark ? "text-gray-400" : "text-gray-400 group-hover:text-gray-500";
+
+  return (
+    <motion.button
+      variants={itemVariants}
+      onClick={comingSoon ? undefined : onClick}
+      whileHover={comingSoon ? {} : { y: -4 }}
+      whileTap={comingSoon ? {} : { scale: 0.96 }}
+      className={`
+        ${containerClasses}
+        relative flex flex-col items-center justify-center 
+        p-4 sm:p-5 rounded-2xl border transition-all duration-300 
+        group w-full text-center min-h-[110px] sm:min-h-[130px] overflow-hidden
+      `}
+    >
+      {/* Coming Soon Badge */}
+      {comingSoon && (
+        <div className="absolute top-0 right-0 bg-orange-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-bl-lg z-10 uppercase tracking-wide">
+          Soon
+        </div>
+      )}
+
+      <div className={`mb-2 sm:mb-3 p-2 sm:p-3 rounded-full transition-colors duration-300 ${iconBgClasses}`}>
+        {icon}
+      </div>
+      <h3 className="font-bold text-sm sm:text-base leading-tight mb-0.5">{title}</h3>
+      
+      {/* Special Lock Icon for Privacy (Wellness) */}
+      {isDark ? (
+         <div className="flex items-center justify-center gap-1">
+           <Lock size={10} className="text-gray-500" />
+           <p className={`text-[10px] sm:text-xs font-medium ${descClasses}`}>{desc}</p>
+         </div>
+      ) : (
+        <p className={`text-[10px] sm:text-xs font-medium ${descClasses}`}>{desc}</p>
+      )}
+    </motion.button>
   );
 };
 
@@ -114,40 +226,40 @@ const HeroSection = () => {
 const HowItWorksSection = () => {
   const steps = [
     { 
-      icon: <ShoppingBag size={40} className="text-orange-600" />, 
+      icon: <ShoppingBag size={32} className="text-orange-600 sm:w-10 sm:h-10" />, 
       title: "1. Tell Us What You Want", 
       description: "Just list the items you need and from which shop or market." 
     },
     { 
-      icon: <Smile size={40} className="text-orange-600" />, 
+      icon: <Smile size={32} className="text-orange-600 sm:w-10 sm:h-10" />, 
       title: "2. We Go Shop For You", 
       description: "Our rider acts as your personal shopper, finding everything on your list." 
     },
     { 
-      icon: <MapPin size={40} className="text-orange-600" />, 
+      icon: <MapPin size={32} className="text-orange-600 sm:w-10 sm:h-10" />, 
       title: "3. We Bring Am Quick!", 
       description: "Relax and track your order as it comes straight to your gate. No long thing." 
     },
   ];
 
   return (
-    <section className="py-20 px-6 bg-white">
+    <section className="py-16 sm:py-20 px-6 bg-white">
       <div className="max-w-5xl mx-auto text-center">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4">How E Go Be</h2>
-        <p className="text-gray-600 mb-16">Getting started is easy like Sunday morning.</p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">How E Go Be</h2>
+        <p className="text-gray-600 mb-12">Getting started is easy like Sunday morning.</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-12">
           {steps.map((step, index) => (
             <motion.div 
               key={index} 
-              className="flex flex-col items-center gap-4 p-6" 
+              className="flex flex-col items-center gap-3 p-4" 
               variants={featureCardVariants} 
               initial="hidden" 
               whileInView="visible" 
               viewport={{ once: true }}
             >
-              <div className="bg-orange-100 p-5 rounded-full mb-4">{step.icon}</div>
-              <h3 className="text-xl font-semibold">{step.title}</h3>
-              <p className="text-gray-500">{step.description}</p>
+              <div className="bg-orange-100 p-4 sm:p-5 rounded-full mb-2">{step.icon}</div>
+              <h3 className="text-lg sm:text-xl font-semibold">{step.title}</h3>
+              <p className="text-sm sm:text-base text-gray-500">{step.description}</p>
             </motion.div>
           ))}
         </div>
@@ -162,33 +274,33 @@ const HowItWorksSection = () => {
 
 const FeaturesSection = () => {
   const features = [
-    { icon: <NyansapoIcon className="h-10 w-10" />, name: "Smart & Fast", description: "Our network ensures the quickest route." },
-    { icon: <BiNkaBiIcon className="h-10 w-10" />, name: "Support Local", description: "Empower vendors in your community." },
-    { icon: <DwennimmenIcon className="h-10 w-10" />, name: "Any & Everything", description: "From waakye to electronics, we get it." },
-    { icon: <NsorommaIcon className="h-10 w-10" />, name: "Live Tracking", description: "Watch your delivery every step of the way." },
+    { icon: <NyansapoIcon className="h-8 w-8 sm:h-10 sm:w-10" />, name: "Smart & Fast", description: "Our network ensures the quickest route." },
+    { icon: <BiNkaBiIcon className="h-8 w-8 sm:h-10 sm:w-10" />, name: "Support Local", description: "Empower vendors in your community." },
+    { icon: <DwennimmenIcon className="h-8 w-8 sm:h-10 sm:w-10" />, name: "Any & Everything", description: "From waakye to electronics, we get it." },
+    { icon: <NsorommaIcon className="h-8 w-8 sm:h-10 sm:w-10" />, name: "Live Tracking", description: "Watch your delivery every step of the way." },
   ];
 
   return (
-    <section className="py-20 px-6 bg-orange-50">
+    <section className="py-16 sm:py-20 px-6 bg-orange-50">
       <div className="max-w-5xl mx-auto text-center">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4">What Makes Us Special</h2>
-        <p className="text-gray-600 mb-16">We're more than just delivery. We're your connection to the Area.</p>
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">What Makes Us Special</h2>
+        <p className="text-gray-600 mb-12">We're more than just delivery. We're your connection to the Area.</p>
         <div 
-          className="grid grid-cols-1 md:grid-cols-4 gap-8"
+          className="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8"
           data-tutorial="hero-features"
         >
           {features.map((feature, index) => (
             <motion.div
               key={index}
-              className="flex flex-col items-center justify-start text-center gap-4 p-6 bg-white rounded-2xl shadow-lg hover:shadow-orange-200 transition-all duration-300 border-t-4 border-transparent hover:border-orange-500 transform hover:-translate-y-2"
+              className="flex flex-col items-center justify-start text-center gap-3 p-6 bg-white rounded-2xl shadow-lg hover:shadow-orange-200 transition-all duration-300 border-t-4 border-transparent hover:border-orange-500 transform hover:-translate-y-2"
               variants={featureCardVariants}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
             >
               <div className="text-orange-600">{feature.icon}</div>
-              <h3 className="font-bold text-lg">{feature.name}</h3>
-              <p className="text-sm text-gray-500">{feature.description}</p>
+              <h3 className="font-bold text-base sm:text-lg">{feature.name}</h3>
+              <p className="text-xs sm:text-sm text-gray-500">{feature.description}</p>
             </motion.div>
           ))}
         </div>
@@ -206,10 +318,10 @@ const Footer = () => {
     <footer className="bg-gray-800 text-gray-300 py-8 px-6">
       <div className="max-w-6xl mx-auto text-center">
         <p>&copy; {new Date().getFullYear()} AGO Deliver. Medaase!</p>
-        <div className="flex justify-center gap-6 mt-4">
+        <div className="flex justify-center gap-6 mt-4 text-sm">
           <a href="#" className="hover:text-orange-400">About Us</a>
           <a href="#" className="hover:text-orange-400">Contact</a>
-          <a href="#" className="hover:text-orange-400">Terms of Service</a>
+          <a href="#" className="hover:text-orange-400">Terms</a>
         </div>
       </div>
     </footer>

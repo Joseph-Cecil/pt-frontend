@@ -28,6 +28,9 @@ const HandlerDashboard = lazy(() => import("./pages/HandlerDashboard"));
 const MobileMoneyRequestPage = lazy(() => import("./pages/mobile-money/MobileMoneyRequestPage"));
 const MobileMoneyStatusPage = lazy(() => import("./pages/mobile-money/MobileMoneyStatusPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const GasFillPage = lazy(() => import("./pages/GasFillPage"));
+const WellnessPage = lazy(() => import("./pages/WellnessPage"));
+
 
 // ============================================
 // Route Metadata
@@ -98,6 +101,18 @@ const ROUTE_METADATA: Record<string, RouteMetadata> = {
     title: 'Special Request - Sprall-Buy',
     tutorial: 'special_delivery',
   },
+  // In ROUTE_METADATA object
+'/gas-fill': {
+  title: 'Fill Gas - Sprall-Buy',
+  description: 'Request gas cylinder refill',
+  tutorial: 'gas_fill',
+},
+
+  // In ROUTE_METADATA
+'/wellness': {
+  title: 'Wellness & Care - Sprall-Buy',
+  description: 'Discreet delivery of personal care items',
+},
 };
 
 // ============================================
@@ -297,6 +312,26 @@ const AppRoutes = () => {
           </PageWrapper>
         }
       />
+
+      {/* Gas Fill Route */}
+      <Route
+        path="/gas-fill"
+        element={
+          <PageWrapper routeType="form" tutorialPage="gas_fill">
+            <GasFillPage />
+          </PageWrapper>
+        }
+      />
+
+      {/* Wellness Route */}
+        <Route
+          path="/wellness"
+          element={
+            <PageWrapper routeType="list">
+              <WellnessPage />
+            </PageWrapper>
+          }
+        />
 
       {/* Special Request */}
       <Route 
