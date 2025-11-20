@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import ProductManager from "@/components/admin/ProductManager";
+import BannerManager from "@/components/admin/BannerManager";
 import {
   DollarSign,
   Package,
@@ -48,7 +49,8 @@ import {
   Save,
   Smartphone,
   UserPlus,
-  Eye
+  Eye,
+  Megaphone
 } from "lucide-react";
 import { useGetAllOrders, useAdminUpdateOrderStatus, useGetAllShops, useVerifyShop, useDisableShop, useGetAllMobileMoneyRequests, useReassignMobileMoney, useUpdateMobileMoneyStatus, useGetSettings, useUpdateSettings, useGetPayouts, useTogglePayoutPaid, useGetAdminAnalytics } from "@/api/AdminApi";
 import { useGetAllStaticOrdersAdmin, useReassignStaticOrder } from "@/api/StaticOrderApi";
@@ -793,6 +795,10 @@ const SuperAdminDashboard = () => {
       <Package className="w-4 h-4" />
       <span className="hidden sm:inline">Products</span>
     </TabsTrigger>
+    <TabsTrigger value="marketing" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <Megaphone className="w-4 h-4" />
+      <span className="hidden sm:inline">Marketing & Banners</span>
+    </TabsTrigger>
     <TabsTrigger value="analytics" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
       <BarChart3 className="w-4 h-4" />
       <span className="hidden sm:inline">Analytics</span>
@@ -1411,6 +1417,11 @@ const SuperAdminDashboard = () => {
             {/* Products Tab */}
             <TabsContent value="products" className="space-y-4">
               <ProductManager />
+            </TabsContent>
+
+            {/* Marketing & Banners */}
+            <TabsContent value="marketing" className="space-y-4">
+              <BannerManager />
             </TabsContent>
 
             {/* Analytics Tab */}

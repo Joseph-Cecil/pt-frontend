@@ -7,6 +7,8 @@ import { motion } from 'framer-motion';
 import TutorialTrigger from '@/components/TutorialTrigger';
 import PWAInstallPrompt from '@/components/PWAInstallPrompt';
 import AppDownloadSection from '@/components/AppDownloaderSection';
+import AdvertCarousel from '@/components/AdvertCarousel';
+import { usePublicBannerConfig } from '@/api/BannerApi';
 
 // ============================================
 // Animation Variants
@@ -32,12 +34,21 @@ const featureCardVariants = {
 // ============================================
 
 function Homepage() {
+  const { data: bannerConfig } = usePublicBannerConfig();
+  const showBanner =
+    bannerConfig?.isBannerEnabled && (bannerConfig.adverts?.length ?? 0) > 0;
+
   return (
     <div className="flex flex-col min-h-screen bg-white text-gray-800 font-sans selection:bg-orange-100 selection:text-orange-900">
       <TutorialTrigger page="homepage" />
       <PWAInstallPrompt />
       
       <main className="flex-grow">
+        {showBanner && (
+          <div className="px-4 sm:px-6 pt-6">
+            <AdvertCarousel adverts={bannerConfig!.adverts} />
+          </div>
+        )}
         <HeroSection />
         <HowItWorksSection />
         <FeaturesSection />
