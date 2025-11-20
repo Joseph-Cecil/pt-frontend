@@ -155,19 +155,14 @@ function Footer() {
             <h3 className="font-bold text-lg mb-4 text-gray-800">For Vendors</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/vendor/register" className="text-gray-600 hover:text-orange-500 transition-colors">
+                <Link to="/manage-shop" className="text-gray-600 hover:text-orange-500 transition-colors">
                   Become a Partner
                 </Link>
               </li>
               <li>
-                <Link to="/vendor/login" className="text-gray-600 hover:text-orange-500 transition-colors">
-                  Vendor Login
-                </Link>
-              </li>
-              <li>
-                <Link to="/delivery/register" className="text-gray-600 hover:text-orange-500 transition-colors">
-                  Become a Rider
-                </Link>
+                <p className="text-gray-600 hover:text-orange-500 transition-colors">
+                  Call 0543737012
+                </p>
               </li>
               <li>
                 <button 
@@ -182,7 +177,7 @@ function Footer() {
           </div>
 
           {/* Newsletter */}
-          <div>
+        {/*  <div>
             <h3 className="font-bold text-lg mb-4 text-gray-800">Stay Updated</h3>
             <p className="text-sm text-gray-600 mb-4">
               Subscribe to get special offers and updates
@@ -204,7 +199,6 @@ function Footer() {
               </Button>
             </form>
 
-            {/* App Status */}
             {isInstalled && (
               <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
                 <div className="flex items-center gap-2">
@@ -215,7 +209,7 @@ function Footer() {
                 </div>
               </div>
             )}
-          </div>
+          </div>*/}
         </div>
 
         {/* Divider */}

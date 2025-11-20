@@ -85,12 +85,11 @@ export const useToggleBanner = () => {
 };
 
 type CreateAdvertPayload = {
+  imageFile: File; // ← Changed to File object
   title?: string;
   redirectLink?: string;
   order?: number;
   isActive?: boolean;
-  imageBase64?: string | null;
-  imageUrl?: string;
 };
 
 export const useCreateAdvert = () => {
@@ -99,18 +98,79 @@ export const useCreateAdvert = () => {
 
   return useMutation({
     mutationFn: async (payload: CreateAdvertPayload) => {
+      const formData = new FormData();
+      
+      // Append the image file
+      formData.append("imageFile", payload.imageFile);
+      
+      // Append other fields
+      if (payload.title) formData.append("title", payload.title);
+      if (payload.redirectLink) formData.append("redirectLink", payload.redirectLink);
+      if (payload.order !== undefined) formData.append("order", payload.order.toString());
+      if (payload.isActive !== undefined) formData.append("isActive", payload.isActive.toString());
+
       const response = await fetch(`${API_BASE_URL}/api/admin/banner`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          // Don't set Content-Type - browser will set it with proper boundary for multipart/form-data
         },
-        body: JSON.stringify(payload),
+        body: formData,
       });
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.message || "Failed to create advert");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(["adminBannerConfig"]);
+      queryClient.invalidateQueries(["publicBannerConfig"]);
+    },
+  });
+};
+
+type UpdateAdvertPayload = {
+  id: string;
+  imageFile?: File; // ← Optional for updates
+  title?: string;
+  redirectLink?: string;
+  order?: number;
+  isActive?: boolean;
+};
+
+export const useUpdateAdvert = () => {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, ...payload }: UpdateAdvertPayload) => {
+      const formData = new FormData();
+      
+      // Append the image file if provided
+      if (payload.imageFile) {
+        formData.append("imageFile", payload.imageFile);
+      }
+      
+      // Append other fields
+      if (payload.title !== undefined) formData.append("title", payload.title);
+      if (payload.redirectLink !== undefined) formData.append("redirectLink", payload.redirectLink);
+      if (payload.order !== undefined) formData.append("order", payload.order.toString());
+      if (payload.isActive !== undefined) formData.append("isActive", payload.isActive.toString());
+
+      const response = await fetch(`${API_BASE_URL}/api/admin/banner/${id}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || "Failed to update advert");
       }
 
       return response.json();
@@ -148,4 +208,3 @@ export const useDeleteAdvert = () => {
     },
   });
 };
-

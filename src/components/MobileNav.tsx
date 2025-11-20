@@ -345,7 +345,7 @@ const MobileNav = () => {
               </button>
             )}
 
-            {/* Start Tutorial */}
+            {/* Start Tutorial
             {isAuthenticated && (
               <button
                 onClick={handleStartTutorial}
@@ -359,7 +359,7 @@ const MobileNav = () => {
                   <p className="text-sm text-purple-700">Learn how to use the app</p>
                 </div>
               </button>
-            )}
+            )} */}
 
             {/* Help & Settings (if authenticated) */}
             {/* {isAuthenticated && (

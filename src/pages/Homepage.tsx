@@ -40,8 +40,8 @@ function Homepage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-white text-gray-800 font-sans selection:bg-orange-100 selection:text-orange-900">
-      <TutorialTrigger page="homepage" />
-      <PWAInstallPrompt />
+      {/* <TutorialTrigger page="homepage" />
+      <PWAInstallPrompt /> */}
       
       <main className="flex-grow">
         {showBanner && (
@@ -111,7 +111,7 @@ const HeroSection = () => {
           <ServiceTile 
             icon={<Search className="w-5 h-5 sm:w-6 sm:h-6" />}
             title="Find Shop"
-            desc="Browse Areas"
+            desc="Order from a specific shop"
             onClick={handleFindShopOrder}
           />
 
@@ -119,15 +119,15 @@ const HeroSection = () => {
           <ServiceTile 
             icon={<Zap className="w-5 h-5 sm:w-6 sm:h-6" />}
             title="Quick Order"
-            desc="Custom List"
+            desc="Order without an account"
             onClick={handleInstantOrder}
           />
 
           {/* 3. MoMo - Active */}
           <ServiceTile 
             icon={<Wallet className="w-5 h-5 sm:w-6 sm:h-6" />}
-            title="MoMo Cash"
-            desc="Withdraw"
+            title="Order Mobile Money Services"
+            desc="Services your doorstep"
             onClick={handleRequestMobileMoney}
           />
 
@@ -135,19 +135,19 @@ const HeroSection = () => {
           <ServiceTile 
             icon={<Flame className="w-5 h-5 sm:w-6 sm:h-6" />}
             title="Gas Refill"
-            desc="Cylinders"
+            desc="Order for your gas to be refilled"
             onClick={handleGasRefill}
-            comingSoon={true}
+            comingSoon={false}
           />
 
           {/* 5. Sexual Health - COMING SOON - Explicit but formal wording */}
           <ServiceTile 
             icon={<Heart className="w-5 h-5 sm:w-6 sm:h-6" />}
             title="Sexual Health"
-            desc="Protection & Care"
+            desc="Order Protection & Care"
             onClick={handleWellness}
             variant="dark"
-            comingSoon={true}
+            comingSoon={false}
           />
         </motion.div>
       </div>

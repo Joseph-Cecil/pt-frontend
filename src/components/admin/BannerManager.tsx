@@ -13,9 +13,9 @@ import {
   Advert,
 } from "@/api/BannerApi";
 import { toast } from "sonner";
-import { Image, Trash2, Loader2, Globe, Layers } from "lucide-react";
+import { Image, Trash2, Loader2, Globe, Layers, X } from "lucide-react";
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const BannerManager = () => {
   const { data, isLoading } = useAdminBannerConfig();
@@ -30,7 +30,7 @@ const BannerManager = () => {
     isActive: true,
   });
   const [preview, setPreview] = useState<string | null>(null);
-  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null); // ← Changed from imageBase64
 
   const handleToggle = (checked: boolean) => {
     toggleBanner.mutate(checked, {
@@ -56,23 +56,44 @@ const BannerManager = () => {
     const file = event.target.files?.[0];
     if (!file) {
       setPreview(null);
-      setImageBase64(null);
+      setImageFile(null);
       return;
     }
 
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    // Validate file size
     if (file.size > MAX_IMAGE_SIZE) {
       toast.error("Image is too large (max 5MB)");
       return;
     }
 
+    // Store the file object
+    setImageFile(file);
+
+    // Create preview
     const reader = new FileReader();
     reader.onload = () => {
-      const result = reader.result as string;
-      setPreview(result);
-      setImageBase64(result);
+      setPreview(reader.result as string);
     };
-    reader.onerror = () => toast.error("Unable to read image");
+    reader.onerror = () => {
+      toast.error("Unable to read image");
+      setImageFile(null);
+      setPreview(null);
+    };
     reader.readAsDataURL(file);
+  };
+
+  const clearImage = () => {
+    setImageFile(null);
+    setPreview(null);
+    // Reset file input
+    const fileInput = document.getElementById("image") as HTMLInputElement;
+    if (fileInput) fileInput.value = "";
   };
 
   const resetForm = () => {
@@ -82,28 +103,28 @@ const BannerManager = () => {
       order: "0",
       isActive: true,
     });
-    setPreview(null);
-    setImageBase64(null);
+    clearImage();
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!imageBase64) {
+    
+    if (!imageFile) {
       toast.error("Please upload an image");
       return;
     }
 
     createAdvert.mutate(
       {
+        imageFile, // ← Pass File object instead of base64
         title: formState.title.trim() || undefined,
         redirectLink: formState.redirectLink.trim() || undefined,
         order: Number(formState.order) || 0,
         isActive: formState.isActive,
-        imageBase64,
       },
       {
         onSuccess: () => {
-          toast.success("Advert created");
+          toast.success("Advert created successfully");
           resetForm();
         },
         onError: (error: any) => {
@@ -114,6 +135,10 @@ const BannerManager = () => {
   };
 
   const handleDelete = (advert: Advert) => {
+    if (!confirm(`Delete "${advert.title || 'this advert'}"?`)) {
+      return;
+    }
+
     deleteAdvert.mutate(advert._id, {
       onSuccess: () => {
         toast.success("Advert removed");
@@ -129,6 +154,7 @@ const BannerManager = () => {
 
   return (
     <div className="space-y-6">
+      {/* Banner Toggle */}
       <Card>
         <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
@@ -149,6 +175,7 @@ const BannerManager = () => {
         </CardHeader>
       </Card>
 
+      {/* Create Advert Form */}
       <Card>
         <CardHeader>
           <CardTitle>Upload New Slide</CardTitle>
@@ -158,17 +185,18 @@ const BannerManager = () => {
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Headline</Label>
+                <Label htmlFor="title">Headline (Optional)</Label>
                 <Input
                   id="title"
                   name="title"
                   value={formState.title}
                   onChange={handleInputChange}
                   placeholder="Summer delivery deals"
+                  maxLength={120}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="redirectLink">Redirect Link</Label>
+                <Label htmlFor="redirectLink">Redirect Link (Optional)</Label>
                 <Input
                   id="redirectLink"
                   name="redirectLink"
@@ -192,7 +220,7 @@ const BannerManager = () => {
                   min={0}
                 />
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 pt-8">
                 <Switch
                   id="isActive"
                   checked={formState.isActive}
@@ -203,22 +231,49 @@ const BannerManager = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="image">Banner Image</Label>
-              <Input id="image" type="file" accept="image/*" onChange={handleImageChange} />
-              <p className="text-xs text-gray-500">Recommended ratio 16:9 • Max 5MB</p>
+              <Label htmlFor="image">Banner Image *</Label>
+              <Input 
+                id="image" 
+                type="file" 
+                accept="image/*" 
+                onChange={handleImageChange}
+                disabled={createAdvert.isLoading}
+              />
+              <p className="text-xs text-gray-500">
+                Recommended: 1920x1080px (16:9 ratio) • Max 5MB • JPG, PNG, WebP
+              </p>
             </div>
 
-            {preview && (
-              <div className="rounded-xl border border-dashed p-4 flex items-center gap-4 bg-gray-50">
-                <img src={preview} alt="preview" className="h-24 w-40 object-cover rounded-lg" />
-                <div className="text-sm text-gray-600">
-                  <p className="font-medium">Preview</p>
-                  <p className="text-xs">This is how customers will see your slide.</p>
+            {preview && imageFile && (
+              <div className="rounded-xl border border-dashed p-4 bg-gray-50 relative">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearImage}
+                  className="absolute top-2 right-2 h-8 w-8 p-0"
+                  disabled={createAdvert.isLoading}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+                <div className="flex items-start gap-4">
+                  <img 
+                    src={preview} 
+                    alt="preview" 
+                    className="h-24 w-40 object-cover rounded-lg border shadow-sm" 
+                  />
+                  <div className="flex-1 text-sm text-gray-600">
+                    <p className="font-medium text-gray-900">Preview</p>
+                    <p className="text-xs mt-1">{imageFile.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {(imageFile.size / 1024).toFixed(2)} KB
+                    </p>
+                  </div>
                 </div>
               </div>
             )}
 
-            <div className="flex gap-3 justify-end">
+            <div className="flex gap-3 justify-end pt-2">
               <Button
                 type="button"
                 variant="outline"
@@ -227,7 +282,7 @@ const BannerManager = () => {
               >
                 Reset
               </Button>
-              <Button type="submit" disabled={createAdvert.isLoading}>
+              <Button type="submit" disabled={createAdvert.isLoading || !imageFile}>
                 {createAdvert.isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Publish Slide
               </Button>
@@ -236,28 +291,39 @@ const BannerManager = () => {
         </CardContent>
       </Card>
 
+      {/* Live Slides List */}
       <Card>
         <CardHeader>
-          <CardTitle>Live Slides</CardTitle>
+          <CardTitle className="flex items-center justify-between">
+            <span>Live Slides</span>
+            {adverts.length > 0 && (
+              <Badge variant="secondary">{adverts.length} total</Badge>
+            )}
+          </CardTitle>
           <CardDescription>Manage what customers see on the homepage.</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="py-10 text-center text-gray-500">Loading...</div>
+            <div className="py-10 text-center text-gray-500">
+              <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin opacity-50" />
+              <p>Loading slides...</p>
+            </div>
           ) : adverts.length === 0 ? (
             <div className="py-10 text-center text-gray-500">
               <Image className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              No slides yet. Upload one to get started.
+              <p className="font-medium">No slides yet</p>
+              <p className="text-sm">Upload one to get started.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {adverts.map(ad => (
-                <div key={ad._id} className="border rounded-xl overflow-hidden shadow-sm">
+                <div key={ad._id} className="border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                   <div className="relative">
                     <img
                       src={ad.imageUrl}
                       alt={ad.title || "Advert"}
                       className="w-full h-40 object-cover"
+                      loading="lazy"
                     />
                     <Badge
                       variant={ad.isActive ? "default" : "secondary"}
@@ -268,8 +334,10 @@ const BannerManager = () => {
                   </div>
                   <div className="p-4 space-y-3">
                     <div>
-                      <p className="font-semibold text-gray-900">{ad.title || "Untitled slide"}</p>
-                      <p className="text-xs text-gray-500 flex items-center gap-1">
+                      <p className="font-semibold text-gray-900">
+                        {ad.title || "Untitled slide"}
+                      </p>
+                      <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                         <Layers className="w-3 h-3" /> Order {ad.order}
                       </p>
                     </div>
@@ -277,20 +345,25 @@ const BannerManager = () => {
                       <a
                         href={ad.redirectLink}
                         target="_blank"
-                        rel="noreferrer"
-                        className="text-xs text-orange-600 flex items-center gap-1"
+                        rel="noopener noreferrer"
+                        className="text-xs text-orange-600 hover:text-orange-700 flex items-center gap-1 hover:underline"
                       >
-                        <Globe className="w-3 h-3" /> {ad.redirectLink}
+                        <Globe className="w-3 h-3" /> 
+                        <span className="truncate">{ad.redirectLink}</span>
                       </a>
                     )}
-                    <div className="flex justify-end">
+                    <div className="flex justify-end pt-2">
                       <Button
                         size="sm"
                         variant="destructive"
                         onClick={() => handleDelete(ad)}
                         disabled={deleteAdvert.isLoading}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        {deleteAdvert.isLoading ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-4 h-4" />
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -305,4 +378,3 @@ const BannerManager = () => {
 };
 
 export default BannerManager;
-
