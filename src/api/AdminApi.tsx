@@ -2,6 +2,18 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useAuth } from "@/auth/AuthProvider";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+const ADMIN_API_KEY = import.meta.env.VITE_ADMIN_API_KEY;
+
+const buildAdminHeaders = (includeJson = false) => {
+  const headers: Record<string, string> = {};
+  if (ADMIN_API_KEY) {
+    headers["x-admin-key"] = ADMIN_API_KEY;
+  }
+  if (includeJson) {
+    headers["Content-Type"] = "application/json";
+  }
+  return headers;
+};
 
 export const useGetAllOrders = () => {
   const { token } = useAuth();
@@ -269,5 +281,59 @@ export const useGetAdminAnalytics = () => {
     });
     if (!res.ok) throw new Error("Failed to fetch analytics");
     return res.json();
+  });
+};
+
+export const useAdminProducts = () => {
+  return useQuery(["adminProducts"], async () => {
+    const res = await fetch(`${API_BASE_URL}/api/products?includeInactive=true`, {
+      headers: buildAdminHeaders(),
+    });
+    if (!res.ok) {
+      const message = (await res.json().catch(() => ({})))?.message || "Failed to fetch products";
+      throw new Error(message);
+    }
+    return res.json();
+  });
+};
+
+type CreateProductPayload = {
+  name: string;
+  brand?: string;
+  price: number;
+  category: string;
+  description?: string;
+  tags?: string[];
+  isActive?: boolean;
+  imageBase64?: string | null;
+};
+
+export const useCreateProduct = () => {
+  const queryClient = useQueryClient();
+
+  const mutationFn = async (payload: CreateProductPayload) => {
+    if (!ADMIN_API_KEY) {
+      throw new Error("Missing VITE_ADMIN_API_KEY env variable");
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/products`, {
+      method: "POST",
+      headers: buildAdminHeaders(true),
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || "Failed to create product");
+    }
+
+    return response.json();
+  };
+
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["adminProducts"] });
+    },
   });
 };

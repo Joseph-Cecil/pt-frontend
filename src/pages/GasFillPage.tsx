@@ -9,9 +9,12 @@ import {
   Truck, 
   Plus, 
   Minus, 
-  AlertCircle 
+  AlertCircle,
+  Copy
 } from "lucide-react";
 import { toast } from "sonner"; // Assuming you have sonner installed as per your main.tsx
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 
 // Mock Prices (In your real app, fetch these from config/backend)
 const PRICES: Record<string, number> = {
@@ -27,6 +30,9 @@ const BRANDS = ["Any Brand", "Total", "Shell", "Oryx", "Local"];
 const GasFillPage = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   
   // Form State
   const [selectedSize, setSelectedSize] = useState<string>("12.5kg");
@@ -56,8 +62,8 @@ const GasFillPage = () => {
     }
 
     setLoading(true);
+    setSubmitError(null);
 
-    // Simulate API Call
     const payload = {
       items: [{
         size: selectedSize,
@@ -68,17 +74,47 @@ const GasFillPage = () => {
       deliveryAddress: address,
       phoneNumber: phone,
       notes,
-      paymentMethod: 'cash', // Defaulting for UI demo
-      estimatedTotal: calculateTotal()
+      paymentMethod: 'cash'
     };
 
-    console.log("Sending to Backend:", payload);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/gas-order`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
 
-    setTimeout(() => {
-      setLoading(false);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to submit gas order");
+      }
+
       toast.success("Gas request submitted successfully!");
-      navigate('/order-status'); // Redirect to order status
-    }, 1500);
+      setTrackingId(data.trackingId);
+      setServerTotal(data.totalAmount);
+      setAddress("");
+      setPhone("");
+      setNotes("");
+    } catch (error: any) {
+      console.error(error);
+      const message = error.message || "Unable to submit gas order";
+      setSubmitError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopyTrackingId = async () => {
+    if (!trackingId) return;
+    try {
+      await navigator.clipboard.writeText(trackingId);
+      toast.success("Tracking ID copied");
+    } catch {
+      toast.error("Unable to copy ID");
+    }
   };
 
   return (
@@ -97,7 +133,41 @@ const GasFillPage = () => {
       </div>
 
       <div className="max-w-4xl mx-auto p-4 space-y-6 mt-4">
-        
+        {trackingId && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white border border-green-200 rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+          >
+            <div>
+              <p className="text-sm text-gray-500 uppercase font-semibold">Tracking ID</p>
+              <p className="text-lg font-bold text-gray-900">{trackingId}</p>
+              <p className="text-xs text-gray-500">
+                Keep this ID handy to check your delivery progress at any time.
+              </p>
+              {serverTotal !== null && (
+                <p className="text-sm text-gray-600 mt-2">
+                  Confirmed total: <span className="font-semibold text-orange-600">₵{serverTotal.toFixed(2)}</span>
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-2 w-full md:w-auto">
+              <button
+                onClick={handleCopyTrackingId}
+                className="flex items-center justify-center gap-2 border border-gray-200 rounded-lg py-2 px-3 text-sm font-medium hover:bg-gray-50"
+              >
+                <Copy size={16} /> Copy ID
+              </button>
+              <button
+                onClick={() => navigate(`/order-status?trackingId=${trackingId}`)}
+                className="flex items-center justify-center gap-2 bg-gray-900 text-white rounded-lg py-2 px-3 text-sm font-semibold hover:bg-gray-800"
+              >
+                Track Order
+              </button>
+            </div>
+          </motion.div>
+        )}
+
         {/* 1. Select Size */}
         <motion.section 
           initial={{ opacity: 0, y: 10 }}
@@ -283,6 +353,9 @@ const GasFillPage = () => {
                   </>
                 )}
               </button>
+              {submitError && (
+                <p className="text-center text-sm text-red-200 mt-2">{submitError}</p>
+              )}
             </div>
           </div>
         </div>

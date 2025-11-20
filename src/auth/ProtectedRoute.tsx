@@ -2,10 +2,11 @@
 
 import { useAuth } from "./AuthProvider";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { Loader2, ShieldAlert, Lock } from "lucide-react";
+import { ShieldAlert, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import LoadingScreen from "@/components/loading/LoadingScreen";
 
 // ============================================
 // Types
@@ -50,23 +51,6 @@ const ROUTE_PERMISSIONS: RouteConfig[] = [
     allowedRoles: ['customer', 'shop_owner', 'delivery', 'handler', 'superadmin'],
   },
 ];
-
-// ============================================
-// Loading Component
-// ============================================
-
-const LoadingScreen = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-white">
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="text-center"
-    >
-      <Loader2 className="h-12 w-12 animate-spin text-orange-500 mx-auto mb-4" />
-      <p className="text-gray-600 font-medium">Loading...</p>
-    </motion.div>
-  </div>
-);
 
 // ============================================
 // Unauthorized Component

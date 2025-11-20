@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { 
@@ -12,9 +12,13 @@ import {
   ShoppingCart,
   Lock,
   X,
-  Search
+  Search,
+  Copy
 } from "lucide-react";
 import { toast } from "sonner";
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+const DELIVERY_FEE = 15;
 
 // ==========================================
 // MOCK DATA
@@ -43,10 +47,17 @@ const WellnessPage = () => {
   const [loading, setLoading] = useState(false);
   
   // State
+  const [products, setProducts] = useState(PRODUCTS);
+  const [productsLoading, setProductsLoading] = useState(false);
+  const [productsError, setProductsError] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [activeCategory, setActiveCategory] = useState('all');
   const [isDiscrete, setIsDiscrete] = useState(true); // Default to true for privacy
   const [showCheckout, setShowCheckout] = useState(false);
+  const [customRequest, setCustomRequest] = useState("");
+  const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   
   // Checkout Form
   const [address, setAddress] = useState("");
@@ -56,12 +67,48 @@ const WellnessPage = () => {
   // Calculations
   const cartTotal = useMemo(() => {
     return Object.entries(cart).reduce((total, [id, qty]) => {
-      const product = PRODUCTS.find(p => p.id === id);
+      const product = products.find(p => p.id === id);
       return total + (product ? product.price * qty : 0);
     }, 0);
-  }, [cart]);
+  }, [cart, products]);
 
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
+
+  const loadProducts = useCallback(async () => {
+    setProductsLoading(true);
+    setProductsError(null);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/products`);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to load products");
+      }
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        const normalized = data.products.map((product: any) => ({
+          id: product._id || product.id,
+          name: product.name,
+          brand: product.brand || "Generic",
+          price: Number(product.price) || 0,
+          category:
+            typeof product.category === "string"
+              ? product.category.toLowerCase()
+              : "all",
+        }));
+        setProducts(normalized);
+      }
+    } catch (error: any) {
+      console.error(error);
+      const message = error.message || "Unable to load products";
+      setProductsError(message);
+      toast.error(message);
+    } finally {
+      setProductsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
 
   // Handlers
   const updateQuantity = (id: string, delta: number) => {
@@ -76,8 +123,8 @@ const WellnessPage = () => {
   };
 
   const filteredProducts = activeCategory === 'all' 
-    ? PRODUCTS 
-    : PRODUCTS.filter(p => p.category === activeCategory);
+    ? products 
+    : products.filter(p => p.category === activeCategory);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,17 +133,21 @@ const WellnessPage = () => {
       return;
     }
 
+    if (cartCount === 0 && !customRequest.trim()) {
+      const message = "Add a product or describe what you need.";
+      setSubmitError(message);
+      toast.error(message);
+      return;
+    }
+
     setLoading(true);
+    setSubmitError(null);
 
     // Prepare Payload
-    const items = Object.entries(cart).map(([id, quantity]) => {
-      const product = PRODUCTS.find(p => p.id === id);
-      return {
-        productId: id,
-        name: product?.name || 'Unknown',
-        quantity
-      };
-    });
+    const items = Object.entries(cart).map(([id, quantity]) => ({
+      productId: id,
+      quantity
+    }));
 
     const payload = {
       items,
@@ -104,16 +155,50 @@ const WellnessPage = () => {
       phoneNumber: phone,
       isDiscretePackaging: isDiscrete,
       notes,
-      totalAmount: cartTotal + 15 // + Delivery fee
+      customRequest: customRequest.trim() || undefined
     };
 
-    console.log("Sending to Backend:", payload);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/wellness-order`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
 
-    setTimeout(() => {
-      setLoading(false);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to submit wellness order");
+      }
+
       toast.success("Order placed discreetly!");
-      navigate('/order-status');
-    }, 1500);
+      setTrackingId(data.trackingId);
+      setServerTotal(data.totalAmount);
+      setCart({});
+      setCustomRequest("");
+      setNotes("");
+      setAddress("");
+      setPhone("");
+      setShowCheckout(false);
+    } catch (error: any) {
+      console.error(error);
+      const message = error.message || "Unable to submit order";
+      setSubmitError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopyTrackingId = async () => {
+    if (!trackingId) return;
+    try {
+      await navigator.clipboard.writeText(trackingId);
+      toast.success("Tracking ID copied");
+    } catch {
+      toast.error("Unable to copy ID");
+    }
   };
 
   return (
@@ -149,6 +234,41 @@ const WellnessPage = () => {
       </div>
 
       <div className="max-w-4xl mx-auto p-4 mt-4">
+
+        {trackingId && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white border border-green-200 rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4"
+          >
+            <div>
+              <p className="text-sm text-gray-500 uppercase font-semibold">Tracking ID</p>
+              <p className="text-lg font-bold text-gray-900">{trackingId}</p>
+              <p className="text-xs text-gray-500">
+                Reference this ID any time you want to follow your discreet delivery.
+              </p>
+              {serverTotal !== null && (
+                <p className="text-sm text-gray-600 mt-2">
+                  Confirmed total: <span className="font-semibold text-orange-600">₵{serverTotal.toFixed(2)}</span>
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-2 w-full md:w-auto">
+              <button
+                onClick={handleCopyTrackingId}
+                className="flex items-center justify-center gap-2 border border-gray-200 rounded-lg py-2 px-3 text-sm font-medium hover:bg-gray-50"
+              >
+                <Copy size={16} /> Copy ID
+              </button>
+              <button
+                onClick={() => navigate(`/order-status?trackingId=${trackingId}`)}
+                className="flex items-center justify-center gap-2 bg-gray-900 text-white rounded-lg py-2 px-3 text-sm font-semibold hover:bg-gray-800"
+              >
+                Track Order
+              </button>
+            </div>
+          </motion.div>
+        )}
         
         {/* Categories */}
         <div className="flex overflow-x-auto pb-4 gap-2 no-scrollbar mb-4">
@@ -166,11 +286,37 @@ const WellnessPage = () => {
           ))}
         </div>
 
+        <div className="bg-white p-4 rounded-xl border border-gray-100 mb-4 space-y-2">
+          <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+            <Search size={14} className="text-orange-500" />
+            Can't find what you need?
+          </label>
+          <p className="text-xs text-gray-500 -mt-2 mb-2">Tell us what to pick up and we'll source it for you discreetly.</p>
+          <textarea
+            value={customRequest}
+            onChange={(e) => setCustomRequest(e.target.value)}
+            placeholder="E.g., Specific prenatal vitamins, ointments, etc."
+            className="w-full border border-gray-200 rounded-lg p-3 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none"
+            rows={2}
+          />
+        </div>
+
         {/* Product Grid */}
         <motion.div 
           layout
           className="grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
+          {productsError && (
+            <div className="col-span-full bg-red-50 border border-red-200 p-4 rounded-lg text-sm text-red-700 flex items-center justify-between">
+              <span>{productsError}</span>
+              <button
+                onClick={loadProducts}
+                className="text-red-800 font-semibold underline"
+              >
+                Retry
+              </button>
+            </div>
+          )}
           <AnimatePresence>
             {filteredProducts.map((product) => (
               <motion.div
@@ -208,6 +354,7 @@ const WellnessPage = () => {
                     <button 
                       onClick={() => updateQuantity(product.id, 1)}
                       className="flex items-center gap-2 bg-gray-100 hover:bg-orange-100 hover:text-orange-700 text-gray-700 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                      disabled={productsLoading}
                     >
                       Add <Plus size={14} />
                     </button>
@@ -217,6 +364,10 @@ const WellnessPage = () => {
             ))}
           </AnimatePresence>
         </motion.div>
+
+        {productsLoading && (
+          <p className="text-center text-xs text-gray-400 mt-2">Refreshing catalog…</p>
+        )}
       </div>
 
       {/* Checkout Modal / Bottom Sheet */}
@@ -263,7 +414,7 @@ const WellnessPage = () => {
                     {/* Cart Summary List */}
                     <div className="bg-gray-50 p-4 rounded-xl space-y-2">
                       {Object.entries(cart).map(([id, qty]) => {
-                        const p = PRODUCTS.find(i => i.id === id);
+                        const p = products.find(i => i.id === id);
                         if(!p) return null;
                         return (
                           <div key={id} className="flex justify-between text-sm">
@@ -278,12 +429,17 @@ const WellnessPage = () => {
                       </div>
                       <div className="flex justify-between text-sm text-gray-500">
                         <span>Discrete Delivery Fee</span>
-                        <span>₵15.00</span>
+                        <span>₵{DELIVERY_FEE.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between font-extrabold text-lg text-orange-600 pt-2">
                         <span>Total</span>
-                        <span>₵{(cartTotal + 15).toFixed(2)}</span>
+                        <span>₵{(cartTotal + DELIVERY_FEE).toFixed(2)}</span>
                       </div>
+                      {customRequest && (
+                        <div className="pt-2 text-xs text-gray-500 border-t border-gray-200 mt-2">
+                          Custom Request: <span className="font-medium text-gray-700">{customRequest}</span>
+                        </div>
+                      )}
                     </div>
 
                     {/* Discrete Toggle */}
@@ -346,8 +502,11 @@ const WellnessPage = () => {
                       disabled={loading}
                       className="w-full bg-gray-900 hover:bg-gray-800 text-white font-bold py-4 rounded-xl transition-all disabled:opacity-70"
                     >
-                      {loading ? "Processing..." : `Confirm Order • ₵${(cartTotal + 15).toFixed(2)}`}
+                      {loading ? "Processing..." : `Confirm Order • ₵${(cartTotal + DELIVERY_FEE).toFixed(2)}`}
                     </button>
+                    {submitError && (
+                      <p className="text-center text-sm text-red-500">{submitError}</p>
+                    )}
                   </form>
                 )}
               </div>
@@ -372,7 +531,7 @@ const WellnessPage = () => {
               </div>
               <span className="font-medium">View Cart</span>
             </div>
-            <span className="font-bold text-lg">₵{(cartTotal + 15).toFixed(2)}</span>
+            <span className="font-bold text-lg">₵{(cartTotal + DELIVERY_FEE).toFixed(2)}</span>
           </button>
         </motion.div>
       )}

@@ -75,6 +75,7 @@ export const usePerformanceOptimization = (
   const observersRef = useRef<IntersectionObserver[]>([]);
   const performanceObserverRef = useRef<PerformanceObserver | null>(null);
   const swRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
+  const shouldReloadRef = useRef(false);
 
   // ============================================
   // Logging Utility
@@ -391,49 +392,79 @@ export const usePerformanceOptimization = (
   }, [enableImageOptimization, log]);
 
   // ============================================
-  // Service Worker Registration (UPDATED)
+  // Service Worker Registration & Update Handling
   // ============================================
 
-  const registerServiceWorker = useCallback(() => {
+  useEffect(() => {
     if (!enableServiceWorker || typeof window === 'undefined' || !('serviceWorker' in navigator)) {
       return;
     }
 
+    let isMounted = true;
+    let loadHandler: (() => void) | null = null;
     const swUrl = '/service-worker.js';
 
-    window.addEventListener('load', async () => {
+    const controllerChangeHandler = () => {
+      if (!shouldReloadRef.current) {
+        log('ℹ️ Service worker controller changed without manual update – skipping auto reload');
+        return;
+      }
+
+      shouldReloadRef.current = false;
+      log('🔄 Applying service worker update (manual trigger)');
+      window.location.reload();
+    };
+
+    navigator.serviceWorker.addEventListener('controllerchange', controllerChangeHandler);
+
+    const register = async () => {
+      if (swRegistrationRef.current) return;
+
       try {
         const registration = await navigator.serviceWorker.register(swUrl);
+        if (!isMounted) return;
+
         swRegistrationRef.current = registration;
         log('✅ Service Worker registered', registration.scope);
 
-        // Handle updates
         registration.addEventListener('updatefound', () => {
           const newWorker = registration.installing;
-          if (newWorker) {
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                log('✨ New service worker update detected');
-                setUpdateInfo({ worker: newWorker, available: true });
-              }
-            });
-          }
-        });
+          if (!newWorker) return;
 
-        // Handle controller change (new SW has taken over)
-        let reloading = false;
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (reloading) return;
-          log('🔄 Service worker controller changed, reloading page...');
-          reloading = true;
-          setIsReloading(true);
-          window.location.reload();
+          newWorker.addEventListener('statechange', () => {
+            if (
+              newWorker.state === 'installed' &&
+              navigator.serviceWorker.controller
+            ) {
+              log('✨ New service worker update detected');
+              setUpdateInfo((prev) => {
+                if (prev?.worker === newWorker && prev.available) {
+                  return prev;
+                }
+                return { worker: newWorker, available: true };
+              });
+            }
+          });
         });
-
       } catch (error) {
         log('❌ Service Worker registration failed', error);
       }
-    });
+    };
+
+    if (document.readyState === 'complete') {
+      register();
+    } else {
+      loadHandler = () => register();
+      window.addEventListener('load', loadHandler);
+    }
+
+    return () => {
+      isMounted = false;
+      navigator.serviceWorker.removeEventListener('controllerchange', controllerChangeHandler);
+      if (loadHandler) {
+        window.removeEventListener('load', loadHandler);
+      }
+    };
   }, [enableServiceWorker, log]);
 
   // ============================================
@@ -443,6 +474,8 @@ export const usePerformanceOptimization = (
   const applyUpdate = useCallback(() => {
     if (updateInfo?.worker) {
       log('🚀 Applying service worker update...');
+      shouldReloadRef.current = true;
+      setIsReloading(true);
       updateInfo.worker.postMessage({ type: 'SKIP_WAITING' });
       setUpdateInfo(null);
     }
@@ -541,7 +574,6 @@ export const usePerformanceOptimization = (
     addResourceHints();
     preloadCriticalResources();
     optimizeImages();
-    registerServiceWorker();
     optimizeBundleLoading();
     measureWebVitals();
 
@@ -563,7 +595,6 @@ export const usePerformanceOptimization = (
     addResourceHints,
     preloadCriticalResources,
     optimizeImages,
-    registerServiceWorker,
     optimizeBundleLoading,
     measureWebVitals,
     monitorMemory,
@@ -579,7 +610,6 @@ export const usePerformanceOptimization = (
     dismissUpdate,
     preloadCriticalResources,
     optimizeImages,
-    registerServiceWorker,
     optimizeBundleLoading,
     measurePerformance,
     reportMetric,

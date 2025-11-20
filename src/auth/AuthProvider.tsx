@@ -15,6 +15,7 @@ type AuthContextType = {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isInitialized: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, extras?: Record<string, any>) => Promise<void>;
@@ -491,6 +492,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     user: state.user,
     isAuthenticated, // ✅ Use computed value
     isLoading: state.isLoading,
+    isInitialized: state.isInitialized,
     error: state.error,
     login,
     register,

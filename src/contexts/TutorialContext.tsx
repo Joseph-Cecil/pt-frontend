@@ -36,6 +36,7 @@ interface TutorialProgress {
   completedAt?: number;
   skipped?: boolean;
   timeSpent?: number; // Total time spent on tutorial (ms)
+  startedAt?: number;
 }
 
 interface TutorialAnalytics {
@@ -482,6 +483,10 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
       return;
     }
 
+    if (!force && hasSeenTutorial(page)) {
+      return;
+    }
+
     // Check prerequisites
     if (!force && config.prerequisites) {
       const allPrereqsMet = config.prerequisites.every(prereq => 
@@ -493,12 +498,29 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
       }
     }
 
+    const startedAt = Date.now();
+
+    setProgress((prev) => {
+      if (prev[page]) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [page]: {
+          page,
+          completedSteps: [],
+          lastStepIndex: 0,
+          startedAt,
+        },
+      };
+    });
+
     setCurrentTutorial(config);
     setCurrentStep(0);
     setIsActive(true);
     setIsPaused(false);
-    tutorialStartTime.current = Date.now();
-    stepStartTime.current = Date.now();
+    tutorialStartTime.current = startedAt;
+    stepStartTime.current = startedAt;
 
     // Update analytics
     updateAnalytics(page, 'started');
@@ -515,7 +537,7 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
         element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, firstStep.delay || 100);
     }
-  }, [hasCompletedTutorial, updateAnalytics, trackEvent]);
+  }, [hasCompletedTutorial, hasSeenTutorial, updateAnalytics, trackEvent]);
 
   const nextStep = useCallback(() => {
     if (!currentTutorial) return;
@@ -594,17 +616,21 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
 
     const totalTime = Date.now() - tutorialStartTime.current;
 
-    setProgress(prev => ({
-      ...prev,
-      [currentTutorial.page]: {
-        page: currentTutorial.page,
-        completedSteps: currentTutorial.steps.slice(0, currentStep + 1).map(s => s.id),
-        lastStepIndex: currentStep,
-        completedAt: Date.now(),
-        skipped: true,
-        timeSpent: totalTime,
-      },
-    }));
+    setProgress(prev => {
+      const existing = prev[currentTutorial.page];
+      return {
+        ...prev,
+        [currentTutorial.page]: {
+          page: currentTutorial.page,
+          completedSteps: currentTutorial.steps.slice(0, currentStep + 1).map(s => s.id),
+          lastStepIndex: currentStep,
+          completedAt: Date.now(),
+          skipped: true,
+          timeSpent: totalTime,
+          startedAt: existing?.startedAt ?? tutorialStartTime.current,
+        },
+      };
+    });
 
     updateAnalytics(currentTutorial.page, 'skipped');
     trackEvent('tutorial_skipped', {
@@ -624,17 +650,21 @@ export const TutorialProvider: React.FC<{ children: ReactNode }> = ({ children }
 
     const totalTime = Date.now() - tutorialStartTime.current;
 
-    setProgress(prev => ({
-      ...prev,
-      [currentTutorial.page]: {
-        page: currentTutorial.page,
-        completedSteps: currentTutorial.steps.map(s => s.id),
-        lastStepIndex: currentTutorial.steps.length - 1,
-        completedAt: Date.now(),
-        skipped: false,
-        timeSpent: totalTime,
-      },
-    }));
+    setProgress(prev => {
+      const existing = prev[currentTutorial.page];
+      return {
+        ...prev,
+        [currentTutorial.page]: {
+          page: currentTutorial.page,
+          completedSteps: currentTutorial.steps.map(s => s.id),
+          lastStepIndex: currentTutorial.steps.length - 1,
+          completedAt: Date.now(),
+          skipped: false,
+          timeSpent: totalTime,
+          startedAt: existing?.startedAt ?? tutorialStartTime.current,
+        },
+      };
+    });
 
     updateAnalytics(currentTutorial.page, 'completed');
     trackEvent('tutorial_completed', {

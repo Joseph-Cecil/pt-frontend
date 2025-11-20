@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import ProductManager from "@/components/admin/ProductManager";
 import {
   DollarSign,
   Package,
@@ -788,6 +789,10 @@ const SuperAdminDashboard = () => {
       <Users className="w-4 h-4" />
       <span className="hidden sm:inline">Handlers</span>
     </TabsTrigger>
+    <TabsTrigger value="products" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
+      <Package className="w-4 h-4" />
+      <span className="hidden sm:inline">Products</span>
+    </TabsTrigger>
     <TabsTrigger value="analytics" className="flex items-center gap-2 whitespace-nowrap px-3 py-2">
       <BarChart3 className="w-4 h-4" />
       <span className="hidden sm:inline">Analytics</span>
@@ -1401,6 +1406,11 @@ const SuperAdminDashboard = () => {
             {/* Handlers Tab */}
             <TabsContent value="handlers" className="space-y-4">
               <HandlersManagement />
+            </TabsContent>
+
+            {/* Products Tab */}
+            <TabsContent value="products" className="space-y-4">
+              <ProductManager />
             </TabsContent>
 
             {/* Analytics Tab */}

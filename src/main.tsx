@@ -1,6 +1,6 @@
 // main.tsx
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter as Router } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from 'react-query'
@@ -12,11 +12,13 @@ import './global.css'
 
 // Core Components
 import AppRoutes from './AppRoutes'
-import { AuthProvider } from './auth/AuthProvider'
+import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { TutorialProvider } from './contexts/TutorialContext'
 import { PWAProvider } from './contexts/PWAContext' // ✅ Import PWAProvider
 import TutorialOverlay from './components/TutorialOverlay'
 import { Toaster } from './components/ui/sonner'
+import LoadingScreen from './components/loading/LoadingScreen'
+import { toast } from 'sonner'
 
 // Performance
 import { usePerformanceOptimization } from './hooks/usePerformanceOptimization'
@@ -144,12 +146,68 @@ class ErrorBoundary extends React.Component<
 // ============================================
 // Main App Component
 // ============================================
+type AppShellProps = {
+  updateInfo: ReturnType<typeof usePerformanceOptimization>["updateInfo"];
+  isReloading: boolean;
+  applyUpdate: () => void;
+  dismissUpdate: () => void;
+};
+
+const AppShell: React.FC<AppShellProps> = ({
+  updateInfo,
+  isReloading,
+  applyUpdate,
+  dismissUpdate,
+}) => {
+  const { isInitialized } = useAuth();
+
+  useEffect(() => {
+    if (updateInfo?.available) {
+      toast.info("Update available", {
+        description: "Reload to get the latest fixes and features.",
+        action: {
+          label: "Update",
+          onClick: () => applyUpdate(),
+        },
+        duration: 10000,
+      });
+    }
+  }, [updateInfo, applyUpdate]);
+
+  return (
+    <>
+      {isInitialized ? (
+        <PWAProvider>
+          <TutorialProvider>
+            <AppRoutes />
+            <TutorialOverlay />
+          </TutorialProvider>
+        </PWAProvider>
+      ) : (
+        <LoadingScreen
+          message="Loading AGO Deliver..."
+          subtext="Hang tight while we verify your session."
+        />
+      )}
+
+      <Toaster visibleToasts={1} position="top-right" richColors />
+
+      <ServiceWorkerUpdater 
+        isUpdateAvailable={!!updateInfo?.available}
+        onUpdate={applyUpdate}
+        onDismiss={dismissUpdate}
+        isReloading={isReloading}
+      />
+    </>
+  );
+};
+
 const App = () => {
-  const { 
-    updateInfo, 
-    isReloading, 
-    applyUpdate, 
-    dismissUpdate 
+  const {
+    updateInfo,
+    isReloading,
+    applyUpdate,
+    dismissUpdate,
   } = usePerformanceOptimization({
     enablePreloading: true,
     enableImageOptimization: true,
@@ -165,22 +223,12 @@ const App = () => {
     <Router>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          {/* ✅ PWAProvider must wrap everything that uses usePWA() */}
-          <PWAProvider>
-            <TutorialProvider>
-              <AppRoutes />
-              <TutorialOverlay />
-              <Toaster visibleToasts={1} position="top-right" richColors />
-              
-              {/* Service Worker Update Banner */}
-              <ServiceWorkerUpdater 
-                isUpdateAvailable={!!updateInfo?.available}
-                onUpdate={applyUpdate}
-                onDismiss={dismissUpdate}
-                isReloading={isReloading}
-              />
-            </TutorialProvider>
-          </PWAProvider>
+          <AppShell
+            updateInfo={updateInfo}
+            isReloading={isReloading}
+            applyUpdate={applyUpdate}
+            dismissUpdate={dismissUpdate}
+          />
         </AuthProvider>
       </QueryClientProvider>
     </Router>
