@@ -4,13 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home, Search, ArrowLeft, Compass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Layout from '@/layouts/layout';
 
 const NotFoundPage = () => {
   const navigate = useNavigate();
 
   return (
-    <Layout>
+    <>
       <div className="min-h-[70vh] flex items-center justify-center px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -147,7 +146,7 @@ const NotFoundPage = () => {
           </motion.div>
         </motion.div>
       </div>
-    </Layout>
+    </>
   );
 };
 
