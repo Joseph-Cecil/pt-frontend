@@ -30,6 +30,8 @@ const MobileMoneyStatusPage = lazy(() => import("./pages/mobile-money/MobileMone
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const GasFillPage = lazy(() => import("./pages/GasFillPage"));
 const WellnessPage = lazy(() => import("./pages/WellnessPage"));
+const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
 
 // ============================================
@@ -86,37 +88,22 @@ const ROUTE_METADATA: Record<string, RouteMetadata> = {
     tutorial: 'super_admin',
     requiresAuth: true,
   },
-  '/handler-dashboard': {
-    title: 'Handler Dashboard - Sprall-Buy',
+  '/notifications': {
+    title: 'Notifications - Sprall-Buy',
+    description: 'View and manage your notifications',
+    tutorial: 'notifications',
     requiresAuth: true,
   },
-  '/mobile-money/request': {
-    title: 'Request Mobile Money - Sprall-Buy',
-    tutorial: 'mobile_money',
+  '/settings': {
+    title: 'Settings - Sprall-Buy',
+    description: 'Manage your account settings and preferences',
+    tutorial: 'settings',
+    requiresAuth: true,
   },
-  '/mobile-money/status': {
-    title: 'Mobile Money Status - Sprall-Buy',
-  },
-  '/make-request': {
-    title: 'Special Request - Sprall-Buy',
-    tutorial: 'special_delivery',
-  },
-  // In ROUTE_METADATA object
-'/gas-fill': {
-  title: 'Fill Gas - Sprall-Buy',
-  description: 'Request gas cylinder refill',
-  tutorial: 'gas_fill',
-},
-
-  // In ROUTE_METADATA
-'/wellness': {
-  title: 'Wellness & Care - Sprall-Buy',
-  description: 'Discreet delivery of personal care items',
-},
 };
 
 // ============================================
-// Page Tracking
+// Page Tracking Hook
 // ============================================
 
 const usePageTracking = () => {
@@ -151,8 +138,8 @@ interface LazyRouteProps {
   tutorialPage?: string;
 }
 
-const LazyRoute = ({ 
-  children, 
+const LazyRoute = ({
+  children,
   routeType = 'dashboard',
   tutorialPage,
 }: LazyRouteProps) => {
@@ -237,7 +224,7 @@ const AppRoutes = () => {
       {/* ============================================ */}
       {/* PUBLIC ROUTES */}
       {/* ============================================ */}
-      
+
       <Route
         path="/"
         element={
@@ -246,28 +233,28 @@ const AppRoutes = () => {
           </PageWrapper>
         }
       />
-      
+
       {/* Login/Register (No Layout) */}
-      <Route 
-        path="/login" 
+      <Route
+        path="/login"
         element={
           <PageWrapper withLayout={false} routeType="form">
             <LoginPage />
           </PageWrapper>
-        } 
+        }
       />
-      
-      <Route 
-        path="/register" 
+
+      <Route
+        path="/register"
         element={
           <PageWrapper withLayout={false} routeType="form">
             <RegisterPage />
           </PageWrapper>
-        } 
+        }
       />
-      
+
       {/* Search & Browse Routes */}
-      <Route 
+      <Route
         path="/search/areaName"
         element={
           <PageWrapper routeType="search" tutorialPage="search_area">
@@ -275,7 +262,7 @@ const AppRoutes = () => {
           </PageWrapper>
         }
       />
-      
+
       <Route
         path="/search/:areaName"
         element={
@@ -293,7 +280,7 @@ const AppRoutes = () => {
           </PageWrapper>
         }
       />
-      
+
       {/* Mobile Money Routes */}
       <Route
         path="/mobile-money/request"
@@ -303,7 +290,7 @@ const AppRoutes = () => {
           </PageWrapper>
         }
       />
-      
+
       <Route
         path="/mobile-money/status"
         element={
@@ -324,29 +311,29 @@ const AppRoutes = () => {
       />
 
       {/* Wellness Route */}
-        <Route
-          path="/wellness"
-          element={
-            <PageWrapper routeType="list">
-              <WellnessPage />
-            </PageWrapper>
-          }
-        />
+      <Route
+        path="/wellness"
+        element={
+          <PageWrapper routeType="list">
+            <WellnessPage />
+          </PageWrapper>
+        }
+      />
 
       {/* Special Request */}
-      <Route 
-        path="/make-request" 
+      <Route
+        path="/make-request"
         element={
           <PageWrapper withLayout={false} routeType="form" tutorialPage="special_delivery">
             <StaticDelivery />
           </PageWrapper>
-        } 
+        }
       />
 
       {/* ============================================ */}
       {/* PROTECTED ROUTES */}
       {/* ============================================ */}
-      
+
       <Route element={<ProtectedRoute />}>
         <Route
           path="/user-profile"
@@ -401,21 +388,39 @@ const AppRoutes = () => {
             </PageWrapper>
           }
         />
+
+        <Route
+          path="/notifications"
+          element={
+            <PageWrapper routeType="list">
+              <NotificationsPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/settings"
+          element={
+            <PageWrapper routeType="form">
+              <SettingsPage />
+            </PageWrapper>
+          }
+        />
       </Route>
 
       {/* ============================================ */}
       {/* 404 NOT FOUND */}
       {/* ============================================ */}
-      
-      <Route 
-        path="/404" 
+
+      <Route
+        path="/404"
         element={
           <PageWrapper routeType="dashboard">
             <NotFoundPage />
           </PageWrapper>
-        } 
+        }
       />
-      
+
       <Route path="*" element={<Navigate to="/404" replace />} />
     </Routes>
   );

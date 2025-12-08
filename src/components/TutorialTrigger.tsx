@@ -19,9 +19,9 @@ interface TutorialTriggerProps {
   onTutorialComplete?: () => void;
 }
 
-const TutorialTrigger: React.FC<TutorialTriggerProps> = ({ 
-  page, 
-  className = '', 
+const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
+  page,
+  className = '',
   showButton = true,
   autoStart = true,
   delay = 1000,
@@ -31,17 +31,17 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
   onTutorialStart,
   onTutorialComplete
 }) => {
-  const { 
-    startTutorial, 
+  const {
+    startTutorial,
     hasSeenTutorial,
     hasCompletedTutorial,
-    isActive, 
+    isActive,
     currentTutorial,
     skipTutorial,
     resetTutorial,
     getTutorialProgress,
   } = useTutorial();
-  
+
   const [showFloating, setShowFloating] = useState(false);
   const sessionKeyRef = useRef(`tutorial_${page}_session_shown`);
   const globalKeyRef = useRef('tutorial_global_dismissed');
@@ -73,51 +73,59 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
     setShowFloating(false);
     skipTutorial();
     markAsShownInSession();
-    dismissAllTutorials();
+    dismissAllTutorials();  // Global dismissal - don't auto-show tutorials anymore
   }, [skipTutorial, markAsShownInSession, dismissAllTutorials]);
 
   const handleDismissTemporary = useCallback(() => {
     setShowFloating(false);
-    markAsShownInSession();
+    markAsShownInSession();  // Just for this session
   }, [markAsShownInSession]);
 
-  // Auto-start logic
+  // Auto-start logic - IMPROVED to be less annoying
   useEffect(() => {
     const hasSeen = hasSeenTutorial(page);
+    const hasCompleted = hasCompletedTutorial(page);
     const hasShownInSession = hasBeenShownInSession();
     const globallyDismissed = areAllTutorialsDismissed();
-    
+
     let timeoutId: NodeJS.Timeout | null = null;
-    
-    const shouldShowTutorial = 
-      (autoStart || forceShow) && 
-      !hasSeen && 
-      !hasShownInSession && 
-      !globallyDismissed &&
-      !isActive;
-    
+
+    // ONLY auto-show if:
+    // 1. User explicitly wants it (forceShow) OR
+    // 2. Tutorial hasn't been seen/completed AND not dismissed AND autoStart enabled
+    const shouldShowTutorial =
+      forceShow || (
+        autoStart &&
+        !hasSeen &&
+        !hasCompleted &&
+        !hasShownInSession &&
+        !globallyDismissed &&
+        !isActive
+      );
+
     if (shouldShowTutorial) {
       markAsShownInSession();
-      
+
       if (variant === 'floating') {
         timeoutId = setTimeout(() => setShowFloating(true), delay);
-      } else if (autoStart) {
+      } else if (autoStart || forceShow) {
         timeoutId = setTimeout(handleStartTutorial, delay);
       }
     }
-    
+
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
     };
   }, [
-    page, 
-    autoStart, 
+    page,
+    autoStart,
     forceShow,
-    delay, 
-    isActive, 
-    variant, 
-    hasSeenTutorial, 
-    hasBeenShownInSession, 
+    delay,
+    isActive,
+    variant,
+    hasSeenTutorial,
+    hasCompletedTutorial,
+    hasBeenShownInSession,
     areAllTutorialsDismissed,
     markAsShownInSession,
     handleStartTutorial
@@ -144,7 +152,7 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
   // Floating variant
   if (variant === 'floating' && showFloating) {
     return (
-      <div 
+      <div
         className={cn(
           'fixed z-50 animate-in fade-in slide-in-from-bottom-2',
           positionClasses[position],
@@ -183,8 +191,8 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
             <button
               onClick={handleDismissFloating}
               className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1"
-              aria-label="Dismiss tutorial prompt"
-              title="Don't show again"
+              aria-label="Dismiss tutorial prompt permanently"
+              title="Don't show tutorials automatically anymore"
             >
               <X className="w-4 h-4" />
             </button>
@@ -204,7 +212,7 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
         onClick={handleStartTutorial}
         className={cn(
           "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all",
-          isCompleted 
+          isCompleted
             ? "bg-green-100 text-green-700 hover:bg-green-200"
             : "bg-blue-100 text-blue-700 hover:bg-blue-200",
           className
@@ -221,7 +229,7 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
   if (showButton) {
     const hasSeen = hasSeenTutorial(page);
     const isCompleted = hasCompletedTutorial(page);
-    
+
     return (
       <div className={cn('inline-flex items-center gap-2', className)}>
         <Button
@@ -233,15 +241,15 @@ const TutorialTrigger: React.FC<TutorialTriggerProps> = ({
             'flex items-center gap-2 transition-all',
             isCompleted
               ? 'bg-green-50 hover:bg-green-100 border-green-200 text-green-600'
-              : hasSeen 
-              ? 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-600'
-              : 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-600'
+              : hasSeen
+                ? 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-600'
+                : 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-600'
           )}
         >
           {isCompleted ? <Award className="w-4 h-4" /> : hasSeen ? <Info className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
           {isActive ? 'Tutorial Active' : isCompleted ? 'Review Tutorial' : hasSeen ? 'Show Tutorial' : 'Take a Tour'}
         </Button>
-        
+
         {hasSeen && (
           <Button
             variant="ghost"

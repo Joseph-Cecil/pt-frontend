@@ -17,8 +17,8 @@ interface PWAInstallPromptProps {
 const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
-  const { hasSeenTutorial } = useTutorial();
-  
+  const { hasSeenTutorial, isActive: tutorialActive } = useTutorial();
+
   const {
     isInstallable,
     isInstalled,
@@ -27,19 +27,21 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
     engagementScore,
     install,
     dismissPrompt,
+    dismissTemporarily,
     getInstallInstructions,
   } = usePWA();
 
   // Show prompt based on shouldShowPrompt from the hook
+  // BUT don't show if tutorial is active to avoid annoying double banners
   useEffect(() => {
-    if (shouldShowPrompt && !isInstalled) {
+    if (shouldShowPrompt && !isInstalled && !tutorialActive) {
       // Delay showing the prompt for better UX
       const timer = setTimeout(() => setIsVisible(true), 2000);
       return () => clearTimeout(timer);
     } else {
       setIsVisible(false);
     }
-  }, [shouldShowPrompt, isInstalled]);
+  }, [shouldShowPrompt, isInstalled, tutorialActive]);
 
   // Handle install button click
   const handleInstallClick = useCallback(async () => {
@@ -54,9 +56,15 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
 
   // Handle dismiss
   const handleDismiss = useCallback(() => {
-    dismissPrompt();
+    dismissPrompt();  // Permanent dismissal
     setIsVisible(false);
   }, [dismissPrompt]);
+
+  // Handle temporary dismiss (just hide for this session)
+  const handleDismissTemporary = useCallback(() => {
+    dismissTemporarily();  // Temporary dismissal
+    setIsVisible(false);
+  }, [dismissTemporarily]);
 
   const platformInfo = getInstallInstructions();
 
@@ -69,9 +77,9 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
     <>
       {/* Tutorial Trigger - only show if prompt is visible */}
       {isVisible && (
-        <TutorialTrigger 
-          page="app_installation" 
-          variant="floating" 
+        <TutorialTrigger
+          page="app_installation"
+          variant="floating"
           position="top-right"
           autoStart={!hasSeenTutorial('app_installation')}
           delay={3000}
@@ -105,17 +113,18 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                     <button
                       onClick={handleDismiss}
                       className="text-white/80 hover:text-white transition-colors p-1"
-                      aria-label="Close install prompt"
+                      aria-label="Dismiss install prompt permanently"
+                      title="Don't show this again"
                     >
                       <X className="w-5 h-5" />
                     </button>
                   </div>
-                  
+
                   {/* Engagement Score (Dev Only) */}
                   {import.meta.env.DEV && (
                     <div className="mt-2 flex items-center gap-2">
                       <div className="flex-1 bg-white/20 rounded-full h-2">
-                        <div 
+                        <div
                           className="bg-white h-2 rounded-full transition-all duration-500"
                           style={{ width: `${engagementScore}%` }}
                         />
@@ -199,7 +208,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                         <Download className="w-4 h-4 mr-2 group-hover:animate-bounce" />
                         {platformInfo.buttonText}
                       </Button>
-                      
+
                       <button
                         onClick={() => setShowInstructions(true)}
                         className="w-full text-xs text-gray-500 hover:text-gray-700 transition-colors py-2 flex items-center justify-center gap-1"
@@ -207,10 +216,11 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                         <span>Show manual instructions</span>
                         <ChevronDown className="w-3 h-3" />
                       </button>
-                      
+
                       <button
-                        onClick={handleDismiss}
+                        onClick={handleDismissTemporary}
                         className="w-full text-sm text-gray-500 hover:text-gray-700 transition-colors py-2"
+                        title="Hide for now (will show again later)"
                       >
                         Not now
                       </button>
@@ -226,7 +236,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                           Try One-Click Install
                         </Button>
                       )}
-                      
+
                       <button
                         onClick={handleDismiss}
                         className="w-full text-sm text-gray-600 hover:text-gray-800 transition-colors py-2 font-medium"

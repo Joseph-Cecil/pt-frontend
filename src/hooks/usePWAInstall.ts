@@ -71,6 +71,7 @@ interface PWAMetrics {
 const STORAGE_KEYS = {
   HAS_VISITED: 'pwa_has_visited',
   INSTALL_DECLINED: 'pwa_install_declined',
+  PERMANENTLY_DISMISSED: 'pwa_permanently_dismissed',  // Never show again
   INSTALLED: 'pwa_installed',
   LAST_PROMPT_TIME: 'pwa_last_prompt_time',
   PAGE_VIEWS: 'pwa_page_views',
@@ -190,8 +191,8 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
     // Check if running in standalone mode
     if (typeof window === 'undefined') return false;
 
-    const isStandalone = 
-      window.matchMedia('(display-mode: standalone)').matches || 
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as any).standalone === true;
 
     // Also check localStorage
@@ -267,7 +268,14 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
       return false;
     }
 
-    // Don't show if user has declined
+    // Don't show if user permanently dismissed (clicked X button)
+    const isPermanentlyDismissed = localStorage.getItem(STORAGE_KEYS.PERMANENTLY_DISMISSED) === 'true';
+    if (isPermanentlyDismissed) {
+      log('Prompt check: User permanently dismissed');
+      return false;
+    }
+
+    // Don't show if user has declined (temporary)
     const hasDeclined = localStorage.getItem(STORAGE_KEYS.INSTALL_DECLINED) === 'true';
     if (hasDeclined) {
       log('Prompt check: User previously declined');
@@ -276,9 +284,9 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
 
     // Check if enough time has passed since last prompt
     if (currentMetrics.lastPromptTime) {
-      const daysSinceLastPrompt = 
+      const daysSinceLastPrompt =
         (Date.now() - currentMetrics.lastPromptTime) / (1000 * 60 * 60 * 24);
-      
+
       if (daysSinceLastPrompt < daysBeforeRetry) {
         log(`Prompt check: Too soon (${daysSinceLastPrompt.toFixed(1)} days since last prompt)`);
         return false;
@@ -375,8 +383,8 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
     }
 
     // Track page view
-    trackEvent('page_view', { 
-      pageViews, 
+    trackEvent('page_view', {
+      pageViews,
       timeOnSite: storedTime,
       engagementScore,
       platform,
@@ -472,9 +480,9 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
 
     const handleAppInstalled = () => {
       log('App installed (appinstalled event)');
-      
+
       localStorage.setItem(STORAGE_KEYS.INSTALLED, 'true');
-      
+
       setState(prev => ({
         ...prev,
         isInstalled: true,
@@ -543,7 +551,7 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
 
       if (outcome === 'accepted') {
         localStorage.setItem(STORAGE_KEYS.INSTALLED, 'true');
-        
+
         setState(prev => ({
           ...prev,
           isInstalled: true,
@@ -568,7 +576,7 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
         return true;
       } else {
         localStorage.setItem(STORAGE_KEYS.INSTALL_DECLINED, 'true');
-        
+
         const dismissMetrics = {
           ...newMetrics,
           installDismissals: newMetrics.installDismissals + 1,
@@ -601,11 +609,13 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
   // Dismiss Prompt
   // ============================================
 
+  // Permanently dismiss (never show again automatically)
   const dismissPrompt = useCallback(() => {
-    log('Prompt dismissed by user');
-    
+    log('Prompt permanently dismissed by user');
+
+    localStorage.setItem(STORAGE_KEYS.PERMANENTLY_DISMISSED, 'true');
     localStorage.setItem(STORAGE_KEYS.INSTALL_DECLINED, 'true');
-    
+
     const newMetrics = {
       ...metrics,
       lastPromptTime: Date.now(),
@@ -619,12 +629,28 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
       isInstallable: false,
     }));
 
-    trackEvent('prompt_dismissed_manually', {
+    trackEvent('prompt_permanently_dismissed', {
       platform: state.platform,
       pageViews: state.pageViews,
       timeOnSite: state.timeOnSite,
     });
   }, [state, metrics, saveMetrics, trackEvent, log]);
+
+  // Temporarily dismiss (just for this session)
+  const dismissTemporarily = useCallback(() => {
+    log('Prompt temporarily dismissed');
+
+    setState(prev => ({
+      ...prev,
+      shouldShowPrompt: false,
+    }));
+
+    trackEvent('prompt_dismissed_temporarily', {
+      platform: state.platform,
+      pageViews: state.pageViews,
+      timeOnSite: state.timeOnSite,
+    });
+  }, [state, trackEvent, log]);
 
   // ============================================
   // Reset Prompt Status
@@ -632,10 +658,11 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
 
   const resetPromptStatus = useCallback(() => {
     log('Resetting prompt status');
-    
+
     localStorage.removeItem(STORAGE_KEYS.INSTALL_DECLINED);
+    localStorage.removeItem(STORAGE_KEYS.PERMANENTLY_DISMISSED);
     localStorage.removeItem(STORAGE_KEYS.LAST_PROMPT_TIME);
-    
+
     const currentMetrics = loadMetrics();
     const shouldShow = checkShouldShowPrompt(
       state.pageViews,
@@ -679,10 +706,10 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
           steps: canShowNativePrompt
             ? ['Tap the "Install" button below']
             : [
-                'Tap the menu button (⋮) in your browser',
-                'Select "Install app" or "Add to Home screen"',
-                'Tap "Install" to confirm',
-              ],
+              'Tap the menu button (⋮) in your browser',
+              'Select "Install app" or "Add to Home screen"',
+              'Tap "Install" to confirm',
+            ],
           buttonText: 'Install App',
           canShowNativePrompt,
         };
@@ -694,10 +721,10 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
           steps: canShowNativePrompt
             ? ['Click the "Install" button below']
             : [
-                'Look for the install icon (⊕) in your browser\'s address bar',
-                'Click the install icon',
-                'Click "Install" in the popup',
-              ],
+              'Look for the install icon (⊕) in your browser\'s address bar',
+              'Click the install icon',
+              'Click "Install" in the popup',
+            ],
           buttonText: 'Install App',
           canShowNativePrompt,
         };
@@ -739,6 +766,7 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
     // Actions
     install,
     dismissPrompt,
+    dismissTemporarily,
     resetPromptStatus,
     showPrompt,
     getInstallInstructions,
