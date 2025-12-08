@@ -1,6 +1,4 @@
-import { useAuth } from "@/auth/AuthProvider";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+import apiClient from "@/lib/apiClient";
 
 export interface UserSettings {
     _id: string;
@@ -26,17 +24,7 @@ export interface UserSettings {
 
 // Get user settings
 export const getUserSettings = async (token: string): Promise<UserSettings> => {
-    const response = await fetch(`${API_BASE_URL}/api/user/settings`, {
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
-    });
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch settings");
-    }
-
-    return response.json();
+    return apiClient.get<UserSettings>('/api/user/settings', undefined, { token });
 };
 
 // Update user settings
@@ -44,38 +32,17 @@ export const updateUserSettings = async (
     token: string,
     updates: Partial<UserSettings>
 ): Promise<UserSettings> => {
-    const response = await fetch(`${API_BASE_URL}/api/user/settings`, {
-        method: "PATCH",
-        headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify(updates),
-    });
-
-    if (!response.ok) {
-        throw new Error("Failed to update settings");
-    }
-
-    const data = await response.json();
+    const data = await apiClient.patch<{ settings: UserSettings }>('/api/user/settings', updates, { token });
     return data.settings;
 };
 
 // Reset tutorial progress
 export const resetTutorialProgress = async (token: string, tutorialId?: string): Promise<UserSettings> => {
-    const response = await fetch(`${API_BASE_URL}/api/user/settings/reset-tutorial`, {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ tutorialId }),
-    });
-
-    if (!response.ok) {
-        throw new Error("Failed to reset tutorial");
-    }
-
-    const data = await response.json();
+    const data = await apiClient.post<{ settings: UserSettings }>(
+        '/api/user/settings/reset-tutorial',
+        { tutorialId },
+        { token }
+    );
     return data.settings;
 };
+

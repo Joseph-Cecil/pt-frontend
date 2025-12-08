@@ -19,6 +19,7 @@ import TutorialOverlay from './components/TutorialOverlay'
 import { Toaster } from './components/ui/sonner'
 import LoadingScreen from './components/loading/LoadingScreen'
 import { toast } from 'sonner'
+import { ErrorBoundary } from './components/ErrorBoundary'
 
 // Performance
 import { usePerformanceOptimization } from './hooks/usePerformanceOptimization'
@@ -55,9 +56,9 @@ interface ServiceWorkerUpdaterProps {
   isReloading: boolean;
 }
 
-const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({ 
-  isUpdateAvailable, 
-  onUpdate, 
+const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
+  isUpdateAvailable,
+  onUpdate,
   onDismiss,
   isReloading
 }) => {
@@ -101,47 +102,7 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
 // ============================================
 // Error Boundary
 // ============================================
-class ErrorBoundary extends React.Component<
-  { children: React.ReactNode },
-  { hasError: boolean; error: Error | null }
-> {
-  constructor(props: { children: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('Application error:', error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="text-center p-8">
-            <h1 className="text-2xl font-bold text-gray-800 mb-4">
-              Oops! Something went wrong
-            </h1>
-            <p className="text-gray-600 mb-6">
-              We're sorry for the inconvenience. Please refresh the page to continue.
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
-            >
-              Refresh Page
-            </button>
-          </div>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
+// Imported ErrorBoundary to replace inline class
 
 // ============================================
 // Main App Component
@@ -192,7 +153,7 @@ const AppShell: React.FC<AppShellProps> = ({
 
       <Toaster visibleToasts={1} position="top-right" richColors />
 
-      <ServiceWorkerUpdater 
+      <ServiceWorkerUpdater
         isUpdateAvailable={!!updateInfo?.available}
         onUpdate={applyUpdate}
         onDismiss={dismissUpdate}

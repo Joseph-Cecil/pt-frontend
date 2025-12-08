@@ -1,75 +1,111 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
- 
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Premium Light Mode Palette */
+    --background: 210 40% 98%;
+    /* Soft Blue-White for depth */
+    --foreground: 222 47% 11%;
+    /* Deep Blue-Black for text */
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
- 
+    --card-foreground: 222 47% 11%;
+
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
- 
-    --primary: 222.2 47.4% 11.2%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Vivid Primary - Electric Indigo */
+    --primary: 221 83% 53%;
     --primary-foreground: 210 40% 98%;
- 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
- 
+
+    /* Vibrant Secondary - Soft Coral/Orange */
+    --secondary: 16 100% 66%;
+    --secondary-foreground: 210 40% 98%;
+
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
- 
+
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
- 
+
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
- 
-    --radius: 0.5rem;
+    --ring: 221 83% 53%;
+
+    --radius: 0.75rem;
+    /* Slightly larger radius for modern feel */
   }
- 
+
   .dark {
-    --background: 222.2 84% 4.9%;
+    /* Premium Dark Mode Palette */
+    --background: 222 47% 11%;
+    /* Rich Deep Navy */
     --foreground: 210 40% 98%;
- 
-    --card: 222.2 84% 4.9%;
+
+    --card: 222 47% 10%;
+    /* Slightly darken card for depth */
     --card-foreground: 210 40% 98%;
- 
-    --popover: 222.2 84% 4.9%;
+
+    --popover: 222 47% 10%;
     --popover-foreground: 210 40% 98%;
- 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
- 
-    --secondary: 217.2 32.6% 17.5%;
+
+    /* Electric Blue for Dark Mode Primary */
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 11%;
+
+    --secondary: 16, 100%, 66%;
+    /* Keep consistent vibrancy */
     --secondary-foreground: 210 40% 98%;
- 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
- 
-    --accent: 217.2 32.6% 17.5%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 217 33% 17%;
     --accent-foreground: 210 40% 98%;
- 
+
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
- 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
     --ring: 212.7 26.8% 83.9%;
   }
 }
- 
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/70 dark:bg-black/40 backdrop-blur-md border border-white/20 shadow-lg;
+  }
+
+  .glass-modal {
+    @apply bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  .shadow-premium {
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+    /* Soft, deep shadow */
+  }
+
+  .shadow-glow {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+    /* Blue glow */
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
@@ -81,9 +117,13 @@
 }
 
 /* Mobile viewport and safe-area handling */
-html, body, #root {
-  height: 100dvh; /* use dynamic viewport on mobile */
-  min-height: 100vh; /* fallback for older browsers */
+html,
+body,
+#root {
+  height: 100dvh;
+  /* use dynamic viewport on mobile */
+  min-height: 100vh;
+  /* fallback for older browsers */
 }
 
 /* Use CSS variables for safe areas across devices */
@@ -107,32 +147,43 @@ html, body, #root {
 }
 
 /* Prevent iOS zoom on inputs by default text size 16px */
-input, select, textarea, button {
+input,
+select,
+textarea,
+button {
   font-size: 16px;
 }
 
 /* Mobile-specific improvements */
 @media (max-width: 768px) {
+
   /* Ensure proper touch targets */
-  button, a, input, select, textarea {
+  button,
+  a,
+  input,
+  select,
+  textarea {
     min-height: 44px;
     min-width: 44px;
   }
-  
+
   /* Improve text readability on mobile */
   body {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  
+
   /* Better spacing for mobile */
   .container {
     padding-left: 1rem;
     padding-right: 1rem;
   }
-  
+
   /* Prevent horizontal scroll */
-  .max-w-xl, .max-w-2xl, .max-w-3xl, .max-w-4xl {
+  .max-w-xl,
+  .max-w-2xl,
+  .max-w-3xl,
+  .max-w-4xl {
     max-width: calc(100vw - 2rem);
   }
 }
@@ -140,6 +191,7 @@ input, select, textarea, button {
 /* Tutorial overlay mobile improvements */
 @media (max-width: 768px) {
   .tutorial-overlay {
+
     /* Ensure tutorial tooltip is properly positioned on mobile */
     .tutorial-tooltip {
       max-width: calc(100vw - 2rem);
@@ -151,17 +203,45 @@ input, select, textarea, button {
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-20px);
+  }
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 0.3; }
+
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .animation-delay-2000 {
   animation-delay: 2s;
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite linear;
 }
 
 @keyframes slide-up {
@@ -169,6 +249,7 @@ input, select, textarea, button {
     transform: translateY(100%);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -185,6 +266,7 @@ input, select, textarea, button {
     transform: translateY(100%);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;

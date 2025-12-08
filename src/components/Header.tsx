@@ -18,7 +18,7 @@ const Header = () => {
     const isHomepage = location.pathname === "/";
     const [isScrolled, setIsScrolled] = useState(false);
     const [isOnline, setIsOnline] = useState(navigator.onLine);
-    
+
     const { isInstallable, isInstalled, install } = usePWA();
 
     // Handle scroll
@@ -51,10 +51,10 @@ const Header = () => {
     };
 
     const headerClasses = cn(
-        "sticky top-0 z-50 transition-all duration-300 ease-in-out",
+        "sticky top-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]", // Premium easing
         isHomepage && !isScrolled
-            ? "bg-transparent"
-            : "bg-white/90 backdrop-blur-lg shadow-md"
+            ? "bg-transparent border-b border-transparent"
+            : "glass-panel border-b border-white/20 dark:border-white/10" // Use glass utility
     );
 
     return (

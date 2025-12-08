@@ -22,6 +22,7 @@ import {
 } from "@/api/notificationApi";
 import { useAuth } from "@/auth/AuthProvider";
 import { motion, AnimatePresence } from "framer-motion";
+import { NotificationSkeleton } from "@/components/ui/skeleton";
 
 const NotificationItem: React.FC<{
     notification: Notification;

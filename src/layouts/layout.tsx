@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import React, { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 type Props = {
   children: React.ReactNode;
@@ -16,8 +16,8 @@ type Props = {
   showPWAPrompt?: boolean;
 };
 
-const Layout = ({ 
-  children, 
+const Layout = ({
+  children,
   showHero = false,
   maxWidth = 'xl',
   noPadding = false,
@@ -42,30 +42,33 @@ const Layout = ({
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300"> {/* Premium background */}
       <Header />
-      
+
       {/* {showHero && <Hero />} */}
-      
-      <main className="flex-1">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.3 }}
-          className={`
-            container mx-auto 
-            ${maxWidthClasses[maxWidth]}
-            ${!noPadding && 'py-6 md:py-10 px-4'}
-            ${className}
-          `}
-        >
-          {children}
-        </motion.div>
+
+      <main className="flex-1 flex flex-col">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location.pathname} /* Key forces re-render for transition */
+            initial={{ opacity: 0, y: 15, scale: 0.99 }} /* Subtle scale for depth */
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -15, scale: 0.99, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }} /* "Swift" premium easing */
+            className={`
+              container mx-auto flex-1
+              ${maxWidthClasses[maxWidth]}
+              ${!noPadding && 'py-8 md:py-12 px-4 md:px-6'} /* Increased padding for breathability */
+              ${className}
+            `}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
       </main>
-      
+
       <Footer />
-      
+
       {/* PWA Install Prompt */}
       {showPWAPrompt && <PWAInstallPrompt />}
     </div>

@@ -2,68 +2,44 @@ import { toast } from "sonner"
 import { useAuth } from "@/auth/AuthProvider";
 import { useMutation, useQuery } from "react-query";
 import { Restaurant, User } from "@/types";
-
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import apiClient from "@/lib/apiClient";
 
 export const useGetMyRestaurant = () => {
-  const {token} = useAuth();
+  const { token } = useAuth();
 
   const getMyRestaurantRequest = async (): Promise<Restaurant> => {
-    const response = await fetch(`${API_BASE_URL}/api/my/restaurant`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
-    });
-
-    if(!response.ok) {
-      throw new Error("Failed to get restaurant");
-    }
-    return response.json();
+    if (!token) throw new Error("Not authenticated");
+    return apiClient.get<Restaurant>('/api/my/restaurant', undefined, { token });
   };
 
-  const {data: restaurant, isLoading} = useQuery(
+  const { data: restaurant, isLoading } = useQuery(
     "fetchMyRestaurant",
-    getMyRestaurantRequest
+    getMyRestaurantRequest,
+    { enabled: !!token }
   );
 
-  return {restaurant, isLoading}; 
+  return { restaurant, isLoading };
 }
 
-export const  useGetMyUser = () => {
-  const {token} = useAuth();
+export const useGetMyUser = () => {
+  const { token } = useAuth();
 
   const getMyUserRequest = async (): Promise<User> => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/my/user`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-  
-      if (!response.ok) {
-        const errorMessage = await response.text();
-        throw new Error(`Failed to fetch user: ${response.status} ${response.statusText} - ${errorMessage}`);
-      }
-  
-      return response.json();
-    } catch (error) {
-      console.error("Error fetching user data:", error);
-      throw error;
-    }
+    if (!token) throw new Error("Not authenticated");
+    return apiClient.get<User>('/api/my/user', undefined, { token });
   };
-  
 
-  const {data: currentUser, isLoading, error} = useQuery("fetchCurrentUser", getMyUserRequest, { enabled: !!token });
-  
-  if(error) {
+  const { data: currentUser, isLoading, error } = useQuery(
+    "fetchCurrentUser",
+    getMyUserRequest,
+    { enabled: !!token }
+  );
+
+  if (error) {
     toast.error(error.toString());
   }
 
-  return {currentUser, isLoading}
+  return { currentUser, isLoading }
 }
 
 type CreateUserRequest = { email: string };
@@ -72,18 +48,8 @@ export const useCreateMyUser = () => {
   const { token } = useAuth();
 
   const createMyUserRequest = async (user: CreateUserRequest) => {
-    const response = await fetch(`${API_BASE_URL}/api/my/user`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(user),
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to create user");
-    }
+    if (!token) throw new Error("Not authenticated");
+    return apiClient.post('/api/my/user', user, { token });
   };
 
   const {
@@ -113,21 +79,10 @@ export const useUpdateMyUser = () => {
   const { token } = useAuth();
 
   const updateMyUserRequest = async (formData: UpdateMyUserRequest) => {
-    const response = await fetch(`${API_BASE_URL}/api/my/user`, {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to update User");
-    }
-
-    return response.json();
+    if (!token) throw new Error("Not authenticated");
+    return apiClient.put('/api/my/user', formData, { token });
   };
+
   const {
     mutateAsync: updateUser,
     isLoading,
@@ -136,39 +91,46 @@ export const useUpdateMyUser = () => {
     reset,
   } = useMutation(updateMyUserRequest);
 
-  if(isSuccess){
+  if (isSuccess) {
     toast.success("User Profile Updated Successfully")
   }
 
-  if(error) {
+  if (error) {
     toast.error(error.toString());
     reset();
   }
 
-
-  return {updateUser, isLoading};
+  return { updateUser, isLoading };
 };
 
 // Mobile Money - Customer APIs
 export const useCreateMobileMoneyRequest = () => {
   const { token } = useAuth();
-  const createRequest = async (payload: { type: string; network: string; amount: number; notes?: string; phoneNumber: string; customerName: string }) => {
-    const res = await fetch(`${API_BASE_URL}/api/mobile-money/create`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error("Failed to create request");
-    return res.json();
+
+  const createRequest = async (payload: {
+    type: string;
+    network: string;
+    amount: number;
+    notes?: string;
+    phoneNumber: string;
+    customerName: string
+  }) => {
+    if (!token) throw new Error("Not authenticated");
+    return apiClient.post('/api/mobile-money/create', payload, { token });
   };
+
   return { createRequest };
 };
 
 export const useMyMobileMoneyRequests = () => {
   const { token } = useAuth();
-  return useQuery(["myMobileMoney"], async () => {
-    const res = await fetch(`${API_BASE_URL}/api/mobile-money/mine`, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) throw new Error("Failed to fetch my requests");
-    return res.json();
-  });
+
+  return useQuery(
+    ["myMobileMoney"],
+    async () => {
+      if (!token) throw new Error("Not authenticated");
+      return apiClient.get('/api/mobile-money/mine', undefined, { token });
+    },
+    { enabled: !!token }
+  );
 };
