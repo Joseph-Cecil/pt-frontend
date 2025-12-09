@@ -5,23 +5,27 @@ import { Separator } from "./ui/separator";
 import { Trash2, Package, ShoppingBag } from "lucide-react";
 import { CartItem } from "@/pages/DetailPage";
 import { motion, AnimatePresence } from "framer-motion";
+import { calculateDeliveryFee } from "@/utils/deliveryFees";
 
 type Props = {
   cartItems: CartItem[];
   removeFromCart: (cartItem: CartItem) => void;
   setTotalCost: (total: number) => void;
+  restaurantAreaName: string;
 };
 
-const OrderSummary = ({ cartItems, removeFromCart, setTotalCost }: Props) => {
+const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaName }: Props) => {
+  const deliveryFee = calculateDeliveryFee(restaurantAreaName);
+
   const getTotalCost = useCallback(() => {
     const totalInPesewas = cartItems.reduce(
       (total, cartItem) => total + cartItem.price * cartItem.quantity,
       0
     );
 
-    const totalWithDelivery = totalInPesewas + 5;
+    const totalWithDelivery = totalInPesewas + deliveryFee;
     return totalWithDelivery;
-  }, [cartItems]);
+  }, [cartItems, deliveryFee]);
 
   useEffect(() => {
     setTotalCost(getTotalCost());
@@ -57,8 +61,8 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost }: Props) => {
               >
                 <div className="flex justify-between items-center p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
                   <div className="flex items-center gap-3">
-                    <Badge 
-                      variant="secondary" 
+                    <Badge
+                      variant="secondary"
                       className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 border-0"
                     >
                       {item.quantity}x
@@ -67,7 +71,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost }: Props) => {
                       {item.name}
                     </span>
                   </div>
-                  
+
                   <div className="flex items-center gap-3">
                     <span className="font-semibold text-gray-900 dark:text-gray-100">
                       ₵{(item.price * item.quantity).toFixed(2)}
@@ -106,7 +110,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost }: Props) => {
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
                 <span className="text-gray-900 dark:text-gray-100">
-                  ₵{(getTotalCost() - 5).toFixed(2)}
+                  ₵{(getTotalCost() - deliveryFee).toFixed(2)}
                 </span>
               </div>
 
@@ -117,7 +121,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost }: Props) => {
                   <span className="text-gray-600 dark:text-gray-400">Delivery</span>
                 </div>
                 <span className="text-sm text-gray-900 dark:text-gray-100">
-                  ₵5.00
+                  ₵{deliveryFee.toFixed(2)}
                 </span>
               </div>
             </div>

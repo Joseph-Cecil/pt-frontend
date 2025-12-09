@@ -6,6 +6,7 @@ import CheckoutButton from "@/components/CheckoutButton";
 import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 import MenuItems from "@/components/MenuItems";
 import OrderSummary from "@/components/OrderSummary";
+import { calculateDeliveryFee } from "@/utils/deliveryFees";
 import RestaurantInfo from "@/components/RestaurantInfo";
 import TutorialTrigger from "@/components/TutorialTrigger";
 import { Card, CardFooter } from "@/components/ui/card";
@@ -17,11 +18,11 @@ import { MenuItem } from "@/types";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { 
-  ShoppingCart, 
-  Plus, 
-  Minus, 
-  AlertCircle, 
+import {
+  ShoppingCart,
+  Plus,
+  Minus,
+  AlertCircle,
   Trash2,
   CheckCircle,
   Star,
@@ -119,7 +120,7 @@ const DetailPage = () => {
             ? { ...cartItem, quantity: cartItem.quantity + 1 }
             : cartItem
         );
-        
+
         toast.success(`Added another ${menuItem.name}`, {
           description: `Quantity: ${existingCartItem.quantity + 1}`,
           icon: <Plus className="w-4 h-4" />,
@@ -134,7 +135,7 @@ const DetailPage = () => {
             quantity: 1,
           },
         ];
-        
+
         toast.success(`${menuItem.name} added to cart`, {
           description: `₵${menuItem.price.toFixed(2)}`,
           icon: <CheckCircle className="w-4 h-4" />,
@@ -142,7 +143,7 @@ const DetailPage = () => {
       }
 
       saveCartToSession(updatedCartItems);
-      
+
       trackEvent('item_added_to_cart', {
         itemId: menuItem._id,
         itemName: menuItem.name,
@@ -161,11 +162,11 @@ const DetailPage = () => {
       );
 
       saveCartToSession(updatedCartItems);
-      
+
       toast.info(`${cartItem.name} removed from cart`, {
         icon: <Trash2 className="w-4 h-4" />,
       });
-      
+
       trackEvent('item_removed_from_cart', {
         itemId: cartItem._id,
         itemName: cartItem.name,
@@ -207,23 +208,23 @@ const DetailPage = () => {
 
   const validateCustomItem = useCallback(() => {
     setCustomItemError("");
-    
+
     if (!customItemName.trim()) {
       setCustomItemError("Please enter an item name");
       return false;
     }
-    
+
     const priceNumber = Number(customItemPrice);
     if (Number.isNaN(priceNumber) || priceNumber <= 0) {
       setCustomItemError("Please enter a valid price");
       return false;
     }
-    
+
     if (priceNumber > 10000) {
       setCustomItemError("Price seems too high. Please verify.");
       return false;
     }
-    
+
     return true;
   }, [customItemName, customItemPrice]);
 
@@ -233,37 +234,37 @@ const DetailPage = () => {
     }
 
     setIsAddingCustomItem(true);
-    
+
     const priceNumber = Number(customItemPrice);
     const customId = `custom-${Date.now()}`;
-    
+
     setCartItems((prevCartItems) => {
       const updatedCartItems = [
         ...prevCartItems,
-        { 
-          _id: customId, 
-          name: customItemName.trim(), 
-          price: priceNumber, 
-          quantity: 1 
+        {
+          _id: customId,
+          name: customItemName.trim(),
+          price: priceNumber,
+          quantity: 1
         },
       ];
-      
+
       saveCartToSession(updatedCartItems);
-      
+
       toast.success(`Custom item added: ${customItemName}`, {
         description: `₵${priceNumber.toFixed(2)} (estimated)`,
         icon: <CheckCircle className="w-4 h-4" />,
       });
-      
+
       trackEvent('custom_item_added', {
         itemName: customItemName,
         estimatedPrice: priceNumber,
         restaurantId,
       });
-      
+
       return updatedCartItems;
     });
-    
+
     setCustomItemName("");
     setCustomItemPrice("");
     setCustomItemError("");
@@ -285,6 +286,9 @@ const DetailPage = () => {
       return;
     }
 
+    const deliveryFee = calculateDeliveryFee(restaurant.areaName);
+    const serviceFee = 0; // Service fee can be configured later if needed
+
     const checkoutData = {
       cartItems: cartItems.map((cartItem) => ({
         menuItemId: cartItem._id,
@@ -293,6 +297,8 @@ const DetailPage = () => {
         price: cartItem.price,
       })),
       totalAmount: totalCost,
+      deliveryFee,
+      serviceFee,
       restaurantId: restaurant._id,
       deliveryDetails: {
         name: userFormData.name,
@@ -312,19 +318,19 @@ const DetailPage = () => {
       });
 
       await createCheckoutSession(checkoutData);
-      
+
       // Clear cart after successful checkout
       sessionStorage.removeItem(`cartItems-${restaurantId}`);
-      
+
       toast.success("Order placed successfully!", {
         description: "Redirecting to order status...",
       });
-      
+
       trackEvent('checkout_completed', {
         restaurantId: restaurant._id,
         orderTotal: totalCost,
       });
-      
+
       // Navigate to order status
       navigate("/order-status");
     } catch (error) {
@@ -332,7 +338,7 @@ const DetailPage = () => {
       toast.error("Failed to place order", {
         description: "Please try again or contact support",
       });
-      
+
       trackEvent('checkout_failed', {
         restaurantId: restaurant._id,
         error: String(error),
@@ -385,8 +391,8 @@ const DetailPage = () => {
   return (
     <div className="flex flex-col gap-10" data-tutorial="restaurant-detail">
       {/* Tutorial Trigger */}
-      <TutorialTrigger 
-        page="restaurant_detail" 
+      <TutorialTrigger
+        page="restaurant_detail"
         variant="floating"
         position="top-right"
       />
@@ -399,7 +405,7 @@ const DetailPage = () => {
           className="rounded-md object-cover h-full w-full"
         />
       </AspectRatio>
-      
+
       {/* Mobile Cart Button */}
       <div className="md:hidden fixed bottom-6 right-6 z-40">
         <motion.button
@@ -412,11 +418,11 @@ const DetailPage = () => {
           transition={{ type: "spring", stiffness: 260, damping: 20 }}
           data-tutorial="cart"
         >
-          <ShoppingCart 
-            className="w-7 h-7 text-white" 
+          <ShoppingCart
+            className="w-7 h-7 text-white"
             strokeWidth={2}
           />
-          
+
           {/* Item count badge */}
           <AnimatePresence>
             {totalItems > 0 && (
@@ -430,7 +436,7 @@ const DetailPage = () => {
               </motion.div>
             )}
           </AnimatePresence>
-          
+
           {/* Tooltip */}
           <div className="absolute bottom-full right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
             <div className="bg-gray-900 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
@@ -446,7 +452,7 @@ const DetailPage = () => {
           <div data-tutorial="restaurant-info">
             <RestaurantInfo restaurant={restaurant} />
           </div>
-          
+
           {/* Cart Status Banner */}
           <AnimatePresence>
             {cartItems.length > 0 && (
@@ -492,7 +498,7 @@ const DetailPage = () => {
               </motion.div>
             )}
           </AnimatePresence>
-          
+
           {/* Menu Section */}
           <div data-tutorial="menu-items">
             <h2 className="text-2xl font-bold tracking-tight mb-4 flex items-center gap-2">
@@ -501,7 +507,7 @@ const DetailPage = () => {
                 {restaurant.menuItems.length} items
               </Badge>
             </h2>
-            
+
             <div className="space-y-3">
               {restaurant.menuItems.map((menuItem) => {
                 const cartItem = cartItems.find(item => item._id === menuItem._id);
@@ -528,7 +534,7 @@ const DetailPage = () => {
             <p className="text-sm text-gray-600 mb-4">
               Can't find what you need? Add a custom item with an estimated price.
             </p>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <Input
                 placeholder="Item name (e.g., 2 loaves of bread)"
@@ -552,8 +558,8 @@ const DetailPage = () => {
                 step="0.01"
                 className={cn(customItemError && "border-red-500")}
               />
-              <Button 
-                onClick={addCustomItemToCart} 
+              <Button
+                onClick={addCustomItemToCart}
                 className="bg-orange-500 hover:bg-orange-600"
                 disabled={isAddingCustomItem}
               >
@@ -561,7 +567,7 @@ const DetailPage = () => {
                 Add to Cart
               </Button>
             </div>
-            
+
             {customItemError && (
               <motion.p
                 initial={{ opacity: 0, y: -10 }}
@@ -572,7 +578,7 @@ const DetailPage = () => {
                 {customItemError}
               </motion.p>
             )}
-            
+
             <p className="text-xs text-gray-500 mt-3 flex items-start gap-1">
               <AlertCircle className="w-3 h-3 mt-0.5 flex-shrink-0" />
               <span>Final price may vary at checkout based on actual item cost.</span>
@@ -587,6 +593,7 @@ const DetailPage = () => {
               cartItems={cartItems}
               removeFromCart={removeFromCart}
               setTotalCost={setTotalCost}
+              restaurantAreaName={restaurant.areaName}
             />
             <CardFooter className="flex flex-col gap-3">
               {hasCustomItems && (
@@ -640,7 +647,7 @@ const DetailPage = () => {
                   <X className="w-5 h-5" />
                 </Button>
               </div>
-              
+
               {/* Cart Items */}
               <div className="max-h-[50vh] overflow-y-auto">
                 {cartItems.length === 0 ? (
@@ -653,10 +660,11 @@ const DetailPage = () => {
                     cartItems={cartItems}
                     removeFromCart={removeFromCart}
                     setTotalCost={setTotalCost}
+                    restaurantAreaName={restaurant.areaName}
                   />
                 )}
               </div>
-              
+
               {/* Modal Footer */}
               <div className="p-4 border-t bg-white space-y-3">
                 {hasCustomItems && (

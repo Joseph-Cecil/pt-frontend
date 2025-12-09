@@ -35,7 +35,7 @@ const SearchResultCard = ({ restaurant }: Props) => {
                 </div>
                 <div className="flex items-center gap-1">
                     <Banknote />
-                    Delivery from Ghc3.00
+                    Delivery from Ghc10.00
                 </div>
             </div>
         </div></div>
