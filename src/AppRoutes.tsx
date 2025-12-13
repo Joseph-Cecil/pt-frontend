@@ -228,7 +228,7 @@ const AppRoutes = () => {
       <Route
         path="/"
         element={
-          <PageWrapper showHero tutorialPage="homepage">
+          <PageWrapper showHero>
             <Homepage />
           </PageWrapper>
         }

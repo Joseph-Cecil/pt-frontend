@@ -122,7 +122,7 @@ const AppShell: React.FC<AppShellProps> = ({
 }) => {
   const { isInitialized } = useAuth();
 
-  useEffect(() => {
+  /* useEffect(() => {
     if (updateInfo?.available) {
       toast.info("Update available", {
         description: "Reload to get the latest fixes and features.",
@@ -133,7 +133,7 @@ const AppShell: React.FC<AppShellProps> = ({
         duration: 10000,
       });
     }
-  }, [updateInfo, applyUpdate]);
+  }, [updateInfo, applyUpdate]); */
 
   return (
     <>
@@ -153,12 +153,12 @@ const AppShell: React.FC<AppShellProps> = ({
 
       <Toaster visibleToasts={1} position="top-right" richColors />
 
-      <ServiceWorkerUpdater
+      {/* <ServiceWorkerUpdater
         isUpdateAvailable={!!updateInfo?.available}
         onUpdate={applyUpdate}
         onDismiss={dismissUpdate}
         isReloading={isReloading}
-      />
+      /> */}
     </>
   );
 };
