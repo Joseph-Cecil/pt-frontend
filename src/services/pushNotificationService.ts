@@ -1,19 +1,20 @@
 // Firebase Push Notification Service for AGO Deliver PWA
-import { 
-  messaging, 
-  getToken, 
-  onMessage, 
-  getFCMToken, 
-  onFCMMessage, 
-  onFCMTokenRefresh, 
+import {
+  messaging,
+  getToken,
+  onMessage,
+  getFCMToken,
+  onFCMMessage,
+  onFCMTokenRefresh,
   triggerTokenRefresh,
   isFCMSupported,
-  FCMError 
+  FCMError
 } from '../config/firebase';
-import { 
-  FCMTokenData, 
-  NotificationPermission, 
-  FCMStatusResponse, 
+import apiClient from '../api/apiClient';
+import {
+  FCMTokenData,
+  NotificationPermission,
+  FCMStatusResponse,
   NotificationService,
   FCMTokenSaveRequest,
   FCMTokenSaveResponse,
@@ -55,15 +56,15 @@ class PushNotificationService implements NotificationService {
         // Check for existing registrations
         const registrations = await navigator.serviceWorker.getRegistrations();
         console.log(`🔍 Found ${registrations.length} service worker(s)`);
-        
+
         // Register Firebase messaging service worker
         this.swRegistration = await navigator.serviceWorker.register(
           '/firebase-messaging-sw.js',
           { scope: '/' }
         );
-        
+
         console.log('✅ Firebase messaging SW registered:', this.swRegistration.scope);
-        
+
         // Wait for it to be ready
         await navigator.serviceWorker.ready;
         console.log('✅ Firebase messaging SW ready');
@@ -82,16 +83,16 @@ class PushNotificationService implements NotificationService {
         console.log('   📝 Body:', payload.notification?.body);
         console.log('   📦 Data:', payload.data);
         console.log('=========================================');
-        
+
         // Notify all message callbacks
         this.messageCallbacks.forEach(callback => callback(payload));
-        
+
         // Show notification in foreground if no custom handler
         if (payload.notification && this.messageCallbacks.size === 0) {
           this.showForegroundNotification(payload);
         }
       });
-      
+
     } catch (error) {
       console.error('❌ Firebase messaging initialization failed:', error);
       throw new FCMError('Failed to initialize Firebase messaging', 'initialization_failed');
@@ -117,7 +118,7 @@ class PushNotificationService implements NotificationService {
     // Check permission
     if ('Notification' in window && Notification.permission === 'granted') {
       const notification = new Notification(notificationTitle, notificationOptions);
-      
+
       notification.onclick = () => {
         console.log('🖱️ Foreground notification clicked');
         const url = payload.data?.orderId ? `/orders/${payload.data.orderId}` : '/orders';
@@ -125,7 +126,7 @@ class PushNotificationService implements NotificationService {
         window.location.href = url;
         notification.close();
       };
-      
+
       console.log('✅ Foreground notification shown');
     } else {
       console.warn('⚠️ Notification permission not granted');
@@ -139,7 +140,7 @@ class PushNotificationService implements NotificationService {
 
     const permission = Notification.permission;
     console.log('🔔 Notification permission:', permission);
-    
+
     return {
       granted: permission === 'granted',
       denied: permission === 'denied',
@@ -162,17 +163,17 @@ class PushNotificationService implements NotificationService {
   async getVapidKey(): Promise<string> {
     console.log('🔍 Getting VAPID key...');
     console.log('   Cached key exists:', !!this.vapidKey);
-    
+
     if (this.vapidKey) {
       console.log('   Using cached VAPID key');
       return this.vapidKey;
     }
-  
+
     // Try environment variable first
     const envVapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
     console.log('   Environment variable exists:', !!envVapidKey);
     console.log('   Environment variable type:', typeof envVapidKey);
-    
+
     if (envVapidKey) {
       this.vapidKey = envVapidKey;
       console.log('✅ VAPID key loaded from environment');
@@ -180,32 +181,32 @@ class PushNotificationService implements NotificationService {
       console.log('   Key length:', this.vapidKey.length);
       return this.vapidKey;
     }
-  
+
     // Fallback: fetch from backend
     try {
       console.log('   Fetching from backend:', `${API_BASE_URL}/api/push/firebase-config`);
       const response = await fetch(`${API_BASE_URL}/api/push/firebase-config`);
-      
+
       console.log('   Backend response status:', response.status);
-      
+
       if (!response.ok) {
         throw new Error(`Failed to get Firebase config: ${response.status} ${response.statusText}`);
       }
-      
+
       const data = await response.json();
       console.log('   Backend response data:', data);
       console.log('   vapidKey in response:', !!data.vapidKey);
       console.log('   vapidKey type:', typeof data.vapidKey);
-      
+
       if (!data.vapidKey) {
         throw new Error('Backend returned empty VAPID key');
       }
-      
+
       this.vapidKey = data.vapidKey;
       console.log('✅ VAPID key retrieved from backend');
       console.log('   Key starts with:', this.vapidKey.substring(0, 5));
       console.log('   Key length:', this.vapidKey.length);
-      
+
       return this.vapidKey;
     } catch (error: any) {
       console.error('❌ Error getting Firebase config:', error);
@@ -218,10 +219,10 @@ class PushNotificationService implements NotificationService {
     if (!messaging) {
       throw new Error('Firebase messaging not initialized');
     }
-  
+
     try {
       console.log('📝 Starting FCM subscription process...');
-      
+
       // Check permission
       const permission = await this.checkNotificationPermission();
       if (!permission.granted) {
@@ -231,11 +232,11 @@ class PushNotificationService implements NotificationService {
           throw new Error('Notification permission denied');
         }
       }
-  
+
       // Get VAPID key
       console.log('🔑 About to get VAPID key...');
       const vapidKey = await this.getVapidKey();
-      
+
       // ✅ ADD DETAILED LOGGING HERE
       console.log('🔑 VAPID key received from getVapidKey():');
       console.log('   Value:', vapidKey);
@@ -243,7 +244,7 @@ class PushNotificationService implements NotificationService {
       console.log('   Truthy:', !!vapidKey);
       console.log('   Length:', vapidKey?.length);
       console.log('   Starts with:', vapidKey?.substring(0, 10));
-      
+
       if (!vapidKey) {
         console.error('❌ VAPID key is falsy!');
         console.error('   vapidKey === null:', vapidKey === null);
@@ -251,53 +252,45 @@ class PushNotificationService implements NotificationService {
         console.error('   vapidKey === "":', vapidKey === '');
         throw new Error('Missing VAPID key configuration');
       }
-  
+
       console.log('✅ VAPID key validation passed');
-  
+
       // Ensure we have a registration
       if (!this.swRegistration) {
         console.log('⚠️ No SW registration, getting one...');
         this.swRegistration = await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js')
           || await navigator.serviceWorker.ready;
       }
-  
+
       console.log('🔑 Getting FCM token from Firebase...');
-      const fcmToken = await getToken(messaging, { 
-        vapidKey, 
-        serviceWorkerRegistration: this.swRegistration as any 
+      const fcmToken = await getToken(messaging, {
+        vapidKey,
+        serviceWorkerRegistration: this.swRegistration as any
       });
-  
+
       if (!fcmToken) {
         throw new Error('Failed to get FCM token from Firebase');
       }
-  
+
       console.log('✅ FCM token received:', fcmToken.substring(0, 20) + '...');
-  
+
       // Send FCM token to server
       console.log('📤 Sending FCM token to server...');
-      const response = await fetch(`${API_BASE_URL}/api/push/fcm-token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ fcmToken })
-      });
-  
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to save FCM token');
+      const response = await apiClient.post('/api/push/fcm-token', { fcmToken });
+
+      if (response.status !== 200) {
+        throw new Error('Failed to save FCM token');
       }
-  
+
       console.log('✅ Successfully subscribed to FCM notifications');
       return { token: fcmToken };
-      
+
     } catch (error: any) {
       const raw = error?.code ?? error?.message ?? String(error);
       const code = typeof raw === 'string' ? raw : JSON.stringify(raw);
       console.error('❌ Error subscribing to FCM notifications:', code);
       console.error('   Full error object:', error);
-      
+
       // Surface common causes in a friendly way
       if (typeof code === 'string' && (code.includes('messaging/permission-blocked') || code.includes('denied'))) {
         throw new Error('Notification permission denied');
@@ -318,15 +311,10 @@ class PushNotificationService implements NotificationService {
   async unsubscribeFromPushNotifications(token: string): Promise<boolean> {
     try {
       console.log('📤 Unsubscribing from FCM notifications...');
-      
-      const response = await fetch(`${API_BASE_URL}/api/push/fcm-token`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
 
-      if (!response.ok) {
+      const response = await apiClient.delete('/api/push/fcm-token');
+
+      if (response.status !== 200) {
         throw new Error('Failed to remove FCM token');
       }
 
@@ -338,34 +326,25 @@ class PushNotificationService implements NotificationService {
     }
   }
 
-  async getSubscriptionStatus(token: string): Promise<{ 
-    hasFCMToken: boolean; 
-    hasPushSubscription: boolean; 
-    fcmToken: string | null; 
-    pushSubscription: any 
+  async getSubscriptionStatus(token: string): Promise<{
+    hasFCMToken: boolean;
+    hasPushSubscription: boolean;
+    fcmToken: string | null;
+    pushSubscription: any
   }> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/push/fcm-status`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to get FCM token status');
-      }
-
-      const status = await response.json();
+      const response = await apiClient.get('/api/push/fcm-status');
+      const status = response.data;
       console.log('📊 FCM status:', status.hasFCMToken ? 'Subscribed' : 'Not subscribed');
       return status;
-      
+
     } catch (error) {
       console.error('❌ Error getting FCM token status:', error);
-      return { 
-        hasFCMToken: false, 
-        hasPushSubscription: false, 
-        fcmToken: null, 
-        pushSubscription: null 
+      return {
+        hasFCMToken: false,
+        hasPushSubscription: false,
+        fcmToken: null,
+        pushSubscription: null
       };
     }
   }
@@ -373,15 +352,10 @@ class PushNotificationService implements NotificationService {
   async sendTestNotification(token: string): Promise<boolean> {
     try {
       console.log('🔔 Sending test notification...');
-      
-      const response = await fetch(`${API_BASE_URL}/api/push/test`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
 
-      if (!response.ok) {
+      const response = await apiClient.post('/api/push/test');
+
+      if (response.status !== 200) {
         throw new Error('Failed to send test notification');
       }
 
@@ -429,7 +403,7 @@ class PushNotificationService implements NotificationService {
   // Subscribe to token refresh events
   onTokenRefresh(callback: (token: string) => void): () => void {
     this.tokenRefreshCallbacks.add(callback);
-    
+
     return () => {
       this.tokenRefreshCallbacks.delete(callback);
     };
@@ -438,7 +412,7 @@ class PushNotificationService implements NotificationService {
   // Subscribe to FCM messages
   onMessage(callback: (payload: any) => void): () => void {
     this.messageCallbacks.add(callback);
-    
+
     return () => {
       this.messageCallbacks.delete(callback);
     };
@@ -450,12 +424,12 @@ class PushNotificationService implements NotificationService {
       this.tokenRefreshUnsubscribe();
       this.tokenRefreshUnsubscribe = null;
     }
-    
+
     if (this.messageUnsubscribe) {
       this.messageUnsubscribe();
       this.messageUnsubscribe = null;
     }
-    
+
     this.tokenRefreshCallbacks.clear();
     this.messageCallbacks.clear();
   }

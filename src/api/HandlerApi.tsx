@@ -1,9 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { toast } from "sonner";
+import { apiFetch } from "./apiFetch";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-// Types
 export type DeliveryPersonnel = {
   _id: string;
   name: string;
@@ -68,48 +66,32 @@ export type CreateHandlerRequest = {
   password: string;
 };
 
-// API Functions
-const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
-  const token = localStorage.getItem("auth_token");
-  
-  const response = await fetch(`${API_BASE_URL}${url}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      ...options.headers,
-    },
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
+const authFetch = async (path: string, init: RequestInit = {}) => {
+  const res = await apiFetch(path, init);
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
     throw new Error(error.message || "Request failed");
   }
-
-  return response.json();
+  return res.json();
 };
 
-// Handler API Hooks
-export const useGetMyDeliveryPersonnel = () => {
-  return useQuery({
+export const useGetMyDeliveryPersonnel = () =>
+  useQuery({
     queryKey: ["handler", "delivery-personnel"],
-    queryFn: () => fetchWithAuth("/api/handler/my-delivery-personnel"),
+    queryFn: () => authFetch("/api/handler/my-delivery-personnel"),
   });
-};
 
-export const useGetHandlerAnalytics = (period: string = "week") => {
-  return useQuery({
+export const useGetHandlerAnalytics = (period: string = "week") =>
+  useQuery({
     queryKey: ["handler", "analytics", period],
-    queryFn: () => fetchWithAuth(`/api/handler/analytics?period=${period}`),
+    queryFn: () => authFetch(`/api/handler/analytics?period=${period}`),
   });
-};
 
 export const useCreateDeliveryPersonnel = () => {
   const queryClient = useQueryClient();
-  
   return useMutation({
     mutationFn: (data: CreateDeliveryPersonnelRequest) =>
-      fetchWithAuth("/api/handler/create-delivery-personnel", {
+      authFetch("/api/handler/create-delivery-personnel", {
         method: "POST",
         body: JSON.stringify(data),
       }),
@@ -123,20 +105,17 @@ export const useCreateDeliveryPersonnel = () => {
   });
 };
 
-// Super Admin API Hooks
-export const useGetAllHandlers = () => {
-  return useQuery({
+export const useGetAllHandlers = () =>
+  useQuery({
     queryKey: ["admin", "handlers"],
-    queryFn: () => fetchWithAuth("/api/handler/all"),
+    queryFn: () => authFetch("/api/handler/all"),
   });
-};
 
 export const useCreateHandler = () => {
   const queryClient = useQueryClient();
-  
   return useMutation({
     mutationFn: (data: CreateHandlerRequest) =>
-      fetchWithAuth("/api/handler/create", {
+      authFetch("/api/handler/create", {
         method: "POST",
         body: JSON.stringify(data),
       }),
@@ -150,10 +129,9 @@ export const useCreateHandler = () => {
   });
 };
 
-export const useGetHandlerDeliveryPersonnel = (handlerId: string) => {
-  return useQuery({
+export const useGetHandlerDeliveryPersonnel = (handlerId: string) =>
+  useQuery({
     queryKey: ["admin", "handler", handlerId, "delivery-personnel"],
-    queryFn: () => fetchWithAuth(`/api/handler/${handlerId}/delivery-personnel`),
+    queryFn: () => authFetch(`/api/handler/${handlerId}/delivery-personnel`),
     enabled: !!handlerId,
   });
-};

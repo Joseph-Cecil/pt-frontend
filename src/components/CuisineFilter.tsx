@@ -1,4 +1,4 @@
-import { cuisineList } from "@/config/restuarant-options-config";
+import { cuisineList } from "@/config/restaurant-options-config";
 import { Check, ChevronDown, ChevronUp, X } from "lucide-react";
 import { ChangeEvent } from "react";
 

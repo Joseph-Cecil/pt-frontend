@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { ORDER_STATUS } from "@/config/order-status-config";
-import { useUpdateMyRestaurantOrder } from "@/api/MyRestuarantApi";
+import { useUpdateMyRestaurantOrder } from "@/api/MyRestaurantApi";
 import { useAuth } from "@/auth/AuthProvider";
 import { useEffect, useState } from "react";
 import { 

@@ -3,29 +3,26 @@ import { useAuth } from "@/auth/AuthProvider";
 import apiClient from "@/lib/apiClient";
 
 export const useGetDeliveryOrders = () => {
-  const { token } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   const getDeliveryOrdersRequest = async () => {
-    if (!token) throw new Error("Not authenticated");
-    return apiClient.get('/api/delivery/orders', undefined, { token });
+    return apiClient.get('/api/delivery/orders');
   };
 
   const { data: orders, isLoading, error } = useQuery({
     queryKey: ["deliveryOrders"],
     queryFn: getDeliveryOrdersRequest,
-    enabled: !!token,
+    enabled: isAuthenticated,
   });
 
   return { orders, isLoading, error };
 };
 
 export const useAssignOrder = () => {
-  const { token } = useAuth();
   const queryClient = useQueryClient();
 
   const assignOrderRequest = async (orderId: string) => {
-    if (!token) throw new Error("Not authenticated");
-    return apiClient.post(`/api/delivery/orders/${orderId}/assign`, undefined, { token });
+    return apiClient.post(`/api/delivery/orders/${orderId}/assign`);
   };
 
   const { mutateAsync: assignOrder, isLoading } = useMutation({
@@ -39,7 +36,6 @@ export const useAssignOrder = () => {
 };
 
 export const useUpdateDeliveryOrderStatus = () => {
-  const { token } = useAuth();
   const queryClient = useQueryClient();
 
   const updateOrderStatusRequest = async ({
@@ -51,11 +47,9 @@ export const useUpdateDeliveryOrderStatus = () => {
     status: string;
     paidAmount?: number;
   }) => {
-    if (!token) throw new Error("Not authenticated");
     return apiClient.patch(
       `/api/delivery/orders/${orderId}/status`,
-      { status, paidAmount },
-      { token }
+      { status, paidAmount }
     );
   };
 
@@ -71,26 +65,22 @@ export const useUpdateDeliveryOrderStatus = () => {
 
 // Mobile Money - Delivery APIs
 export const useGetAssignedMobileMoney = () => {
-  const { token } = useAuth();
+  const { isAuthenticated } = useAuth();
   return useQuery(["assignedMobileMoney"], async () => {
-    if (!token) throw new Error("Not authenticated");
-    return apiClient.get('/api/mobile-money/assigned', undefined, { token });
+    return apiClient.get('/api/mobile-money/assigned');
   }, {
-    enabled: !!token,
+    enabled: isAuthenticated,
   });
 };
 
 export const useUpdateAssignedMobileMoneyStatus = () => {
-  const { token } = useAuth();
   const queryClient = useQueryClient();
 
   const { mutateAsync: updateStatus, isLoading } = useMutation(
     async ({ requestId, status }: { requestId: string; status: string }) => {
-      if (!token) throw new Error("Not authenticated");
       return apiClient.post(
         '/api/mobile-money/status',
-        { requestId, status },
-        { token }
+        { requestId, status }
       );
     },
     {
@@ -102,11 +92,10 @@ export const useUpdateAssignedMobileMoneyStatus = () => {
 };
 
 export const useGetMyWeeklyPayout = () => {
-  const { token } = useAuth();
+  const { isAuthenticated } = useAuth();
   return useQuery(["myWeeklyPayout"], async () => {
-    if (!token) throw new Error("Not authenticated");
-    return apiClient.get('/api/delivery/payout/weekly', undefined, { token });
+    return apiClient.get('/api/delivery/payout/weekly');
   }, {
-    enabled: !!token,
+    enabled: isAuthenticated,
   });
 };

@@ -1,10 +1,9 @@
-// auth/AuthProvider.tsx
-
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom"; // Add this import
+import { useNavigate } from "react-router-dom";
 import { User } from "../types";
 import { pushNotificationService } from "../services/pushNotificationService";
 import { toast } from "sonner";
+import apiClient from "../api/apiClient";
 
 // ============================================
 // Types
@@ -45,7 +44,6 @@ const AUTH_CONTEXT = createContext<AuthContextType | undefined>(undefined);
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
 const TOKEN_REFRESH_INTERVAL = 15 * 60 * 1000; // 15 minutes
 const STORAGE_KEYS = {
-  TOKEN: "auth_token",
   USER: "auth_user",
   LAST_LOGIN: "auth_last_login",
   SESSION_ID: "auth_session_id",
@@ -60,31 +58,12 @@ const generateSessionId = () => {
 };
 
 const trackAuthEvent = (event: string, data?: Record<string, any>) => {
-  // Google Analytics
   if (typeof window !== 'undefined' && (window as any).gtag) {
     (window as any).gtag('event', event, {
       event_category: 'Authentication',
       ...data,
     });
   }
-
-  // Custom analytics
-  if (typeof window !== 'undefined') {
-    fetch('/api/analytics/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event,
-        timestamp: Date.now(),
-        url: window.location.href,
-        ...data,
-      }),
-    }).catch(() => {
-      // Silent fail
-    });
-  }
-
-  console.log('[Auth Analytics]', event, data);
 };
 
 // ============================================
@@ -101,7 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | null>(null);
-  
+
   const tokenRefreshInterval = useRef<NodeJS.Timeout | null>(null);
   const sessionId = useRef<string>(
     sessionStorage.getItem(STORAGE_KEYS.SESSION_ID) || generateSessionId()
@@ -125,28 +104,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        const storedToken = localStorage.getItem(STORAGE_KEYS.TOKEN);
         const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
 
-        if (storedToken) {
-          setState(prev => ({ ...prev, token: storedToken, isLoading: true }));
-
-          // Try to use cached user data first
-          if (storedUser) {
-            try {
-              const parsedUser = JSON.parse(storedUser);
-              setState(prev => ({ ...prev, user: parsedUser }));
-            } catch (e) {
-              console.warn('Failed to parse stored user data');
-            }
+        // Try to use cached user data first
+        if (storedUser) {
+          try {
+            const parsedUser = JSON.parse(storedUser);
+            setState(prev => ({ ...prev, user: parsedUser }));
+          } catch (e) {
+            console.warn('Failed to parse stored user data');
           }
-
-          // Fetch fresh user data
-          await fetchUser(storedToken);
         }
+
+        // Fetch fresh user data (session cookie will be sent automatically)
+        await fetchUser();
       } catch (error) {
         console.error('Failed to initialize auth:', error);
-        handleAuthError('Failed to restore session');
+        // Don't handle logout here if it's just a network error
+        // handleAuthError('Failed to restore session');
       } finally {
         setState(prev => ({ ...prev, isLoading: false, isInitialized: true }));
       }
@@ -166,29 +141,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   // ============================================
-  // Auto Token Refresh
-  // ============================================
-
-  useEffect(() => {
-    if (state.token && isAuthenticated) { // ✅ Use computed isAuthenticated
-      // Set up token refresh interval
-      tokenRefreshInterval.current = setInterval(async () => {
-        try {
-          await refreshToken();
-        } catch (error) {
-          console.error('Token refresh failed:', error);
-        }
-      }, TOKEN_REFRESH_INTERVAL);
-
-      return () => {
-        if (tokenRefreshInterval.current) {
-          clearInterval(tokenRefreshInterval.current);
-        }
-      };
-    }
-  }, [state.token, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // ============================================
   // Error Handling
   // ============================================
 
@@ -206,84 +158,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // User Data Management
   // ============================================
 
-  const fetchUser = useCallback(async (jwt: string) => {
+  const fetchUser = useCallback(async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-        },
-      });
+      const response = await apiClient.get('/api/auth/me');
 
-      if (response.ok) {
-        const userData = await response.json();
-        setState(prev => ({ ...prev, user: userData, error: null }));
-        
+      if (response.status === 200) {
+        const userData = response.data;
+        setState(prev => ({
+          ...prev,
+          user: userData,
+          token: 'true', // dummy token to indicate authenticated state to UI
+          error: null
+        }));
+
         // Cache user data
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
-        
+
         trackAuthEvent('user_data_fetched', {
           userId: userData.id,
           role: userData.role,
         });
-      } else if (response.status === 401) {
-        // Token expired or invalid
-        handleLogout();
-        handleAuthError('Session expired. Please log in again.');
-      } else {
-        throw new Error('Failed to fetch user data');
       }
-    } catch (error) {
-      console.error("Failed to fetch user data:", error);
-      handleAuthError('Failed to load user profile');
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        handleLogout();
+        // Only show error if we were expecting a session
+        if (localStorage.getItem(STORAGE_KEYS.USER)) {
+          handleAuthError('Session expired. Please log in again.');
+        }
+      } else {
+        console.error("Failed to fetch user data:", error);
+        // handleAuthError('Failed to load user profile');
+      }
     }
   }, []);
 
   const refreshUser = useCallback(async () => {
-    if (state.token) {
-      await fetchUser(state.token);
-    }
-  }, [state.token, fetchUser]);
+    await fetchUser();
+  }, [fetchUser]);
 
   const updateUser = useCallback((updates: Partial<User>) => {
     setState(prev => {
       if (!prev.user) return prev;
-      
+
       const updatedUser = { ...prev.user, ...updates };
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser));
-      
+
       return { ...prev, user: updatedUser };
     });
   }, []);
-
-  // ============================================
-  // Token Refresh
-  // ============================================
-
-  const refreshToken = useCallback(async () => {
-    if (!state.token) return;
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${state.token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setState(prev => ({ ...prev, token: data.token }));
-        localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
-        trackAuthEvent('token_refreshed');
-      } else if (response.status === 401) {
-        handleLogout();
-        handleAuthError('Session expired. Please log in again.');
-      }
-    } catch (error) {
-      console.error('Token refresh failed:', error);
-    }
-  }, [state.token]);
 
   // ============================================
   // Push Notifications
@@ -299,7 +222,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const permission = await Notification.requestPermission();
       setNotificationPermission(permission);
-      
+
       if (permission === "granted") {
         console.log("Notification permission granted");
         toast.success("Notifications enabled!");
@@ -326,13 +249,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const res = await pushNotificationService.subscribeToPushNotifications(state.token);
-      
+
       if (res?.token) {
         trackAuthEvent('push_notifications_subscribed');
         toast.success("Push notifications enabled!");
         return true;
       }
-      
+
       return false;
     } catch (e) {
       console.error('Push subscription failed:', e);
@@ -344,7 +267,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const unsubscribeFromPushNotifications = useCallback(async (): Promise<boolean> => {
     if (!state.token) return false;
-    
+
     try {
       const success = await pushNotificationService.unsubscribeFromPushNotifications(state.token);
       if (success) {
@@ -362,94 +285,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Authentication Actions
   // ============================================
 
-  const afterAuth = useCallback(async (jwt: string, userData?: User) => {
-    setState(prev => ({ ...prev, token: jwt, isLoading: false, error: null }));
-    localStorage.setItem(STORAGE_KEYS.TOKEN, jwt);
-    localStorage.setItem(STORAGE_KEYS.LAST_LOGIN, Date.now().toString());
-    
-    // Fetch or set user data
-    if (userData) {
-      setState(prev => ({ ...prev, user: userData }));
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
-    } else {
-      await fetchUser(jwt);
-    }
-    
-    // Auto-subscribe to push notifications if permission already granted
-    if (notificationPermission === "granted") {
-      try {
-        await subscribeToPushNotifications();
-      } catch (e) {
-        console.error("Push subscription failed", e);
-      }
-    }
-  }, [fetchUser, notificationPermission, subscribeToPushNotifications]);
-
   const login = useCallback(async (email: string, password: string) => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
+
     try {
-      const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "Login failed");
-      }
-
-      const data = await res.json();
-      await afterAuth(data.token, data.user);
-      
+      // The backend sets an HttpOnly cookie on this response.
+      // We intentionally do NOT store the JWT from the response body —
+      // fetchUser() will hydrate user state via the cookie instead.
+      await apiClient.post('/api/auth/login', { email, password });
+      await fetchUser();
+      setState(prev => ({ ...prev, isLoading: false }));
+      localStorage.setItem(STORAGE_KEYS.LAST_LOGIN, Date.now().toString());
       toast.success("Welcome back!");
-      trackAuthEvent('login_success', { 
-        userId: data.user?.id,
-        role: data.user?.role,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Login failed";
+    } catch (error: any) {
+      const message = error.response?.data?.message || "Login failed";
       handleAuthError(message);
       trackAuthEvent('login_failed', { error: message });
       throw error;
     }
-  }, [afterAuth, handleAuthError]);
+  }, [handleAuthError, fetchUser]);
 
   const register = useCallback(async (
-    email: string, 
-    password: string, 
+    email: string,
+    password: string,
     extras?: Record<string, any>
   ) => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
+
     try {
-      const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, ...(extras || {}) }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "Registration failed");
-      }
-
-      const data = await res.json();
-      await afterAuth(data.token, data.user);
-      
+      // Same pattern as login — backend sets the HttpOnly cookie,
+      // we hydrate state from it rather than storing the raw JWT.
+      await apiClient.post('/api/auth/register', { email, password, ...(extras || {}) });
+      await fetchUser();
+      setState(prev => ({ ...prev, isLoading: false }));
+      localStorage.setItem(STORAGE_KEYS.LAST_LOGIN, Date.now().toString());
       toast.success("Account created successfully!");
-      trackAuthEvent('registration_success', { 
-        userId: data.user?.id,
-        role: data.user?.role,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Registration failed";
+    } catch (error: any) {
+      const message = error.response?.data?.message || "Registration failed";
       handleAuthError(message);
       trackAuthEvent('registration_failed', { error: message });
       throw error;
     }
-  }, [afterAuth, handleAuthError]);
+  }, [handleAuthError, fetchUser]);
 
   const handleLogout = useCallback(() => {
     // Clear token refresh interval
@@ -458,7 +335,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     // Unsubscribe from push notifications
-    unsubscribeFromPushNotifications().catch(console.error);
+    if (state.token) {
+      unsubscribeFromPushNotifications().catch(console.error);
+    }
 
     // Clear state
     setState({
@@ -470,15 +349,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     // Clear storage
-    localStorage.removeItem(STORAGE_KEYS.TOKEN);
     localStorage.removeItem(STORAGE_KEYS.USER);
     localStorage.removeItem(STORAGE_KEYS.LAST_LOGIN);
-    
+
     // Keep session ID for analytics
     trackAuthEvent('logout', { sessionId: sessionId.current });
-  }, [unsubscribeFromPushNotifications]);
+  }, [state.token, unsubscribeFromPushNotifications]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await apiClient.post('/api/auth/logout');
+    } catch (error) {
+      console.error('Logout request failed:', error);
+    }
     handleLogout();
     toast.success("Logged out successfully");
   }, [handleLogout]);

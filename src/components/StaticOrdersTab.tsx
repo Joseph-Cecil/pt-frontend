@@ -1,5 +1,6 @@
 // components/StaticOrdersTab.tsx
 import { useState, useMemo, memo } from "react";
+import { apiFetch } from "@/api/apiFetch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,9 +101,7 @@ const StaticOrdersTab = memo(() => {
 
   // Fetch delivery personnel
   const { data: deliveryPersonnelList = [] } = useQuery(["deliveryPersonnelList"], async () => {
-    const res = await fetch(`${API_BASE_URL}/api/delivery/personnel`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await apiFetch("/api/delivery/personnel");
     if (!res.ok) throw new Error("Failed to fetch delivery personnel");
     return res.json();
   });

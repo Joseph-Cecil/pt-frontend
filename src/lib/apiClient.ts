@@ -134,6 +134,7 @@ const apiClient = {
             const response = await fetch(url, {
                 method: 'GET',
                 headers,
+                credentials: 'include',
                 ...fetchOptions,
             });
 
@@ -168,6 +169,7 @@ const apiClient = {
                 method: 'POST',
                 headers,
                 body: data ? JSON.stringify(data) : undefined,
+                credentials: 'include',
                 ...fetchOptions,
             });
 
@@ -207,6 +209,7 @@ const apiClient = {
                 method: 'PATCH',
                 headers,
                 body: data ? JSON.stringify(data) : undefined,
+                credentials: 'include',
                 ...fetchOptions,
             });
 
@@ -243,6 +246,7 @@ const apiClient = {
             const response = await fetch(url, {
                 method: 'DELETE',
                 headers,
+                credentials: 'include',
                 ...fetchOptions,
             });
 
@@ -281,6 +285,7 @@ const apiClient = {
                 method: 'PUT',
                 headers,
                 body: data ? JSON.stringify(data) : undefined,
+                credentials: 'include',
                 ...fetchOptions,
             });
 

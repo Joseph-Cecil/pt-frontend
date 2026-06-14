@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { apiFetch } from "@/api/apiFetch";
 import { Navigate } from "react-router-dom";
 import TutorialTrigger from "@/components/TutorialTrigger";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ const DEFAULT_DELIVERY_FEE = 5.00;
 
 const DeliveryDashboard = () => {
   const { token, user } = useAuth();
-  
+
   // Security check: Only delivery personnel can access this page
   if (user?.role !== 'delivery') {
     return <Navigate to="/" replace />;
@@ -74,14 +75,13 @@ const DeliveryDashboard = () => {
   const { data: myWeekly = null, refetch: refetchMyWeekly } = useGetMyWeeklyPayout();
 
   // ================ PAYOUT DUE (Weekly) ================
-  // token already from useAuth above
   const { data: payoutsData } = useQuery(["myPayout"], async () => {
-    const res = await fetch(`${API_BASE_URL}/api/admin-order/payouts`, { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`${API_BASE_URL}/api/admin-order/payouts`, { credentials: 'include' });
     if (!res.ok) throw new Error("Failed to fetch payouts");
     return res.json();
   });
   const myPayout = myWeekly?.payout;
-  
+
   // Poll every 20s for payout changes to reflect superadmin toggles
   // Use refetch to hit the endpoint rather than recycling cached value
   useEffect(() => {
@@ -92,7 +92,7 @@ const DeliveryDashboard = () => {
   // Custom earnings calculation
   const weeklyEarnings = useMemo(() => {
     if (!orders.length && !assignedMM.length) return null;
-    
+
     // Calculate the weekly date range (Monday to Saturday)
     const now = new Date();
     const weekStart = new Date(now);
@@ -100,36 +100,36 @@ const DeliveryDashboard = () => {
     const diff = day === 0 ? -6 : 1 - day; // If Sunday, go back 6 days, otherwise get the previous Monday
     weekStart.setDate(weekStart.getDate() + diff);
     weekStart.setHours(0, 0, 0, 0);
-    
+
     const weekEnd = new Date(weekStart);
     weekEnd.setDate(weekEnd.getDate() + 5); // 5 days after Monday = Saturday
     weekEnd.setHours(23, 59, 59, 999);
-    
+
     // Filter orders completed this week
     const completedDeliveryOrders = orders.filter(order => {
       const orderDate = new Date(order.updatedAt || order.createdAt);
       return (
-        (order.status === "delivered" || order.status === "paid") && 
-        orderDate >= weekStart && 
+        (order.status === "delivered" || order.status === "paid") &&
+        orderDate >= weekStart &&
         orderDate <= weekEnd
       );
     });
-    
+
     // Filter mobile money transactions completed this week
     const completedMM = (assignedMM as any[]).filter(mm => {
       const mmDate = new Date(mm.updatedAt || mm.createdAt);
       return mm.status === "completed" && mmDate >= weekStart && mmDate <= weekEnd;
     });
-    
+
     // Calculate earnings
     const orderCount = completedDeliveryOrders.length;
     const deliveryEarnings = orderCount * DELIVERY_FEE * DELIVERY_SHARE_PERCENTAGE;
-    
+
     const mmTotal = completedMM.reduce((sum: number, mm: any) => sum + (mm.fee || 0), 0);
     const mmEarnings = mmTotal * MOBILE_MONEY_SHARE_PERCENTAGE;
-    
+
     const totalEarnings = deliveryEarnings + mmEarnings;
-    
+
     return {
       weekStart,
       weekEnd,
@@ -148,22 +148,22 @@ const DeliveryDashboard = () => {
   // Create earnings breakdown chart data from payout
   const earningsBreakdownData = useMemo(() => {
     if (!myPayout?.breakdown) return [];
-    
+
     return [
-      { 
-        name: 'Shop Orders', 
+      {
+        name: 'Shop Orders',
         value: myPayout.breakdown.shopOrders?.earnings || 0,
         count: myPayout.breakdown.shopOrders?.count || 0,
         color: '#3b82f6'
       },
-      { 
-        name: 'Mobile Money', 
+      {
+        name: 'Mobile Money',
         value: myPayout.breakdown.mobileMoneyTransactions?.earnings || 0,
         count: myPayout.breakdown.mobileMoneyTransactions?.count || 0,
         color: '#10b981'
       },
-      { 
-        name: 'Static Orders', 
+      {
+        name: 'Static Orders',
         value: myPayout.breakdown.staticOrders?.earnings || 0,
         count: myPayout.breakdown.staticOrders?.count || 0,
         color: '#8b5cf6'
@@ -213,22 +213,22 @@ const DeliveryDashboard = () => {
     const todayCompletedOrders = orders.filter(order => {
       const orderDate = new Date(order.updatedAt || order.createdAt);
       return (
-        (order.status === "delivered" || order.status === "paid") && 
+        (order.status === "delivered" || order.status === "paid") &&
         orderDate >= todayStart
       );
     });
-    
+
     // Count today's completed mobile money transactions
     const todayCompletedMM = (assignedMM as any[]).filter(mm => {
       const mmDate = new Date(mm.updatedAt || mm.createdAt);
       return mm.status === "completed" && mmDate >= todayStart;
     });
-    
+
     // Calculate earnings
     const orderEarnings = todayCompletedOrders.length * DELIVERY_FEE * DELIVERY_SHARE_PERCENTAGE;
     const mmTotal = todayCompletedMM.reduce((sum: number, mm: any) => sum + (mm.fee || 0), 0);
     const mmEarnings = mmTotal * MOBILE_MONEY_SHARE_PERCENTAGE;
-    
+
     return {
       total: orderEarnings + mmEarnings,
       orders: {
@@ -409,7 +409,7 @@ const DeliveryDashboard = () => {
 
       // Force refresh data to update analytics
       queryClient.invalidateQueries(["deliveryOrders"]);
-      
+
       // Also refresh weekly payout
       refetchMyWeekly();
 
@@ -429,7 +429,7 @@ const DeliveryDashboard = () => {
 
       // Refresh data
       queryClient.invalidateQueries(["assignedMobileMoney"]);
-      
+
       // Also refresh weekly payout
       refetchMyWeekly();
 
@@ -501,7 +501,7 @@ const DeliveryDashboard = () => {
   return (
     <div className="container mx-auto p-4">
       <TutorialTrigger page="delivery_dashboard" />
-      <div 
+      <div
         className="mb-6"
         data-tutorial="delivery-welcome"
       >
@@ -543,31 +543,31 @@ const DeliveryDashboard = () => {
           <CardDescription className="flex items-center gap-1 mt-1">
             <Calendar className="w-3 h-3" />
             <span>
-              {myWeekly?.weekStart 
-                ? new Date(myWeekly.weekStart).toLocaleDateString() 
+              {myWeekly?.weekStart
+                ? new Date(myWeekly.weekStart).toLocaleDateString()
                 : weeklyEarnings?.weekStart.toLocaleDateString()} to {
-                myWeekly?.weekEnd 
-                  ? new Date(myWeekly.weekEnd).toLocaleDateString() 
+                myWeekly?.weekEnd
+                  ? new Date(myWeekly.weekEnd).toLocaleDateString()
                   : weeklyEarnings?.weekEnd.toLocaleDateString()}
             </span>
           </CardDescription>
         </CardHeader>
-        
+
         <CardContent className="pt-4">
           {/* Total Amount */}
           <div className="flex justify-between items-center mb-4">
             <div>
               <p className="text-sm text-gray-500">Total earnings this week</p>
               <p className="text-2xl font-bold">
-                ₵{myPayout?.amountDue 
-                    ? (myPayout.amountDue).toFixed(2) 
-                    : (weeklyEarnings?.totalEarnings || 0).toFixed(2)}
+                ₵{myPayout?.amountDue
+                  ? (myPayout.amountDue).toFixed(2)
+                  : (weeklyEarnings?.totalEarnings || 0).toFixed(2)}
               </p>
               {!myPayout?.amountDue && weeklyEarnings && (
                 <p className="text-xs text-amber-500 mt-1">Estimated (not yet confirmed)</p>
               )}
             </div>
-            
+
             <Popover>
               <PopoverTrigger asChild>
                 <Button size="sm" variant="outline" className="h-8 gap-1">
@@ -588,7 +588,7 @@ const DeliveryDashboard = () => {
               </PopoverContent>
             </Popover>
           </div>
-          
+
           {/* Earnings Breakdown */}
           {myPayout?.breakdown ? (
             <div className="space-y-3">
@@ -605,15 +605,15 @@ const DeliveryDashboard = () => {
                     </div>
                     <span className="font-semibold">₵{myPayout.breakdown.deliveryFeeShare.toFixed(2)}</span>
                   </div>
-                  <Progress 
-                    value={(myPayout.breakdown.deliveryFeeShare / (myPayout.amountDue || 1)) * 100} 
+                  <Progress
+                    value={(myPayout.breakdown.deliveryFeeShare / (myPayout.amountDue || 1)) * 100}
                     className="h-1.5"
                     style={{ backgroundColor: '#3b82f620' }}
                     color="#3b82f6"
                   />
                 </div>
               )}
-              
+
               {/* Service Fees (if applicable) */}
               {myPayout.breakdown.serviceFeeShare > 0 && (
                 <div className="space-y-1">
@@ -624,15 +624,15 @@ const DeliveryDashboard = () => {
                     </div>
                     <span className="font-semibold">₵{myPayout.breakdown.serviceFeeShare.toFixed(2)}</span>
                   </div>
-                  <Progress 
-                    value={(myPayout.breakdown.serviceFeeShare / (myPayout.amountDue || 1)) * 100} 
+                  <Progress
+                    value={(myPayout.breakdown.serviceFeeShare / (myPayout.amountDue || 1)) * 100}
                     className="h-1.5"
                     style={{ backgroundColor: '#6366f120' }}
                     color="#6366f1"
                   />
                 </div>
               )}
-              
+
               {/* Static Orders */}
               {myPayout.breakdown.staticFeeShare > 0 && (
                 <div className="space-y-1">
@@ -643,15 +643,15 @@ const DeliveryDashboard = () => {
                     </div>
                     <span className="font-semibold">₵{myPayout.breakdown.staticFeeShare.toFixed(2)}</span>
                   </div>
-                  <Progress 
-                    value={(myPayout.breakdown.staticFeeShare / (myPayout.amountDue || 1)) * 100} 
+                  <Progress
+                    value={(myPayout.breakdown.staticFeeShare / (myPayout.amountDue || 1)) * 100}
                     className="h-1.5"
                     style={{ backgroundColor: '#8b5cf620' }}
                     color="#8b5cf6"
                   />
                 </div>
               )}
-              
+
               {/* Mobile Money */}
               {myPayout.breakdown.mmFeeShare > 0 && (
                 <div className="space-y-1">
@@ -662,8 +662,8 @@ const DeliveryDashboard = () => {
                     </div>
                     <span className="font-semibold">₵{myPayout.breakdown.mmFeeShare.toFixed(2)}</span>
                   </div>
-                  <Progress 
-                    value={(myPayout.breakdown.mmFeeShare / (myPayout.amountDue || 1)) * 100} 
+                  <Progress
+                    value={(myPayout.breakdown.mmFeeShare / (myPayout.amountDue || 1)) * 100}
                     className="h-1.5"
                     style={{ backgroundColor: '#10b98120' }}
                     color="#10b981"
@@ -686,14 +686,14 @@ const DeliveryDashboard = () => {
                   </div>
                   <span className="font-semibold">₵{weeklyEarnings.deliveryOrders.earnings.toFixed(2)}</span>
                 </div>
-                <Progress 
-                  value={(weeklyEarnings.deliveryOrders.earnings / (weeklyEarnings.totalEarnings || 1)) * 100} 
+                <Progress
+                  value={(weeklyEarnings.deliveryOrders.earnings / (weeklyEarnings.totalEarnings || 1)) * 100}
                   className="h-1.5"
                   style={{ backgroundColor: '#3b82f620' }}
                   color="#3b82f6"
                 />
               </div>
-              
+
               {/* Mobile Money */}
               {weeklyEarnings.mobileMoney.earnings > 0 && (
                 <div className="space-y-1">
@@ -707,8 +707,8 @@ const DeliveryDashboard = () => {
                     </div>
                     <span className="font-semibold">₵{weeklyEarnings.mobileMoney.earnings.toFixed(2)}</span>
                   </div>
-                  <Progress 
-                    value={(weeklyEarnings.mobileMoney.earnings / (weeklyEarnings.totalEarnings || 1)) * 100} 
+                  <Progress
+                    value={(weeklyEarnings.mobileMoney.earnings / (weeklyEarnings.totalEarnings || 1)) * 100}
                     className="h-1.5"
                     style={{ backgroundColor: '#10b98120' }}
                     color="#10b981"
@@ -721,28 +721,28 @@ const DeliveryDashboard = () => {
               No earnings data available for this week yet.
             </div>
           )}
-          
+
           {/* Visualization */}
           {myPayout?.breakdown ? (
             <div className="mt-4 h-32">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsBarChart 
+                <RechartsBarChart
                   data={[
                     { name: 'Shop Orders', value: myPayout.breakdown.deliveryFeeShare || 0, color: '#3b82f6' },
                     { name: 'Service', value: myPayout.breakdown.serviceFeeShare || 0, color: '#6366f1' },
                     { name: 'Static', value: myPayout.breakdown.staticFeeShare || 0, color: '#8b5cf6' },
                     { name: 'Mobile Money', value: myPayout.breakdown.mmFeeShare || 0, color: '#10b981' },
-                  ].filter(item => item.value > 0)} 
+                  ].filter(item => item.value > 0)}
                   layout="vertical"
                 >
                   <XAxis type="number" hide />
-                  <YAxis 
-                    dataKey="name" 
-                    type="category" 
-                    width={100} 
+                  <YAxis
+                    dataKey="name"
+                    type="category"
+                    width={100}
                     tick={{ fontSize: 12 }}
                   />
-                  <Tooltip 
+                  <Tooltip
                     formatter={(value) => [`₵${Number(value).toFixed(2)}`, ``]}
                     cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
                   />
@@ -762,21 +762,21 @@ const DeliveryDashboard = () => {
           ) : weeklyEarnings ? (
             <div className="mt-4 h-32">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsBarChart 
+                <RechartsBarChart
                   data={[
                     { name: 'Delivery Orders', value: weeklyEarnings.deliveryOrders.earnings, color: '#3b82f6' },
                     { name: 'Mobile Money', value: weeklyEarnings.mobileMoney.earnings, color: '#10b981' },
-                  ].filter(item => item.value > 0)} 
+                  ].filter(item => item.value > 0)}
                   layout="vertical"
                 >
                   <XAxis type="number" hide />
-                  <YAxis 
-                    dataKey="name" 
-                    type="category" 
-                    width={130} 
+                  <YAxis
+                    dataKey="name"
+                    type="category"
+                    width={130}
                     tick={{ fontSize: 12 }}
                   />
-                  <Tooltip 
+                  <Tooltip
                     formatter={(value) => [`₵${Number(value).toFixed(2)}`, ``]}
                     cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
                   />
@@ -947,19 +947,19 @@ const DeliveryDashboard = () => {
                           labelFormatter={(label) => `Day: ${label}`}
                         />
                         <Legend />
-                        <Bar 
-                          dataKey="delivery" 
-                          name="Delivery" 
-                          stackId="a" 
-                          fill="#3b82f6" 
-                          radius={[4, 4, 0, 0]} 
+                        <Bar
+                          dataKey="delivery"
+                          name="Delivery"
+                          stackId="a"
+                          fill="#3b82f6"
+                          radius={[4, 4, 0, 0]}
                         />
-                        <Bar 
-                          dataKey="mobileMoney" 
-                          name="Mobile Money" 
-                          stackId="a" 
-                          fill="#10b981" 
-                          radius={[4, 4, 0, 0]} 
+                        <Bar
+                          dataKey="mobileMoney"
+                          name="Mobile Money"
+                          stackId="a"
+                          fill="#10b981"
+                          radius={[4, 4, 0, 0]}
                         />
                       </RechartsBarChart>
                     </ResponsiveContainer>
@@ -1029,7 +1029,7 @@ const DeliveryDashboard = () => {
             <TabsContent value="food-orders">
               <OrderList
                 orders={deliveredOrders}
-                onStatusUpdate={() => {}}
+                onStatusUpdate={() => { }}
                 isUpdating={false}
                 getStatusColor={getStatusColor}
                 getStatusText={getStatusText}
@@ -1540,28 +1540,16 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
   const queryClient = useQueryClient();
 
   const { data, isLoading, error } = useQuery(["myStaticOrders"], async () => {
-    const res = await fetch(
-      `${API_BASE_URL}/api/make-request/delivery-static-orders`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
+    const res = await apiFetch("/api/make-request/delivery-static-orders");
     if (!res.ok) throw new Error("Failed to fetch static orders");
     return res.json();
   });
 
   const { mutateAsync: updateStatic, isLoading: updating } = useMutation(
     async ({ orderId, status }: { orderId: string; status: string }) => {
-      const res = await fetch(
-        `${API_BASE_URL}/api/make-request/delivery-static-orders/${orderId}`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ status }),
-        }
+      const res = await apiFetch(
+        `/api/make-request/delivery-static-orders/${orderId}`,
+        { method: "PATCH", body: JSON.stringify({ status }) }
       );
       if (!res.ok) throw new Error("Failed to update static order");
       return res.json();
@@ -1689,7 +1677,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
               </Badge>
             </div>
           </CardHeader>
-  
+
           <CardContent className="p-4">
             {/* Order Details */}
             <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1704,7 +1692,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
                   <span>{o.phoneNumber}</span>
                 </div>
               </div>
-  
+
               <div className="space-y-2">
                 <h3 className="text-sm font-semibold text-gray-700">Delivery Information</h3>
                 {o.location && (
@@ -1718,8 +1706,8 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
                   <span>{o.deliveryLocation}</span>
                 </div>
               </div>
-  
-  
+
+
               <div className="space-y-2 md:col-span-2">
                 <h3 className="text-sm font-semibold text-gray-700">Payment Information</h3>
                 <div className="flex items-center gap-2 text-sm">
@@ -1733,7 +1721,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
                   </Badge>
                 </div>
               </div>
-  
+
               {o.additionalInfo && (
                 <div className="space-y-2 md:col-span-2">
                   <h3 className="text-sm font-semibold text-gray-700">Additional Information</h3>
@@ -1744,7 +1732,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
                 </div>
               )}
             </div>
-  
+
             <div className="mt-4 pt-4 border-t border-gray-100">
               <h3 className="text-sm font-semibold text-gray-700 mb-2">Update Order Status</h3>
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
@@ -1773,7 +1761,7 @@ function StaticOrdersList({ setCurrentTab }: { setCurrentTab?: (tab: string) => 
                   disabled={updating || o.status === "delivered"}
                 />
               </div>
-  
+
               {updating && (
                 <div className="flex items-center justify-center mt-3 text-sm text-gray-500">
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />

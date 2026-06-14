@@ -16,7 +16,7 @@ const Homepage = lazy(() => import("./pages/Homepage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 const UserProfilePage = lazy(() => import("./pages/UserProfilePage"));
-const ManageRestaurantPage = lazy(() => import("./pages/ManageRestuarantPage"));
+const ManageRestaurantPage = lazy(() => import("./pages/ManageRestaurantPage"));
 const StaticDelivery = lazy(() => import("./pages/StaticDelivery"));
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const DetailPage = lazy(() => import("./pages/DetailPage"));

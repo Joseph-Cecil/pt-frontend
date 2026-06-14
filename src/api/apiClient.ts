@@ -1,0 +1,27 @@
+import axios from 'axios';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
+
+const apiClient = axios.create({
+    baseURL: API_BASE_URL,
+    withCredentials: true,
+    headers: {
+        'Content-Type': 'application/json',
+    },
+});
+
+// Response interceptor to handle errors globally
+apiClient.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const url: string = error.config?.url ?? '';
+        const isAuthEndpoint = url.includes('/api/auth/login') || url.includes('/api/auth/register');
+        if (error.response?.status === 401 && !isAuthEndpoint) {
+            // 401 on a non-auth endpoint means session expired, not wrong credentials
+            console.warn('Unauthorized request - session may have expired');
+        }
+        return Promise.reject(error);
+    }
+);
+
+export default apiClient;

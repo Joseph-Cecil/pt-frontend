@@ -3,7 +3,7 @@ import {
   useGetMyRestaurant,
   useGetMyRestaurantOrders,
   useUpdateMyRestaurant,
-} from "@/api/MyRestuarantApi";
+} from "@/api/MyRestaurantApi";
 import { useAuth } from "@/auth/AuthProvider";
 import { Navigate } from "react-router-dom";
 import TutorialTrigger from "@/components/TutorialTrigger";
@@ -13,11 +13,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import ManageRestaurantForm from "@/forms/manage-restaurant-form/ManageRestaurantForm";
-import { 
-  AlertTriangle, 
-  Package, 
-  Store, 
-  Clock, 
+import {
+  AlertTriangle,
+  Package,
+  Store,
+  Clock,
   CheckCircle,
   TrendingUp,
   DollarSign,
@@ -34,32 +34,32 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { 
-  LineChart, 
-  Line, 
-  BarChart, 
-  Bar, 
-  PieChart as RechartPieChart, 
-  Pie, 
-  Cell, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Legend, 
-  ResponsiveContainer, 
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  PieChart as RechartPieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
   AreaChart,
   Area
 } from 'recharts';
 
 const ManageRestaurantPage = () => {
   const { user } = useAuth();
-  
+
   // Security check: Only shop_owner can access this page
   // if (user?.role !== 'shop_owner') {
   //   return <Navigate to="/" replace />;
   // }
-  
+
   const { createRestaurant, isLoading: isCreateLoading } = useCreateMyRestaurant();
   const { restaurant } = useGetMyRestaurant();
   const { updateRestaurant, isLoading: isUpdateLoading } = useUpdateMyRestaurant();
@@ -109,38 +109,34 @@ const analytics = useMemo(() => {
   }
 
   const now = new Date();
-  
-  // ✅ FIXED: More accurate date boundaries
+
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
   const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const monthStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   const lastWeekStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
 
-  // ✅ FIXED: Basic metrics - separate total and paid revenue
   const totalRevenue = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
-  
-  // Only count revenue from delivered/paid orders
-  const paidOrders = orders.filter(order => 
+
+  const paidOrders = orders.filter(order =>
     ["delivered", "paid"].includes(order.status)
   );
   const paidRevenue = paidOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
   const pendingRevenue = totalRevenue - paidRevenue;
-  
+
   const totalOrders = orders.length;
   const averageOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
-  // ✅ FIXED: More accurate status-based metrics
-  const deliveredOrders = orders.filter(order => 
+  const deliveredOrders = orders.filter(order =>
     ["delivered", "paid"].includes(order.status)
   ).length;
-  
-  const completedOrders = deliveredOrders; // Only truly delivered orders
-  
-  const pendingOrders = orders.filter(order => 
+
+  const completedOrders = deliveredOrders;
+
+  const pendingOrders = orders.filter(order =>
     ["pending", "placed", "received"].includes(order.status)
   ).length;
-  
-  const preparingOrders = orders.filter(order => 
+
+  const preparingOrders = orders.filter(order =>
     ["preparing", "readyForPickup"].includes(order.status)
   ).length;
 
@@ -148,16 +144,15 @@ const analytics = useMemo(() => {
     ["outForDelivery", "inProgress", "seen"].includes(order.status)
   ).length;
 
-  // ✅ FIXED: Time-based metrics - only count paid revenue for accuracy
-  const todayOrders = orders.filter(order => 
+  const todayOrders = orders.filter(order =>
     new Date(order.createdAt) >= todayStart
   );
-  const todayPaidOrders = todayOrders.filter(order => 
+  const todayPaidOrders = todayOrders.filter(order =>
     ["delivered", "paid"].includes(order.status)
   );
   const todayRevenue = todayPaidOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
 
-  const weekOrders = orders.filter(order => 
+  const weekOrders = orders.filter(order =>
     new Date(order.createdAt) >= weekStart
   );
   const weekPaidOrders = weekOrders.filter(order =>
@@ -165,7 +160,7 @@ const analytics = useMemo(() => {
   );
   const weekRevenue = weekPaidOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
 
-  const monthOrders = orders.filter(order => 
+  const monthOrders = orders.filter(order =>
     new Date(order.createdAt) >= monthStart
   );
   const monthPaidOrders = monthOrders.filter(order =>
@@ -173,21 +168,20 @@ const analytics = useMemo(() => {
   );
   const monthRevenue = monthPaidOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
 
-  // ✅ FIXED: Daily order trends for the last 7 days
   const dailyOrderTrend = Array.from({ length: 7 }, (_, i) => {
     const date = new Date(todayStart);
     date.setDate(date.getDate() - (6 - i));
-    
+
     const dateStr = date.toDateString();
     const dayOrders = orders.filter(order => {
       const orderDate = new Date(order.createdAt);
       return orderDate.toDateString() === dateStr;
     });
-    
+
     const dayPaidOrders = dayOrders.filter(order =>
       ["delivered", "paid"].includes(order.status)
     );
-    
+
     return {
       date: date.toLocaleDateString('en-US', { weekday: 'short' }),
       fullDate: dateStr,
@@ -197,21 +191,19 @@ const analytics = useMemo(() => {
     };
   });
 
-  // ✅ FIXED: Weekly revenue trend for the last 4 weeks (corrected logic)
   const weeklyRevenueTrend = Array.from({ length: 4 }, (_, i) => {
-    // Start from 4 weeks ago and move forward
     const weekEndDate = new Date(now.getTime() - (3 - i) * 7 * 24 * 60 * 60 * 1000);
     const weekStartDate = new Date(weekEndDate.getTime() - 7 * 24 * 60 * 60 * 1000);
-    
+
     const weekOrders = orders.filter(order => {
       const orderDate = new Date(order.createdAt);
       return orderDate >= weekStartDate && orderDate < weekEndDate;
     });
-    
+
     const weekPaidOrders = weekOrders.filter(order =>
       ["delivered", "paid"].includes(order.status)
     );
-    
+
     return {
       week: `Week ${i + 1}`,
       weekStart: weekStartDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
@@ -221,54 +213,50 @@ const analytics = useMemo(() => {
     };
   });
 
-  // ✅ FIXED: Popular items analysis - only from delivered orders
   const itemFrequency: Record<string, { name: string; count: number; revenue: number; orderCount: number }> = {};
-  
+
   paidOrders.forEach(order => {
     order.cartItems?.forEach(item => {
       if (!itemFrequency[item.name]) {
         itemFrequency[item.name] = { name: item.name, count: 0, revenue: 0, orderCount: 0 };
       }
-      
+
       const quantity = Number(item.quantity) || 0;
-      const price = item.price !== undefined 
-        ? Number(item.price) 
-        : (item as any).unitPrice !== undefined 
-          ? Number((item as any).unitPrice) 
+      const price = item.price !== undefined
+        ? Number(item.price)
+        : (item as any).unitPrice !== undefined
+          ? Number((item as any).unitPrice)
           : 0;
-      
+
       itemFrequency[item.name].count += quantity;
       itemFrequency[item.name].revenue += price * quantity;
       itemFrequency[item.name].orderCount += 1;
     });
   });
-  
+
   const popularItems = Object.values(itemFrequency)
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  // ✅ Orders by status
   const ordersByStatus = orders.reduce((acc, order) => {
     const status = order.status || 'unknown';
     acc[status] = (acc[status] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
 
-  // ✅ Create pie chart data for order status
   const orderStatusPieData = Object.entries(ordersByStatus).map(([status, count]) => ({
     name: status.charAt(0).toUpperCase() + status.slice(1).replace(/([A-Z])/g, ' $1').trim(),
     value: count,
     percentage: ((count / totalOrders) * 100).toFixed(1),
   }));
 
-  // ✅ Hour distribution
   const orderHourDistribution = Array.from({ length: 24 }, (_, hour) => {
-    const hourOrders = orders.filter(order => 
+    const hourOrders = orders.filter(order =>
       new Date(order.createdAt).getHours() === hour
     );
-    return { 
-      hour, 
-      count: hourOrders.length, 
+    return {
+      hour,
+      count: hourOrders.length,
       label: `${hour.toString().padStart(2, '0')}:00`,
       revenue: hourOrders
         .filter(o => ["delivered", "paid"].includes(o.status))
@@ -276,34 +264,31 @@ const analytics = useMemo(() => {
     };
   }).filter(item => item.count > 0);
 
-  // ✅ FIXED: Growth calculations (comparing this week to last week)
   const lastWeekOrders = orders.filter(order => {
     const orderDate = new Date(order.createdAt);
     return orderDate >= lastWeekStart && orderDate < weekStart;
   });
-  
+
   const lastWeekPaidOrders = lastWeekOrders.filter(order =>
     ["delivered", "paid"].includes(order.status)
   );
   const lastWeekRevenue = lastWeekPaidOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
-  
-  const revenueGrowth = lastWeekRevenue > 0 
-    ? ((weekRevenue - lastWeekRevenue) / lastWeekRevenue) * 100 
+
+  const revenueGrowth = lastWeekRevenue > 0
+    ? ((weekRevenue - lastWeekRevenue) / lastWeekRevenue) * 100
     : weekRevenue > 0 ? 100 : 0;
-    
-  const orderGrowth = lastWeekOrders.length > 0 
-    ? ((weekOrders.length - lastWeekOrders.length) / lastWeekOrders.length) * 100 
+
+  const orderGrowth = lastWeekOrders.length > 0
+    ? ((weekOrders.length - lastWeekOrders.length) / lastWeekOrders.length) * 100
     : weekOrders.length > 0 ? 100 : 0;
 
-  // ✅ FIXED: Customer metrics - use email as unique identifier
   const uniqueCustomerEmails = new Set(
     orders
       .map(order => order.user?.email || order.deliveryDetails?.email || order.user?.name)
       .filter(Boolean)
   );
   const customerCount = uniqueCustomerEmails.size;
-  
-  // Count orders per customer
+
   const customerOrderCount: Record<string, number> = {};
   orders.forEach(order => {
     const customerEmail = order.user?.email || order.deliveryDetails?.email || order.user?.name;
@@ -311,29 +296,26 @@ const analytics = useMemo(() => {
       customerOrderCount[customerEmail] = (customerOrderCount[customerEmail] || 0) + 1;
     }
   });
-  
+
   const repeatCustomers = Object.values(customerOrderCount).filter(count => count > 1).length;
 
-  // ✅ FIXED: Calculate daily average and projections - based on paid orders only
   const daysWithPaidOrders = new Set(
     paidOrders.map(order => new Date(order.createdAt).toDateString())
   ).size;
-  
-  const averageDailyRevenue = daysWithPaidOrders > 0 
-    ? paidRevenue / daysWithPaidOrders 
+
+  const averageDailyRevenue = daysWithPaidOrders > 0
+    ? paidRevenue / daysWithPaidOrders
     : 0;
   const projectedMonthlyRevenue = averageDailyRevenue * 30;
 
-  // ✅ NEW: Completion rate
-  const completionRate = totalOrders > 0 
-    ? (deliveredOrders / totalOrders) * 100 
+  const completionRate = totalOrders > 0
+    ? (deliveredOrders / totalOrders) * 100
     : 0;
 
-  // ✅ NEW: Average delivery time (if timestamps available)
-  const deliveredOrdersWithTime = paidOrders.filter(order => 
+  const deliveredOrdersWithTime = paidOrders.filter(order =>
     order.createdAt && order.updatedAt
   );
-  
+
   const avgDeliveryTimeMs = deliveredOrdersWithTime.length > 0
     ? deliveredOrdersWithTime.reduce((sum, order) => {
         const created = new Date(order.createdAt).getTime();
@@ -341,8 +323,8 @@ const analytics = useMemo(() => {
         return sum + (delivered - created);
       }, 0) / deliveredOrdersWithTime.length
     : 0;
-  
-  const averageDeliveryTime = avgDeliveryTimeMs / (1000 * 60); // Convert to minutes
+
+  const averageDeliveryTime = avgDeliveryTimeMs / (1000 * 60);
 
   return {
     totalRevenue,
@@ -368,7 +350,7 @@ const analytics = useMemo(() => {
     customerCount,
     repeatCustomers,
     dailyOrderTrend,
-    dailyRevenueTrend: dailyOrderTrend, // Same data, different perspective
+    dailyRevenueTrend: dailyOrderTrend,
     orderStatusPieData,
     orderHourDistribution,
     weeklyRevenueTrend,
@@ -404,7 +386,7 @@ const analytics = useMemo(() => {
       <TutorialTrigger page="manage_restaurant" />
       <div className="container mx-auto p-6 max-w-7xl">
         {/* Header */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
@@ -599,26 +581,26 @@ const analytics = useMemo(() => {
                         <XAxis dataKey="date" />
                         <YAxis yAxisId="left" />
                         <YAxis yAxisId="right" orientation="right" />
-                        <Tooltip formatter={(value) => 
+                        <Tooltip formatter={(value) =>
                           typeof value === 'number' && value % 1 !== 0 ? `₵${value.toFixed(2)}` : value
                         } />
                         <Legend />
-                        <Area 
-                          yAxisId="right" 
-                          type="monotone" 
-                          dataKey="orders" 
-                          name="Orders" 
-                          stroke="#FF6B6B" 
-                          fill="#FF6B6B" 
-                          fillOpacity={0.2} 
+                        <Area
+                          yAxisId="right"
+                          type="monotone"
+                          dataKey="orders"
+                          name="Orders"
+                          stroke="#FF6B6B"
+                          fill="#FF6B6B"
+                          fillOpacity={0.2}
                         />
-                        <Area 
-                          yAxisId="left" 
-                          type="monotone" 
-                          dataKey="revenue" 
-                          name="Revenue (₵)" 
-                          stroke="#4ECDC4" 
-                          fill="#4ECDC4" 
+                        <Area
+                          yAxisId="left"
+                          type="monotone"
+                          dataKey="revenue"
+                          name="Revenue (₵)"
+                          stroke="#4ECDC4"
+                          fill="#4ECDC4"
                           fillOpacity={0.2}
                         />
                       </AreaChart>
@@ -677,7 +659,7 @@ const analytics = useMemo(() => {
                               <span className="font-medium">{count} orders</span>
                             </div>
                             <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                              <div 
+                              <div
                                 className={`${getStatusColor(status)} h-2 rounded-full transition-all duration-500`}
                                 style={{ width: `${percentage}%` }}
                               />
@@ -707,10 +689,10 @@ const analytics = useMemo(() => {
                               <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
                               <XAxis dataKey="name" />
                               <YAxis />
-                              <Tooltip 
-                                formatter={(value) => 
+                              <Tooltip
+                                formatter={(value) =>
                                   typeof value === 'number' && value % 1 !== 0 ? `₵${value.toFixed(2)}` : value
-                                } 
+                                }
                               />
                               <Bar dataKey="count" name="Quantity Sold" fill="#FF6B6B" />
                               <Bar dataKey="revenue" name="Revenue (₵)" fill="#4ECDC4" />
@@ -768,12 +750,12 @@ const analytics = useMemo(() => {
                             <XAxis dataKey="label" />
                             <YAxis />
                             <Tooltip />
-                            <Line 
-                              type="monotone" 
-                              dataKey="count" 
-                              name="Orders" 
-                              stroke="#98D8C8" 
-                              strokeWidth={2} 
+                            <Line
+                              type="monotone"
+                              dataKey="count"
+                              name="Orders"
+                              stroke="#98D8C8"
+                              strokeWidth={2}
                               dot={{ r: 4 }}
                               activeDot={{ r: 6 }}
                             />
@@ -805,10 +787,10 @@ const analytics = useMemo(() => {
                             <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
                             <XAxis dataKey="week" />
                             <YAxis />
-                            <Tooltip 
-                              formatter={(value) => 
+                            <Tooltip
+                              formatter={(value) =>
                                 typeof value === 'number' && value % 1 !== 0 ? `₵${value.toFixed(2)}` : value
-                              } 
+                              }
                             />
                             <Bar dataKey="revenue" name="Revenue (₵)" fill="#45B7D1" />
                             <Bar dataKey="orders" name="Orders" fill="#FFA07A" />
@@ -842,7 +824,7 @@ const analytics = useMemo(() => {
                       </p>
                       <p className="text-xs text-gray-500 mt-2">Based on historical data</p>
                     </div>
-                    
+
                     <div className="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg">
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Monthly Projection</p>
                       <p className="text-3xl font-bold text-green-600 dark:text-green-400">
@@ -850,7 +832,7 @@ const analytics = useMemo(() => {
                       </p>
                       <p className="text-xs text-gray-500 mt-2">30-day projection</p>
                     </div>
-                    
+
                     <div className="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 rounded-lg">
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Yearly Projection</p>
                       <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">
@@ -906,7 +888,7 @@ const analytics = useMemo(() => {
                       <div>
                         <p className="text-purple-800 dark:text-purple-200 text-sm font-medium">Repeat Rate</p>
                         <p className="text-2xl font-bold text-purple-900 dark:text-purple-100">
-                          {analytics.customerCount > 0 
+                          {analytics.customerCount > 0
                             ? `${((analytics.repeatCustomers / analytics.customerCount) * 100).toFixed(0)}%`
                             : '0%'
                           }

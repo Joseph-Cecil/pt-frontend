@@ -1,6 +1,6 @@
 import { FormDescription, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useFormContext } from "react-hook-form";
-import { cuisineList } from "@/config/restuarant-options-config";
+import { cuisineList } from "@/config/restaurant-options-config";
 import CuisineCheckbox from "./CuisineCheckbox";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
