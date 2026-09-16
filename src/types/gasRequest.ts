@@ -1,17 +1,19 @@
-export type CylinderSize = '3kg' | '6kg' | '12.5kg' | '25kg' | '50kg';
+export type CylinderSize = "3kg" | "6kg" | "12.5kg" | "25kg" | "50kg";
 
+/** One empty cylinder; fill by customer-chosen GHS amount. */
 export interface GasRequestItem {
   size: CylinderSize;
-  quantity: number;
-  brandPreference: string; // e.g., 'Total', 'Shell', 'Any'
-  exchangeCylinder: boolean; // Does user have an empty cylinder to swap?
+  quantity: 1;
+  brandPreference: string;
+  exchangeCylinder: true;
+  fillAmountGhs: number;
 }
 
 export interface GasRequestFormData {
-  items: GasRequestItem[];
+  items: [GasRequestItem];
   deliveryAddress: string;
   phoneNumber: string;
   notes?: string;
-  paymentMethod: 'cash' | 'mobile_money';
+  paymentMethod: "cash" | "mobile_money";
   estimatedTotal: number;
 }

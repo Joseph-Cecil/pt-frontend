@@ -36,8 +36,8 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
 
   return (
     <div 
-      className={`relative rounded-lg border p-4 transition-all duration-200
-        ${isHovered ? 'bg-gray-50 dark:bg-gray-800/40 shadow-sm' : 'bg-white dark:bg-gray-800/20'}
+      className={`relative rounded-[4px] border p-4 transition-all duration-200
+        ${isHovered ? 'bg-gray-50 dark:bg-gray-800/40' : 'bg-white dark:bg-gray-800/20'}
         ${isLast ? 'border-dashed border-gray-300 dark:border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -49,7 +49,7 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
       
       {/* Remove button - top right on hover */}
       <div className={`absolute -top-3 -right-3 transition-opacity duration-200 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
-        <Button
+        <Button aria-label="Remove menu item"
           type="button"
           onClick={handleRemove}
           size="sm"
@@ -57,12 +57,12 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
           className="h-6 w-6 rounded-full p-0"
           title="Remove item"
         >
-          <Trash2 className="h-3 w-3" />
+          <Trash2 aria-hidden="true" className="h-3 w-3" />
         </Button>
       </div>
       
       {/* Item number badge */}
-      <div className="absolute -top-3 left-3 bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 text-xs font-medium px-2 py-0.5 rounded-full">
+      <div className="absolute -top-3 left-3 bg-surface dark:bg-gold/20 text-ink dark:text-gold text-xs font-medium px-2 py-0.5 rounded-[4px]">
         Item {index + 1}
       </div>
       

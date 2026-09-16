@@ -10,16 +10,13 @@ import {
   User, 
   LogOut,
   Settings,
-  HelpCircle,
   Bell,
-  Heart,
-  CreditCard,
   ChevronRight,
-  Sparkles,
   MapPin,
   Star,
   Users,
   ShoppingBag,
+  Wallet,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -33,11 +30,11 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { useAuth } from "@/auth/AuthProvider";
-import { useTutorial } from "@/contexts/TutorialContext";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { getUnreadCount } from "@/api/notificationApi";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 // ============================================
@@ -66,11 +63,31 @@ interface RoleMenuItems {
 // ============================================
 
 const UsernameMenu = () => {
-  const { logout, user } = useAuth();
-  const { startTutorial, getNextSuggestedTutorial } = useTutorial();
+  const { logout, user, token } = useAuth();
   const navigate = useNavigate();
   const userRole = user?.role || "customer";
   const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    if (!token) {
+      setUnread(0);
+      return;
+    }
+    let cancelled = false;
+    const load = () =>
+      getUnreadCount(token)
+        .then((n) => {
+          if (!cancelled) setUnread(n);
+        })
+        .catch(() => undefined);
+    void load();
+    const id = window.setInterval(load, 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [token, open]);
 
   const getUserInitials = () => {
     if (!user?.name) return 'U';
@@ -80,14 +97,6 @@ const UsernameMenu = () => {
       .join('')
       .toUpperCase()
       .slice(0, 2);
-  };
-
-  const handleStartTutorial = () => {
-    const nextTutorial = getNextSuggestedTutorial();
-    if (nextTutorial) {
-      startTutorial(nextTutorial);
-      setOpen(false);
-    }
   };
 
   const handleLogout = () => {
@@ -159,6 +168,13 @@ const UsernameMenu = () => {
         description: "System management",
         highlight: true
       },
+      {
+        icon: <Wallet className="w-4 h-4" />,
+        label: "Finance",
+        path: "/super-admin?tab=finance",
+        description: "Platform earnings & rider pay",
+        highlight: true
+      },
     ],
   };
 
@@ -168,16 +184,6 @@ const UsernameMenu = () => {
       icon: <User className="w-4 h-4" />, 
       label: "My Profile", 
       path: "/user-profile" 
-    },
-    { 
-      icon: <Heart className="w-4 h-4" />, 
-      label: "Favorites", 
-      path: "/favorites" 
-    },
-    { 
-      icon: <CreditCard className="w-4 h-4" />, 
-      label: "Wallet", 
-      path: "/wallet" 
     },
     { 
       icon: <Settings className="w-4 h-4" />, 
@@ -191,13 +197,13 @@ const UsernameMenu = () => {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button 
+        <Button aria-label="Account menu" 
           variant="ghost" 
-          className="flex items-center gap-2 px-2 sm:px-3 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all duration-200 rounded-lg group"
+          className="group flex items-center gap-2 rounded-[4px] px-2 py-2 hover:bg-gold/10 sm:px-3"
         >
-          <Avatar className="h-8 w-8 border-2 border-orange-200 group-hover:border-orange-400 transition-colors">
+          <Avatar className="size-8 border border-divider group-hover:border-gold">
             <AvatarImage src={user?.avatar} alt={user?.name} />
-            <AvatarFallback className="bg-gradient-to-br from-orange-400 to-orange-600 text-white font-bold text-xs">
+            <AvatarFallback className="bg-gold-100 font-heading text-xs text-gold-deep">
               {getUserInitials()}
             </AvatarFallback>
           </Avatar>
@@ -209,7 +215,7 @@ const UsernameMenu = () => {
               {userRole.replace('_', ' ')}
             </span>
           </div>
-          <Menu className="w-4 h-4 text-gray-500 dark:text-gray-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors lg:hidden" />
+          <Menu aria-hidden="true" className="size-4 text-ink/50 group-hover:text-gold-deep lg:hidden" />
         </Button>
       </DropdownMenuTrigger>
       
@@ -219,10 +225,10 @@ const UsernameMenu = () => {
       >
         {/* User Info Header */}
         <DropdownMenuLabel className="p-0 mb-3">
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border border-orange-200 dark:border-orange-700">
-            <Avatar className="h-12 w-12 border-2 border-white dark:border-gray-800 shadow-md">
+          <div className="flex items-center gap-3 rounded-[4px] border border-divider p-3">
+            <Avatar className="size-12 border border-divider">
               <AvatarImage src={user?.avatar} alt={user?.name} />
-              <AvatarFallback className="bg-gradient-to-br from-orange-400 to-orange-600 text-white font-bold">
+              <AvatarFallback className="bg-gold-100 font-heading text-gold-deep">
                 {getUserInitials()}
               </AvatarFallback>
             </Avatar>
@@ -235,7 +241,7 @@ const UsernameMenu = () => {
               </p>
               <Badge 
                 variant="secondary" 
-                className="mt-1.5 text-xs bg-orange-200 dark:bg-orange-800 text-orange-800 dark:text-orange-200 border-none"
+                className="mt-1.5 text-xs"
               >
                 {userRole.replace('_', ' ').toUpperCase()}
               </Badge>
@@ -259,7 +265,7 @@ const UsernameMenu = () => {
                     className={cn(
                       "flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 cursor-pointer group",
                       item.highlight
-                        ? "bg-orange-50 dark:bg-orange-900/30 hover:bg-orange-100 dark:hover:bg-orange-900/50"
+                        ? "bg-gold/10 hover:bg-gold/15"
                         : "hover:bg-gray-50 dark:hover:bg-gray-800"
                     )}
                     onClick={() => setOpen(false)}
@@ -268,8 +274,8 @@ const UsernameMenu = () => {
                       <span className={cn(
                         "transition-colors",
                         item.highlight
-                          ? "text-orange-600 dark:text-orange-400"
-                          : "text-gray-600 dark:text-gray-400 group-hover:text-orange-600 dark:group-hover:text-orange-400"
+                          ? "text-gold-deep"
+                          : "text-gray-600 dark:text-gray-400 group-hover:text-gold-deep"
                       )}>
                         {item.icon}
                       </span>
@@ -277,8 +283,8 @@ const UsernameMenu = () => {
                         <span className={cn(
                           "font-medium text-sm",
                           item.highlight
-                            ? "text-orange-700 dark:text-orange-300"
-                            : "text-gray-700 dark:text-gray-200 group-hover:text-orange-600 dark:group-hover:text-orange-400"
+                            ? "text-gold-deep"
+                            : "text-gray-700 dark:text-gray-200 group-hover:text-gold-deep"
                         )}>
                           {item.label}
                         </span>
@@ -289,7 +295,7 @@ const UsernameMenu = () => {
                         )}
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 group-hover:translate-x-1 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gold-deep group-hover:translate-x-1 transition-all" />
                   </Link>
                 </DropdownMenuItem>
               ))}
@@ -307,8 +313,8 @@ const UsernameMenu = () => {
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
                 onClick={() => setOpen(false)}
               >
-                <Store className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors" />
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-orange-600 dark:group-hover:text-orange-400">
+                <Store className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-gold-deep transition-colors" />
+                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-gold-deep">
                   Create/Manage Shop
                 </span>
               </Link>
@@ -331,10 +337,10 @@ const UsernameMenu = () => {
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
                 onClick={() => setOpen(false)}
               >
-                <span className="text-gray-600 dark:text-gray-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                <span className="text-gray-600 dark:text-gray-400 group-hover:text-gold-deep transition-colors">
                   {item.icon}
                 </span>
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-orange-600 dark:group-hover:text-orange-400">
+                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-gold-deep">
                   {item.label}
                 </span>
               </Link>
@@ -347,44 +353,19 @@ const UsernameMenu = () => {
         {/* Additional Actions */}
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <button 
-              onClick={handleStartTutorial}
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-all duration-200 cursor-pointer group"
-            >
-              <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors" />
-              <span className="font-medium text-sm text-purple-700 dark:text-purple-300 group-hover:text-purple-800 dark:group-hover:text-purple-200">
-                Start Tutorial
-              </span>
-            </button>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem asChild>
-            <Link 
-              to="/help" 
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
-              onClick={() => setOpen(false)}
-            >
-              <HelpCircle className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors" />
-              <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-orange-600 dark:group-hover:text-orange-400">
-                Help & Support
-              </span>
-            </Link>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem asChild>
             <Link 
               to="/notifications" 
               className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
               onClick={() => setOpen(false)}
             >
               <div className="flex items-center gap-3">
-                <Bell className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors" />
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-orange-600 dark:group-hover:text-orange-400">
+                <Bell className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-gold-deep transition-colors" />
+                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-gold-deep">
                   Notifications
                 </span>
               </div>
-              <Badge variant="secondary" className="bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 text-xs">
-                3
+              <Badge variant="secondary" className="text-xs tabular-nums">
+                {unread > 0 ? unread : ""}
               </Badge>
             </Link>
           </DropdownMenuItem>
@@ -394,21 +375,21 @@ const UsernameMenu = () => {
 
         {/* Sign Out Button */}
         <DropdownMenuItem asChild>
-          <motion.button
+          <m.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 w-full px-3 py-3 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white transition-all duration-200 cursor-pointer shadow-md hover:shadow-lg font-semibold"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-gold px-3 py-3 font-heading font-semibold text-gold-deep hover:bg-gold/10"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>
-          </motion.button>
+          </m.button>
         </DropdownMenuItem>
 
         {/* Footer */}
         <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
           <p className="text-xs text-center text-gray-500 dark:text-gray-400">
-            Sprall-Buy v1.0
+            AGO Deliver v1.0
           </p>
         </div>
       </DropdownMenuContent>

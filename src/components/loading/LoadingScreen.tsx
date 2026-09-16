@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 type LoadingScreenProps = {
   message?: string;
@@ -11,23 +11,23 @@ const LoadingScreen = ({
   subtext = "This only takes a moment.",
 }: LoadingScreenProps) => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-white to-white px-6 py-12">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3 }}
-        className="w-full max-w-sm text-center space-y-4"
+    <div className="flex min-h-screen-safe items-center justify-center bg-paper px-6 py-12">
+      <m.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
+        className="w-full max-w-sm space-y-4 text-center"
       >
-        <div className="relative inline-flex h-16 w-16 items-center justify-center">
-          <div className="absolute inset-0 rounded-full border-4 border-orange-200"></div>
-          <Loader2 className="h-10 w-10 animate-spin text-orange-500" />
+        <div className="relative inline-flex size-16 items-center justify-center">
+          <div className="absolute inset-0 rounded-full border border-divider" />
+          <Loader2 className="size-10 animate-spin text-gold" />
         </div>
 
         <div>
-          <p className="text-lg font-semibold text-gray-800">{message}</p>
-          {subtext && <p className="mt-1 text-sm text-gray-500">{subtext}</p>}
+          <p className="font-heading text-lg font-semibold text-ink">{message}</p>
+          {subtext && <p className="mt-1 text-pretty text-sm text-ink/60">{subtext}</p>}
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 };

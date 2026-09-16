@@ -3,6 +3,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useMutation, useQuery } from "react-query";
 import { toast } from "sonner";
 import apiClient from "@/lib/apiClient";
+import { LIVE_POLL_MS, livePollInterval } from "@/utils/livePoll";
 
 export const useGetMyorders = () => {
   const { token } = useAuth();
@@ -16,7 +17,7 @@ export const useGetMyorders = () => {
     "fetchMyOrders",
     getMyordersRequest,
     {
-      refetchInterval: 5000,
+      refetchInterval: () => livePollInterval(LIVE_POLL_MS.orders),
       enabled: !!token,
     }
   );
@@ -29,6 +30,7 @@ type CheckoutSessionRequest = {
     menuItemId: string;
     name: string;
     quantity: string;
+    price?: number;
   }[];
   deliveryDetails: {
     email: string;
@@ -38,8 +40,11 @@ type CheckoutSessionRequest = {
     streetName: string;
     houseNumber: string;
   };
-  totalAmount;
+  totalAmount: number;
   restaurantId: string;
+  deliveryAreaId?: string;
+  tipGhs?: number;
+  idempotencyKey?: string;
 };
 
 export const useCreateCheckoutSession = () => {
@@ -48,14 +53,21 @@ export const useCreateCheckoutSession = () => {
   const createCheckoutSessionRequest = async (
     checkoutSessionRequest: CheckoutSessionRequest
   ) => {
-    console.log("Creating checkout session");
-
     if (!token) throw new Error("Not authenticated");
 
+    const idempotencyKey =
+      checkoutSessionRequest.idempotencyKey ||
+      (typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `chk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+
     return apiClient.post(
-      '/api/order/checkout/create-checkout-session',
-      checkoutSessionRequest,
-      { token }
+      "/api/order/checkout/create-checkout-session",
+      { ...checkoutSessionRequest, idempotencyKey },
+      {
+        token,
+        headers: { "Idempotency-Key": idempotencyKey },
+      }
     );
   };
 
@@ -80,18 +92,59 @@ export const useCreateCheckoutSession = () => {
 export const useRateOrder = () => {
   const { token } = useAuth();
 
-  const rateOrderRequest = async ({ orderId, rating }: { orderId: string; rating: { score: number; comment?: string } }) => {
+  const rateOrderRequest = async ({
+    orderId,
+    rating,
+  }: {
+    orderId: string;
+    rating: { score: number; comment?: string; riderScore?: number; riderComment?: string };
+  }) => {
     if (!token) throw new Error("Not authenticated");
 
-    return apiClient.post(
-      `/api/order/${orderId}/rate`,
-      rating,
-      { token }
-    );
+    return apiClient.post(`/api/order/${orderId}/rate`, rating, { token });
   };
 
   const { mutateAsync: rateOrder, isLoading } = useMutation(rateOrderRequest);
 
   return { rateOrder, isLoading };
+};
+
+export type MyJobs = {
+  shopOrders: Order[];
+  staticOrders: any[];
+  gasOrders: any[];
+  wellnessOrders: any[];
+  mobileMoney: any[];
+  binRequests?: any[];
+};
+
+export const useGetMyJobs = () => {
+  const { token } = useAuth();
+
+  const { data, isLoading } = useQuery(
+    "fetchMyJobs",
+    async (): Promise<MyJobs> => {
+      if (!token) throw new Error("Not authenticated");
+      return apiClient.get<MyJobs>("/api/me/jobs", undefined, { token });
+    },
+    {
+      refetchInterval: () => livePollInterval(LIVE_POLL_MS.jobs),
+      enabled: !!token,
+    }
+  );
+
+  return { jobs: data, isLoading };
+};
+
+export const useCancellationQuote = (orderId?: string) => {
+  const { token } = useAuth();
+  return useQuery(
+    ["cancellationQuote", orderId],
+    async () => {
+      if (!token || !orderId) throw new Error("Missing");
+      return apiClient.get(`/api/order/${orderId}/cancellation-quote`, undefined, { token });
+    },
+    { enabled: !!token && !!orderId }
+  );
 };
 

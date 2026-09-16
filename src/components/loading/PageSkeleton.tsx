@@ -16,7 +16,7 @@ const PageSkeleton = ({
   showCharts = false 
 }: PageSkeletonProps) => {
   return (
-    <div className="min-h-screen bg-gray-50 p-6 animate-pulse">
+    <div className="min-h-screen-safe bg-gray-50 p-6 animate-pulse">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header Skeleton */}
         {showHeader && (

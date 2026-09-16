@@ -1,37 +1,33 @@
 import { Restaurant } from "@/types";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { Dot } from "lucide-react";
+import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 
 type Props = {
   restaurant: Restaurant;
 };
 
 const RestaurantInfo = ({ restaurant }: Props) => {
+  const deliveryFee = useBaseDeliveryFeeGhs();
   return (
-    <Card className="border-none bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 dark:border-gray-700 rounded-xl overflow-hidden">
-      <CardHeader className="pb-4 space-y-2">
-        <CardTitle className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight leading-tight">
-          {restaurant.restaurantName}
-        </CardTitle>
-        <CardDescription className="text-sm md:text-base text-gray-600 dark:text-gray-300 flex items-center gap-1">
-          <span>{restaurant.location}</span>
-          <span className="text-gray-400">•</span>
-          <span>{restaurant.areaName}</span>
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="pt-0 px-0 pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {restaurant.cuisines.map((cuisine, index) => (
-            <span
-              key={index}
-              className="px-3 py-1.5 text-xs md:text-sm font-medium bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full border border-orange-100 dark:border-orange-800"
-            >
+    <div>
+      <h1 className="text-balance font-heading text-3xl font-semibold leading-tight">
+        {restaurant.restaurantName}
+      </h1>
+      <p className="mt-1 text-pretty text-sm text-ink/65">
+        {[restaurant.location, restaurant.areaName].filter(Boolean).join(" · ")}
+      </p>
+      {restaurant.cuisines?.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {restaurant.cuisines.map((cuisine) => (
+            <span key={cuisine} className="chip">
               {cuisine}
             </span>
           ))}
         </div>
-      </CardContent>
-    </Card>
+      )}
+      <p className="mt-2 text-xs tabular-nums text-ink/55">
+        From ₵{deliveryFee} delivery
+      </p>
+    </div>
   );
 };
 

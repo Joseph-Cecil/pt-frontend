@@ -4,7 +4,7 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 import MenuItemInput from "./MenuItemInput";
 import { Menu as MenuIcon, Plus, SortDesc, SortAsc } from "lucide-react";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 const MenuSection = () => {
   const { control, watch } = useFormContext();
@@ -45,7 +45,7 @@ const MenuSection = () => {
     <div className="space-y-6">
       <div className="border-b pb-4 mb-2">
         <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-          <MenuIcon className="h-5 w-5 text-orange-500" />
+          <MenuIcon className="h-5 w-5 text-gold" />
           Menu Items
         </h2>
         <FormDescription className="text-sm text-gray-500 mt-1">
@@ -88,11 +88,11 @@ const MenuSection = () => {
           <FormItem className="space-y-4">
             <AnimatePresence initial={false}>
               {fields.length === 0 ? (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="bg-gray-50 dark:bg-gray-800/30 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-8 text-center"
+                  className="bg-gray-50 dark:bg-gray-800/30 border border-dashed border-gray-300 dark:border-gray-700 rounded-[4px] p-8 text-center"
                 >
                   <MenuIcon className="h-12 w-12 mx-auto text-gray-400 mb-3" />
                   <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-1">No menu items yet</h3>
@@ -102,16 +102,16 @@ const MenuSection = () => {
                   <Button
                     type="button"
                     onClick={() => append({ name: "", price: "" })}
-                    className="bg-orange-500 hover:bg-orange-600 text-white"
+                    className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Add Your First Item
                   </Button>
-                </motion.div>
+                </m.div>
               ) : (
                 <div className="space-y-4">
                   {fields.map((field, index) => (
-                    <motion.div
+                    <m.div
                       key={field.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -123,7 +123,7 @@ const MenuSection = () => {
                         removeMenuItem={() => remove(index)}
                         isLast={index === fields.length - 1}
                       />
-                    </motion.div>
+                    </m.div>
                   ))}
                 </div>
               )}
@@ -138,7 +138,7 @@ const MenuSection = () => {
             <Button
               type="button"
               onClick={() => append({ name: "", price: "" })}
-              className="bg-orange-500 hover:bg-orange-600 text-white"
+              className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Menu Item

@@ -1,7 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, RefreshCw, Home } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 interface Props {
     children: ReactNode;
@@ -38,11 +38,11 @@ export class ErrorBoundary extends Component<Props, State> {
     public render() {
         if (this.state.hasError) {
             return (
-                <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
-                    <motion.div
+                <div className="min-h-screen-safe flex items-center justify-center bg-paper p-4">
+                    <m.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="max-w-md w-full glass-panel rounded-2xl p-8 text-center"
+                        className="w-full max-w-md rounded-[4px] border border-divider bg-transparent p-8 text-center"
                     >
                         <div className="w-20 h-20 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
                             <AlertTriangle className="w-10 h-10 text-red-600 dark:text-red-400" />
@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
                         <div className="space-y-3">
                             <Button
                                 onClick={this.handleReset}
-                                className="w-full h-12 text-base font-medium shadow-premium hover:shadow-lg transition-all"
+                                className="h-12 w-full text-base font-medium"
                             >
                                 <RefreshCw className="w-4 h-4 mr-2" />
                                 Reload Page
@@ -82,7 +82,7 @@ export class ErrorBoundary extends Component<Props, State> {
                                 </p>
                             </div>
                         )}
-                    </motion.div>
+                    </m.div>
                 </div>
             );
         }

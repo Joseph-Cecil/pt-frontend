@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { toast } from "sonner";
 import { apiFetch } from "./apiFetch";
+import { LIVE_POLL_MS, livePollInterval } from "@/utils/livePoll";
 
 export type DeliveryPersonnel = {
   _id: string;
@@ -135,3 +136,63 @@ export const useGetHandlerDeliveryPersonnel = (handlerId: string) =>
     queryFn: () => authFetch(`/api/handler/${handlerId}/delivery-personnel`),
     enabled: !!handlerId,
   });
+
+/**
+ * Delivery riders with no handler yet.
+ *
+ * Riders created before `handlerId` existed on the user schema have no link —
+ * Mongoose discarded it silently and it cannot be recovered from the data, so
+ * they have to be re-assigned by hand.
+ */
+export const useGetUnassignedPersonnel = () =>
+  useQuery({
+    queryKey: ["admin", "unassigned-personnel"],
+    queryFn: () => authFetch("/api/handler/unassigned-personnel"),
+  });
+
+export const useAssignPersonnelToHandler = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ personnelId, handlerId }: { personnelId: string; handlerId: string | null }) =>
+      authFetch(`/api/handler/personnel/${personnelId}/handler`, {
+        method: "PATCH",
+        body: JSON.stringify({ handlerId }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "unassigned-personnel"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "handlers"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "handler"] });
+      toast.success("Rider assigned");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+};
+
+export const useHandlerOpsBoard = () =>
+  useQuery({
+    queryKey: ["handler", "ops"],
+    queryFn: () => authFetch("/api/handler/ops"),
+    refetchInterval: () => livePollInterval(LIVE_POLL_MS.handler),
+  });
+
+export const useAssignJob = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    (body: { kind: string; orderId: string; riderId: string }) =>
+      authFetch("/api/handler/assign-job", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["handler", "ops"] });
+        toast.success("Assigned");
+      },
+      onError: (error: Error) => {
+        toast.error(error.message);
+      },
+    }
+  );
+};

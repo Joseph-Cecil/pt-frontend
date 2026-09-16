@@ -1,25 +1,36 @@
 // main.tsx
 
+import "@fontsource/cormorant-garamond/latin-400.css"
+import "@fontsource/cormorant-garamond/latin-600.css"
+import "@fontsource/lora/latin-400.css"
+import "@fontsource/lora/latin-600.css"
 import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter as Router } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from 'react-query'
+import { LazyMotion } from 'framer-motion'
 
 // Styles
 import './styles.css'
 import './pmndrs.css'
 import './global.css'
 
+// Motion features (layout projection, gestures) load as their own chunk so the
+// initial bundle carries only the LazyMotion core. The import is kicked off at
+// module scope so it downloads in parallel with app startup rather than waiting
+// for the first animated component to mount.
+const motionFeatures = import('./lib/motion-features').then((mod) => mod.default)
+const loadMotionFeatures = () => motionFeatures
+
 // Core Components
 import AppRoutes from './AppRoutes'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
-import { TutorialProvider } from './contexts/TutorialContext'
 import { PWAProvider } from './contexts/PWAContext' // ✅ Import PWAProvider
-import TutorialOverlay from './components/TutorialOverlay'
 import { Toaster } from './components/ui/sonner'
 import LoadingScreen from './components/loading/LoadingScreen'
 import { toast } from 'sonner'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { useDeliveryConfig } from './api/DeliveryConfigApi'
 
 // Performance
 import { usePerformanceOptimization } from './hooks/usePerformanceOptimization'
@@ -78,19 +89,19 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
   }
 
   return (
-    <div className="fixed bottom-4 right-4 bg-orange-600 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
+    <div className="fixed bottom-4 right-4 bg-gold-deep text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
       <p className="font-semibold mb-2">New version available!</p>
       <p className="text-sm mb-3">Update to get the latest features and improvements.</p>
       <div className="flex gap-2">
         <button
           onClick={onUpdate}
-          className="px-4 py-2 bg-white text-orange-600 rounded hover:bg-gray-100 transition-colors font-medium"
+          className="px-4 py-2 bg-white text-gold-deep rounded hover:bg-gray-100 transition-colors font-medium"
         >
           Update Now
         </button>
         <button
           onClick={onDismiss}
-          className="px-4 py-2 bg-orange-700 rounded hover:bg-orange-800 transition-colors"
+          className="px-4 py-2 bg-gold-deep rounded hover:bg-gold-deep transition-colors"
         >
           Later
         </button>
@@ -139,10 +150,7 @@ const AppShell: React.FC<AppShellProps> = ({
     <>
       {isInitialized ? (
         <PWAProvider>
-          <TutorialProvider>
-            <AppRoutes />
-            <TutorialOverlay />
-          </TutorialProvider>
+          <AppRoutes />
         </PWAProvider>
       ) : (
         <LoadingScreen
@@ -161,6 +169,11 @@ const AppShell: React.FC<AppShellProps> = ({
       /> */}
     </>
   );
+};
+
+const DeliveryConfigBootstrap = () => {
+  useDeliveryConfig();
+  return null;
 };
 
 const App = () => {
@@ -183,6 +196,7 @@ const App = () => {
   return (
     <Router>
       <QueryClientProvider client={queryClient}>
+        <DeliveryConfigBootstrap />
         <AuthProvider>
           <AppShell
             updateInfo={updateInfo}
@@ -208,7 +222,9 @@ if (!rootElement) {
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <LazyMotion features={loadMotionFeatures} strict>
+        <App />
+      </LazyMotion>
     </ErrorBoundary>
   </React.StrictMode>
 );

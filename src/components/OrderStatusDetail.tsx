@@ -4,7 +4,8 @@ import { Card } from "./ui/card"; // Import Card component instead
 import { Package, Clock, CheckCircle, MapPin, Calendar, Store, Receipt, Copy, User, Phone, DollarSign } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
+import { getOrderDeliveryFee, getOrderGrandTotal } from "@/utils/orderTotals";
 
 type Props = {
     order: Order;
@@ -63,9 +64,9 @@ const OrderStatusDetail = ({ order }: Props) => {
             },
             preparing: { 
                 icon: <Clock className="h-4 w-4" />, 
-                color: "bg-orange-500", 
-                bgColor: "bg-orange-100",
-                textColor: "text-orange-800",
+                color: "bg-paper0", 
+                bgColor: "bg-surface",
+                textColor: "text-ink",
                 label: "Preparing" 
             },
             readyForPickup: { 
@@ -109,10 +110,13 @@ const OrderStatusDetail = ({ order }: Props) => {
 
     const statusInfo = getStatusInfo(order.status);
     const subtotal = order.cartItems.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
-    const deliveryFee = order.totalAmount - subtotal;
+    // Read the fee from the order rather than deriving it: totalAmount is the
+    // items subtotal, so subtracting one from the other always gave zero.
+    const deliveryFee = getOrderDeliveryFee(order);
+    const grandTotal = getOrderGrandTotal(order);
 
     return (
-        <motion.div 
+        <m.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
@@ -147,7 +151,7 @@ const OrderStatusDetail = ({ order }: Props) => {
                             <span className="text-gray-500 dark:text-gray-400">Order ID:</span>
                             <button 
                                 onClick={copyOrderId}
-                                className="flex items-center gap-1 hover:text-orange-500 transition-colors"
+                                className="flex items-center gap-1 hover:text-gold transition-colors"
                                 aria-label="Copy order ID"
                             >
                                 <span className="font-medium text-black dark:text-white truncate max-w-[120px]">
@@ -156,14 +160,14 @@ const OrderStatusDetail = ({ order }: Props) => {
                                 <Copy className="h-3 w-3" />
                             </button>
                             {copied && (
-                                <motion.span 
+                                <m.span 
                                     initial={{ opacity: 0, scale: 0.5 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0 }}
                                     className="text-xs text-green-500"
                                 >
                                     Copied!
-                                </motion.span>
+                                </m.span>
                             )}
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -180,12 +184,12 @@ const OrderStatusDetail = ({ order }: Props) => {
                     {/* Order Items */}
                     <div className="space-y-3">
                         <h3 className="text-lg font-medium text-black dark:text-white flex items-center gap-2">
-                            <Package className="h-4 w-4 text-orange-500" />
+                            <Package className="h-4 w-4 text-gold" />
                             Your Order
                         </h3>
                         <ul className="space-y-3 max-h-64 overflow-y-auto pr-2">
                             {order.cartItems.map((item, index) => (
-                                <motion.li 
+                                <m.li 
                                     key={index} 
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
@@ -193,7 +197,7 @@ const OrderStatusDetail = ({ order }: Props) => {
                                     className="flex justify-between items-center py-2 px-3 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
                                 >
                                     <div className="flex items-start gap-2">
-                                        <Badge variant="outline" className="bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 text-xs">
+                                        <Badge variant="outline" className="bg-paper dark:bg-gold/10 border-divider dark:border-gold/40 text-xs">
                                             {item.quantity}x
                                         </Badge>
                                         <span className="font-medium text-sm md:text-base text-black dark:text-white">
@@ -205,7 +209,7 @@ const OrderStatusDetail = ({ order }: Props) => {
                                             ₵{formatCurrency(Number(item.price) * Number(item.quantity))}
                                         </span>
                                     )}
-                                </motion.li>
+                                </m.li>
                             ))}
                         </ul>
                     </div>
@@ -216,7 +220,7 @@ const OrderStatusDetail = ({ order }: Props) => {
                     {order.deliveryDetails && (
                         <div className="space-y-2">
                             <h3 className="text-sm font-medium text-black dark:text-white flex items-center gap-2">
-                                <MapPin className="h-4 w-4 text-orange-500" />
+                                <MapPin className="h-4 w-4 text-gold" />
                                 Delivery Information
                             </h3>
                             <div className="bg-gray-50 dark:bg-zinc-800 rounded-lg p-3 space-y-2">
@@ -246,7 +250,7 @@ const OrderStatusDetail = ({ order }: Props) => {
                     {/* Payment Summary */}
                     <div className="space-y-3">
                         <h3 className="text-sm font-medium text-black dark:text-white flex items-center gap-2">
-                            <DollarSign className="h-4 w-4 text-orange-500" />
+                            <DollarSign className="h-4 w-4 text-gold" />
                             Payment Summary
                         </h3>
                         
@@ -266,7 +270,7 @@ const OrderStatusDetail = ({ order }: Props) => {
                             <div className="pt-2 border-t border-gray-100 dark:border-gray-800 mt-2">
                                 <div className="flex justify-between font-medium">
                                     <span className="text-black dark:text-white">Total</span>
-                                    <span className="text-black dark:text-white">₵{formatCurrency(order.totalAmount)}</span>
+                                    <span className="text-black dark:text-white">₵{formatCurrency(grandTotal)}</span>
                                 </div>
                             </div>
                         </div>
@@ -274,8 +278,8 @@ const OrderStatusDetail = ({ order }: Props) => {
                         {/* Total and Payment Status */}
                         <div className="mt-4 flex justify-between items-center bg-gray-50 dark:bg-zinc-800 p-3 rounded-lg">
                             <span className="text-lg font-bold text-black dark:text-white font-sans">Total Due:</span>
-                            <span className="text-lg font-bold text-orange-600 dark:text-orange-500">
-                                ₵{formatCurrency(order.totalAmount)}
+                            <span className="text-lg font-bold text-gold-deep dark:text-gold">
+                                ₵{formatCurrency(grandTotal)}
                             </span>
                         </div>
                         
@@ -296,7 +300,7 @@ const OrderStatusDetail = ({ order }: Props) => {
                     </div>
                 </div>
             </Card>
-        </motion.div>
+        </m.div>
     );
 };
 

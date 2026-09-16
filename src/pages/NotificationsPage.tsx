@@ -21,8 +21,11 @@ import {
     Notification,
 } from "@/api/notificationApi";
 import { useAuth } from "@/auth/AuthProvider";
-import { motion, AnimatePresence } from "framer-motion";
-import { NotificationSkeleton } from "@/components/ui/skeleton";
+import { m, AnimatePresence } from "framer-motion";
+import { Loader2 } from "lucide-react";
+
+const cardClass =
+    "overflow-hidden rounded-[4px] border border-divider bg-white shadow-none";
 
 const NotificationItem: React.FC<{
     notification: Notification;
@@ -65,51 +68,52 @@ const NotificationItem: React.FC<{
     };
 
     return (
-        <motion.div
+        <m.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className={`group relative border-b last:border-b-0 p-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${!notification.isRead ? "bg-blue-50/50 dark:bg-blue-900/10" : ""
-                }`}
+            className={`group relative border-b border-divider p-4 transition-colors last:border-b-0 hover:bg-paper ${
+                !notification.isRead ? "bg-paper/80" : ""
+            }`}
         >
             <div className="flex gap-3">
-                <div className="flex-shrink-0 text-2xl mt-1">{getNotificationIcon(notification.type)}</div>
-                <div className="flex-1 min-w-0">
+                <div className="mt-1 flex-shrink-0 text-2xl">{getNotificationIcon(notification.type)}</div>
+                <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
-                            <h3 className="font-semibold text-sm text-gray-900 dark:text-white">
+                            <h3 className="text-sm font-semibold text-ink">
                                 {notification.title}
                             </h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                            <p className="mt-1 text-sm text-pretty text-ink/70">
                                 {notification.body}
                             </p>
-                            <p className="text-xs text-gray-400 mt-2">{formatTime(notification.createdAt)}</p>
+                            <p className="mt-2 text-xs text-ink/50">{formatTime(notification.createdAt)}</p>
                         </div>
                         {!notification.isRead && (
-                            <div className="flex-shrink-0 w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                            <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-gold-deep" />
                         )}
                     </div>
                 </div>
             </div>
 
-            <div className="flex gap-2 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="mt-3 flex gap-2 opacity-0 transition-opacity group-hover:opacity-100">
                 {notification.isRead ? (
-                    <Button variant="ghost" size="sm" onClick={onMarkUnread} className="text-xs">
-                        <BellOff className="w-3 h-3 mr-1" />
+                    <Button variant="ghost" size="sm" onClick={onMarkUnread} className="text-xs text-ink/70">
+                        <BellOff className="mr-1 h-3 w-3" />
                         Mark unread
                     </Button>
                 ) : (
-                    <Button variant="ghost" size="sm" onClick={onMarkRead} className="text-xs">
-                        <Check className="w-3 h-3 mr-1" />
+                    <Button variant="ghost" size="sm" onClick={onMarkRead} className="text-xs text-ink/70">
+                        <Check className="mr-1 h-3 w-3" />
                         Mark read
                     </Button>
                 )}
                 <Button variant="ghost" size="sm" onClick={onDelete} className="text-xs text-red-600">
-                    <Trash2 className="w-3 h-3 mr-1" />
+                    <Trash2 className="mr-1 h-3 w-3" />
                     Delete
                 </Button>
             </div>
-        </motion.div>
+        </m.div>
     );
 };
 
@@ -196,9 +200,7 @@ const NotificationsPage: React.FC = () => {
         try {
             await deleteNotification(token, id);
             const wasUnread = notifications.find((n) => n._id === id)?.isRead === false;
-            setNotifications((prev) => prev.filter((n) =>
-
-                n._id !== id));
+            setNotifications((prev) => prev.filter((n) => n._id !== id));
             if (wasUnread) {
                 setUnreadCount((prev) => Math.max(0, prev - 1));
             }
@@ -234,50 +236,71 @@ const NotificationsPage: React.FC = () => {
         }
     };
 
+    const renderEmptyState = (icon: React.ReactNode, title: string, subtitle: string) => (
+        <div className="p-12 text-center">
+            {icon}
+            <p className="font-heading text-lg font-semibold text-ink">{title}</p>
+            <p className="mt-2 text-sm text-pretty text-ink/60">{subtitle}</p>
+        </div>
+    );
+
+    const renderLoadingState = () => (
+        <div className="flex flex-col items-center p-12 text-center">
+            <Loader2 className="h-10 w-10 animate-spin text-gold-deep" />
+            <p className="mt-4 text-ink/60">Loading notifications…</p>
+        </div>
+    );
+
     return (
-        <div className="container max-w-4xl mx-auto py-8 px-4">
-            <div className="mb-6">
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-                    <Bell className="w-8 h-8" />
-                    Notifications
-                </h1>
+        <div className="mx-auto w-full max-w-4xl text-ink">
+            <header className="mb-6">
+                <p className="kicker">Alerts</p>
+                <h1 className="font-heading text-3xl font-semibold text-balance">Notifications</h1>
                 {unreadCount > 0 && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                    <p className="mt-2 text-sm text-ink/60">
                         You have {unreadCount} unread notification{unreadCount !== 1 ? "s" : ""}
                     </p>
                 )}
-            </div>
+            </header>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <div className="flex items-center gap-3">
-                    <Select value={typeFilter} onValueChange={setTypeFilter}>
-                        <SelectTrigger className="w-[180px]">
-                            <Filter className="w-4 h-4 mr-2" />
-                            <SelectValue placeholder="Filter by type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Types</SelectItem>
-                            <SelectItem value="order">Orders</SelectItem>
-                            <SelectItem value="delivery">Delivery</SelectItem>
-                            <SelectItem value="payment">Payment</SelectItem>
-                            <SelectItem value="mobile_money">Mobile Money</SelectItem>
-                            <SelectItem value="gas">Gas</SelectItem>
-                            <SelectItem value="wellness">Wellness</SelectItem>
-                            <SelectItem value="system">System</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                    <SelectTrigger className="w-[180px] rounded-[4px] border-divider bg-white">
+                        <Filter className="mr-2 h-4 w-4 text-ink/50" />
+                        <SelectValue placeholder="Filter by type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All Types</SelectItem>
+                        <SelectItem value="order">Orders</SelectItem>
+                        <SelectItem value="delivery">Delivery</SelectItem>
+                        <SelectItem value="payment">Payment</SelectItem>
+                        <SelectItem value="mobile_money">Mobile Money</SelectItem>
+                        <SelectItem value="gas">Gas</SelectItem>
+                        <SelectItem value="wellness">Wellness</SelectItem>
+                        <SelectItem value="system">System</SelectItem>
+                    </SelectContent>
+                </Select>
 
                 <div className="flex items-center gap-2">
                     {unreadCount > 0 && (
-                        <Button variant="outline" size="sm" onClick={handleMarkAllRead}>
-                            <CheckCheck className="w-4 h-4 mr-2" />
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleMarkAllRead}
+                            className="rounded-[4px] border-divider text-ink hover:bg-paper"
+                        >
+                            <CheckCheck className="mr-2 h-4 w-4" />
                             Mark all read
                         </Button>
                     )}
                     {notifications.length > 0 && (
-                        <Button variant="outline" size="sm" onClick={handleDeleteAll} className="text-red-600">
-                            <Trash2 className="w-4 h-4 mr-2" />
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleDeleteAll}
+                            className="rounded-[4px] border-divider text-red-600 hover:bg-paper"
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" />
                             Delete all
                         </Button>
                     )}
@@ -285,26 +308,31 @@ const NotificationsPage: React.FC = () => {
             </div>
 
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "all" | "unread")}>
-                <TabsList className="grid w-full grid-cols-2 mb-6">
-                    <TabsTrigger value="all">All ({notifications.length})</TabsTrigger>
-                    <TabsTrigger value="unread">Unread ({unreadCount})</TabsTrigger>
+                <TabsList className="mb-6 grid w-full grid-cols-2 rounded-[4px] border border-divider bg-white p-1 shadow-none">
+                    <TabsTrigger
+                        value="all"
+                        className="rounded-[4px] data-[state=active]:bg-gold-deep data-[state=active]:text-white"
+                    >
+                        All ({notifications.length})
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="unread"
+                        className="rounded-[4px] data-[state=active]:bg-gold-deep data-[state=active]:text-white"
+                    >
+                        Unread ({unreadCount})
+                    </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="all" className="mt-0">
-                    <Card className="overflow-hidden">
+                    <Card className={cardClass}>
                         {loading && notifications.length === 0 ? (
-                            <div className="p-12 text-center">
-                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-                                <p className="text-gray-500 mt-4">Loading notifications...</p>
-                            </div>
+                            renderLoadingState()
                         ) : notifications.length === 0 ? (
-                            <div className="p-12 text-center">
-                                <Bell className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                                <p className="text-gray-500 text-lg font-medium">No notifications</p>
-                                <p className="text-gray-400 text-sm mt-2">
-                                    You're all caught up! New notifications will appear here.
-                                </p>
-                            </div>
+                            renderEmptyState(
+                                <Bell className="mx-auto mb-4 h-16 w-16 text-ink/25" />,
+                                "No notifications",
+                                "You're all caught up! New notifications will appear here."
+                            )
                         ) : (
                             <div>
                                 <AnimatePresence>
@@ -319,7 +347,7 @@ const NotificationsPage: React.FC = () => {
                                     ))}
                                 </AnimatePresence>
                                 {hasMore && (
-                                    <div className="p-4 text-center border-t">
+                                    <div className="border-t border-divider p-4 text-center">
                                         <Button
                                             variant="ghost"
                                             onClick={() => {
@@ -327,6 +355,7 @@ const NotificationsPage: React.FC = () => {
                                                 loadNotifications(false);
                                             }}
                                             disabled={loading}
+                                            className="text-ink/70 hover:bg-paper"
                                         >
                                             Load more
                                         </Button>
@@ -338,18 +367,15 @@ const NotificationsPage: React.FC = () => {
                 </TabsContent>
 
                 <TabsContent value="unread" className="mt-0">
-                    <Card className="overflow-hidden">
+                    <Card className={cardClass}>
                         {loading && notifications.length === 0 ? (
-                            <div className="p-12 text-center">
-                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-                                <p className="text-gray-500 mt-4">Loading notifications...</p>
-                            </div>
+                            renderLoadingState()
                         ) : notifications.filter((n) => !n.isRead).length === 0 ? (
-                            <div className="p-12 text-center">
-                                <CheckCheck className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                                <p className="text-gray-500 text-lg font-medium">All caught up!</p>
-                                <p className="text-gray-400 text-sm mt-2">You have no unread notifications.</p>
-                            </div>
+                            renderEmptyState(
+                                <CheckCheck className="mx-auto mb-4 h-16 w-16 text-gold-deep" />,
+                                "All caught up!",
+                                "You have no unread notifications."
+                            )
                         ) : (
                             <div>
                                 <AnimatePresence>

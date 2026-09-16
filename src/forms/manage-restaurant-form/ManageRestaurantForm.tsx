@@ -11,7 +11,7 @@ import LoadingButton from "@/components/LoadingButton";
 import { Button } from "@/components/ui/button";
 import { Restaurant } from "@/types";
 import { useEffect } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { 
   Store, 
   MapPin, 
@@ -23,6 +23,9 @@ import {
   Loader2
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+const dashboardCard =
+  "rounded-[4px] border border-divider bg-white";
 
 const formSchema = z
   .object({
@@ -146,37 +149,37 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-            {restaurant ? "Update Restaurant" : "Create Restaurant"}
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            {restaurant 
-              ? "Update your restaurant information and menu" 
-              : "Set up your restaurant to start receiving orders"}
+          <h2 className="text-2xl font-bold text-stone-900 mb-2 text-balance">
+            {restaurant ? "Update shop" : "Create shop"}
+          </h2>
+          <p className="text-stone-600 text-pretty">
+            {restaurant
+              ? "Update your shop information and menu on AGO Deliver"
+              : "Set up your shop to start receiving orders"}
           </p>
         </div>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {sections.map((section, index) => (
-              <motion.div
+              <m.div
                 key={section.title}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Card className="overflow-hidden">
-                  <CardHeader className="bg-gray-50 dark:bg-gray-800/50">
-                    <CardTitle className="flex items-center gap-3">
-                      <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
-                        <div className="text-orange-600 dark:text-orange-400">
+                <Card className={`overflow-hidden ${dashboardCard}`}>
+                  <CardHeader className="bg-[#f3f2f2] border-b border-divider">
+                    <CardTitle className="flex items-center gap-3 text-stone-900">
+                      <div className="p-2 bg-surface rounded-[4px]">
+                        <div className="text-gold-deep">
                           {section.icon}
                         </div>
                       </div>
@@ -188,11 +191,11 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
                     {section.component}
                   </CardContent>
                 </Card>
-              </motion.div>
+              </m.div>
             ))}
 
             {/* Submit Button */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
@@ -201,6 +204,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
               <Button
                 type="button"
                 variant="outline"
+                className="border-divider text-stone-700 hover:bg-paper"
                 onClick={() => form.reset()}
                 disabled={isLoading}
               >
@@ -209,7 +213,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="bg-orange-600 hover:bg-orange-700 text-white min-w-[120px]"
+                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent min-w-[120px]"
               >
                 {isLoading ? (
                   <>
@@ -223,10 +227,10 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
                   </>
                 )}
               </Button>
-            </motion.div>
+            </m.div>
           </form>
         </Form>
-      </motion.div>
+      </m.div>
     </div>
   );
 };

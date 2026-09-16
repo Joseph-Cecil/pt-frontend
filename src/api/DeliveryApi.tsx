@@ -1,101 +1,206 @@
-import { useQuery, useMutation, useQueryClient } from "react-query";
+import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useAuth } from "@/auth/AuthProvider";
+import { apiFetch } from "./apiFetch";
 import apiClient from "@/lib/apiClient";
+import { LIVE_POLL_MS, livePollInterval } from "@/utils/livePoll";
+
+export const useRiderMe = () => {
+  const { isAuthenticated } = useAuth();
+  return useQuery(
+    ["riderMe"],
+    async () => {
+      const res = await apiFetch("/api/delivery/me");
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+    { enabled: isAuthenticated }
+  );
+};
+
+export const useSetOnline = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async (online: boolean) => {
+      const res = await apiFetch("/api/delivery/online", {
+        method: "PATCH",
+        body: JSON.stringify({ online }),
+      });
+      if (!res.ok) throw new Error("Could not update online");
+      return res.json();
+    },
+    { onSuccess: () => qc.invalidateQueries(["riderMe"]) }
+  );
+};
+
+export const useRiderInbox = () => {
+  const { isAuthenticated } = useAuth();
+  return useQuery(
+    ["riderInbox"],
+    async () => {
+      const res = await apiFetch("/api/delivery/inbox");
+      if (!res.ok) throw new Error("Failed");
+      return res.json() as Promise<{ jobs: any[] }>;
+    },
+    { enabled: isAuthenticated, refetchInterval: () => livePollInterval(LIVE_POLL_MS.rider) }
+  );
+};
+
+export const useAvailableJobs = (online: boolean) => {
+  const { isAuthenticated } = useAuth();
+  return useQuery(
+    ["riderAvailable", online],
+    async () => {
+      const res = await apiFetch("/api/delivery/available");
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+    { enabled: isAuthenticated && online, refetchInterval: () => livePollInterval(LIVE_POLL_MS.rider) }
+  );
+};
+
+export const useTodayEarnings = () => {
+  const { isAuthenticated } = useAuth();
+  return useQuery(
+    ["riderToday"],
+    async () => {
+      const res = await apiFetch("/api/delivery/today");
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+    { enabled: isAuthenticated }
+  );
+};
 
 export const useGetDeliveryOrders = () => {
   const { isAuthenticated } = useAuth();
-
-  const getDeliveryOrdersRequest = async () => {
-    return apiClient.get('/api/delivery/orders');
-  };
-
   const { data: orders, isLoading, error } = useQuery({
     queryKey: ["deliveryOrders"],
-    queryFn: getDeliveryOrdersRequest,
+    queryFn: () => apiClient.get("/api/delivery/orders"),
     enabled: isAuthenticated,
   });
-
   return { orders, isLoading, error };
 };
 
 export const useAssignOrder = () => {
   const queryClient = useQueryClient();
-
-  const assignOrderRequest = async (orderId: string) => {
-    return apiClient.post(`/api/delivery/orders/${orderId}/assign`);
-  };
-
   const { mutateAsync: assignOrder, isLoading } = useMutation({
-    mutationFn: assignOrderRequest,
+    mutationFn: async (orderId: string) =>
+      apiClient.post(`/api/delivery/orders/${orderId}/assign`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["deliveryOrders"] });
+      queryClient.invalidateQueries({ queryKey: ["riderInbox"] });
+      queryClient.invalidateQueries({ queryKey: ["riderAvailable"] });
     },
   });
-
   return { assignOrder, isLoading };
+};
+
+export const useClaimServiceOrder = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async ({ type, orderId }: { type: "gas" | "wellness"; orderId: string }) => {
+      const res = await apiFetch(`/api/delivery/service/${type}/${orderId}/claim`, {
+        method: "POST",
+        body: "{}",
+      });
+      if (!res.ok) {
+        const b = await res.json().catch(() => null);
+        throw new Error(b?.message || "Claim failed");
+      }
+      return res.json();
+    },
+    {
+      onSuccess: () => {
+        qc.invalidateQueries(["riderInbox"]);
+        qc.invalidateQueries(["riderAvailable"]);
+      },
+    }
+  );
 };
 
 export const useUpdateDeliveryOrderStatus = () => {
   const queryClient = useQueryClient();
-
-  const updateOrderStatusRequest = async ({
-    orderId,
-    status,
-    paidAmount
-  }: {
-    orderId: string;
-    status: string;
-    paidAmount?: number;
-  }) => {
-    return apiClient.patch(
-      `/api/delivery/orders/${orderId}/status`,
-      { status, paidAmount }
-    );
-  };
-
   const { mutateAsync: updateOrderStatus, isLoading } = useMutation({
-    mutationFn: updateOrderStatusRequest,
+    mutationFn: async ({
+      orderId,
+      status,
+      paidAmount,
+    }: {
+      orderId: string;
+      status: string;
+      paidAmount?: number;
+    }) =>
+      apiClient.patch(`/api/delivery/orders/${orderId}/status`, { status, paidAmount }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["deliveryOrders"] });
+      queryClient.invalidateQueries({ queryKey: ["riderInbox"] });
     },
   });
-
   return { updateOrderStatus, isLoading };
 };
 
-// Mobile Money - Delivery APIs
+export const useUpdateServiceStatus = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async ({
+      type,
+      orderId,
+      status,
+    }: {
+      type: "gas" | "wellness";
+      orderId: string;
+      status: string;
+    }) => {
+      const res = await apiFetch(`/api/delivery/service/${type}/${orderId}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error("Update failed");
+      return res.json();
+    },
+    { onSuccess: () => qc.invalidateQueries(["riderInbox"]) }
+  );
+};
+
 export const useGetAssignedMobileMoney = () => {
   const { isAuthenticated } = useAuth();
-  return useQuery(["assignedMobileMoney"], async () => {
-    return apiClient.get('/api/mobile-money/assigned');
-  }, {
-    enabled: isAuthenticated,
-  });
+  return useQuery(
+    ["assignedMobileMoney"],
+    async () => apiClient.get("/api/mobile-money/assigned"),
+    { enabled: isAuthenticated }
+  );
 };
 
 export const useUpdateAssignedMobileMoneyStatus = () => {
   const queryClient = useQueryClient();
-
   const { mutateAsync: updateStatus, isLoading } = useMutation(
-    async ({ requestId, status }: { requestId: string; status: string }) => {
-      return apiClient.post(
-        '/api/mobile-money/status',
-        { requestId, status }
-      );
-    },
-    {
-      onSuccess: () => queryClient.invalidateQueries(["assignedMobileMoney"])
-    }
+    async ({ requestId, status }: { requestId: string; status: string }) =>
+      apiClient.post("/api/mobile-money/status", { requestId, status }),
+    { onSuccess: () => queryClient.invalidateQueries(["assignedMobileMoney"]) }
   );
-
   return { updateStatus, isLoading };
 };
 
 export const useGetMyWeeklyPayout = () => {
   const { isAuthenticated } = useAuth();
-  return useQuery(["myWeeklyPayout"], async () => {
-    return apiClient.get('/api/delivery/payout/weekly');
-  }, {
-    enabled: isAuthenticated,
-  });
+  return useQuery(
+    ["myWeeklyPayout"],
+    async () => apiClient.get("/api/delivery/payout/weekly"),
+    { enabled: isAuthenticated }
+  );
+};
+
+export const useSaveOnboarding = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async (body: Record<string, unknown>) => {
+      const res = await apiFetch("/api/delivery/onboarding", {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error("Could not save");
+      return res.json();
+    },
+    { onSuccess: () => qc.invalidateQueries(["riderMe"]) }
+  );
 };

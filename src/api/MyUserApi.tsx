@@ -42,37 +42,13 @@ export const useGetMyUser = () => {
   return { currentUser, isLoading }
 }
 
-type CreateUserRequest = { email: string };
-
-export const useCreateMyUser = () => {
-  const { token } = useAuth();
-
-  const createMyUserRequest = async (user: CreateUserRequest) => {
-    if (!token) throw new Error("Not authenticated");
-    return apiClient.post('/api/my/user', user, { token });
-  };
-
-  const {
-    mutateAsync: createUser,
-    isLoading,
-    isError,
-    isSuccess,
-  } = useMutation(createMyUserRequest);
-
-  return {
-    createUser,
-    isLoading,
-    isError,
-    isSuccess,
-  };
-};
-
 type UpdateMyUserRequest = {
   name: string;
   phoneNumber: string;
   areaName: string;
   streetName: string;
   houseNumber: string;
+  homeAreaId?: string;
 };
 
 export const useUpdateMyUser = () => {

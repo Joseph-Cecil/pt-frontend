@@ -206,13 +206,13 @@ const FCMTestComponent: React.FC = () => {
                 <code className="flex-1 p-2 bg-muted rounded text-xs break-all">
                   {fcmToken.substring(0, 50)}...
                 </code>
-                <Button
+                <Button aria-label="Copy FCM token"
                   variant="outline"
                   size="sm"
                   onClick={handleCopyToken}
                   className="h-8 px-2"
                 >
-                  <Copy className="h-3 w-3" />
+                  <Copy aria-hidden="true" className="h-3 w-3" />
                 </Button>
               </div>
             </div>

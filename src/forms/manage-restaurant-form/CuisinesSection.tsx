@@ -19,7 +19,7 @@ const CuisinesSection = () => {
     <div className="space-y-6">
       <div className="border-b pb-4 mb-2">
         <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-          <Utensils className="h-5 w-5 text-orange-500" />
+          <Utensils className="h-5 w-5 text-gold" />
           Food Categories
         </h2>
         <FormDescription className="text-sm text-gray-500 mt-1">
@@ -59,15 +59,15 @@ const CuisinesSection = () => {
           </div>
           
           {field.value.length > 0 && (
-            <div className="mt-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-md border border-orange-100 dark:border-orange-800/30">
-              <p className="text-sm text-orange-800 dark:text-orange-300 font-medium">
+            <div className="mt-4 p-3 bg-paper dark:bg-gold/10 rounded-[4px] border border-divider dark:border-divider">
+              <p className="text-sm text-ink dark:text-gold font-medium">
                 Selected Categories: {field.value.length}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {field.value.map((selected: string) => (
                   <span 
                     key={selected}
-                    className="px-2 py-1 bg-orange-100 dark:bg-orange-800/30 text-orange-800 dark:text-orange-300 text-xs rounded-full"
+                    className="px-2 py-1 bg-surface dark:bg-ink/30 text-ink dark:text-gold text-xs rounded-[4px]"
                   >
                     {selected}
                   </span>

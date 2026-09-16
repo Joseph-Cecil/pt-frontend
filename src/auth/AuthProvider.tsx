@@ -1,7 +1,10 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { User } from "../types";
-import { pushNotificationService } from "../services/pushNotificationService";
+// Push notifications pull in the Firebase SDK (~63 KB). Load the service on
+// demand so it stays out of the initial bundle instead of blocking first paint.
+const loadPushService = async () =>
+  (await import("../services/pushNotificationService")).pushNotificationService;
 import { toast } from "sonner";
 import apiClient from "../api/apiClient";
 
@@ -17,6 +20,12 @@ type AuthContextType = {
   isInitialized: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<void>;
+  sendOtp: (whatsappNumber: string, channel?: "whatsapp" | "sms") => Promise<void>;
+  verifyOtp: (
+    whatsappNumber: string,
+    code: string,
+    homeAreaId?: string
+  ) => Promise<{ homeAreaId?: string }>;
   register: (email: string, password: string, extras?: Record<string, any>) => Promise<void>;
   logout: () => void;
   updateUser: (updates: Partial<User>) => void;
@@ -158,7 +167,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // User Data Management
   // ============================================
 
-  const fetchUser = useCallback(async () => {
+  const fetchUser = useCallback(async (): Promise<boolean> => {
     try {
       const response = await apiClient.get('/api/auth/me');
 
@@ -167,7 +176,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setState(prev => ({
           ...prev,
           user: userData,
-          token: 'true', // dummy token to indicate authenticated state to UI
+          token: 'cookie', // sentinel: cookie session, not a JWT for Authorization
           error: null
         }));
 
@@ -178,7 +187,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           userId: userData.id,
           role: userData.role,
         });
+        return true;
       }
+      return false;
     } catch (error: any) {
       if (error.response?.status === 401) {
         handleLogout();
@@ -190,6 +201,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.error("Failed to fetch user data:", error);
         // handleAuthError('Failed to load user profile');
       }
+      return false;
     }
   }, []);
 
@@ -248,6 +260,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return false;
       }
 
+      const pushNotificationService = await loadPushService();
       const res = await pushNotificationService.subscribeToPushNotifications(state.token);
 
       if (res?.token) {
@@ -269,6 +282,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!state.token) return false;
 
     try {
+      const pushNotificationService = await loadPushService();
       const success = await pushNotificationService.unsubscribeFromPushNotifications(state.token);
       if (success) {
         trackAuthEvent('push_notifications_unsubscribed');
@@ -293,14 +307,70 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // We intentionally do NOT store the JWT from the response body —
       // fetchUser() will hydrate user state via the cookie instead.
       await apiClient.post('/api/auth/login', { email, password });
-      await fetchUser();
+      const sessionOk = await fetchUser();
+      if (!sessionOk) {
+        throw Object.assign(new Error("Could not establish a session"), {
+          response: {
+            data: {
+              message:
+                "Signed in, but the session cookie was blocked. Allow cookies for localhost and try again.",
+            },
+          },
+        });
+      }
       setState(prev => ({ ...prev, isLoading: false }));
       localStorage.setItem(STORAGE_KEYS.LAST_LOGIN, Date.now().toString());
       toast.success("Welcome back!");
     } catch (error: any) {
-      const message = error.response?.data?.message || "Login failed";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Login failed";
       handleAuthError(message);
       trackAuthEvent('login_failed', { error: message });
+      throw error;
+    }
+  }, [handleAuthError, fetchUser]);
+
+  const sendOtp = useCallback(async (whatsappNumber: string, channel: "whatsapp" | "sms" = "whatsapp") => {
+    await apiClient.post("/api/auth/otp/send", { whatsappNumber, channel });
+  }, []);
+
+  const verifyOtp = useCallback(async (
+    whatsappNumber: string,
+    code: string,
+    homeAreaId?: string
+  ) => {
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
+    try {
+      const { data } = await apiClient.post("/api/auth/otp/verify", {
+        whatsappNumber,
+        code,
+        homeAreaId,
+      });
+      const sessionOk = await fetchUser();
+      if (!sessionOk) {
+        throw Object.assign(new Error("Could not establish a session"), {
+          response: {
+            data: {
+              message:
+                "Signed in, but the session cookie was blocked. Allow cookies for localhost and try again.",
+            },
+          },
+        });
+      }
+      setState(prev => ({ ...prev, isLoading: false }));
+      localStorage.setItem(STORAGE_KEYS.LAST_LOGIN, Date.now().toString());
+      const resolvedHomeAreaId = data?.user?.homeAreaId
+        ? String(data.user.homeAreaId)
+        : undefined;
+      return { homeAreaId: resolvedHomeAreaId };
+    } catch (error: any) {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Could not verify the code";
+      handleAuthError(message);
       throw error;
     }
   }, [handleAuthError, fetchUser]);
@@ -378,6 +448,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     isInitialized: state.isInitialized,
     error: state.error,
     login,
+    sendOtp,
+    verifyOtp,
     register,
     logout,
     updateUser,

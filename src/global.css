@@ -4,100 +4,121 @@
 
 @layer base {
   :root {
-    /* Premium Light Mode Palette */
-    --background: 210 40% 98%;
-    /* Soft Blue-White for depth */
-    --foreground: 222 47% 11%;
-    /* Deep Blue-Black for text */
+    /* AGO Deliver — Classical paper / ink / gold */
+    --color-paper: #f3f2f2;
+    --color-surface: #eae9e9;
+    --color-ink: #201f1d;
+    --color-gold: #b68235;
+    --color-gold-deep: #7d5411;
+    --color-divider: color-mix(in srgb, #201f1d 16%, transparent);
+
+    --background: 0 4% 95%;
+    --foreground: 30 5% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 30 5% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 30 5% 12%;
 
-    /* Vivid Primary - Electric Indigo */
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
+    /* gold #b68235 — outlined chrome, never filled CTAs */
+    --primary: 36 55% 46%;
+    --primary-foreground: 0 4% 95%;
 
-    /* Vibrant Secondary - Soft Coral/Orange */
-    --secondary: 16 100% 66%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 0 3% 92%;
+    --secondary-foreground: 30 5% 12%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 0 3% 92%;
+    --muted-foreground: 30 4% 38%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 33 100% 95%;
+    --accent-foreground: 36 76% 28%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 40%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221 83% 53%;
+    --border: 30 4% 82%;
+    --input: 30 4% 82%;
+    --ring: 36 55% 46%;
 
-    --radius: 0.75rem;
-    /* Slightly larger radius for modern feel */
+    --radius: 0.25rem;
+
+    --ease-classical: cubic-bezier(0.2, 0, 0, 1);
   }
 
   .dark {
-    /* Premium Dark Mode Palette */
-    --background: 222 47% 11%;
-    /* Rich Deep Navy */
-    --foreground: 210 40% 98%;
+    --background: 30 5% 10%;
+    --foreground: 0 4% 95%;
 
-    --card: 222 47% 10%;
-    /* Slightly darken card for depth */
-    --card-foreground: 210 40% 98%;
+    --card: 30 5% 12%;
+    --card-foreground: 0 4% 95%;
 
-    --popover: 222 47% 10%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 30 5% 12%;
+    --popover-foreground: 0 4% 95%;
 
-    /* Electric Blue for Dark Mode Primary */
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
+    --primary: 36 55% 46%;
+    --primary-foreground: 0 4% 95%;
 
-    --secondary: 16, 100%, 66%;
-    /* Keep consistent vibrancy */
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 30 5% 16%;
+    --secondary-foreground: 0 4% 95%;
 
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 30 5% 16%;
+    --muted-foreground: 30 8% 70%;
 
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 36 20% 16%;
+    --accent-foreground: 33 100% 90%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 212.7 26.8% 83.9%;
+    --border: 30 5% 22%;
+    --input: 30 5% 22%;
+    --ring: 36 55% 46%;
+  }
+}
+
+@layer components {
+  .plate {
+    box-sizing: border-box;
+    border: 6px solid #eae9e9;
+    outline: 1px solid rgba(32, 31, 29, 0.16);
+    filter: sepia(0.22) saturate(0.82) contrast(1.05);
+  }
+
+  .kicker {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7d5411;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    padding: 3px 10px;
+    border-radius: 3px;
+    border: 1px solid #b68235;
+    color: #7d5411;
+    background: transparent;
+  }
+
+  .chip-muted {
+    border-color: var(--color-divider);
+    color: color-mix(in srgb, #201f1d 70%, transparent);
   }
 }
 
 @layer utilities {
-  .glass-panel {
-    @apply bg-white/70 dark:bg-black/40 backdrop-blur-md border border-white/20 shadow-lg;
+  .min-h-screen-safe {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
-  .glass-modal {
-    @apply bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border border-white/10 shadow-2xl;
-  }
-
-  .shadow-premium {
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-    /* Soft, deep shadow */
-  }
-
-  .shadow-glow {
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
-    /* Blue glow */
-  }
-
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400;
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -106,27 +127,64 @@
     @apply border-border;
   }
 
+  html {
+    font-size: 16px;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-paper text-ink font-sans;
+    font-size: 15px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overscroll-behavior-y: none;
     overflow-x: hidden;
   }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Cormorant Garamond", ui-serif, Georgia, serif;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  :focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b68235;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, #b68235 30%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
-/* Mobile viewport and safe-area handling */
 html,
 body,
 #root {
   height: 100dvh;
-  /* use dynamic viewport on mobile */
   min-height: 100vh;
-  /* fallback for older browsers */
 }
 
-/* Use CSS variables for safe areas across devices */
 :root {
   --safe-top: env(safe-area-inset-top);
   --safe-right: env(safe-area-inset-right);
@@ -141,12 +199,10 @@ body,
   padding-left: max(16px, var(--safe-left));
 }
 
-/* Improve scrolling experience */
 * {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Prevent iOS zoom on inputs by default text size 16px */
 input,
 select,
 textarea,
@@ -154,10 +210,7 @@ button {
   font-size: 16px;
 }
 
-/* Mobile-specific improvements */
 @media (max-width: 768px) {
-
-  /* Ensure proper touch targets */
   button,
   a,
   input,
@@ -167,19 +220,16 @@ button {
     min-width: 44px;
   }
 
-  /* Improve text readability on mobile */
   body {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
-  /* Better spacing for mobile */
   .container {
     padding-left: 1rem;
     padding-right: 1rem;
   }
 
-  /* Prevent horizontal scroll */
   .max-w-xl,
   .max-w-2xl,
   .max-w-3xl,
@@ -188,11 +238,8 @@ button {
   }
 }
 
-/* Tutorial overlay mobile improvements */
 @media (max-width: 768px) {
   .tutorial-overlay {
-
-    /* Ensure tutorial tooltip is properly positioned on mobile */
     .tutorial-tooltip {
       max-width: calc(100vw - 2rem);
       left: 1rem !important;
@@ -200,79 +247,4 @@ button {
       transform: none !important;
     }
   }
-}
-
-@keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-20px);
-  }
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 0.2;
-  }
-
-  50% {
-    opacity: 0.3;
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-
-.animate-shimmer {
-  animation: shimmer 2s infinite linear;
-}
-
-@keyframes slide-up {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.animate-slide-up {
-  animation: slide-up 0.3s ease-out;
-}
-
-/* Service Worker Update Notification Animation */
-@keyframes slide-up {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.animate-slide-up {
-  animation: slide-up 0.3s ease-out;
 }

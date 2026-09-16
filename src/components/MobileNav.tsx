@@ -1,9 +1,8 @@
 // components/MobileNav.tsx
 
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import { usePWA } from "@/contexts/PWAContext";
-import { useTutorial } from "@/contexts/TutorialContext";
 import { Button } from "@/components/ui/button";
 import { 
   Sheet, 
@@ -24,15 +23,10 @@ import {
   Shield,
   Menu,
   Download,
-  Sparkles,
   LogOut,
   X,
   ChevronRight,
-  Heart,
-  Settings,
-  HelpCircle,
   MapPin,
-  Star,
   Users,
   Wallet,
 } from "lucide-react";
@@ -42,7 +36,6 @@ import { useState } from "react";
 const MobileNav = () => {
   const { isAuthenticated, user, logout } = useAuth();
   const { isInstallable, isInstalled, install } = usePWA();
-  const { getNextSuggestedTutorial, startTutorial } = useTutorial();
   const location = useLocation();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -70,7 +63,7 @@ const MobileNav = () => {
           icon: ShoppingBag,
           label: "Browse Food",
           description: "Explore available items",
-          color: "text-orange-600 bg-orange-50",
+          color: "text-gold-deep bg-paper",
         },
       ];
     }
@@ -90,14 +83,24 @@ const MobileNav = () => {
     }
 
     if (isSuperAdmin) {
-      links.push({
-        to: "/super-admin",
-        icon: Shield,
-        label: "Admin Dashboard",
-        description: "System management",
-        color: "text-indigo-600 bg-indigo-50",
-        badge: "Admin",
-      });
+      links.push(
+        {
+          to: "/super-admin",
+          icon: Shield,
+          label: "Admin Dashboard",
+          description: "System management",
+          color: "text-indigo-600 bg-indigo-50",
+          badge: "Admin",
+        },
+        {
+          to: "/super-admin?tab=finance",
+          icon: Wallet,
+          label: "Finance",
+          description: "Platform earnings & rider pay",
+          color: "text-amber-700 bg-amber-50",
+          badge: "Money",
+        }
+      );
     }
 
     if (isHandler) {
@@ -132,7 +135,7 @@ const MobileNav = () => {
         icon: ShoppingBag,
         label: "Instant Order",
         description: "Browse and order food",
-        color: "text-orange-600 bg-orange-50",
+        color: "text-gold-deep bg-paper",
       },
       {
         to: "/mobile-money/request",
@@ -174,14 +177,6 @@ const MobileNav = () => {
     }
   };
 
-  const handleStartTutorial = () => {
-    const nextTutorial = getNextSuggestedTutorial();
-    if (nextTutorial) {
-      startTutorial(nextTutorial);
-      setIsOpen(false);
-    }
-  };
-
   const handleLogout = () => {
     logout();
     setIsOpen(false);
@@ -189,8 +184,22 @@ const MobileNav = () => {
   };
 
   const isActive = (to: string) => {
-    if (to === '/') return location.pathname === '/';
-    return location.pathname.startsWith(to);
+    const [path, query] = to.split("?");
+    if (path === "/") return location.pathname === "/";
+    if (!location.pathname.startsWith(path)) return false;
+    if (!query) {
+      // Exact admin home — don't mark active when a tab query is set
+      if (path === "/super-admin") {
+        return !new URLSearchParams(location.search).get("tab");
+      }
+      return true;
+    }
+    const want = new URLSearchParams(query);
+    const have = new URLSearchParams(location.search);
+    for (const [k, v] of want.entries()) {
+      if (have.get(k) !== v) return false;
+    }
+    return true;
   };
 
   const getUserInitials = () => {
@@ -209,7 +218,7 @@ const MobileNav = () => {
         <Button variant="outline" size="icon" className="relative">
           <Menu className="h-5 w-5" />
           {isAuthenticated && (
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full border-2 border-white" />
+            <span className="absolute -top-1 -right-1 size-3 rounded-full border-2 border-paper bg-gold" />
           )}
           <span className="sr-only">Open navigation menu</span>
         </Button>
@@ -217,14 +226,14 @@ const MobileNav = () => {
       
       <SheetContent side="right" className="w-full sm:w-[400px] flex flex-col p-0">
         {/* Header */}
-        <SheetHeader className="px-6 py-4 border-b bg-gradient-to-r from-orange-50 to-orange-100">
+        <SheetHeader className="border-b border-divider bg-paper px-6 py-4">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-orange-600 text-xl font-bold">
+            <SheetTitle className="font-heading text-xl font-semibold text-ink">
               Menu
             </SheetTitle>
             <div className="flex items-center gap-2">
               {isAuthenticated && (
-                <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
+                <Badge variant="secondary">
                   Signed In
                 </Badge>
               )}
@@ -232,7 +241,7 @@ const MobileNav = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsOpen(false)}
-                className="h-8 w-8 rounded-full hover:bg-orange-200"
+                className="size-8 hover:bg-gold/10"
               >
                 <X className="h-5 w-5" />
                 <span className="sr-only">Close menu</span>
@@ -247,16 +256,18 @@ const MobileNav = () => {
         {/* User Profile Section (Authenticated Only) */}
         {isAuthenticated && user && (
           <div className="px-6 py-4 bg-white border-b">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200">
-              <Avatar className="h-14 w-14 border-2 border-white shadow-md">
+            <div className="flex items-center gap-3 rounded-[4px] border border-divider p-3">
+              <Avatar className="size-14 border border-divider">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="bg-orange-200 text-orange-700 font-bold text-lg">
+                <AvatarFallback className="bg-gold-100 font-heading text-lg text-gold-deep">
                   {getUserInitials()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-gray-900 truncate">{user.name}</p>
-                <p className="text-sm text-gray-600 truncate">{user.email}</p>
+                <p className="text-sm text-gray-600 truncate">
+                  {user.email || user.whatsappNumber || user.phoneNumber}
+                </p>
                 <Badge variant="outline" className="mt-1.5 text-xs bg-white">
                   {user.role?.replace('_', ' ').toUpperCase()}
                 </Badge>
@@ -276,29 +287,29 @@ const MobileNav = () => {
                   key={link.to}
                   onClick={() => handleLinkClick(link.to)}
                   className={cn(
-                    "w-full group p-4 rounded-xl border transition-all duration-200",
+                    "w-full group rounded-[4px] border p-4 transition-colors duration-200",
                     active
-                      ? "bg-orange-50 border-orange-200 shadow-sm"
-                      : "bg-white border-gray-100 hover:bg-gray-50 hover:border-gray-200"
+                      ? "border-gold bg-gold/10"
+                      : "border-divider bg-transparent hover:bg-ink/[0.04]"
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className={cn(
-                        "w-10 h-10 rounded-lg flex items-center justify-center transition-transform group-hover:scale-110",
-                        active ? "bg-orange-200" : link.color
+                        "flex size-10 items-center justify-center rounded-[4px]",
+                        active ? "bg-gold/20 text-gold-deep" : "bg-surface text-ink/70"
                       )}>
                         <link.icon className={cn(
                           "w-5 h-5",
-                          active && "text-orange-700"
+                          active && "text-gold-deep"
                         )} />
                       </div>
                       <div className="text-left">
                         <p className={cn(
                           "font-semibold transition-colors",
-                          active 
-                            ? "text-orange-700" 
-                            : "text-gray-900 group-hover:text-orange-600"
+                          active
+                            ? "text-gold-deep"
+                            : "text-ink group-hover:text-gold-deep"
                         )}>
                           {link.label}
                         </p>
@@ -315,9 +326,9 @@ const MobileNav = () => {
                       )}
                       <ChevronRight className={cn(
                         "w-5 h-5 transition-all",
-                        active 
-                          ? "text-orange-600 translate-x-1" 
-                          : "text-gray-400 group-hover:text-gray-600 group-hover:translate-x-1"
+                        active
+                          ? "translate-x-1 text-gold"
+                          : "text-ink/40 group-hover:translate-x-1 group-hover:text-ink/70"
                       )} />
                     </div>
                   </div>
@@ -344,22 +355,6 @@ const MobileNav = () => {
                 <Badge className="bg-blue-600 text-white">New</Badge>
               </button>
             )}
-
-            {/* Start Tutorial
-            {isAuthenticated && (
-              <button
-                onClick={handleStartTutorial}
-                className="w-full flex items-center gap-3 p-4 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 rounded-xl border border-purple-200 transition-all group"
-              >
-                <div className="w-10 h-10 bg-purple-500 text-white rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <div className="flex-1 text-left">
-                  <p className="font-semibold text-purple-900">Start Tutorial</p>
-                  <p className="text-sm text-purple-700">Learn how to use the app</p>
-                </div>
-              </button>
-            )} */}
 
             {/* Help & Settings (if authenticated) */}
             {/* {isAuthenticated && (
@@ -401,7 +396,7 @@ const MobileNav = () => {
                   setIsOpen(false);
                   navigate('/login');
                 }}
-                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold"
+                className="w-full font-semibold"
               >
                 Sign In
               </Button>
@@ -409,7 +404,7 @@ const MobileNav = () => {
                 variant="outline"
                 onClick={() => {
                   setIsOpen(false);
-                  navigate('/register');
+                  navigate('/login');
                 }}
                 className="w-full font-semibold"
               >
@@ -431,8 +426,8 @@ const MobileNav = () => {
           )}
 
           {/* Footer Note */}
-          <p className="text-xs text-center text-gray-500 pt-2">
-            Made with ❤️ by Sprall-Inc
+          <p className="pt-2 text-center text-xs text-ink/50">
+            Say Ago. We bring am.
           </p>
         </div>
       </SheetContent>

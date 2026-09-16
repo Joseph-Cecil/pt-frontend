@@ -1,45 +1,55 @@
 import { Restaurant } from "@/types";
 import { Link } from "react-router-dom";
-import { AspectRatio } from "./ui/aspect-ratio";
-import { Banknote, Clock, Dot } from "lucide-react";
+import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
+import { cn } from "@/lib/utils";
 
 type Props = {
-  restaurant: Restaurant;
+  restaurant: Restaurant & { sponsored?: boolean };
 };
 
 const SearchResultCard = ({ restaurant }: Props) => {
+  const deliveryFee = useBaseDeliveryFeeGhs();
+  const sponsored = Boolean(restaurant.sponsored);
+  const category =
+    restaurant.category ||
+    restaurant.cuisines?.[0] ||
+    "Shop";
+  const subtitle = restaurant.cuisines?.length
+    ? restaurant.cuisines.slice(0, 3).join(", ")
+    : restaurant.location;
+
   return (
     <Link
       to={`/detail/${restaurant._id}`}
-      className="grid lg:grid-cols-[2fr_3fr] gap-5 group"
+      className={cn(
+        "flex items-center gap-3 border-b border-divider py-3.5 no-underline text-ink last:border-b-0 hover:bg-gold/[0.08]",
+        sponsored && "rounded-[4px] border border-gold bg-white px-3 last:border-b"
+      )}
     >
-        <AspectRatio ratio={16 / 6}>
-            <img src={restaurant.imageUrl} className="rounded-md w-full h-full object-cover"/>
-        </AspectRatio>
-        <div> <h3 className="text-2xl font-bold tracking-tight mb-2 group-hover:underline">
-            {restaurant.restaurantName}
+      <div className="plate h-[66px] w-[84px] shrink-0 overflow-hidden">
+        <img
+          src={restaurant.imageUrl}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover"
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        {sponsored && (
+          <p className="mb-0.5 text-[10px] uppercase tracking-[0.18em] text-ink/50">Sponsored</p>
+        )}
+        <h3 className="font-heading text-lg font-semibold leading-tight">
+          {restaurant.restaurantName}
         </h3>
-        <div id="card-content" className="grid md:grid-cols-2 gap-2">
-            <div className="flex flex-row flex-wrap">
-                {restaurant.cuisines.map((item, index) => (
-                    <span className="flex">
-                        <span>{item}</span>
-                        {index < restaurant.cuisines.length - 1 && <Dot/>}
-                    </span>
-                ))}
-            </div>
-            <div className="flex gap-2 flex-col">
-                <div className="flex items-center gap-1 text-green-600">
-                    <Clock className="text-green-600" />
-                    {restaurant.estimateDeliveryTime} mins
-                </div>
-                <div className="flex items-center gap-1">
-                    <Banknote />
-                    Delivery from Ghc10.00
-                </div>
-            </div>
-        </div></div>
-       
+        <p className="text-xs text-ink/65">
+          {category}
+          {subtitle ? ` · ${subtitle}` : ""}
+        </p>
+        <p className="mt-1 flex gap-3 text-xs tabular-nums text-ink/80">
+          <span>{restaurant.estimateDeliveryTime || 20} min</span>
+          <span>₵{deliveryFee}</span>
+        </p>
+      </div>
     </Link>
   );
 };

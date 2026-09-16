@@ -14,10 +14,9 @@ import {
   Users,
   Shield,
   Download,
-  Sparkles,
+  Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import TutorialTrigger from "./TutorialTrigger";
 import UsernameMenu from "./Username";
 import { Button } from "./ui/button";
 
@@ -81,6 +80,14 @@ const MainNav = () => {
       roles: ["superadmin"],
       badge: "Admin",
     },
+    {
+      href: "/super-admin?tab=finance",
+      icon: <Wallet className="w-4 h-4" />,
+      label: "Finance",
+      auth: true,
+      roles: ["superadmin"],
+      badge: null,
+    },
   ];
 
   // Filter links based on authentication and role
@@ -107,12 +114,25 @@ const MainNav = () => {
   };
 
   const isActive = (href: string) => {
-    if (href === '/') return location.pathname === '/';
-    return location.pathname.startsWith(href);
+    const [path, query] = href.split("?");
+    if (path === "/") return location.pathname === "/";
+    if (!location.pathname.startsWith(path)) return false;
+    if (!query) {
+      if (path === "/super-admin") {
+        return !new URLSearchParams(location.search).get("tab");
+      }
+      return true;
+    }
+    const want = new URLSearchParams(query);
+    const have = new URLSearchParams(location.search);
+    for (const [k, v] of want.entries()) {
+      if (have.get(k) !== v) return false;
+    }
+    return true;
   };
 
   return (
-    <nav className="flex items-center gap-1" data-tutorial="main-navigation">
+    <nav className="flex items-center gap-1">
       {/* Navigation Links */}
       {filteredNavLinks.map((link) => {
         const active = isActive(link.href);
@@ -124,13 +144,13 @@ const MainNav = () => {
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
               "flex items-center gap-2 relative group",
-              active && "bg-orange-50 text-orange-700 hover:bg-orange-100 hover:text-orange-800"
+              active && "text-gold-deep hover:bg-gold/10 hover:text-gold-deep"
             )}
             aria-current={active ? "page" : undefined}
           >
             <span className={cn(
               "transition-transform group-hover:scale-110",
-              active && "text-orange-600"
+              active && "text-gold"
             )}>
               {link.icon}
             </span>
@@ -140,7 +160,7 @@ const MainNav = () => {
             {link.badge && (
               <Badge 
                 variant="secondary" 
-                className="ml-1 px-1.5 py-0 text-xs bg-orange-100 text-orange-700"
+                className="ml-1 px-1.5 py-0 text-xs"
               >
                 {link.badge}
               </Badge>
@@ -148,7 +168,7 @@ const MainNav = () => {
             
             {/* Active Indicator */}
             {active && (
-              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4/5 h-0.5 bg-orange-600 rounded-full" />
+              <span className="absolute bottom-0 left-1/2 h-px w-4/5 -translate-x-1/2 bg-gold" />
             )}
           </Link>
         );
@@ -165,21 +185,12 @@ const MainNav = () => {
           variant="outline"
           size="sm"
           onClick={handleInstallClick}
-          className="hidden xl:flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+          className="hidden items-center gap-2 xl:flex"
         >
           <Download className="h-4 w-4" />
           <span>Install</span>
         </Button>
       )}
-
-      {/* Tutorial Trigger */}
-      <div className="hidden xl:block">
-        <TutorialTrigger
-          page={location.pathname.split('/')[1] || 'homepage'}
-          variant="badge"
-          autoStart={false}
-        />
-      </div>
 
       {/* User Menu / Sign In */}
       <div className="ml-2">
@@ -188,10 +199,7 @@ const MainNav = () => {
         ) : (
           <Link
             to="/login"
-            className={buttonVariants({
-              size: "sm",
-              className: "bg-orange-500 hover:bg-orange-600 text-white",
-            })}
+            className={cn(buttonVariants({ size: "sm" }))}
           >
             Sign In
           </Link>

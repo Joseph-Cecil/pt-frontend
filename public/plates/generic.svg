@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="Generic plate placeholder">
+  <rect width="800" height="500" fill="#eae9e9"/>
+  <rect x="120" y="100" width="560" height="300" fill="#f3f2f2" stroke="#201f1d" stroke-opacity="0.16" stroke-width="2"/>
+  <text x="400" y="260" text-anchor="middle" font-family="Georgia, serif" font-size="32" fill="#7d5411">AGO</text>
+  <text x="400" y="460" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#201f1d" fill-opacity="0.45">Photo coming � AgoDeliver plate</text>
+</svg>

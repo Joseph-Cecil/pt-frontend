@@ -11,6 +11,9 @@ import { useGetHandlerAnalytics } from "@/api/HandlerApi";
 import { useState } from "react";
 import { DataTableSkeleton } from "@/components/loading";
 
+const dashboardCard =
+  "rounded-[4px] border border-divider bg-white";
+
 const AnalyticsOverview = () => {
   const [selectedPeriod, setSelectedPeriod] = useState("week");
   const { data: analytics, isLoading: isLoadingAnalytics } = useGetHandlerAnalytics(selectedPeriod);
@@ -29,19 +32,19 @@ const AnalyticsOverview = () => {
   return (
     <div className="space-y-6">
       {/* Period Selector */}
-      <Card>
+      <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle className="flex items-center">
-            <BarChart3 className="w-5 h-5 mr-2" />
+          <CardTitle className="flex items-center text-stone-900">
+            <BarChart3 className="w-5 h-5 mr-2 text-gold-deep" />
             Analytics
           </CardTitle>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-stone-600">
             Select a time period to view detailed analytics
           </p>
         </CardHeader>
         <CardContent>
           <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-48 border-stone-100">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -57,61 +60,61 @@ const AnalyticsOverview = () => {
 
       {/* Analytics Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card>
+        <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Sales</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-ink/60">Total Sales</CardTitle>
+            <DollarSign className="h-4 w-4 text-ink/50" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="font-heading text-2xl font-semibold tabular-nums text-ink">
               {formatCurrency(analytics?.totalSales || 0)}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-ink/50">
               {selectedPeriod} period
             </p>
           </CardContent>
         </Card>
         
-        <Card>
+        <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Handler Earnings</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-ink/60">Handler Earnings</CardTitle>
+            <TrendingUp className="h-4 w-4 text-ink/50" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">
+            <div className="font-heading text-2xl font-semibold tabular-nums text-ink">
               {formatCurrency(analytics?.handlerEarnings || 0)}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-ink/50">
               Your commission
             </p>
           </CardContent>
         </Card>
         
-        <Card>
+        <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Delivery Personnel</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-ink/60">Delivery Personnel</CardTitle>
+            <Users className="h-4 w-4 text-ink/50" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="font-heading text-2xl font-semibold tabular-nums text-ink">
               {analytics?.personnelPerformance?.length || 0}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-ink/50">
               Active team members
             </p>
           </CardContent>
         </Card>
         
-        <Card>
+        <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-ink/60">Total Orders</CardTitle>
+            <Package className="h-4 w-4 text-ink/50" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="font-heading text-2xl font-semibold tabular-nums text-ink">
               {analytics?.totalOrders || 0}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-ink/50">
               {analytics?.totalStaticOrders || 0} static orders
             </p>
           </CardContent>

@@ -20,7 +20,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import { useGetSettings, useUpdateSettings, useGetPayouts, useTogglePayoutPaid } from "@/api/AdminApi";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 const PayoutsTab = () => {
   const { data: settings } = useGetSettings();
@@ -67,22 +67,22 @@ const PayoutsTab = () => {
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
-          <p className="text-sm text-blue-600 mb-1">Total Payouts</p>
-          <p className="text-2xl font-bold text-blue-700">{payoutsSummary.total}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 border-green-200">
-          <p className="text-sm text-green-600 mb-1">Paid</p>
-          <p className="text-2xl font-bold text-green-700">{payoutsSummary.paid}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200">
-          <p className="text-sm text-amber-600 mb-1">Unpaid</p>
-          <p className="text-2xl font-bold text-amber-700">{payoutsSummary.unpaid}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
-          <p className="text-sm text-purple-600 mb-1">Total Amount</p>
-          <p className="text-xl font-bold text-purple-700">₵{payoutsSummary.totalAmount.toFixed(2)}</p>
-        </Card>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50">Total Payouts</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{payoutsSummary.total}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50">Paid</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{payoutsSummary.paid}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50">Unpaid</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{payoutsSummary.unpaid}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50">Total Amount</p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-ink">₵{payoutsSummary.totalAmount.toFixed(2)}</p>
+        </div>
       </div>
 
       {/* Settings Card */}
@@ -179,7 +179,7 @@ const PayoutsTab = () => {
           <div className="flex gap-3 mt-6">
             <Button 
               onClick={handleSaveSettings}
-              className="bg-orange-500 hover:bg-orange-600"
+              className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
             >
               <Save className="w-4 h-4 mr-2" />
               Save Settings
@@ -200,7 +200,7 @@ const PayoutsTab = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Wallet className="w-5 h-5 text-orange-500" />
+            <Wallet className="w-5 h-5 text-gold" />
             Weekly Payouts
           </CardTitle>
           <CardDescription>Manage weekly payments to delivery personnel</CardDescription>
@@ -208,14 +208,14 @@ const PayoutsTab = () => {
         <CardContent>
           {loadingPayouts ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-orange-600" />
+              <Loader2 className="w-8 h-8 animate-spin text-gold-deep" />
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-4">
               <AnimatePresence mode="popLayout">
                 {(payoutsData?.payouts || []).length > 0 ? (
                   (payoutsData?.payouts || []).map((payout: any, index: number) => (
-                    <motion.div
+                    <m.div
                       key={payout._id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -241,7 +241,7 @@ const PayoutsTab = () => {
                         <CardContent className="pt-3">
                           <div className="flex items-center justify-between mb-3">
                             <span className="text-sm text-gray-600">Total Due</span>
-                            <span className="text-xl font-bold">₵{(payout.amountDue || 0).toFixed(2)}</span>
+                            <span className="text-xl font-bold tabular-nums">₵{(payout.amountDue || 0).toFixed(2)}</span>
                           </div>
                           
                           {/* Earnings Breakdown */}
@@ -309,7 +309,7 @@ const PayoutsTab = () => {
                           </Button>
                         </CardContent>
                       </Card>
-                    </motion.div>
+                    </m.div>
                   ))
                 ) : (
                   <div className="md:col-span-2 flex flex-col items-center justify-center py-12 text-gray-500">

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { m, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { Advert } from "@/api/BannerApi";
 import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface AdvertCarouselProps {
   adverts: Advert[];
@@ -10,79 +11,99 @@ interface AdvertCarouselProps {
 
 const AdvertCarousel = ({ adverts, autoPlayInterval = 6000 }: AdvertCarouselProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const slides = useMemo(() => adverts.filter(ad => ad.isActive && ad.imageUrl), [adverts]);
+  const slides = useMemo(
+    () => adverts.filter((ad) => ad.isActive && ad.imageUrl),
+    [adverts]
+  );
+  const reduceMotion = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(rootRef, { amount: 0.4 });
 
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (slides.length <= 1 || !isInView || reduceMotion) return;
     const timer = setInterval(() => {
-      setCurrentIndex(prev => (prev + 1) % slides.length);
+      setCurrentIndex((prev) => (prev + 1) % slides.length);
     }, autoPlayInterval);
     return () => clearInterval(timer);
-  }, [slides.length, autoPlayInterval]);
+  }, [slides.length, autoPlayInterval, isInView, reduceMotion]);
 
   if (slides.length === 0) {
     return null;
   }
 
-  const activeSlide = slides[currentIndex];
+  const activeSlide = slides[currentIndex % slides.length];
 
   return (
-    <div className="mb-8">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white">
-        <div className="absolute inset-0 bg-black/40" aria-hidden />
-
-        <AnimatePresence mode="wait">
-          <motion.img
+    <div
+      ref={rootRef}
+      className="mb-6"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured adverts"
+    >
+      <div className="relative aspect-[5/3] overflow-hidden rounded-[1.75rem] bg-stone-900 sm:aspect-[21/9]">
+        <AnimatePresence mode="wait" initial={false}>
+          <m.img
             key={activeSlide._id}
             src={activeSlide.imageUrl}
             alt={activeSlide.title || "Advert"}
-            initial={{ opacity: 0.5, scale: 1.05 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.02 }}
-            transition={{ duration: 0.8 }}
-            className="absolute inset-0 h-full w-full object-cover"
+            decoding="async"
+            ref={(node) => {
+              if (node && currentIndex === 0) {
+                node.setAttribute("fetchpriority", "high");
+              }
+            }}
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0.6 }}
+            animate={{ opacity: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.35, ease: [0.2, 0, 0, 1] }}
+            className="absolute inset-0 size-full object-cover outline outline-1 outline-black/10"
           />
         </AnimatePresence>
 
-        <div className="relative z-10 p-6 md:p-10 flex flex-col gap-4 max-w-2xl">
-          {activeSlide.title && (
-            <motion.h2
-              key={activeSlide.title}
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="text-2xl md:text-4xl font-bold tracking-tight"
-            >
-              {activeSlide.title}
-            </motion.h2>
-          )}
-          {activeSlide.redirectLink && (
-            <a
-              href={activeSlide.redirectLink}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 self-start bg-white/10 hover:bg-white/20 text-white px-5 py-2.5 rounded-full text-sm font-semibold backdrop-blur transition-colors"
-            >
-              Explore Offer <ArrowRight className="w-4 h-4" />
-            </a>
-          )}
-        </div>
+        <div className="absolute inset-0 bg-stone-950/40" aria-hidden />
 
-        <div className="relative z-10 flex items-center justify-between px-6 pb-6">
-          <div className="flex gap-2">
-            {slides.map((slide, index) => (
-              <button
-                key={slide._id}
-                onClick={() => setCurrentIndex(index)}
-                className={`h-1 rounded-full transition-all ${
-                  index === currentIndex ? "w-12 bg-white" : "w-6 bg-white/40"
-                }`}
-                aria-label={`Go to slide ${index + 1}`}
-              />
-            ))}
+        <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-8">
+          <div className="flex max-w-xl flex-col gap-3">
+            {activeSlide.title && (
+              <h2 className="text-balance text-2xl font-semibold text-white md:text-4xl">
+                {activeSlide.title}
+              </h2>
+            )}
+            {activeSlide.redirectLink && (
+              <a
+                href={activeSlide.redirectLink}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white outline outline-1 outline-white/20 transition-colors duration-150 hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900"
+              >
+                Explore offer <ArrowRight className="size-4" aria-hidden />
+              </a>
+            )}
           </div>
-          <div className="text-xs uppercase tracking-widest text-white/70">
-            FEATURED SPOTLIGHT
+
+          <div className="flex items-end justify-between gap-4">
+            <div className="flex gap-1" role="tablist" aria-label="Advert slides">
+              {slides.map((slide, index) => (
+                <button
+                  key={slide._id}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === currentIndex}
+                  onClick={() => setCurrentIndex(index)}
+                  className="flex size-11 items-center justify-center"
+                  aria-label={`Go to slide ${index + 1}`}
+                >
+                  <span
+                    className={cn(
+                      "block h-1 rounded-full transition-[width,background-color] duration-150",
+                      index === currentIndex ? "w-10 bg-white" : "w-5 bg-white/40"
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
+            <p className="text-xs font-medium text-white/70">Featured spotlight</p>
           </div>
         </div>
       </div>
@@ -91,4 +112,3 @@ const AdvertCarousel = ({ adverts, autoPlayInterval = 6000 }: AdvertCarouselProp
 };
 
 export default AdvertCarousel;
-

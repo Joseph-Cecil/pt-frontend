@@ -2,36 +2,40 @@
 
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import TabBar from "@/components/TabBar";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import React, { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
+import { cn } from "@/lib/utils";
+import { isStaffDashboardPath } from "@/lib/chrome";
 
 type Props = {
   children: React.ReactNode;
   showHero?: boolean;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
   noPadding?: boolean;
+  contained?: boolean;
   className?: string;
   showPWAPrompt?: boolean;
 };
 
 const Layout = ({
   children,
-  showHero = false,
   maxWidth = 'xl',
   noPadding = false,
+  contained = true,
   className = '',
   showPWAPrompt = true,
 }: Props) => {
   const location = useLocation();
+  const reduceMotion = useReducedMotion();
+  const showTabBar = !isStaffDashboardPath(location.pathname);
 
-  // Scroll to top on route change
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [location.pathname]);
 
-  // Max width classes
   const maxWidthClasses = {
     sm: 'max-w-screen-sm',
     md: 'max-w-screen-md',
@@ -42,34 +46,55 @@ const Layout = ({
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300"> {/* Premium background */}
+    <div
+      className={cn(
+        "flex min-h-screen-safe flex-col bg-paper text-ink",
+        showTabBar && "pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0"
+      )}
+    >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[4px] focus:border focus:border-gold focus:bg-paper focus:px-3 focus:py-2 focus:text-gold-deep"
+      >
+        Skip to content
+      </a>
       <Header />
 
-      {/* {showHero && <Hero />} */}
-
-      <main className="flex-1 flex flex-col">
+      <main id="main-content" className="flex flex-1 flex-col" tabIndex={-1}>
         <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname} /* Key forces re-render for transition */
-            initial={{ opacity: 0, y: 15, scale: 0.99 }} /* Subtle scale for depth */
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -15, scale: 0.99, transition: { duration: 0.2 } }}
-            transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }} /* "Swift" premium easing */
-            className={`
-              container mx-auto flex-1
-              ${maxWidthClasses[maxWidth]}
-              ${!noPadding && 'py-8 md:py-12 px-4 md:px-6'} /* Increased padding for breathability */
-              ${className}
-            `}
+          <m.div
+            key={location.pathname}
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={
+              reduceMotion
+                ? undefined
+                : { opacity: 0, y: -12, transition: { duration: 0.2 } }
+            }
+            transition={{
+              duration: reduceMotion ? 0 : 0.3,
+              ease: [0.2, 0, 0, 1],
+            }}
+            className={cn(
+              "flex flex-1 flex-col",
+              contained && "container mx-auto",
+              contained && maxWidthClasses[maxWidth],
+              contained && !noPadding && "px-4 py-8 md:px-6 md:py-12",
+              !contained && "w-full",
+              className
+            )}
           >
             {children}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </main>
 
-      <Footer />
+      <div className={cn(showTabBar && "hidden lg:block")}>
+        <Footer />
+      </div>
 
-      {/* PWA Install Prompt */}
+      {showTabBar && <TabBar />}
+
       {showPWAPrompt && <PWAInstallPrompt />}
     </div>
   );

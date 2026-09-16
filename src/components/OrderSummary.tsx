@@ -4,8 +4,9 @@ import { Badge } from "./ui/badge";
 import { Separator } from "./ui/separator";
 import { Trash2, Package, ShoppingBag } from "lucide-react";
 import { CartItem } from "@/pages/DetailPage";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { calculateDeliveryFee } from "@/utils/deliveryFees";
+import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 
 type Props = {
   cartItems: CartItem[];
@@ -15,7 +16,7 @@ type Props = {
 };
 
 const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaName }: Props) => {
-  const deliveryFee = calculateDeliveryFee(restaurantAreaName);
+  const deliveryFee = useBaseDeliveryFeeGhs() || calculateDeliveryFee(restaurantAreaName);
 
   const getTotalCost = useCallback(() => {
     const totalInPesewas = cartItems.reduce(
@@ -32,7 +33,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
   }, [cartItems, getTotalCost, setTotalCost]);
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
@@ -40,7 +41,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
     >
       <CardHeader className="pb-4">
         <CardTitle className="flex items-center gap-2 text-xl font-semibold">
-          <ShoppingBag className="w-5 h-5 text-orange-500" />
+          <ShoppingBag className="w-5 h-5 text-gold" />
           Order Summary
         </CardTitle>
       </CardHeader>
@@ -50,7 +51,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
         <div className="space-y-3">
           <AnimatePresence mode="popLayout">
             {cartItems.map((item, index) => (
-              <motion.div
+              <m.div
                 key={item._id}
                 layout
                 initial={{ opacity: 0, x: -10 }}
@@ -63,7 +64,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
                   <div className="flex items-center gap-3">
                     <Badge
                       variant="secondary"
-                      className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 border-0"
+                      className="bg-surface text-gold-deep dark:bg-gold/20 dark:text-gold border-0"
                     >
                       {item.quantity}x
                     </Badge>
@@ -85,19 +86,19 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
                     </button>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
 
           {cartItems.length === 0 && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className="text-center py-12"
             >
               <ShoppingBag className="w-12 h-12 mx-auto mb-3 text-gray-300 dark:text-gray-700" />
               <p className="text-gray-500 dark:text-gray-400">Your cart is empty</p>
-            </motion.div>
+            </m.div>
           )}
         </div>
 
@@ -135,7 +136,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
                   Total
                 </span>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-orange-600 dark:text-orange-500">
+                  <div className="text-2xl font-bold text-gold-deep dark:text-gold">
                     ₵{getTotalCost().toFixed(2)}
                   </div>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -147,7 +148,7 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
           </>
         )}
       </CardContent>
-    </motion.div>
+    </m.div>
   );
 };
 

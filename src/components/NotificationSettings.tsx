@@ -7,6 +7,9 @@ import { Alert, AlertDescription } from './ui/alert';
 import { Bell, BellOff, TestTube, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
+const cardClass =
+  'overflow-hidden rounded-2xl border border-stone-100 bg-white shadow-[0_12px_28px_-18px_rgba(234,88,12,0.35)]';
+
 const NotificationSettings: React.FC = () => {
   const {
     isSupported,
@@ -63,20 +66,20 @@ const NotificationSettings: React.FC = () => {
 
   if (!isSupported) {
     return (
-      <Card>
+      <Card className={cardClass}>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BellOff className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-stone-900">
+            <BellOff className="h-5 w-5 text-gold-deep" />
             Push Notifications Not Supported
           </CardTitle>
-          <CardDescription>
-            Your browser doesn't support push notifications.
+          <CardDescription className="text-pretty text-stone-500">
+            Your browser doesn&apos;t support push notifications.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
+          <Alert className="border-stone-100 bg-stone-50">
+            <AlertCircle className="h-4 w-4 text-gold-deep" />
+            <AlertDescription className="text-stone-600">
               Please use a modern browser like Chrome, Firefox, or Safari to enable push notifications.
             </AlertDescription>
           </Alert>
@@ -86,14 +89,14 @@ const NotificationSettings: React.FC = () => {
   }
 
   return (
-    <Card>
+    <Card className={cardClass}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Bell className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2 text-stone-900">
+          <Bell className="h-5 w-5 text-gold-deep" />
           Push Notifications
         </CardTitle>
-        <CardDescription>
-          Stay updated with order status and important notifications.
+        <CardDescription className="text-pretty text-stone-500">
+          Stay updated with order status and important notifications from AGO Deliver.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -116,8 +119,8 @@ const NotificationSettings: React.FC = () => {
 
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-sm font-medium">Enable Push Notifications</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm font-medium text-stone-900">Enable Push Notifications</p>
+            <p className="text-sm text-stone-500">
               Receive notifications about your orders and updates
             </p>
           </div>
@@ -129,38 +132,38 @@ const NotificationSettings: React.FC = () => {
         </div>
 
         {permission === 'denied' && (
-          <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
+          <Alert className="border-stone-100 bg-stone-50">
+            <AlertCircle className="h-4 w-4 text-gold-deep" />
+            <AlertDescription className="text-stone-600">
               Notification permission was denied. Please enable notifications in your browser settings.
             </AlertDescription>
           </Alert>
         )}
 
         {permission === 'default' && !isSubscribed && (
-          <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
+          <Alert className="border-stone-100 bg-stone-50">
+            <AlertCircle className="h-4 w-4 text-gold-deep" />
+            <AlertDescription className="text-stone-600">
               Click the toggle above to request notification permission.
             </AlertDescription>
           </Alert>
         )}
 
         {isSubscribed && (
-          <div className="flex items-center gap-2 text-sm text-green-600">
+          <div className="flex items-center gap-2 text-sm text-emerald-700">
             <CheckCircle className="h-4 w-4" />
             Push notifications are enabled
           </div>
         )}
 
         {isSubscribed && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               size="sm"
               onClick={handleTestNotification}
               disabled={isLoading}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 border-stone-100 text-stone-700 hover:bg-stone-50"
             >
               <TestTube className="h-4 w-4" />
               Send Test Notification
@@ -170,7 +173,7 @@ const NotificationSettings: React.FC = () => {
               size="sm"
               onClick={handleRefreshToken}
               disabled={isLoading}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 border-stone-100 text-stone-700 hover:bg-stone-50"
             >
               <Bell className="h-4 w-4" />
               Refresh Token
@@ -179,9 +182,9 @@ const NotificationSettings: React.FC = () => {
         )}
 
         {fcmToken && (
-          <div className="text-xs text-muted-foreground">
-            <p className="font-medium">FCM Token:</p>
-            <p className="break-all font-mono bg-muted p-2 rounded mt-1">
+          <div className="text-xs text-stone-500">
+            <p className="font-medium text-stone-700">FCM Token:</p>
+            <p className="mt-1 break-all rounded-lg border border-stone-100 bg-[#f3f2f2] p-2 font-mono">
               {fcmToken.substring(0, 50)}...
             </p>
           </div>
@@ -192,16 +195,16 @@ const NotificationSettings: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={handleRequestPermission}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 border-stone-100 text-stone-700 hover:bg-stone-50"
           >
             <Bell className="h-4 w-4" />
             Request Permission Again
           </Button>
         )}
 
-        <div className="text-xs text-muted-foreground">
-          <p>You'll receive notifications for:</p>
-          <ul className="list-disc list-inside mt-1 space-y-1">
+        <div className="text-xs text-stone-500">
+          <p className="font-medium text-stone-700">You&apos;ll receive notifications for:</p>
+          <ul className="mt-1 list-inside list-disc space-y-1">
             <li>New order confirmations</li>
             <li>Order status updates</li>
             <li>Delivery notifications</li>

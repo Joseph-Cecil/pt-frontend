@@ -4,18 +4,27 @@ import { apiFetch } from "./apiFetch";
 const EMPTY_ORDERS: never[] = [];
 const EMPTY_SHOPS: never[] = [];
 
-export const useGetAllOrders = () => {
+/**
+ * Admin order list.
+ *
+ * The endpoint returns one page of orders but computes metrics across the whole
+ * collection, so dashboard totals stay accurate while the payload stays bounded
+ * — it used to return every order ever placed on a single request.
+ */
+export const useGetAllOrders = (page: number = 1, limit: number = 50) => {
   const { data, isLoading, error } = useQuery({
-    queryKey: ["allOrders"],
+    queryKey: ["allOrders", page, limit],
     queryFn: async () => {
-      const res = await apiFetch("/api/admin-order/orders");
+      const res = await apiFetch(`/api/admin-order/orders?page=${page}&limit=${limit}`);
       if (!res.ok) throw new Error("Failed to fetch all orders");
       return res.json();
     },
+    keepPreviousData: true,
   });
   return {
     orders: data?.orders ?? EMPTY_ORDERS,
     metrics: data?.metrics ?? { totalCollected: 0 },
+    pagination: data?.pagination ?? { total: 0, page: 1, pages: 1, limit },
     isLoading,
     error,
   };
@@ -56,12 +65,18 @@ export const useGetAllShops = () => {
   const { data, isLoading, error } = useQuery({
     queryKey: ["allShops"],
     queryFn: async () => {
-      const res = await apiFetch("/api/restaurant/all");
+      const res = await apiFetch("/api/restaurant/all?limit=200");
       if (!res.ok) throw new Error("Failed to fetch shops");
       return res.json();
     },
   });
-  return { shops: data ?? EMPTY_SHOPS, isLoading, error };
+  // The endpoint is paginated now; `data` used to be a bare array.
+  return {
+    shops: data?.shops ?? EMPTY_SHOPS,
+    pagination: data?.pagination,
+    isLoading,
+    error,
+  };
 };
 
 export const useVerifyShop = () => {
@@ -102,9 +117,11 @@ export const useDisableShop = () => {
 
 export const useGetAllMobileMoneyRequests = () =>
   useQuery(["mobileMoneyAll"], async () => {
-    const res = await apiFetch("/api/mobile-money/all");
+    const res = await apiFetch("/api/mobile-money/all?limit=200");
     if (!res.ok) throw new Error("Failed to fetch mobile money requests");
-    return res.json();
+    const body = await res.json();
+    // Paginated response; callers still expect the array.
+    return body?.requests ?? [];
   });
 
 export const useReassignMobileMoney = () => {
@@ -113,7 +130,10 @@ export const useReassignMobileMoney = () => {
       method: "POST",
       body: JSON.stringify({ requestId, deliveryPersonnelId }),
     });
-    if (!res.ok) throw new Error("Failed to reassign request");
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new Error(body?.message || "Failed to reassign request");
+    }
     return res.json();
   };
   return { reassign };
@@ -129,6 +149,30 @@ export const useUpdateMobileMoneyStatus = () => {
     return res.json();
   };
   return { updateStatus };
+};
+
+export const useAgentFloats = () =>
+  useQuery(["agentFloats"], async () => {
+    const res = await apiFetch("/api/mobile-money/floats");
+    if (!res.ok) throw new Error("Failed to fetch agent floats");
+    return res.json();
+  });
+
+export const useTopUpAgentFloat = () => {
+  const queryClient = useQueryClient();
+  const topUp = async ({ agentId, amountGhs, note }: { agentId: string; amountGhs: number; note?: string }) => {
+    const res = await apiFetch(`/api/mobile-money/floats/${agentId}/topup`, {
+      method: "POST",
+      body: JSON.stringify({ amountGhs, note }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new Error(body?.message || "Top-up failed");
+    }
+    await queryClient.invalidateQueries(["agentFloats"]);
+    return res.json();
+  };
+  return { topUp };
 };
 
 export const useGetSettings = () =>
@@ -147,6 +191,14 @@ export const useUpdateSettings = () => {
     defaultDeliveryFee?: number;
     defaultServiceFeePercent?: number;
     mobileMoneyFeeSharePercentage?: number;
+    weeklyShopFeeGhs?: number;
+    gasDeliveryFeeGhs?: number;
+    wellnessDeliveryFeeGhs?: number;
+    staticDeliveryFeeGhs?: number;
+    staticShoppingFeeGhs?: number;
+    momoFeePct?: number;
+    momoFeeFloorGhs?: number;
+    momoFeeCapGhs?: number;
   }) => {
     const res = await apiFetch("/api/admin-order/settings", {
       method: "PATCH",
@@ -156,6 +208,8 @@ export const useUpdateSettings = () => {
     const data = await res.json();
     await queryClient.invalidateQueries(["adminSettings"]);
     await queryClient.invalidateQueries(["adminPayouts"]);
+    await queryClient.invalidateQueries(["adminOverview"]);
+    await queryClient.invalidateQueries(["deliveryConfig"]);
     return data;
   };
   return { update };
@@ -179,6 +233,7 @@ export const useTogglePayoutPaid = () => {
     if (!res.ok) throw new Error("Failed to toggle paid");
     const data = await res.json();
     await queryClient.invalidateQueries(["adminPayouts"]);
+    await queryClient.invalidateQueries(["adminFinance"]);
     await queryClient.invalidateQueries(["deliveryOrders"]);
     return data;
   };
@@ -231,4 +286,121 @@ export const useCreateProduct = () => {
       queryClient.invalidateQueries({ queryKey: ["adminProducts"] });
     },
   });
+};
+
+export const useAdminOverview = () =>
+  useQuery(["adminOverview"], async () => {
+    const res = await apiFetch("/api/admin-order/overview");
+    if (!res.ok) throw new Error("Failed to fetch overview");
+    return res.json();
+  });
+
+export type FinancePeriod = "week" | "month" | "year";
+
+export const useAdminFinance = (period: FinancePeriod = "week", offset = 0) =>
+  useQuery(
+    ["adminFinance", period, offset],
+    async () => {
+      const q = new URLSearchParams({
+        period,
+        offset: String(offset),
+      });
+      const res = await apiFetch(`/api/admin-order/finance?${q}`);
+      if (!res.ok) throw new Error("Failed to fetch finance");
+      return res.json();
+    },
+    { keepPreviousData: true }
+  );
+
+export const useAdminShopPayouts = () =>
+  useQuery(["adminShopPayouts"], async () => {
+    const res = await apiFetch("/api/admin-order/shop-payouts");
+    if (!res.ok) throw new Error("Failed to fetch shop payouts");
+    return res.json();
+  });
+
+export const useToggleShopPayoutPaid = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async ({ payoutId, momoRef }: { payoutId: string; momoRef?: string }) => {
+      const res = await apiFetch(`/api/admin-order/shop-payouts/${payoutId}/toggle-paid`, {
+        method: "PATCH",
+        body: JSON.stringify({ momoRef }),
+      });
+      if (!res.ok) throw new Error("Failed to toggle shop payout");
+      return res.json();
+    },
+    { onSuccess: () => qc.invalidateQueries(["adminShopPayouts"]) }
+  );
+};
+
+export const useApproveMondayPayouts = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async () => {
+      const res = await apiFetch("/api/admin-order/payouts/approve-monday", {
+        method: "POST",
+        body: "{}",
+      });
+      if (!res.ok) throw new Error("Failed to approve Monday payouts");
+      return res.json();
+    },
+    {
+      onSuccess: () => {
+        qc.invalidateQueries(["adminShopPayouts"]);
+        qc.invalidateQueries(["adminPayouts"]);
+      },
+    }
+  );
+};
+
+export const useProductsQa = () =>
+  useQuery(["productsQa"], async () => {
+    const res = await apiFetch("/api/admin-order/products-qa");
+    if (!res.ok) throw new Error("Failed to fetch product QA");
+    return res.json();
+  });
+
+export const useRiderApplications = () =>
+  useQuery(["riderApplications"], async () => {
+    const res = await apiFetch("/api/admin-order/rider-applications");
+    if (!res.ok) throw new Error("Failed to fetch applications");
+    return res.json();
+  });
+
+export const usePatchRiderOnboarding = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async ({ userId, onboardingStatus }: { userId: string; onboardingStatus: string }) => {
+      const res = await apiFetch(`/api/admin-order/riders/${userId}/onboarding`, {
+        method: "PATCH",
+        body: JSON.stringify({ onboardingStatus }),
+      });
+      if (!res.ok) throw new Error("Failed to update rider");
+      return res.json();
+    },
+    { onSuccess: () => qc.invalidateQueries(["riderApplications"]) }
+  );
+};
+
+export const useAdminAds = () =>
+  useQuery(["adminAds"], async () => {
+    const res = await apiFetch("/api/admin/ads");
+    if (!res.ok) throw new Error("Failed to fetch ads");
+    return res.json();
+  });
+
+export const usePatchAdminAd = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async ({ id, body }: { id: string; body: Record<string, unknown> }) => {
+      const res = await apiFetch(`/api/admin/ads/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error("Failed to update advert");
+      return res.json();
+    },
+    { onSuccess: () => qc.invalidateQueries(["adminAds"]) }
+  );
 };

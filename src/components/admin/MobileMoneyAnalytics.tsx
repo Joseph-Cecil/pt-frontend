@@ -175,7 +175,9 @@ const MobileMoneyAnalytics = () => {
               const getNetworkColor = () => {
                 switch (network) {
                   case 'MTN': return 'bg-yellow-500';
+                  case 'Telecel':
                   case 'Vodafone': return 'bg-red-500';
+                  case 'AT':
                   case 'AirtelTigo': return 'bg-blue-500';
                   default: return 'bg-gray-500';
                 }
@@ -193,7 +195,7 @@ const MobileMoneyAnalytics = () => {
         </div>
 
         {/* Quick Stats Footer */}
-        <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
+        <Card className="border border-divider bg-ink text-paper">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>

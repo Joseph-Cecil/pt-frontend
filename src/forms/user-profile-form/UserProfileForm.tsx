@@ -7,7 +7,8 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { User as UserIcon, Phone, MapPin, Home, Mail, Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
+import { useGeoAreas, persistHomeAreaId } from "@/api/geoApi";
 
 const formSchema = z.object({
     email: z.string().optional(),
@@ -28,6 +29,9 @@ type Props = {
     buttonText?: string;
 }
 
+const cardClass =
+    "rounded-2xl border border-amber-100 bg-white p-6 shadow-[0_12px_28px_-18px_rgba(234,88,12,0.35)]";
+
 const UserProfileForm = ({
     onSave, 
     isLoading, 
@@ -35,6 +39,7 @@ const UserProfileForm = ({
     title = "Profile Settings", 
     buttonText = "Save Changes"
 }: Props) => {
+    const { areas } = useGeoAreas();
     const form = useForm<UserFormData>({
         resolver: zodResolver(formSchema),
         defaultValues: currentUser,
@@ -45,31 +50,29 @@ const UserProfileForm = ({
     }, [currentUser, form]);   
 
     return (
-        <motion.div
+        <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
         >
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSave)} className="space-y-8">
-                    {/* Header */}
-                    <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-                        <div className="flex items-center gap-3 mb-2">
-                            <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
-                                <UserIcon className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                <form onSubmit={form.handleSubmit(onSave)} className="space-y-6">
+                    <div className={cardClass}>
+                        <div className="mb-2 flex items-center gap-3">
+                            <div className="rounded-lg bg-amber-100 p-2">
+                                <UserIcon className="h-5 w-5 text-gold-deep" />
                             </div>
-                            <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+                            <h2 className="text-xl font-semibold text-balance text-stone-900 md:text-2xl">
                                 {title}
                             </h2>
                         </div>
-                        <FormDescription className="text-gray-600 dark:text-gray-400">
+                        <FormDescription className="text-pretty text-stone-500">
                             Manage your account settings and delivery information
                         </FormDescription>
                     </div>
 
-                    {/* Personal Information */}
-                    <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 p-6 space-y-6">
-                        <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+                    <div className={`${cardClass} space-y-6`}>
+                        <h3 className="text-lg font-medium text-stone-900">
                             Personal Information
                         </h3>
                         
@@ -79,15 +82,15 @@ const UserProfileForm = ({
                                 name="email" 
                                 render={({field}) => (
                                     <FormItem>
-                                        <FormLabel className="flex items-center gap-2">
-                                            <Mail className="w-4 h-4 text-gray-500" />
+                                        <FormLabel className="flex items-center gap-2 text-stone-700">
+                                            <Mail className="h-4 w-4 text-stone-400" />
                                             Email Address
                                         </FormLabel> 
                                         <FormControl>
                                             <Input 
                                                 {...field} 
                                                 disabled 
-                                                className="bg-gray-50 dark:bg-gray-800"
+                                                className="border-amber-100 bg-[#f3f2f2] text-stone-600"
                                             />
                                         </FormControl>
                                         <FormMessage />
@@ -100,14 +103,15 @@ const UserProfileForm = ({
                                 name="name" 
                                 render={({field}) => (
                                     <FormItem>
-                                        <FormLabel className="flex items-center gap-2">
-                                            <UserIcon className="w-4 h-4 text-gray-500" />
+                                        <FormLabel className="flex items-center gap-2 text-stone-700">
+                                            <UserIcon className="h-4 w-4 text-stone-400" />
                                             Full Name
                                         </FormLabel> 
                                         <FormControl>
                                             <Input 
                                                 {...field} 
                                                 placeholder="Enter your full name"
+                                                className="border-amber-100"
                                             />
                                         </FormControl>
                                         <FormMessage />
@@ -120,8 +124,8 @@ const UserProfileForm = ({
                                 name="phoneNumber" 
                                 render={({field}) => (
                                     <FormItem className="md:col-span-2">
-                                        <FormLabel className="flex items-center gap-2">
-                                            <Phone className="w-4 h-4 text-gray-500" />
+                                        <FormLabel className="flex items-center gap-2 text-stone-700">
+                                            <Phone className="h-4 w-4 text-stone-400" />
                                             Phone Number
                                         </FormLabel> 
                                         <FormControl>
@@ -129,6 +133,7 @@ const UserProfileForm = ({
                                                 {...field} 
                                                 placeholder="+233 XX XXX XXXX"
                                                 type="tel"
+                                                className="border-amber-100"
                                             />
                                         </FormControl>
                                         <FormMessage />
@@ -138,10 +143,9 @@ const UserProfileForm = ({
                         </div>
                     </div>
 
-                    {/* Delivery Address */}
-                    <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 p-6 space-y-6">
-                        <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
-                            <MapPin className="w-5 h-5 text-orange-600" />
+                    <div className={`${cardClass} space-y-6`}>
+                        <h3 className="mb-4 flex items-center gap-2 text-lg font-medium text-stone-900">
+                            <MapPin className="h-5 w-5 text-gold-deep" />
                             Delivery Address
                         </h3>
                         
@@ -151,12 +155,24 @@ const UserProfileForm = ({
                                 name="areaName" 
                                 render={({field}) => (
                                     <FormItem>
-                                        <FormLabel>Area Name</FormLabel> 
+                                        <FormLabel className="text-stone-700">My area</FormLabel> 
                                         <FormControl>
-                                            <Input 
-                                                {...field} 
-                                                placeholder="e.g., Accra Central"
-                                            />
+                                            <select
+                                                {...field}
+                                                className="flex h-10 w-full rounded-md border border-amber-100 bg-background px-3 py-2 text-sm"
+                                                onChange={(e) => {
+                                                    field.onChange(e);
+                                                    const picked = areas.find((a) => a.name === e.target.value);
+                                                    if (picked) persistHomeAreaId(picked._id);
+                                                }}
+                                            >
+                                                <option value="">Select your area</option>
+                                                {areas.map((area) => (
+                                                    <option key={area._id} value={area.name}>
+                                                        {area.name}
+                                                    </option>
+                                                ))}
+                                            </select>
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -168,11 +184,12 @@ const UserProfileForm = ({
                                 name="streetName" 
                                 render={({field}) => (
                                     <FormItem>
-                                        <FormLabel>Street Name</FormLabel> 
+                                        <FormLabel className="text-stone-700">Street Name</FormLabel> 
                                         <FormControl>
                                             <Input 
                                                 {...field} 
                                                 placeholder="e.g., Independence Avenue"
+                                                className="border-amber-100"
                                             />
                                         </FormControl>
                                         <FormMessage />
@@ -185,14 +202,15 @@ const UserProfileForm = ({
                                 name="houseNumber" 
                                 render={({field}) => (
                                     <FormItem>
-                                        <FormLabel className="flex items-center gap-2">
-                                            <Home className="w-4 h-4 text-gray-500" />
+                                        <FormLabel className="flex items-center gap-2 text-stone-700">
+                                            <Home className="h-4 w-4 text-stone-400" />
                                             House Number
                                         </FormLabel> 
                                         <FormControl>
                                             <Input 
                                                 {...field} 
                                                 placeholder="e.g., 123"
+                                                className="border-amber-100"
                                             />
                                         </FormControl>
                                         <FormMessage />
@@ -202,12 +220,11 @@ const UserProfileForm = ({
                         </div>
                     </div>
 
-                    {/* Submit Button */}
                     <div className="flex justify-end">
                         <Button 
                             type="submit" 
                             disabled={isLoading}
-                            className="bg-orange-600 hover:bg-orange-700 text-white px-8"
+                            className="bg-gold-deep px-8 text-white hover:bg-gold-deep"
                         >
                             {isLoading ? (
                                 <>
@@ -221,7 +238,7 @@ const UserProfileForm = ({
                     </div>
                 </form>
             </Form>
-        </motion.div>
+        </m.div>
     );
 }
 

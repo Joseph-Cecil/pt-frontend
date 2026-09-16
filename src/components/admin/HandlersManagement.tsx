@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { useGetAllHandlers, useCreateHandler, useGetHandlerDeliveryPersonnel } from "@/api/HandlerApi";
+import { useGetAllHandlers, useCreateHandler, useGetHandlerDeliveryPersonnel,
+  useGetUnassignedPersonnel,
+  useAssignPersonnelToHandler,
+} from "@/api/HandlerApi";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +36,9 @@ const HandlersManagement = () => {
   const { data: handlers, isLoading: isLoadingHandlers } = useGetAllHandlers();
   const { data: handlerPersonnel, isLoading: isLoadingPersonnel } = useGetHandlerDeliveryPersonnel(selectedHandler || "");
   const createHandlerMutation = useCreateHandler();
+  const { data: unassignedPersonnel } = useGetUnassignedPersonnel();
+  const assignPersonnel = useAssignPersonnelToHandler();
+  const [assignTo, setAssignTo] = useState<Record<string, string>>({});
 
   const handleCreateHandler = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,6 +73,64 @@ const HandlersManagement = () => {
 
   return (
     <div className="space-y-6">
+      {/* Unassigned riders — the re-linking worklist */}
+      {Array.isArray(unassignedPersonnel) && unassignedPersonnel.length > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <h3 className="text-sm font-semibold text-amber-900">
+            {unassignedPersonnel.length} delivery rider
+            {unassignedPersonnel.length === 1 ? "" : "s"} not linked to a handler
+          </h3>
+          <p className="text-xs text-amber-800 mt-1 mb-3">
+            Riders added before handler links were stored have no handler on record.
+            That association was never saved and cannot be recovered, so assign them here —
+            until you do, they are missing from handler dashboards and analytics.
+          </p>
+          <div className="space-y-2">
+            {unassignedPersonnel.map((person: any) => (
+              <div
+                key={person._id}
+                className="flex flex-wrap items-center gap-2 bg-white rounded-md px-3 py-2"
+              >
+                <span className="flex-1 min-w-[10rem] text-sm">
+                  <span className="font-medium">{person.name || person.email}</span>
+                  {person.areaName && (
+                    <span className="text-gray-500"> · {person.areaName}</span>
+                  )}
+                </span>
+                <select
+                  className="text-sm border rounded-md px-2 py-1 bg-white"
+                  value={assignTo[person._id] || ""}
+                  onChange={(e) =>
+                    setAssignTo((prev) => ({ ...prev, [person._id]: e.target.value }))
+                  }
+                  aria-label={`Handler for ${person.name || person.email}`}
+                >
+                  <option value="">Choose handler…</option>
+                  {(handlers || []).map((h: any) => (
+                    <option key={h._id} value={h._id}>
+                      {h.name || h.email}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!assignTo[person._id] || assignPersonnel.isLoading}
+                  onClick={() =>
+                    assignPersonnel.mutate({
+                      personnelId: person._id,
+                      handlerId: assignTo[person._id],
+                    })
+                  }
+                >
+                  Assign
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
@@ -75,7 +139,7 @@ const HandlersManagement = () => {
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-orange-500 hover:bg-orange-600">
+            <Button className="border border-gold text-gold-deep bg-transparent hover:bg-transparent">
               <UserPlus className="w-4 h-4 mr-2" />
               Create Handler
             </Button>
@@ -168,7 +232,7 @@ const HandlersManagement = () => {
                 <Button
                   type="submit"
                   disabled={createHandlerMutation.isLoading}
-                  className="bg-orange-500 hover:bg-orange-600"
+                  className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
                 >
                   {createHandlerMutation.isLoading ? "Creating..." : "Create"}
                 </Button>
@@ -214,8 +278,8 @@ const HandlersManagement = () => {
                     </div>
                     <div className="flex items-center space-x-4">
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-orange-600">{handler.deliveryPersonnelCount}</div>
-                        <div className="text-sm text-gray-600">Delivery Personnel</div>
+                        <div className="font-heading text-2xl font-semibold tabular-nums text-ink">{handler.deliveryPersonnelCount}</div>
+                        <div className="text-xs uppercase text-ink/50">Delivery Personnel</div>
                       </div>
                       <Button
                         variant="outline"
@@ -237,7 +301,7 @@ const HandlersManagement = () => {
               <p className="text-gray-600 mb-4">Create your first handler to start managing delivery personnel.</p>
               <Button 
                 onClick={() => setIsCreateDialogOpen(true)}
-                className="bg-orange-500 hover:bg-orange-600"
+                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
               >
                 <UserPlus className="w-4 h-4 mr-2" />
                 Create First Handler

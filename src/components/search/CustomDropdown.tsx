@@ -46,29 +46,29 @@ const CustomDropdown = ({
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         className={`
-          w-full px-4 py-3.5 text-left bg-white border-2 rounded-xl
-          flex items-center justify-between gap-2 transition-all duration-200
+          w-full px-4 py-3.5 text-left bg-white border rounded-[4px]
+          flex items-center justify-between gap-2
           ${disabled 
-            ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-60' 
-            : 'border-gray-200 hover:border-orange-400 focus:border-orange-500 focus:shadow-md focus:shadow-orange-100 cursor-pointer'
+            ? 'border-divider bg-paper cursor-not-allowed opacity-60' 
+            : 'border-divider hover:border-gold focus:border-gold cursor-pointer'
           }
-          ${isOpen && !disabled ? 'border-orange-500 shadow-md shadow-orange-100' : ''}
+          ${isOpen && !disabled ? 'border-gold' : ''}
         `}
         disabled={disabled}
       >
         <div className="flex items-center gap-3 flex-1">
-          {Icon && <Icon className={`w-5 h-5 ${selectedOption ? 'text-orange-500' : 'text-gray-400'}`} />}
-          <span className={`${selectedOption ? 'text-gray-900 font-medium' : 'text-gray-500'} truncate`}>
+          {Icon && <Icon className={`w-5 h-5 ${selectedOption ? 'text-gold' : 'text-ink/40'}`} />}
+          <span className={`${selectedOption ? 'text-ink font-medium' : 'text-ink/50'} truncate`}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
         </div>
         <ChevronDown 
-          className={`w-5 h-5 text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-180 text-orange-500' : ''}`} 
+          className={`w-5 h-5 text-ink/40 transition-transform duration-300 ${isOpen ? 'rotate-180 text-gold' : ''}`} 
         />
       </button>
 
       {isOpen && !disabled && (
-        <div className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden animate-fadeIn">
+        <div className="absolute z-50 w-full mt-2 bg-white border border-divider rounded-[4px] overflow-hidden">
           <div className="max-h-64 overflow-y-auto">
             {options.length === 0 ? (
               <div className="px-4 py-3 text-sm text-gray-500 text-center">
@@ -87,14 +87,14 @@ const CustomDropdown = ({
                     w-full px-4 py-3 text-left flex items-center justify-between
                     transition-colors duration-150
                     ${option.value === value 
-                      ? 'bg-orange-50 text-orange-700 font-medium' 
-                      : 'text-gray-700 hover:bg-gray-50'
+                      ? 'bg-gold/10 text-gold-deep font-medium' 
+                      : 'text-ink hover:bg-gold/[0.08]'
                     }
                   `}
                 >
                   <span>{option.label}</span>
                   {option.value === value && (
-                    <Check className="w-4 h-4 text-orange-600" />
+                    <Check className="w-4 h-4 text-gold" />
                   )}
                 </button>
               ))

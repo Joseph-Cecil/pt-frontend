@@ -5,129 +5,112 @@ import { useNavigate, useLocation } from "react-router-dom";
 import MobileNav from "./MobileNav";
 import MainNav from "./MainNav";
 import Logo from "./Logo";
-import TutorialTrigger from "./TutorialTrigger";
 import { usePWA } from "@/contexts/PWAContext";
-import { ChevronLeft, Download, Wifi, WifiOff } from "lucide-react";
+import { ChevronLeft, Download, WifiOff } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const Header = () => {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const isHomepage = location.pathname === "/";
-    const [isScrolled, setIsScrolled] = useState(false);
-    const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isHomepage = location.pathname === "/";
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const reduceMotion = useReducedMotion();
+  const { isInstallable, isInstalled, install } = usePWA();
 
-    const { isInstallable, isInstalled, install } = usePWA();
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-    // Handle scroll
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 10);
-        };
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
-
-    // Handle online/offline status
-    useEffect(() => {
-        const handleOnline = () => setIsOnline(true);
-        const handleOffline = () => setIsOnline(false);
-
-        window.addEventListener("online", handleOnline);
-        window.addEventListener("offline", handleOffline);
-
-        return () => {
-            window.removeEventListener("online", handleOnline);
-            window.removeEventListener("offline", handleOffline);
-        };
-    }, []);
-
-    const handleInstallClick = async () => {
-        if (isInstallable) {
-            await install();
-        }
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
     };
+  }, []);
 
-    const headerClasses = cn(
-        "sticky top-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]", // Premium easing
-        isHomepage && !isScrolled
-            ? "bg-transparent border-b border-transparent"
-            : "glass-panel border-b border-white/20 dark:border-white/10" // Use glass utility
-    );
+  const handleInstallClick = async () => {
+    if (isInstallable) {
+      await install();
+    }
+  };
 
-    return (
-        <>
-            {/* Offline Indicator */}
-            <AnimatePresence>
-                {!isOnline && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -50 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -50 }}
-                        className="fixed top-0 left-0 right-0 z-[60] bg-yellow-500 text-white py-2 px-4"
-                    >
-                        <div className="container mx-auto flex items-center justify-center gap-2">
-                            <WifiOff className="h-4 w-4" />
-                            <span className="text-sm font-medium">
-                                You're offline - Some features may be limited
-                            </span>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+  const headerClasses = cn(
+    "sticky top-0 z-50 border-b bg-paper/90 backdrop-blur-sm transition-[background-color,border-color] duration-200",
+    isHomepage && !isScrolled ? "border-transparent" : "border-divider"
+  );
 
-            <header className={headerClasses} data-tutorial="header">
-                <div className="container mx-auto flex justify-between items-center py-4 px-4">
-                    {/* Left Section */}
-                    <div className="flex items-center gap-3">
-                        {!isHomepage && (
-                            <button
-                                onClick={() => navigate(-1)}
-                                className="p-2 rounded-full hover:bg-orange-100 transition-colors group"
-                                aria-label="Go back"
-                            >
-                                <ChevronLeft className="h-6 w-6 text-orange-500 group-hover:text-orange-600" />
-                            </button>
-                        )}
-                        <Logo />
-                    </div>
+  return (
+    <>
+      <AnimatePresence>
+        {!isOnline && (
+          <m.div
+            initial={reduceMotion ? false : { opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+            className="fixed left-0 right-0 top-0 z-[60] bg-gold-deep px-4 py-2 text-paper"
+            role="status"
+          >
+            <div className="container mx-auto flex items-center justify-center gap-2">
+              <WifiOff className="size-4" aria-hidden />
+              <span className="text-sm font-medium">
+                You're offline — some features may be limited
+              </span>
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
 
-                    {/* Center Section - Desktop Nav */}
-                    <div className="hidden md:block">
-                        <MainNav />
-                    </div>
+      <header className={headerClasses}>
+        <div className="container mx-auto flex items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-3">
+            {!isHomepage && (
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="rounded-[4px] p-2 transition-colors duration-150 hover:bg-gold/10"
+                aria-label="Go back"
+              >
+                <ChevronLeft className="size-6 text-gold" aria-hidden />
+              </button>
+            )}
+            <Logo />
+          </div>
 
-                    {/* Right Section */}
-                    <div className="flex items-center gap-3">
-                        {/* Install App Button - Desktop Only */}
-                        {!isInstalled && isInstallable && (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={handleInstallClick}
-                                className="hidden lg:flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
-                            >
-                                <Download className="h-4 w-4" />
-                                <span className="hidden xl:inline">Install App</span>
-                            </Button>
-                        )}
+          <div className="hidden md:block">
+            <MainNav />
+          </div>
 
-                        {/* Mobile Nav */}
-                        <div className="md:hidden">
-                            <MobileNav />
-                        </div>
-                    </div>
-                </div>
+          <div className="flex items-center gap-3">
+            {!isInstalled && isInstallable && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleInstallClick}
+                className="hidden items-center gap-2 lg:flex"
+              >
+                <Download className="size-4" aria-hidden />
+                <span className="hidden xl:inline">Install app</span>
+              </Button>
+            )}
 
-                {/* Online Status Indicator (subtle) */}
-                {isOnline && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-green-400 via-green-500 to-green-400 opacity-50"></div>
-                )}
-            </header>
-        </>
-    );
+            <div className="md:hidden">
+              <MobileNav />
+            </div>
+          </div>
+        </div>
+      </header>
+    </>
+  );
 };
 
 export default Header;

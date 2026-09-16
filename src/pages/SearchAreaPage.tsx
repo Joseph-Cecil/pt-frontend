@@ -1,12 +1,16 @@
-import { useState, Suspense, lazy } from "react";
-import { useGetAreas } from "@/api/RestaurantApi";
-import { SearchState } from "./SearchPage";
-import TutorialTrigger from "@/components/TutorialTrigger";
+import { useState, Suspense, lazy, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { persistHomeAreaId, readStoredHomeAreaId, useGeoAreas, ALL_AREAS_ID } from "@/api/geoApi";
+import { SearchState } from "@/types";
 import CuisineFilter from "@/components/CuisineFilter";
 import { PageSkeleton } from "@/components/loading";
-import LazyWrapper from "@/components/LazyWrapper";
+import { Filter, X } from "lucide-react";
+import { useAuth } from "@/auth/AuthProvider";
+import apiClient from "@/lib/apiClient";
+import { cuisineList } from "@/config/restaurant-options-config";
+import { cn } from "@/lib/utils";
 
-// Lazy load components
 const SearchControls = lazy(() => import("@/components/search/SearchControls"));
 const SearchResults = lazy(() => import("@/components/search/SearchResults"));
 
@@ -18,10 +22,83 @@ const SearchAreaPage = () => {
     sortOption: "bestMatch",
   });
 
-  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
-  const { areas, isLoading: isLoadingAreas } = useGetAreas();
-  const [selectedArea, setSelectedArea] = useState<string>("");
+  const mobileFiltersRef = useFocusTrap<HTMLDivElement>(showMobileFilters, () =>
+    setShowMobileFilters(false)
+  );
+  const { areas, isLoading: isLoadingAreas } = useGeoAreas();
+  const { token, user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedArea, setSelectedArea] = useState(ALL_AREAS_ID);
+  const [buyFrom, setBuyFrom] = useState("any");
+
+  useEffect(() => {
+    const q = searchParams.get("q");
+    if (q) {
+      setSearchState((prev) =>
+        prev.searchQuery === q ? prev : { ...prev, searchQuery: q, page: 1 }
+      );
+    }
+    const urlBuyFrom = searchParams.get("buyFrom");
+    if (urlBuyFrom && urlBuyFrom !== buyFrom) {
+      setBuyFrom(urlBuyFrom);
+    }
+    const urlDeliverTo = searchParams.get("deliverTo");
+    if (urlDeliverTo && urlDeliverTo !== selectedArea) {
+      setSelectedArea(urlDeliverTo);
+      if (urlDeliverTo !== ALL_AREAS_ID) setBuyFrom(urlBuyFrom || "same");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once from URL; later writes go through setters below
+  }, []);
+
+  useEffect(() => {
+    if (searchParams.get("deliverTo")) return;
+    if (selectedArea && selectedArea !== ALL_AREAS_ID) return;
+    const stored = readStoredHomeAreaId();
+    if (stored && areas.some((a) => a._id === stored)) {
+      setSelectedArea(stored);
+      setBuyFrom("same");
+    }
+  }, [areas, selectedArea, searchParams]);
+
+  const syncSearchParams = (next: {
+    deliverTo?: string;
+    buyFrom?: string;
+    q?: string;
+  }) => {
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        const deliverTo = next.deliverTo ?? selectedArea;
+        const buy = next.buyFrom ?? buyFrom;
+        const q = next.q ?? searchState.searchQuery;
+        if (deliverTo && deliverTo !== ALL_AREAS_ID) params.set("deliverTo", deliverTo);
+        else params.delete("deliverTo");
+        if (buy && buy !== "same" && buy !== "any") params.set("buyFrom", buy);
+        else if (buy === "any") params.set("buyFrom", "any");
+        else params.delete("buyFrom");
+        if (q) params.set("q", q);
+        else params.delete("q");
+        return params;
+      },
+      { replace: true }
+    );
+  };
+
+  const isAllAreas = !selectedArea || selectedArea === ALL_AREAS_ID;
+  const selectedAreaName = isAllAreas
+    ? "All areas"
+    : areas.find((a) => a._id === selectedArea)?.name;
+  const buyFromAreaName =
+    buyFrom === "same" || buyFrom === "any"
+      ? undefined
+      : areas.find((a) => a._id === buyFrom)?.name;
+  const shopsHeadingName = isAllAreas
+    ? "all areas"
+    : buyFrom === "any"
+      ? "anywhere we can reach"
+      : buyFromAreaName || selectedAreaName;
 
   const setSelectedCuisines = (selectedCuisines: string[]) => {
     setSearchState((prevState) => ({
@@ -31,17 +108,38 @@ const SearchAreaPage = () => {
     }));
   };
 
-  const handleQuickSearch = (query: string) => {
-    setSearchState((prevState) => ({
-      ...prevState,
-      searchQuery: query,
-      page: 1,
-    }));
+  const handleBuyFromChange = (value: string) => {
+    setBuyFrom(value);
+    syncSearchParams({ buyFrom: value });
   };
 
-  const handleAreaSelection = (area: string) => {
-    setSelectedArea(area);
-    setSearchState({ 
+  const handleAreaSelection = (areaId: string) => {
+    const next = areaId || ALL_AREAS_ID;
+    setSelectedArea(next);
+    const nextBuy = next === ALL_AREAS_ID ? "any" : "same";
+    setBuyFrom(nextBuy);
+    persistHomeAreaId(next);
+    syncSearchParams({ deliverTo: next, buyFrom: nextBuy, q: "" });
+    if (token && next !== ALL_AREAS_ID && user?.name && user?.phoneNumber) {
+      const area = areas.find((a) => a._id === next);
+      apiClient
+        .put(
+          "/api/my/user",
+          {
+            name: user?.name,
+            phoneNumber: user?.phoneNumber,
+            areaName: area?.name,
+            streetName: user?.streetName,
+            houseNumber: user?.houseNumber,
+            homeAreaId: next,
+          },
+          { token, showErrorToast: false }
+        )
+        .catch(() => {
+          /* profile may be incomplete on first-run; local storage still holds the area */
+        });
+    }
+    setSearchState({
       searchQuery: "",
       page: 1,
       selectedCuisines: [],
@@ -49,102 +147,91 @@ const SearchAreaPage = () => {
     });
   };
 
-  const handleItemSearchSubmit = (searchFormData: any) => {
-    // If no area is selected yet, check if the search query matches an area name
-    if (!selectedArea) {
-      // Look for a matching area in the available areas
-      const matchingArea = areas.find(area => 
-        area.toLowerCase() === searchFormData.searchQuery.toLowerCase()
-      );
-      
-      if (matchingArea) {
-        // If a matching area is found, select it
-        setSelectedArea(matchingArea);
-        // Reset search state to show all shops in the new area
-        setSearchState({
-          searchQuery: "",
-          page: 1,
-          selectedCuisines: [],
-          sortOption: "bestMatch",
-        });
-        return; // Return early since we've handled the area selection
-      }
-      
-      // If no matching area is found and no area is selected, alert the user
-      alert("Please select an area first or enter a valid area name");
+  const handleItemSearchSubmit = (searchFormData: { searchQuery: string }) => {
+    const matchingArea = areas.find(
+      (area) => area.name.toLowerCase() === searchFormData.searchQuery.toLowerCase()
+    );
+
+    if (matchingArea) {
+      handleAreaSelection(matchingArea._id);
       return;
     }
-    
-    // If an area is already selected, perform a normal item search
+
     setSearchState((prev) => ({
       ...prev,
       searchQuery: searchFormData.searchQuery,
       page: 1,
     }));
+    syncSearchParams({ q: searchFormData.searchQuery });
   };
 
   const handleClearSearch = () => {
-    setSearchState(prev => ({ 
-      ...prev, 
-      searchQuery: "", 
-      selectedCuisines: [], 
-      page: 1 
+    setSearchState((prev) => ({
+      ...prev,
+      searchQuery: "",
+      selectedCuisines: [],
+      page: 1,
     }));
+    syncSearchParams({ q: "" });
   };
 
   if (isLoadingAreas) {
     return (
-      <div className="min-h-[calc(100vh-120px)] flex items-center justify-center">
-        <PageSkeleton 
-          showHeader={true}
-          showStats={false}
-          showTabs={false}
-          showTable={true}
-        />
+      <div className="flex min-h-[calc(100vh-120px)] items-center justify-center bg-paper">
+        <PageSkeleton showHeader showStats={false} showTabs={false} showTable />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-120px)] bg-gray-50 py-8">
-      <div className="container mx-auto px-4 max-w-7xl">
-        {/* Page Header with Tutorial Trigger */}
-        <div className="mb-8 flex items-start justify-between">
+    <div className="min-h-[calc(100vh-120px)] bg-paper py-6 text-ink">
+      <div className="container mx-auto max-w-7xl px-4">
+        <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Shop Directory</h1>
-            <p className="text-gray-600">
-              {selectedArea 
-                ? `Browsing shops in ${selectedArea}${searchState.searchQuery ? ` • Showing results for "${searchState.searchQuery}"` : ''}`
-                : 'Find shops and products near you by selecting an area'}
+            <h1 className="text-balance font-heading text-3xl font-semibold">
+              {isAllAreas
+                ? "Shops in all areas"
+                : buyFrom === "any"
+                  ? "Shops we can reach"
+                  : shopsHeadingName
+                    ? `Shops in ${shopsHeadingName}`
+                    : "Shops"}
+            </h1>
+            <p className="mt-2 text-pretty text-ink/70">
+              {isAllAreas
+                ? `Browsing everywhere${
+                    searchState.searchQuery ? ` · showing “${searchState.searchQuery}”` : ""
+                  }. Pick your area anytime for delivery fees and nearby shops.`
+                : `Delivering to ${selectedAreaName}${
+                    buyFrom === "any"
+                      ? " · buying from anywhere we can reach"
+                      : buyFrom === "same"
+                        ? ""
+                        : ` · buying from ${buyFromAreaName || "another area"}`
+                  }${
+                    searchState.searchQuery
+                      ? ` · showing “${searchState.searchQuery}”`
+                      : ""
+                  }`}
             </p>
           </div>
-          <TutorialTrigger 
-            page="search_area" 
-            showButton={true}
-            autoStart={true}
-            delay={500}
-          />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8">
-          {/* Sidebar - Desktop */}
-          <aside className="hidden lg:block space-y-6">
-            {/* Filters Section */}
-            <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
-              <div className="p-5 border-b border-gray-100">
-                <h4 className="text-lg font-semibold text-gray-900 flex items-center">
-                  <svg className="w-5 h-5 mr-2 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                  </svg>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
+          <aside className="hidden space-y-6 lg:block">
+            <div className="overflow-hidden rounded-[4px] border border-divider bg-white">
+              <div className="border-b border-divider p-5">
+                <h2 className="flex items-center text-lg font-semibold">
+                  <Filter className="mr-2 size-5 text-gold" aria-hidden />
                   Filters
                   {searchState.selectedCuisines.length > 0 && (
-                    <span className="ml-2 bg-orange-500 text-white text-xs px-2 py-1 rounded-full">
+                    <span className="ml-2 rounded-[3px] border border-gold px-2 py-0.5 text-xs tabular-nums text-gold-deep">
                       {searchState.selectedCuisines.length}
                     </span>
                   )}
-                </h4>
+                </h2>
               </div>
-              <div className="p-5 max-h-[calc(100vh-280px)] overflow-y-auto">
+              <div className="max-h-[calc(100vh-280px)] overflow-y-auto p-5">
                 <CuisineFilter
                   selectedCuisines={searchState.selectedCuisines}
                   onChange={setSelectedCuisines}
@@ -153,14 +240,13 @@ const SearchAreaPage = () => {
                 />
               </div>
               {searchState.selectedCuisines.length > 0 && (
-                <div className="p-4 bg-gray-50 border-t border-gray-100">
+                <div className="border-t border-divider bg-paper p-4">
                   <button
+                    type="button"
                     onClick={() => setSelectedCuisines([])}
-                    className="text-sm text-orange-600 hover:text-orange-700 font-medium flex items-center"
+                    className="flex items-center text-sm font-medium text-gold-deep"
                   >
-                    <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <X className="mr-1 size-4" aria-hidden />
                     Clear all filters
                   </button>
                 </div>
@@ -168,13 +254,23 @@ const SearchAreaPage = () => {
             </div>
           </aside>
 
-          {/* Main Content */}
           <main className="space-y-6">
-            {/* Search Controls */}
-            <Suspense fallback={<PageSkeleton showHeader={false} showStats={false} showTabs={false} showTable={false} />}>
+            <Suspense
+              fallback={
+                <PageSkeleton
+                  showHeader={false}
+                  showStats={false}
+                  showTabs={false}
+                  showTable={false}
+                />
+              }
+            >
               <SearchControls
                 selectedArea={selectedArea}
                 onAreaChange={handleAreaSelection}
+                areas={areas}
+                buyFrom={buyFrom}
+                onBuyFromChange={handleBuyFromChange}
                 searchQuery={searchState.searchQuery}
                 onSearchSubmit={handleItemSearchSubmit}
                 selectedCuisines={searchState.selectedCuisines}
@@ -184,54 +280,95 @@ const SearchAreaPage = () => {
               />
             </Suspense>
 
-            {/* Mobile Filters Overlay */}
+            {selectedArea && (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {cuisineList.slice(0, 12).map((cuisine) => {
+                  const on = searchState.selectedCuisines.includes(cuisine);
+                  return (
+                    <button
+                      key={cuisine}
+                      type="button"
+                      onClick={() =>
+                        setSelectedCuisines(
+                          on
+                            ? searchState.selectedCuisines.filter((c) => c !== cuisine)
+                            : [...searchState.selectedCuisines, cuisine]
+                        )
+                      }
+                      className={cn("chip shrink-0", !on && "chip-muted")}
+                    >
+                      {cuisine}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {showMobileFilters && (
-              <div className="fixed inset-0 z-50 lg:hidden bg-black bg-opacity-50 flex justify-end">
-                <div className="w-80 h-full bg-white shadow-xl animate-slideInRight">
-                  <div className="p-4 border-b border-gray-200 flex justify-between items-center">
+              <div className="fixed inset-0 z-50 flex justify-end bg-stone-950/50 lg:hidden">
+                <div
+                  ref={mobileFiltersRef}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Filters"
+                  tabIndex={-1}
+                  className="flex h-full w-80 flex-col bg-white shadow-xl"
+                >
+                  <div className="flex items-center justify-between border-b border-divider p-4">
                     <h3 className="text-lg font-semibold">Filters</h3>
                     <button
+                      type="button"
+                      aria-label="Close filters"
                       onClick={() => setShowMobileFilters(false)}
-                      className="p-2 hover:bg-gray-100 rounded-full"
+                      className="rounded-[4px] p-2 hover:bg-gold/10"
                     >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
+                      <X className="size-5" aria-hidden />
                     </button>
                   </div>
-                  <div className="p-5 overflow-y-auto" style={{ height: 'calc(100% - 60px)' }}>
+                  <div className="flex-1 overflow-y-auto p-5">
                     <CuisineFilter
                       selectedCuisines={searchState.selectedCuisines}
                       onChange={setSelectedCuisines}
-                      isExpanded={true}
+                      isExpanded
                       onExpandedClick={() => {}}
                     />
                   </div>
-                  <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        onClick={() => setSelectedCuisines([])}
-                        className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                      >
-                        Clear All
-                      </button>
-                      <button
-                        onClick={() => setShowMobileFilters(false)}
-                        className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600"
-                      >
-                        Apply Filters
-                      </button>
-                    </div>
+                  <div className="grid grid-cols-2 gap-3 border-t border-divider p-4">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCuisines([])}
+                      className="rounded-[4px] border border-divider px-4 py-2.5"
+                    >
+                      Clear all
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowMobileFilters(false)}
+                      className="rounded-[4px] border border-gold px-4 py-2.5 font-heading font-semibold text-gold-deep"
+                    >
+                      Apply filters
+                    </button>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Content Area */}
-            <Suspense fallback={<PageSkeleton showHeader={false} showStats={false} showTabs={false} showTable={true} />}>
+            <Suspense
+              fallback={
+                <PageSkeleton
+                  showHeader={false}
+                  showStats={false}
+                  showTabs={false}
+                  showTable
+                />
+              }
+            >
               <SearchResults
                 searchState={searchState}
                 selectedArea={selectedArea}
+                selectedAreaName={selectedAreaName}
+                shopsAreaName={shopsHeadingName}
+                buyFrom={buyFrom}
                 onClearSearch={handleClearSearch}
                 onAreaChange={handleAreaSelection}
               />

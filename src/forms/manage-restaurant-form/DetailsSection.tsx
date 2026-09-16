@@ -23,13 +23,13 @@ const DetailsSection = () => {
           render={({field}) => (
             <FormItem>
               <FormLabel className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                <Store className="h-4 w-4 text-orange-500" />
+                <Store className="h-4 w-4 text-stone-500" />
                 Shop Name
               </FormLabel>
               <FormControl>
                 <Input 
                   {...field} 
-                  className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="bg-white dark:bg-gray-800 border-stone-100"
                   placeholder="Enter your shop's name"
                 />
               </FormControl>
@@ -44,7 +44,7 @@ const DetailsSection = () => {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                <Phone className="h-4 w-4 text-orange-500" />
+                <Phone className="h-4 w-4 text-stone-500" />
                 Phone Number
               </FormLabel>
               <FormControl>
@@ -53,7 +53,7 @@ const DetailsSection = () => {
                   placeholder="e.g., +233 XX XXX XXXX" 
                   type="tel"
                   inputMode="tel"
-                  className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="bg-white dark:bg-gray-800 border-stone-100"
                 />
               </FormControl>
               <FormMessage />
@@ -73,13 +73,13 @@ const DetailsSection = () => {
             render={({field}) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                  <MapPin className="h-4 w-4 text-orange-500" />
+                  <MapPin className="h-4 w-4 text-stone-500" />
                   Area Name
                 </FormLabel>
                 <FormControl>
                   <Input 
                     {...field} 
-                    className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700" 
+                    className="bg-white dark:bg-gray-800 border-stone-100" 
                     placeholder="e.g., Accra Central, Tema"
                   />
                 </FormControl>
@@ -94,13 +94,13 @@ const DetailsSection = () => {
             render={({field}) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                  <Navigation className="h-4 w-4 text-orange-500" />
+                  <Navigation className="h-4 w-4 text-stone-500" />
                   Shop Address
                 </FormLabel>
                 <FormControl>
                   <Input 
                     {...field} 
-                    className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700" 
+                    className="bg-white dark:bg-gray-800 border-stone-100" 
                     placeholder="Detailed address for deliveries"
                   />
                 </FormControl>
@@ -121,7 +121,7 @@ const DetailsSection = () => {
           render={({field}) => (
             <FormItem className="max-w-xs">
               <FormLabel className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                <Clock className="h-4 w-4 text-orange-500" />
+                <Clock className="h-4 w-4 text-stone-500" />
                 Estimated Pickup Time
               </FormLabel>
               <FormControl>

@@ -52,7 +52,7 @@ const MobileMoneyAdminTable = memo(() => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-gold" />
       </div>
     );
   }
@@ -62,22 +62,22 @@ const MobileMoneyAdminTable = memo(() => {
       {/* Stats Cards - Horizontal Scroll */}
       <div className="overflow-x-auto -mx-4 px-4 pb-2">
         <div className="flex gap-3 min-w-max">
-          <Card className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 min-w-[140px]">
-            <p className="text-sm text-orange-600">Total</p>
-            <p className="text-2xl font-bold text-orange-700">{stats.total}</p>
-          </Card>
-          <Card className="p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200 min-w-[140px]">
-            <p className="text-sm text-yellow-600">Pending</p>
-            <p className="text-2xl font-bold text-yellow-700">{stats.pending}</p>
-          </Card>
-          <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 border-green-200 min-w-[140px]">
-            <p className="text-sm text-green-600">Completed</p>
-            <p className="text-2xl font-bold text-green-700">{stats.completed}</p>
-          </Card>
-          <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 min-w-[160px]">
-            <p className="text-sm text-blue-600">Amount</p>
-            <p className="text-xl font-bold text-blue-700">₵{stats.totalAmount.toFixed(2)}</p>
-          </Card>
+          <div className="border border-divider bg-white p-4 min-w-[140px]">
+            <p className="text-xs uppercase text-ink/50">Total</p>
+            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.total}</p>
+          </div>
+          <div className="border border-divider bg-white p-4 min-w-[140px]">
+            <p className="text-xs uppercase text-ink/50">Pending</p>
+            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.pending}</p>
+          </div>
+          <div className="border border-divider bg-white p-4 min-w-[140px]">
+            <p className="text-xs uppercase text-ink/50">Completed</p>
+            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.completed}</p>
+          </div>
+          <div className="border border-divider bg-white p-4 min-w-[160px]">
+            <p className="text-xs uppercase text-ink/50">Amount</p>
+            <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-ink">₵{stats.totalAmount.toFixed(2)}</p>
+          </div>
         </div>
       </div>
 
@@ -113,8 +113,8 @@ const MobileMoneyAdminTable = memo(() => {
           </SelectContent>
         </Select>
 
-        <Button variant="outline" size="icon" onClick={() => refetch()}>
-          <RefreshCw className="w-4 h-4" />
+        <Button aria-label="Refresh requests" variant="outline" size="icon" onClick={() => refetch()}>
+          <RefreshCw aria-hidden="true" className="w-4 h-4" />
         </Button>
       </div>
 

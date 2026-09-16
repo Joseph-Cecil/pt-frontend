@@ -17,7 +17,21 @@ export const theme = {
     },
   },
   extend: {
+    fontFamily: {
+      sans: ["Lora", "ui-serif", "Georgia", "serif"],
+      heading: ["Cormorant Garamond", "ui-serif", "Georgia", "serif"],
+    },
     colors: {
+      paper: "#f3f2f2",
+      surface: "#eae9e9",
+      ink: "#201f1d",
+      gold: {
+        DEFAULT: "#b68235",
+        deep: "#7d5411",
+        light: "#e1ad66",
+        100: "#fff3e4",
+      },
+      divider: "rgba(32, 31, 29, 0.16)",
       border: "hsl(var(--border))",
       input: "hsl(var(--input))",
       ring: "hsl(var(--ring))",
@@ -54,14 +68,13 @@ export const theme = {
     },
     borderRadius: {
       lg: "var(--radius)",
-      md: "calc(var(--radius) - 2px)",
-      sm: "calc(var(--radius) - 4px)",
+      md: "calc(var(--radius) - 0px)",
+      sm: "2px",
+    },
+    transitionTimingFunction: {
+      classical: "cubic-bezier(0.2, 0, 0, 1)",
     },
     keyframes: {
-      "shine": {
-        from: { backgroundPosition: '200% 0' },
-        to: { backgroundPosition: '-200% 0' },
-      },
       "accordion-down": {
         from: { height: "0" },
         to: { height: "var(--radix-accordion-content-height)" },
@@ -72,7 +85,6 @@ export const theme = {
       },
     },
     animation: {
-      "shine": "shine 8s ease-in-out infinite",
       "accordion-down": "accordion-down 0.2s ease-out",
       "accordion-up": "accordion-up 0.2s ease-out",
     },

@@ -6,8 +6,8 @@
     "scope": "/",
     "display": "standalone",
     "orientation": "portrait-primary",
-    "background_color": "#ffffff",
-    "theme_color": "#ea580c",
+    "theme_color": "#b68235",
+    "background_color": "#f3f2f2",
     "categories": ["food", "shopping", "lifestyle", "business"],
     "lang": "en",
     "dir": "ltr",
@@ -111,7 +111,7 @@
         "name": "Track Orders",
         "short_name": "Track",
         "description": "Track your orders",
-        "url": "/orders",
+        "url": "/order-status",
         "icons": [
           {
             "src": "/logo.jpg",
@@ -121,7 +121,7 @@
       },
       {
         "name": "Profile",
-        "short_name": "Profile",
+        "short_name": "You",
         "description": "View your profile",
         "url": "/user-profile",
         "icons": [
@@ -149,9 +149,9 @@
       }
     ],
     "share_target": {
-      "action": "/share",
-      "method": "POST",
-      "enctype": "multipart/form-data",
+      "action": "/order-status",
+      "method": "GET",
+      "enctype": "application/x-www-form-urlencoded",
       "params": {
         "title": "title",
         "text": "text",

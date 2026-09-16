@@ -1,164 +1,136 @@
-// public/sw.js - FIXED VERSION
+/* AGO Deliver — single service worker (PWA shell + FCM).
+ * Do not register firebase-messaging-sw.js separately.
+ */
+const CACHE_NAME = "ago-deliver-v4";
+const urlsToCache = ["/", "/manifest.json", "/logo.jpg", "/offline.html"];
 
-const CACHE_NAME = 'ago-deliver-v3';
-const urlsToCache = [
-  '/',
-  '/manifest.json',
-  '/logo.jpg',
-  '/offline.html' // Add an offline fallback page
-];
-
-// ============================================
-// Install Event - Cache Resources
-// ============================================
-self.addEventListener('install', (event) => {
-  console.log('📦 [SW] Installing...');
-  
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('✅ [SW] Cache opened');
-        return cache.addAll(urlsToCache);
-      })
-      .then(() => {
-        console.log('✅ [SW] Installed successfully');
-        // ❌ REMOVED: self.skipWaiting() - Don't auto-activate!
-        // This was causing automatic reloads
-      })
-      .catch((error) => {
-        console.error('❌ [SW] Installation failed:', error);
-      })
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(urlsToCache))
+      .catch((error) => console.error("[SW] install cache failed", error))
   );
 });
 
-// ============================================
-// Activate Event - Clean Old Caches
-// ============================================
-self.addEventListener('activate', (event) => {
-  console.log('🔄 [SW] Activating...');
-  
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('🗑️ [SW] Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
-          }
+    caches.keys().then((cacheNames) =>
+      Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      )
+    )
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  if (url.origin !== location.origin) return;
+
+  // Never invent successful API responses offline — ordering needs the network.
+  if (url.pathname.startsWith("/api/")) {
+    event.respondWith(
+      fetch(request).catch(
+        () =>
+          new Response(JSON.stringify({ message: "Offline — try again when you get signal" }), {
+            status: 503,
+            headers: { "Content-Type": "application/json" },
+          })
+      )
+    );
+    return;
+  }
+
+  if (request.mode === "navigate" || request.destination === "document") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          return response;
         })
-      );
-    }).then(() => {
-      console.log('✅ [SW] Activated successfully');
-      // ⚠️ Only claim clients when explicitly told to
-      // Don't auto-claim on every activation
-      // return self.clients.claim();
+        .catch(() =>
+          caches.match(request).then((cached) => cached || caches.match("/offline.html"))
+        )
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) {
+        fetch(request)
+          .then((response) => {
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, response));
+          })
+          .catch(() => undefined);
+        return cached;
+      }
+      return fetch(request).then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        return response;
+      });
     })
   );
 });
 
-// ============================================
-// Fetch Event - Network First, Cache Fallback
-// ============================================
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  const url = new URL(request.url);
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+  if (event.data?.type === "CLAIM_CLIENTS") self.clients.claim();
+});
 
-  // Skip cross-origin requests
-  if (url.origin !== location.origin) {
-    return;
-  }
+/* —— Firebase Cloud Messaging (background) —— */
+importScripts("https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js");
 
-  // Skip API requests - always fetch fresh
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(request).catch(() => {
-        return new Response(
-          JSON.stringify({ error: 'Offline - API unavailable' }),
-          { headers: { 'Content-Type': 'application/json' } }
-        );
-      })
-    );
-    return;
-  }
+try {
+  firebase.initializeApp({
+    apiKey: "AIzaSyBq6B7TW7T-4ft346yaDkWfFCHr2POQgPc",
+    authDomain: "agodeliver-b8ac8.firebaseapp.com",
+    projectId: "agodeliver-b8ac8",
+    storageBucket: "agodeliver-b8ac8.firebasestorage.app",
+    messagingSenderId: "323213757951",
+    appId: "1:323213757951:web:4bcb49b12cd2fbd505abca",
+  });
+  const messaging = firebase.messaging();
+  messaging.onBackgroundMessage((payload) => {
+    const title = payload.notification?.title || "AGO Deliver";
+    const options = {
+      body: payload.notification?.body || "You have a new notification",
+      icon: "/logo.jpg",
+      badge: "/logo.jpg",
+      tag: payload.data?.orderId || payload.data?.type || "ago-deliver-notification",
+      data: {
+        ...payload.data,
+        url: payload.data?.orderId
+          ? `/order-status/${payload.data.orderId}`
+          : "/order-status",
+      },
+    };
+    return self.registration.showNotification(title, options);
+  });
+} catch (error) {
+  console.error("[SW] Firebase messaging init failed", error);
+}
 
-  // For navigation requests (HTML pages)
-  if (request.mode === 'navigate' || request.destination === 'document') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          // Cache the new version
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(request, responseClone);
-          });
-          return response;
-        })
-        .catch(() => {
-          // Fallback to cache
-          return caches.match(request)
-            .then(cached => cached || caches.match('/offline.html'));
-        })
-    );
-    return;
-  }
-
-  // For other requests - Cache First, Network Fallback
-  event.respondWith(
-    caches.match(request)
-      .then(cached => {
-        if (cached) {
-          // Return cached version immediately
-          // But also fetch and update cache in background
-          fetch(request).then(response => {
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(request, response);
-            });
-          }).catch(() => {}); // Silently fail background update
-          
-          return cached;
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  if (event.action === "dismiss") return;
+  const url = event.notification.data?.url || "/order-status";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.includes(self.location.origin) && "focus" in client) {
+          client.postMessage({ type: "NOTIFICATION_CLICK", payload: { url } });
+          return client.focus();
         }
-        
-        // Not in cache, fetch from network
-        return fetch(request).then(response => {
-          // Cache for next time
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(request, responseClone);
-          });
-          return response;
-        });
-      })
+      }
+      if (clients.openWindow) return clients.openWindow(url);
+    })
   );
 });
-
-// ============================================
-// Message Event - Handle Update Requests
-// ============================================
-self.addEventListener('message', (event) => {
-  console.log('📨 [SW] Message received:', event.data);
-  
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    console.log('🔄 [SW] Skipping waiting - will reload app');
-    self.skipWaiting();
-  }
-  
-  if (event.data && event.data.type === 'CLAIM_CLIENTS') {
-    console.log('🔄 [SW] Claiming clients');
-    self.clients.claim();
-  }
-});
-
-// ============================================
-// Background Sync
-// ============================================
-self.addEventListener('sync', (event) => {
-  console.log('🔄 [SW] Background sync:', event.tag);
-  
-  if (event.tag === 'background-sync') {
-    event.waitUntil(
-      console.log('Performing background sync...')
-    );
-  }
-});
-
-console.log('✅ [SW] Service Worker script loaded');

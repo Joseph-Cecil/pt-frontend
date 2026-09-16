@@ -51,23 +51,21 @@ class PushNotificationService implements NotificationService {
     }
 
     try {
-      // Register the Firebase messaging service worker
       if ('serviceWorker' in navigator) {
-        // Check for existing registrations
+        // Single SW: PWA shell + FCM live in /service-worker.js
         const registrations = await navigator.serviceWorker.getRegistrations();
-        console.log(`🔍 Found ${registrations.length} service worker(s)`);
+        for (const reg of registrations) {
+          const script = reg.active?.scriptURL || reg.installing?.scriptURL || "";
+          if (script.includes("firebase-messaging-sw.js")) {
+            await reg.unregister().catch(() => undefined);
+          }
+        }
 
-        // Register Firebase messaging service worker
-        this.swRegistration = await navigator.serviceWorker.register(
-          '/firebase-messaging-sw.js',
-          { scope: '/' }
-        );
+        this.swRegistration =
+          (await navigator.serviceWorker.getRegistration("/")) ||
+          (await navigator.serviceWorker.register("/service-worker.js", { scope: "/" }));
 
-        console.log('✅ Firebase messaging SW registered:', this.swRegistration.scope);
-
-        // Wait for it to be ready
         await navigator.serviceWorker.ready;
-        console.log('✅ Firebase messaging SW ready');
       }
 
       // Set up token refresh listener
@@ -258,7 +256,7 @@ class PushNotificationService implements NotificationService {
       // Ensure we have a registration
       if (!this.swRegistration) {
         console.log('⚠️ No SW registration, getting one...');
-        this.swRegistration = await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js')
+        this.swRegistration = await navigator.serviceWorker.getRegistration('/')
           || await navigator.serviceWorker.ready;
       }
 

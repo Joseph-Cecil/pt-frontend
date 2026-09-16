@@ -1,3 +1,4 @@
+import * as React from "react"
 import { cn } from "@/lib/utils"
 
 function Skeleton({
@@ -6,8 +7,18 @@ function Skeleton({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("animate-pulse rounded-md bg-gray-200 dark:bg-gray-700", className)}
+      className={cn("rounded-[4px] border border-divider bg-surface", className)}
       {...props}
+    />
+  )
+}
+
+/** Hairline placeholder row — Classical loading, no shimmer. */
+function SkeletonRow({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn("h-10 w-full rounded-[4px] border border-divider bg-surface", className)}
+      aria-hidden
     />
   )
 }
@@ -109,5 +120,5 @@ function TableSkeleton({ rows = 5, columns = 4 }: { rows?: number; columns?: num
   );
 }
 
-export { Skeleton, NotificationSkeleton, OrderCardSkeleton, SettingsCardSkeleton, TableSkeleton }
+export { Skeleton, SkeletonRow, NotificationSkeleton, OrderCardSkeleton, SettingsCardSkeleton, TableSkeleton }
 

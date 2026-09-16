@@ -2,6 +2,7 @@
 import { useState, useMemo, memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { getOrderGrandTotal } from "@/utils/orderTotals";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -64,7 +65,7 @@ const OrdersTab = memo(() => {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold"></div>
       </div>
     );
   }
@@ -131,7 +132,7 @@ const OrdersTab = memo(() => {
                   </div>
                   <div className="text-sm">
                     <p className="text-gray-600">{order.user?.name}</p>
-                    <p className="font-bold text-lg">₵{order.totalAmount.toFixed(2)}</p>
+                    <p className="font-bold text-lg tabular-nums">₵{getOrderGrandTotal(order).toFixed(2)}</p>
                   </div>
                 </div>
               </Card>
@@ -180,7 +181,7 @@ const OrdersTab = memo(() => {
                           </SelectContent>
                         </Select>
                       </td>
-                      <td className="py-3 px-4 font-semibold">₵{order.totalAmount.toFixed(2)}</td>
+                      <td className="py-3 px-4 font-semibold tabular-nums">₵{getOrderGrandTotal(order).toFixed(2)}</td>
                       <td className="py-3 px-4 text-sm text-gray-500">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </td>

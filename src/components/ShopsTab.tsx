@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Search, Store, CheckCircle, XCircle, Loader2, MapPin, Phone, Mail } from "lucide-react";
 import { useGetAllShops, useVerifyShop, useDisableShop } from "@/api/AdminApi";
 import { useDebounce } from "@/hooks/useDebounce";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 const ITEMS_PER_PAGE = 15;
 
@@ -25,7 +25,7 @@ const ShopCard = memo(({
   isVerifying: boolean;
   isDisabling: boolean;
 }) => (
-  <motion.div
+  <m.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, x: -100 }}
@@ -36,7 +36,7 @@ const ShopCard = memo(({
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-3 flex-1">
-            <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+            <div className="w-12 h-12 rounded-[4px] border border-divider bg-surface flex items-center justify-center text-ink font-bold text-lg">
               {shop.restaurantName?.charAt(0) || 'S'}
             </div>
             <div className="flex-1 min-w-0">
@@ -114,7 +114,7 @@ const ShopCard = memo(({
         </div>
       </div>
     </Card>
-  </motion.div>
+  </m.div>
 ));
 ShopCard.displayName = "ShopCard";
 
@@ -182,7 +182,7 @@ const ShopsTab = memo(() => {
     return (
       <div className="flex justify-center py-12">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-orange-600 mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-gold-deep mx-auto mb-2" />
           <p className="text-sm text-gray-600">Loading shops...</p>
         </div>
       </div>
@@ -193,22 +193,22 @@ const ShopsTab = memo(() => {
     <div className="space-y-4">
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
-          <p className="text-sm text-blue-600">Total Shops</p>
-          <p className="text-2xl font-bold text-blue-700">{stats.total}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 border-green-200">
-          <p className="text-sm text-green-600">Verified</p>
-          <p className="text-2xl font-bold text-green-700">{stats.verified}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200">
-          <p className="text-sm text-emerald-600">Active</p>
-          <p className="text-2xl font-bold text-emerald-700">{stats.active}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-red-50 to-red-100 border-red-200">
-          <p className="text-sm text-red-600">Inactive</p>
-          <p className="text-2xl font-bold text-red-700">{stats.inactive}</p>
-        </Card>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50">Total Shops</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.total}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50">Verified</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.verified}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50">Active</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.active}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50">Inactive</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.inactive}</p>
+        </div>
       </div>
 
       {/* Filters */}
@@ -272,7 +272,7 @@ const ShopsTab = memo(() => {
               />
             ))
           ) : (
-            <motion.div 
+            <m.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className="col-span-full"
@@ -297,7 +297,7 @@ const ShopsTab = memo(() => {
                   )}
                 </div>
               </Card>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

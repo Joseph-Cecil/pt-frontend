@@ -17,6 +17,9 @@ import { Image, Trash2, Loader2, Globe, Layers, X } from "lucide-react";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
+const dashboardCard =
+  "rounded-[4px] border border-divider bg-white";
+
 const BannerManager = () => {
   const { data, isLoading } = useAdminBannerConfig();
   const toggleBanner = useToggleBanner();
@@ -155,14 +158,14 @@ const BannerManager = () => {
   return (
     <div className="space-y-6">
       {/* Banner Toggle */}
-      <Card>
+      <Card className={dashboardCard}>
         <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <CardTitle>Homepage Banner</CardTitle>
-            <CardDescription>Control the global advert banner visibility.</CardDescription>
+            <CardTitle className="text-stone-900">Homepage banner</CardTitle>
+            <CardDescription className="text-stone-600">Control the global advert banner visibility.</CardDescription>
           </div>
           <div className="flex items-center gap-3">
-            <Label htmlFor="banner-toggle" className="text-sm text-gray-600">
+            <Label htmlFor="banner-toggle" className="text-sm text-stone-600">
               {isBannerEnabled ? "Enabled" : "Disabled"}
             </Label>
             <Switch
@@ -176,10 +179,10 @@ const BannerManager = () => {
       </Card>
 
       {/* Create Advert Form */}
-      <Card>
+      <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle>Upload New Slide</CardTitle>
-          <CardDescription>Add creative assets for the carousel.</CardDescription>
+          <CardTitle className="text-stone-900">Upload new slide</CardTitle>
+          <CardDescription className="text-stone-600">Add creative assets for the carousel.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -193,6 +196,7 @@ const BannerManager = () => {
                   onChange={handleInputChange}
                   placeholder="Summer delivery deals"
                   maxLength={120}
+                  className="border-divider"
                 />
               </div>
               <div className="space-y-2">
@@ -204,6 +208,7 @@ const BannerManager = () => {
                   value={formState.redirectLink}
                   onChange={handleInputChange}
                   placeholder="https://example.com/promo"
+                  className="border-divider"
                 />
               </div>
             </div>
@@ -218,6 +223,7 @@ const BannerManager = () => {
                   value={formState.order}
                   onChange={handleInputChange}
                   min={0}
+                  className="border-divider"
                 />
               </div>
               <div className="flex items-center gap-3 pt-8">
@@ -238,15 +244,16 @@ const BannerManager = () => {
                 accept="image/*" 
                 onChange={handleImageChange}
                 disabled={createAdvert.isLoading}
+                className="border-divider"
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-stone-500">
                 Recommended: 1920x1080px (16:9 ratio) • Max 5MB • JPG, PNG, WebP
               </p>
             </div>
 
             {preview && imageFile && (
-              <div className="rounded-xl border border-dashed p-4 bg-gray-50 relative">
-                <Button
+              <div className="rounded-[4px] border border-dashed border-divider p-4 bg-surface relative">
+                <Button aria-label="Remove selected image"
                   type="button"
                   variant="ghost"
                   size="sm"
@@ -254,14 +261,16 @@ const BannerManager = () => {
                   className="absolute top-2 right-2 h-8 w-8 p-0"
                   disabled={createAdvert.isLoading}
                 >
-                  <X className="h-4 w-4" />
+                  <X aria-hidden="true" className="h-4 w-4" />
                 </Button>
                 <div className="flex items-start gap-4">
-                  <img 
-                    src={preview} 
-                    alt="preview" 
-                    className="h-24 w-40 object-cover rounded-lg border shadow-sm" 
-                  />
+                  <div className="plate h-24 w-40 overflow-hidden">
+                    <img 
+                      src={preview} 
+                      alt="preview" 
+                      className="h-full w-full object-cover" 
+                    />
+                  </div>
                   <div className="flex-1 text-sm text-gray-600">
                     <p className="font-medium text-gray-900">Preview</p>
                     <p className="text-xs mt-1">{imageFile.name}</p>
@@ -279,10 +288,15 @@ const BannerManager = () => {
                 variant="outline"
                 onClick={resetForm}
                 disabled={createAdvert.isLoading}
+                className="border-divider"
               >
                 Reset
               </Button>
-              <Button type="submit" disabled={createAdvert.isLoading || !imageFile}>
+              <Button
+                type="submit"
+                disabled={createAdvert.isLoading || !imageFile}
+                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+              >
                 {createAdvert.isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Publish Slide
               </Button>
@@ -292,39 +306,41 @@ const BannerManager = () => {
       </Card>
 
       {/* Live Slides List */}
-      <Card>
+      <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            <span>Live Slides</span>
+          <CardTitle className="flex items-center justify-between text-stone-900">
+            <span>Live slides</span>
             {adverts.length > 0 && (
               <Badge variant="secondary">{adverts.length} total</Badge>
             )}
           </CardTitle>
-          <CardDescription>Manage what customers see on the homepage.</CardDescription>
+          <CardDescription className="text-stone-600">Manage what customers see on the homepage.</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="py-10 text-center text-gray-500">
-              <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin opacity-50" />
+            <div className="py-10 text-center text-stone-500">
+              <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin text-gold-deep opacity-70" />
               <p>Loading slides...</p>
             </div>
           ) : adverts.length === 0 ? (
-            <div className="py-10 text-center text-gray-500">
-              <Image className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p className="font-medium">No slides yet</p>
+            <div className="py-10 text-center text-stone-500 rounded-[4px] border border-dashed border-divider bg-surface">
+              <Image className="w-12 h-12 mx-auto mb-3 text-gold/40" />
+              <p className="font-medium text-stone-800">No slides yet</p>
               <p className="text-sm">Upload one to get started.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {adverts.map(ad => (
-                <div key={ad._id} className="border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                <div key={ad._id} className="border border-divider rounded-[4px] overflow-hidden bg-white">
                   <div className="relative">
-                    <img
-                      src={ad.imageUrl}
-                      alt={ad.title || "Advert"}
-                      className="w-full h-40 object-cover"
-                      loading="lazy"
-                    />
+                    <div className="plate w-full overflow-hidden">
+                      <img
+                        src={ad.imageUrl}
+                        alt={ad.title || "Advert"}
+                        className="w-full h-40 object-cover"
+                        loading="lazy"
+                      />
+                    </div>
                     <Badge
                       variant={ad.isActive ? "default" : "secondary"}
                       className="absolute top-3 left-3"
@@ -346,7 +362,7 @@ const BannerManager = () => {
                         href={ad.redirectLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-orange-600 hover:text-orange-700 flex items-center gap-1 hover:underline"
+                        className="text-xs text-gold-deep hover:text-gold-deep flex items-center gap-1 hover:underline"
                       >
                         <Globe className="w-3 h-3" /> 
                         <span className="truncate">{ad.redirectLink}</span>

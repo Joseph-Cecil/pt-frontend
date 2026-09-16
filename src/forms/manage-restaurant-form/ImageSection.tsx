@@ -62,7 +62,7 @@ const ImageSection = () => {
     <div className="space-y-6">
       <div className="border-b pb-4 mb-2">
         <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-          <Image className="h-5 w-5 text-orange-500" />
+          <Image className="h-5 w-5 text-gold" />
           Shop Image
         </h2>
         <FormDescription className="text-sm text-gray-500 mt-1">
@@ -77,22 +77,22 @@ const ImageSection = () => {
             {previewUrl ? "New Image Preview" : existingImageUrl ? "Current Image" : "Image Preview"}
           </h3>
           
-          <div className="border rounded-lg overflow-hidden bg-gray-50 dark:bg-gray-800/50">
+          <div className="border rounded-[4px] overflow-hidden bg-gray-50 dark:bg-gray-800/50">
             <AspectRatio ratio={16/9}>
               {previewUrl || existingImageUrl ? (
-                <div className="relative group">
+                <div className="relative group plate h-full w-full overflow-hidden">
                   <img 
                     src={previewUrl || existingImageUrl} 
-                    className="object-cover h-full w-full transition-all duration-300 group-hover:scale-105"
+                    className="object-cover h-full w-full"
                     alt="Shop preview"
                   />
                   {previewUrl && (
-                    <button 
+                    <button aria-label="Remove image" 
                       onClick={removeImage}
-                      className="absolute top-2 right-2 bg-black/70 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-2 right-2 bg-black/70 text-white p-1 rounded-[4px] opacity-0 group-hover:opacity-100 transition-opacity"
                       type="button"
                     >
-                      <X className="h-4 w-4" />
+                      <X aria-hidden="true" className="h-4 w-4" />
                     </button>
                   )}
                 </div>
@@ -126,9 +126,9 @@ const ImageSection = () => {
               <FormItem>
                 <FormControl>
                   <div 
-                    className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors
+                    className={`border-2 border-dashed rounded-[4px] p-6 text-center transition-colors
                       ${isDragging 
-                        ? 'border-orange-300 bg-orange-50 dark:border-orange-700 dark:bg-orange-900/20' 
+                        ? 'border-gold bg-paper dark:border-gold dark:bg-gold/10' 
                         : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50'
                       }`}
                     onDragOver={handleDragOver}
@@ -171,7 +171,7 @@ const ImageSection = () => {
             )}
           />
           
-          <div className="bg-gray-50 dark:bg-gray-800/30 rounded-lg p-3 text-sm text-gray-600 dark:text-gray-400">
+          <div className="bg-gray-50 dark:bg-gray-800/30 rounded-[4px] p-3 text-sm text-gray-600 dark:text-gray-400">
             <h4 className="font-medium text-gray-700 dark:text-gray-300 mb-1">Tips for a great shop image:</h4>
             <ul className="list-disc pl-5 space-y-1 text-xs">
               <li>Use a high-quality, well-lit photo</li>

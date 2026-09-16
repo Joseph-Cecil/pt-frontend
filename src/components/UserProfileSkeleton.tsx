@@ -1,53 +1,45 @@
 const UserProfileSkeleton = () => {
-    return (
-      <div className="space-y-4 bg-gray-50 rounded-lg p-10 animate-pulse">
-        {/* Title */}
-        <div className="h-8 bg-gray-300 rounded-md w-1/3"></div>
-  
-        {/* Description */}
-        <div className="h-4 bg-gray-200 rounded-md w-2/3"></div>
-  
-        {/* Email */}
-        <div className="space-y-2">
-          <div className="h-4 bg-gray-300 rounded-md w-1/5"></div>
-          <div className="h-10 bg-gray-200 rounded-md"></div>
-        </div>
-  
-        {/* Name */}
-        <div className="space-y-2">
-          <div className="h-4 bg-gray-300 rounded-md w-1/5"></div>
-          <div className="h-10 bg-gray-200 rounded-md"></div>
-        </div>
-  
-        {/* Phone Number */}
-        <div className="space-y-2">
-          <div className="h-4 bg-gray-300 rounded-md w-1/5"></div>
-          <div className="h-10 bg-gray-200 rounded-md"></div>
-        </div>
-  
-        {/* Area Name */}
-        <div className="space-y-2">
-          <div className="h-4 bg-gray-300 rounded-md w-1/5"></div>
-          <div className="h-10 bg-gray-200 rounded-md"></div>
-        </div>
-  
-        {/* Street Name */}
-        <div className="space-y-2">
-          <div className="h-4 bg-gray-300 rounded-md w-1/5"></div>
-          <div className="h-10 bg-gray-200 rounded-md"></div>
-        </div>
-  
-        {/* House Number */}
-        <div className="space-y-2">
-          <div className="h-4 bg-gray-300 rounded-md w-1/5"></div>
-          <div className="h-10 bg-gray-200 rounded-md"></div>
-        </div>
-  
-        {/* Button */}
-        <div className="h-10 bg-gray-400 rounded-md w-1/4"></div>
+  return (
+    <div className="animate-pulse space-y-6">
+      <div className="space-y-2">
+        <div className="h-8 w-1/3 rounded-md bg-stone-200" />
+        <div className="h-4 w-2/3 rounded-md bg-stone-100" />
       </div>
-    );
-  };
-  
-  export default UserProfileSkeleton;
-  
+
+      <div className="rounded-2xl border border-divider bg-white p-6 shadow-[0_12px_28px_-18px_rgba(182, 130, 53,0.35)] space-y-4">
+        <div className="h-6 w-1/2 rounded-md bg-stone-200" />
+        <div className="h-4 w-3/4 rounded-md bg-stone-100" />
+      </div>
+
+      <div className="rounded-2xl border border-divider bg-white p-6 shadow-[0_12px_28px_-18px_rgba(182, 130, 53,0.35)] space-y-4">
+        <div className="h-5 w-1/3 rounded-md bg-stone-200" />
+        <div className="grid gap-4 md:grid-cols-2">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="space-y-2">
+              <div className="h-4 w-1/4 rounded-md bg-stone-200" />
+              <div className="h-10 rounded-md bg-stone-100" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-divider bg-white p-6 shadow-[0_12px_28px_-18px_rgba(182, 130, 53,0.35)] space-y-4">
+        <div className="h-5 w-1/3 rounded-md bg-stone-200" />
+        <div className="grid gap-4 md:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="space-y-2">
+              <div className="h-4 w-1/3 rounded-md bg-stone-200" />
+              <div className="h-10 rounded-md bg-stone-100" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <div className="h-10 w-32 rounded-lg bg-stone-200" />
+      </div>
+    </div>
+  );
+};
+
+export default UserProfileSkeleton;

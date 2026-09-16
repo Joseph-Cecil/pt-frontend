@@ -12,7 +12,8 @@ import {
   Settings,
   HelpCircle,
   Truck,
-  Shield
+  Shield,
+  Wallet
 } from "lucide-react";
 
 type MobileNavLinksProps = {
@@ -45,13 +46,22 @@ function MobileNavLinks({ onNavigate }: MobileNavLinksProps) {
     
     // Super Admin Dashboard - ONLY for superadmin
     if (isSuperAdmin) {
-      links.push({
-        to: "/super-admin",
-        icon: Shield,
-        label: "Admin Dashboard",
-        description: "System management",
-        color: "text-indigo-600 bg-indigo-50"
-      });
+      links.push(
+        {
+          to: "/super-admin",
+          icon: Shield,
+          label: "Admin Dashboard",
+          description: "System management",
+          color: "text-indigo-600 bg-indigo-50",
+        },
+        {
+          to: "/super-admin?tab=finance",
+          icon: Wallet,
+          label: "Finance",
+          description: "Platform earnings & rider pay",
+          color: "text-amber-700 bg-amber-50",
+        }
+      );
     }
     
     // Standard links for all users
@@ -68,7 +78,7 @@ function MobileNavLinks({ onNavigate }: MobileNavLinksProps) {
       icon: ShoppingBag,
       label: "Make An Order",
       description: "Browse and order food",
-      color: "text-orange-600 bg-orange-50"
+      color: "text-gold-deep bg-paper"
     });
     
     links.push({
@@ -114,7 +124,7 @@ function MobileNavLinks({ onNavigate }: MobileNavLinksProps) {
                   <link.icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">
+                  <p className="font-semibold text-gray-900 group-hover:text-gold-deep transition-colors">
                     {link.label}
                   </p>
                   <p className="text-sm text-gray-500">{link.description}</p>

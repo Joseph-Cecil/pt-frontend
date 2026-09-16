@@ -12,7 +12,7 @@ import { useGetAllHandlers } from "@/api/HandlerApi";
 import { useQuery } from "react-query";
 import { useAuth } from "@/auth/AuthProvider";
 import { useDebounce } from "@/hooks/useDebounce";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 
@@ -24,7 +24,7 @@ const StaticOrderCard = memo(({
   onReassign, 
   isReassigning 
 }: any) => (
-  <motion.div
+  <m.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, x: -100 }}
@@ -63,6 +63,14 @@ const StaticOrderCard = memo(({
               <span>{order.deliveryPersonnel.name}</span>
             </div>
           )}
+          {order.voiceNoteUrl && (
+            <div className="pt-1">
+              <p className="mb-1 text-[10px] uppercase tracking-[0.14em] text-gold-deep">
+                Voice note
+              </p>
+              <audio src={order.voiceNoteUrl} controls preload="metadata" className="w-full" />
+            </div>
+          )}
         </div>
 
         {/* Assignment */}
@@ -84,7 +92,7 @@ const StaticOrderCard = memo(({
         </Select>
       </div>
     </Card>
-  </motion.div>
+  </m.div>
 ));
 StaticOrderCard.displayName = "StaticOrderCard";
 
@@ -151,7 +159,7 @@ const StaticOrdersTab = memo(() => {
     return (
       <div className="flex justify-center py-12">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-orange-600 mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-gold-deep mx-auto mb-2" />
           <p className="text-sm text-gray-600">Loading static orders...</p>
         </div>
       </div>
@@ -162,22 +170,22 @@ const StaticOrdersTab = memo(() => {
     <div className="space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
-          <p className="text-sm text-blue-600 mb-1">Total Orders</p>
-          <p className="text-2xl font-bold text-blue-700">{stats.total}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 border-green-200">
-          <p className="text-sm text-green-600 mb-1">Delivered</p>
-          <p className="text-2xl font-bold text-green-700">{stats.delivered}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200">
-          <p className="text-sm text-yellow-600 mb-1">Pending</p>
-          <p className="text-2xl font-bold text-yellow-700">{stats.pending}</p>
-        </Card>
-        <Card className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
-          <p className="text-sm text-purple-600 mb-1">Assigned</p>
-          <p className="text-2xl font-bold text-purple-700">{stats.assigned}</p>
-        </Card>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50 mb-1">Total Orders</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{stats.total}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50 mb-1">Delivered</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{stats.delivered}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50 mb-1">Pending</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{stats.pending}</p>
+        </div>
+        <div className="border border-divider bg-white p-4">
+          <p className="text-xs uppercase text-ink/50 mb-1">Assigned</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{stats.assigned}</p>
+        </div>
       </div>
 
       {/* Filters */}
@@ -228,7 +236,7 @@ const StaticOrdersTab = memo(() => {
               />
             ))
           ) : (
-            <motion.div 
+            <m.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className="col-span-full"
@@ -252,7 +260,7 @@ const StaticOrdersTab = memo(() => {
                   )}
                 </div>
               </Card>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

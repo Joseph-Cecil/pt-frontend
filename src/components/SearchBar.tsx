@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem } from "./ui/form";
 import { Input } from "./ui/input";
 import { useEffect } from "react";
+import { Search } from "lucide-react";
 
 const formSchema = z.object({
   searchQuery: z.string({
@@ -20,7 +21,7 @@ type Props = {
   searchQuery?: string;
 };
 
-const SearchBar = ({ onSubmit,  placeHolder, searchQuery }: Props) => {
+const SearchBar = ({ onSubmit, placeHolder, searchQuery }: Props) => {
   const form = useForm<SearchForm>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -36,11 +37,9 @@ const SearchBar = ({ onSubmit,  placeHolder, searchQuery }: Props) => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={`flex items-center gap-1.5  flex-row rounded-[30px] p-1.5 ${
-            form.formState.errors.searchQuery && "border-red-500"
-        }`}
-        style={{ boxShadow: "0 10px 25px rgba(0, 0, 0, 0.4)" }} 
+        className="flex items-center gap-2.5 rounded-[4px] border border-gold bg-white px-3.5 py-2.5"
       >
+        <Search className="size-[18px] text-gold" aria-hidden />
         <FormField
           control={form.control}
           name="searchQuery"
@@ -49,22 +48,15 @@ const SearchBar = ({ onSubmit,  placeHolder, searchQuery }: Props) => {
               <FormControl>
                 <Input
                   {...field}
-                  className="border-none shadow-none text-md  focus-visible:ring-0"
+                  className="h-auto border-none p-0 shadow-none focus-visible:ring-0"
                   placeholder={placeHolder}
                 />
               </FormControl>
             </FormItem>
           )}
         />
-       
-        <button 
-          type="submit"
-          className="cursor-pointer"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" className="cursor-pointer">
-            <circle cx="11" cy="11" r="8" stroke="#f97316" strokeWidth="2" fill="none"/>
-            <line x1="17" y1="17" x2="21" y2="21" stroke="#f97316" strokeWidth="2" strokeLinecap="round"/>
-          </svg>
+        <button type="submit" className="font-heading text-sm font-semibold text-gold-deep">
+          Search
         </button>
       </form>
     </Form>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 interface SparklingGridProps {
   gridSize?: number;
@@ -96,7 +96,7 @@ export const SparklingGrid: React.FC<SparklingGridProps> = ({
   }, [theme, gridSize, sparkleFrequency, sparkleColor, dotColor]);
 
   return (
-    <motion.div
+    <m.div
       ref={containerRef}
       className="absolute -z-50 top-0 inset-0 overflow-hidden"
       initial={{ opacity: 0 }}

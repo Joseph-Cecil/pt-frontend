@@ -1,5 +1,4 @@
 import { useState, ChangeEvent, FormEvent } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAdminProducts, useCreateProduct } from "@/api/AdminApi";
 import { toast } from "sonner";
 import { Image, PackagePlus } from "lucide-react";
+import PlateImage from "@/components/ui/PlateImage";
 
 const MAX_IMAGE_SIZE = 4 * 1024 * 1024; // 4MB
 
@@ -106,224 +106,249 @@ const ProductManager = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <PackagePlus className="w-5 h-5 text-orange-500" />
+    <div className="space-y-8">
+      <section className="rounded-[4px] border border-divider bg-white">
+        <div className="border-b border-divider px-4 py-4 sm:px-6">
+          <p className="kicker">Wellness catalog</p>
+          <h3 className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold text-balance text-ink">
+            <PackagePlus className="size-5 text-gold" aria-hidden />
             Add New Product
-          </CardTitle>
-          <CardDescription>
+          </h3>
+          <p className="mt-1 text-sm text-pretty text-ink/50">
             Keep the Wellness marketplace updated with the latest catalog items.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Product Name</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  value={formState.name}
-                  onChange={handleInputChange}
-                  placeholder="e.g., Rough Rider (3pk)"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="brand">Brand</Label>
-                <Input
-                  id="brand"
-                  name="brand"
-                  value={formState.brand}
-                  onChange={handleInputChange}
-                  placeholder="e.g., Durex"
-                />
-              </div>
-            </div>
+          </p>
+        </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="price">Price (₵)</Label>
-                <Input
-                  id="price"
-                  name="price"
-                  type="number"
-                  step="0.01"
-                  value={formState.price}
-                  onChange={handleInputChange}
-                  placeholder="0.00"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="category">Category</Label>
-                <Input
-                  id="category"
-                  name="category"
-                  value={formState.category}
-                  onChange={handleInputChange}
-                  placeholder="condoms | tests | contraceptives | lubricants"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="tags">Tags (comma separated)</Label>
-                <Input
-                  id="tags"
-                  name="tags"
-                  value={formState.tags}
-                  onChange={handleInputChange}
-                  placeholder="privacy, bestseller"
-                />
-              </div>
-            </div>
-
+        <form onSubmit={handleSubmit} className="space-y-4 px-4 py-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                name="description"
-                value={formState.description}
+              <Label htmlFor="name">Product Name</Label>
+              <Input
+                id="name"
+                name="name"
+                value={formState.name}
                 onChange={handleInputChange}
-                placeholder="Short copy that helps admins remember what this item is."
-                rows={3}
+                placeholder="e.g., Rough Rider (3pk)"
+                required
+                className="rounded-[4px] border-divider"
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="brand">Brand</Label>
+              <Input
+                id="brand"
+                name="brand"
+                value={formState.brand}
+                onChange={handleInputChange}
+                placeholder="e.g., Durex"
+                className="rounded-[4px] border-divider"
+              />
+            </div>
+          </div>
 
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1 space-y-2">
-                <Label htmlFor="image">Product Image</Label>
-                <Input
-                  id="image"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                />
-                <p className="text-xs text-gray-500">Optional. Max size 4MB.</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Switch
-                  id="isActive"
-                  checked={formState.isActive}
-                  onCheckedChange={handleToggle}
-                />
-                <Label htmlFor="isActive">Active in catalog</Label>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="space-y-2">
+              <Label htmlFor="price">Price (₵)</Label>
+              <Input
+                id="price"
+                name="price"
+                type="number"
+                step="0.01"
+                value={formState.price}
+                onChange={handleInputChange}
+                placeholder="0.00"
+                required
+                className="rounded-[4px] border-divider tabular-nums"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="category">Category</Label>
+              <Input
+                id="category"
+                name="category"
+                value={formState.category}
+                onChange={handleInputChange}
+                placeholder="condoms | tests | contraceptives | lubricants"
+                required
+                className="rounded-[4px] border-divider"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="tags">Tags (comma separated)</Label>
+              <Input
+                id="tags"
+                name="tags"
+                value={formState.tags}
+                onChange={handleInputChange}
+                placeholder="privacy, bestseller"
+                className="rounded-[4px] border-divider"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              name="description"
+              value={formState.description}
+              onChange={handleInputChange}
+              placeholder="Short copy that helps admins remember what this item is."
+              rows={3}
+              className="rounded-[4px] border-divider"
+            />
+          </div>
+
+          <div className="flex flex-col gap-4 md:flex-row">
+            <div className="flex-1 space-y-2">
+              <Label htmlFor="image">Product Image</Label>
+              <Input
+                id="image"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="rounded-[4px] border-divider"
+              />
+              <p className="text-xs text-ink/50">Optional. Max size 4MB.</p>
+            </div>
+            <div className="flex items-center gap-3 md:pt-8">
+              <Switch
+                id="isActive"
+                checked={formState.isActive}
+                onCheckedChange={handleToggle}
+              />
+              <Label htmlFor="isActive">Active in catalog</Label>
+            </div>
+          </div>
+
+          {imagePreview && (
+            <div className="flex items-center gap-4 rounded-[4px] border border-dashed border-divider bg-surface p-4">
+              <PlateImage
+                src={imagePreview}
+                alt="Preview"
+                kind="food"
+                className="size-20 shrink-0"
+              />
+              <div>
+                <p className="font-heading text-sm font-semibold text-ink">Preview</p>
+                <p className="text-xs text-ink/50">Image will be optimized automatically.</p>
               </div>
             </div>
+          )}
 
-            {imagePreview && (
-              <div className="rounded-lg border border-dashed p-4 flex items-center gap-4">
-                <img
-                  src={imagePreview}
-                  alt="Preview"
-                  className="h-20 w-20 object-cover rounded-md"
-                />
-                <div>
-                  <p className="text-sm font-medium">Preview</p>
-                  <p className="text-xs text-gray-500">Image will be optimized automatically.</p>
-                </div>
-              </div>
-            )}
+          <div className="flex flex-col justify-end gap-3 sm:flex-row">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={resetForm}
+              disabled={createProduct.isLoading}
+              className="rounded-[4px] border-divider"
+            >
+              Reset
+            </Button>
+            <Button
+              type="submit"
+              disabled={createProduct.isLoading}
+              className="rounded-[4px] border border-gold bg-transparent font-heading text-gold-deep hover:bg-transparent"
+            >
+              {createProduct.isLoading ? "Saving..." : "Add Product"}
+            </Button>
+          </div>
+        </form>
+      </section>
 
-            <div className="flex flex-col sm:flex-row gap-3 justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={resetForm}
-                disabled={createProduct.isLoading}
-              >
-                Reset
-              </Button>
-              <Button type="submit" disabled={createProduct.isLoading}>
-                {createProduct.isLoading ? "Saving..." : "Add Product"}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Catalog Overview</CardTitle>
-          <CardDescription>
+      <section className="rounded-[4px] border border-divider bg-white">
+        <div className="border-b border-divider px-4 py-4 sm:px-6">
+          <p className="kicker">Inventory</p>
+          <h3 className="mt-1 font-heading text-xl font-semibold text-balance text-ink">
+            Catalog Overview
+          </h3>
+          <p className="mt-1 text-sm text-pretty text-ink/50">
             {errorMessage
               ? errorMessage
               : isLoading
               ? "Loading products..."
               : `${products.length} product${products.length === 1 ? "" : "s"} tracked`}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {errorMessage ? (
-            <p className="text-sm text-red-500">{errorMessage}</p>
-          ) : (
-            <div className="space-y-4">
-              {products.length === 0 && !isLoading ? (
-                <div className="text-center py-8 text-gray-500">
-                  <Image className="w-10 h-10 mx-auto mb-3 opacity-60" />
-                  <p>No products found. Start by adding one above.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {products.map((product: any) => (
-                    <div
-                      key={product._id || product.id}
-                      className="border rounded-xl p-4 space-y-3 shadow-sm"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <p className="font-semibold text-gray-900">{product.name}</p>
-                          <p className="text-sm text-gray-500">{product.brand || "Generic"}</p>
-                        </div>
-                        <span
-                          className={`text-xs font-semibold px-2 py-1 rounded-full ${
-                            product.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
-                          }`}
-                        >
-                          {product.isActive ? "Active" : "Hidden"}
-                        </span>
-                      </div>
-                      {product.imageUrl && (
-                        <img
-                          src={product.imageUrl}
-                          alt={product.name}
-                          className="w-full h-32 object-cover rounded-lg border"
-                        />
-                      )}
-                      <div className="text-sm text-gray-600">
-                        <p className="font-medium text-gray-800">₵{Number(product.price).toFixed(2)}</p>
-                        <p className="capitalize text-xs mt-1 text-gray-500">
-                          Category: {product.category || "unspecified"}
-                        </p>
-                      </div>
-                      {product.description && (
-                        <p className="text-xs text-gray-500 line-clamp-2">{product.description}</p>
-                      )}
-                      {product.tags && product.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {product.tags.map((tag: string) => (
-                            <span
-                              key={tag}
-                              className="text-[10px] uppercase tracking-wide bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+          </p>
+        </div>
+
+        {errorMessage ? (
+          <p className="px-4 py-6 text-sm text-red-600 sm:px-6">{errorMessage}</p>
+        ) : products.length === 0 && !isLoading ? (
+          <div className="px-4 py-10 text-center sm:px-6">
+            <Image className="mx-auto mb-3 size-10 text-gold/40" aria-hidden />
+            <p className="font-heading font-medium text-ink">No products found</p>
+            <p className="mt-1 text-sm text-ink/50">Start by adding one above.</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-divider">
+            {products.map((product: any) => (
+              <li
+                key={product._id || product.id}
+                className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-start sm:px-6"
+              >
+                {product.imageUrl ? (
+                  <PlateImage
+                    src={product.imageUrl}
+                    alt={product.name}
+                    kind="food"
+                    className="h-24 w-full shrink-0 sm:size-24"
+                  />
+                ) : (
+                  <div className="plate flex h-24 w-full shrink-0 items-center justify-center bg-surface sm:size-24">
+                    <Image className="size-6 text-ink/30" aria-hidden />
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-heading text-base font-semibold text-balance text-ink">
+                        {product.name}
+                      </p>
+                      <p className="text-sm text-ink/50">{product.brand || "Generic"}</p>
                     </div>
-                  ))}
+                    <span
+                      className={
+                        product.isActive
+                          ? "chip"
+                          : "chip chip-muted"
+                      }
+                    >
+                      {product.isActive ? "Active" : "Hidden"}
+                    </span>
+                  </div>
+
+                  <p className="font-heading text-sm font-semibold tabular-nums text-ink">
+                    ₵{Number(product.price).toFixed(2)}
+                  </p>
+                  <p className="text-xs capitalize text-ink/50">
+                    Category: {product.category || "unspecified"}
+                  </p>
+
+                  {product.description && (
+                    <p className="text-xs text-pretty text-ink/50 line-clamp-2">
+                      {product.description}
+                    </p>
+                  )}
+
+                  {product.tags && product.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {product.tags.map((tag: string) => (
+                        <span key={tag} className="chip chip-muted">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 };
 
 export default ProductManager;
-

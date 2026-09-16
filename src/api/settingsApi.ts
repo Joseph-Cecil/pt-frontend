@@ -18,6 +18,14 @@ export interface UserSettings {
     };
     theme: "light" | "dark" | "auto";
     language: string;
+    channels?: {
+        whatsappOrderUpdates: boolean;
+        push: boolean;
+        whatsappVendorOffers: boolean;
+        sms: boolean;
+    };
+    dataSaver?: boolean;
+    hideWellnessOrders?: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -33,16 +41,6 @@ export const updateUserSettings = async (
     updates: Partial<UserSettings>
 ): Promise<UserSettings> => {
     const data = await apiClient.patch<{ settings: UserSettings }>('/api/user/settings', updates, { token });
-    return data.settings;
-};
-
-// Reset tutorial progress
-export const resetTutorialProgress = async (token: string, tutorialId?: string): Promise<UserSettings> => {
-    const data = await apiClient.post<{ settings: UserSettings }>(
-        '/api/user/settings/reset-tutorial',
-        { tutorialId },
-        { token }
-    );
     return data.settings;
 };
 

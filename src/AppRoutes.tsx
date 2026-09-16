@@ -2,11 +2,10 @@
 
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Suspense, lazy, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import Layout from "./layouts/layout";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import { RouteSkeleton, ErrorBoundary } from "./components/loading";
-import { useTutorial } from "./contexts/TutorialContext";
 
 // ============================================
 // Lazy Load Pages
@@ -14,12 +13,15 @@ import { useTutorial } from "./contexts/TutorialContext";
 
 const Homepage = lazy(() => import("./pages/Homepage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
-const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const StaffLoginPage = lazy(() => import("./pages/StaffLoginPage"));
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const UserProfilePage = lazy(() => import("./pages/UserProfilePage"));
 const ManageRestaurantPage = lazy(() => import("./pages/ManageRestaurantPage"));
 const StaticDelivery = lazy(() => import("./pages/StaticDelivery"));
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const DetailPage = lazy(() => import("./pages/DetailPage"));
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const OrderStatusPage = lazy(() => import("./pages/OrderStatusPage"));
 const SearchAreaPage = lazy(() => import("./pages/SearchAreaPage"));
 const DeliveryDashboard = lazy(() => import("./pages/DeliveryDashboard"));
@@ -30,8 +32,23 @@ const MobileMoneyStatusPage = lazy(() => import("./pages/mobile-money/MobileMone
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const GasFillPage = lazy(() => import("./pages/GasFillPage"));
 const WellnessPage = lazy(() => import("./pages/WellnessPage"));
+const BinRequestPage = lazy(() => import("./pages/BinRequestPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const PlacesPage = lazy(() => import("./pages/PlacesPage"));
+const HelpPage = lazy(() => import("./pages/HelpPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const RideWithUsPage = lazy(() => import("./pages/RideWithUsPage"));
+const RiderOnboardingPage = lazy(() => import("./pages/RiderOnboardingPage"));
+const OrderPlacedPage = lazy(() => import("./pages/OrderPlacedPage"));
+const CancelOrderPage = lazy(() => import("./pages/CancelOrderPage"));
+const RateOrderPage = lazy(() => import("./pages/RateOrderPage"));
+const ReferralPage = lazy(() => import("./pages/ReferralPage"));
+const ScheduledOrdersPage = lazy(() => import("./pages/ScheduledOrdersPage"));
+const GroupOrderPage = lazy(() => import("./pages/GroupOrderPage"));
+const VendorPayoutsPage = lazy(() => import("./pages/VendorPayoutsPage"));
+const OnWhatsAppPage = lazy(() => import("./pages/OnWhatsAppPage"));
 
 
 // ============================================
@@ -41,63 +58,61 @@ const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 interface RouteMetadata {
   title: string;
   description?: string;
-  tutorial?: string;
   requiresAuth?: boolean;
 }
 
 const ROUTE_METADATA: Record<string, RouteMetadata> = {
   '/': {
-    title: 'Home - Sprall-Buy',
+    title: 'Home - AGO Deliver',
     description: 'Your neighborhood delivery service',
-    tutorial: 'homepage',
   },
   '/login': {
-    title: 'Sign In - Sprall-Buy',
-    description: 'Sign in to your account',
+    title: 'Sign In - AGO Deliver',
+    description: 'Sign in with WhatsApp',
   },
-  '/register': {
-    title: 'Create Account - Sprall-Buy',
-    description: 'Join Sprall-Buy today',
+  '/staff/login': {
+    title: 'Staff Sign In - AGO Deliver',
+    description: 'Vendors, riders and staff sign in with email',
+  },
+  '/forgot-password': {
+    title: 'Reset Password - AGO Deliver',
+    description: 'Get a link to set a new password',
+  },
+  '/reset-password': {
+    title: 'Choose a New Password - AGO Deliver',
   },
   '/search/areaName': {
-    title: 'Find Shops - Sprall-Buy',
+    title: 'Find Shops - AGO Deliver',
     description: 'Browse shops in your area',
-    tutorial: 'search_area',
   },
   '/user-profile': {
-    title: 'My Profile - Sprall-Buy',
+    title: 'My Profile - AGO Deliver',
     requiresAuth: true,
   },
   '/order-status': {
-    title: 'My Orders - Sprall-Buy',
-    tutorial: 'order_status',
+    title: 'My Orders - AGO Deliver',
     requiresAuth: true,
   },
   '/manage-shop': {
-    title: 'Manage Shop - Sprall-Buy',
-    tutorial: 'manage_restaurant',
+    title: 'Manage Shop - AGO Deliver',
     requiresAuth: true,
   },
   '/delivery-dashboard': {
-    title: 'Delivery Dashboard - Sprall-Buy',
-    tutorial: 'delivery_dashboard',
+    title: 'Delivery Dashboard - AGO Deliver',
     requiresAuth: true,
   },
   '/super-admin': {
-    title: 'Admin Dashboard - Sprall-Buy',
-    tutorial: 'super_admin',
+    title: 'Admin Dashboard - AGO Deliver',
     requiresAuth: true,
   },
   '/notifications': {
-    title: 'Notifications - Sprall-Buy',
+    title: 'Notifications - AGO Deliver',
     description: 'View and manage your notifications',
-    tutorial: 'notifications',
     requiresAuth: true,
   },
   '/settings': {
-    title: 'Settings - Sprall-Buy',
+    title: 'Settings - AGO Deliver',
     description: 'Manage your account settings and preferences',
-    tutorial: 'settings',
     requiresAuth: true,
   },
 };
@@ -111,7 +126,7 @@ const usePageTracking = () => {
 
   useEffect(() => {
     const path = location.pathname;
-    const metadata = ROUTE_METADATA[path] || { title: 'Sprall-Buy' };
+    const metadata = ROUTE_METADATA[path] || { title: 'AGO Deliver' };
     document.title = metadata.title;
 
     if (metadata.description) {
@@ -135,31 +150,19 @@ const usePageTracking = () => {
 interface LazyRouteProps {
   children: React.ReactNode;
   routeType?: 'dashboard' | 'search' | 'detail' | 'form' | 'list';
-  tutorialPage?: string;
 }
 
 const LazyRoute = ({
   children,
   routeType = 'dashboard',
-  tutorialPage,
 }: LazyRouteProps) => {
   const location = useLocation();
-  const { startTutorial, hasSeenTutorial } = useTutorial();
-
-  useEffect(() => {
-    if (tutorialPage && !hasSeenTutorial(tutorialPage)) {
-      const timer = setTimeout(() => {
-        startTutorial(tutorialPage);
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [tutorialPage, hasSeenTutorial, startTutorial]);
 
   return (
     <ErrorBoundary>
       <Suspense fallback={<RouteSkeleton routeType={routeType} />}>
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={location.pathname}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -167,7 +170,7 @@ const LazyRoute = ({
             transition={{ duration: 0.2 }}
           >
             {children}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </Suspense>
     </ErrorBoundary>
@@ -182,21 +185,23 @@ interface PageWrapperProps {
   children: React.ReactNode;
   showHero?: boolean;
   routeType?: 'dashboard' | 'search' | 'detail' | 'form' | 'list';
-  tutorialPage?: string;
   withLayout?: boolean;
+  noPadding?: boolean;
+  contained?: boolean;
 }
 
 const PageWrapper = ({
   children,
   showHero = false,
   routeType = 'dashboard',
-  tutorialPage,
   withLayout = true,
+  noPadding = false,
+  contained = true,
 }: PageWrapperProps) => {
   if (!withLayout) {
     // For login/register pages without layout
     return (
-      <LazyRoute routeType={routeType} tutorialPage={tutorialPage}>
+      <LazyRoute routeType={routeType}>
         {children}
       </LazyRoute>
     );
@@ -204,8 +209,8 @@ const PageWrapper = ({
 
   // ✅ Layout stays visible, only content loads
   return (
-    <Layout showHero={showHero}>
-      <LazyRoute routeType={routeType} tutorialPage={tutorialPage}>
+    <Layout showHero={showHero} noPadding={noPadding} contained={contained}>
+      <LazyRoute routeType={routeType}>
         {children}
       </LazyRoute>
     </Layout>
@@ -228,7 +233,7 @@ const AppRoutes = () => {
       <Route
         path="/"
         element={
-          <PageWrapper showHero>
+          <PageWrapper showHero noPadding contained={false}>
             <Homepage />
           </PageWrapper>
         }
@@ -245,10 +250,32 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/register"
+        path="/staff/login"
         element={
           <PageWrapper withLayout={false} routeType="form">
-            <RegisterPage />
+            <StaffLoginPage />
+          </PageWrapper>
+        }
+      />
+
+      <Route path="/register" element={<Navigate to="/login" replace />} />
+
+      {/* Password reset. The login page has always linked to /forgot-password;
+          until now that route did not exist and fell through to the 404. */}
+      <Route
+        path="/forgot-password"
+        element={
+          <PageWrapper withLayout={false} routeType="form">
+            <ForgotPasswordPage />
+          </PageWrapper>
+        }
+      />
+
+      <Route
+        path="/reset-password"
+        element={
+          <PageWrapper withLayout={false} routeType="form">
+            <ResetPasswordPage />
           </PageWrapper>
         }
       />
@@ -257,7 +284,7 @@ const AppRoutes = () => {
       <Route
         path="/search/areaName"
         element={
-          <PageWrapper routeType="search" tutorialPage="search_area">
+          <PageWrapper routeType="search">
             <SearchAreaPage />
           </PageWrapper>
         }
@@ -266,7 +293,7 @@ const AppRoutes = () => {
       <Route
         path="/search/:areaName"
         element={
-          <PageWrapper routeType="search" tutorialPage="search">
+          <PageWrapper routeType="search">
             <SearchPage />
           </PageWrapper>
         }
@@ -275,7 +302,7 @@ const AppRoutes = () => {
       <Route
         path="/detail/:restaurantId"
         element={
-          <PageWrapper routeType="detail" tutorialPage="restaurant_detail">
+          <PageWrapper routeType="detail">
             <DetailPage />
           </PageWrapper>
         }
@@ -285,7 +312,7 @@ const AppRoutes = () => {
       <Route
         path="/mobile-money/request"
         element={
-          <PageWrapper routeType="form" tutorialPage="mobile_money">
+          <PageWrapper routeType="form">
             <MobileMoneyRequestPage />
           </PageWrapper>
         }
@@ -304,7 +331,7 @@ const AppRoutes = () => {
       <Route
         path="/gas-fill"
         element={
-          <PageWrapper routeType="form" tutorialPage="gas_fill">
+          <PageWrapper routeType="form">
             <GasFillPage />
           </PageWrapper>
         }
@@ -320,11 +347,21 @@ const AppRoutes = () => {
         }
       />
 
+      {/* Bin / garbage (Phase 13) */}
+      <Route
+        path="/bin"
+        element={
+          <PageWrapper routeType="form">
+            <BinRequestPage />
+          </PageWrapper>
+        }
+      />
+
       {/* Special Request */}
       <Route
         path="/make-request"
         element={
-          <PageWrapper withLayout={false} routeType="form" tutorialPage="special_delivery">
+          <PageWrapper routeType="form">
             <StaticDelivery />
           </PageWrapper>
         }
@@ -345,9 +382,27 @@ const AppRoutes = () => {
         />
 
         <Route
+          path="/checkout/:restaurantId"
+          element={
+            <PageWrapper routeType="form">
+              <CheckoutPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
           path="/order-status"
           element={
-            <PageWrapper routeType="list" tutorialPage="order_status">
+            <PageWrapper routeType="list">
+              <OrderStatusPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/order-status/:id"
+          element={
+            <PageWrapper routeType="list">
               <OrderStatusPage />
             </PageWrapper>
           }
@@ -356,8 +411,17 @@ const AppRoutes = () => {
         <Route
           path="/manage-shop"
           element={
-            <PageWrapper routeType="form" tutorialPage="manage_restaurant">
+            <PageWrapper routeType="form">
               <ManageRestaurantPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/vendor/payouts"
+          element={
+            <PageWrapper routeType="list">
+              <VendorPayoutsPage />
             </PageWrapper>
           }
         />
@@ -365,8 +429,17 @@ const AppRoutes = () => {
         <Route
           path="/delivery-dashboard"
           element={
-            <PageWrapper routeType="dashboard" tutorialPage="delivery_dashboard">
+            <PageWrapper routeType="dashboard">
               <DeliveryDashboard />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/rider-onboarding"
+          element={
+            <PageWrapper routeType="form">
+              <RiderOnboardingPage />
             </PageWrapper>
           }
         />
@@ -374,7 +447,7 @@ const AppRoutes = () => {
         <Route
           path="/super-admin"
           element={
-            <PageWrapper routeType="dashboard" tutorialPage="super_admin">
+            <PageWrapper routeType="dashboard">
               <SuperAdminDashboard />
             </PageWrapper>
           }
@@ -406,7 +479,124 @@ const AppRoutes = () => {
             </PageWrapper>
           }
         />
+
+        <Route
+          path="/places"
+          element={
+            <PageWrapper routeType="form">
+              <PlacesPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/order-placed/:orderId?"
+          element={
+            <PageWrapper routeType="form">
+              <OrderPlacedPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/order-status/:orderId/cancel"
+          element={
+            <PageWrapper routeType="form">
+              <CancelOrderPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/order-status/:orderId/rate"
+          element={
+            <PageWrapper routeType="form">
+              <RateOrderPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/referral"
+          element={
+            <PageWrapper routeType="form">
+              <ReferralPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/scheduled"
+          element={
+            <PageWrapper routeType="list">
+              <ScheduledOrdersPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/group"
+          element={
+            <PageWrapper routeType="form">
+              <GroupOrderPage />
+            </PageWrapper>
+          }
+        />
+
+        <Route
+          path="/group/:code"
+          element={
+            <PageWrapper routeType="form">
+              <GroupOrderPage />
+            </PageWrapper>
+          }
+        />
       </Route>
+
+      {/* ============================================ */}
+      {/* TRUST / HELP (public) */}
+      {/* ============================================ */}
+
+      <Route
+        path="/on-whatsapp"
+        element={
+          <PageWrapper routeType="dashboard">
+            <OnWhatsAppPage />
+          </PageWrapper>
+        }
+      />
+      <Route
+        path="/help"
+        element={
+          <PageWrapper routeType="dashboard">
+            <HelpPage />
+          </PageWrapper>
+        }
+      />
+      <Route
+        path="/terms"
+        element={
+          <PageWrapper routeType="dashboard">
+            <TermsPage />
+          </PageWrapper>
+        }
+      />
+      <Route
+        path="/privacy"
+        element={
+          <PageWrapper routeType="dashboard">
+            <PrivacyPage />
+          </PageWrapper>
+        }
+      />
+      <Route
+        path="/ride-with-us"
+        element={
+          <PageWrapper routeType="dashboard">
+            <RideWithUsPage />
+          </PageWrapper>
+        }
+      />
 
       {/* ============================================ */}
       {/* 404 NOT FOUND */}

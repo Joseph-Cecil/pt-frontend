@@ -3,9 +3,9 @@
 import { useAuth } from "./AuthProvider";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { ShieldAlert, Lock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import LoadingScreen from "@/components/loading/LoadingScreen";
 
 // ============================================
@@ -22,6 +22,8 @@ interface RouteConfig {
 // Route Configuration
 // ============================================
 
+const ALL_ROLES = ['customer', 'shop_owner', 'delivery', 'handler', 'superadmin'];
+
 const ROUTE_PERMISSIONS: RouteConfig[] = [
   {
     path: '/super-admin',
@@ -29,26 +31,73 @@ const ROUTE_PERMISSIONS: RouteConfig[] = [
     redirectTo: '/',
   },
   {
+    path: '/manage-shop',
+    allowedRoles: ['customer', 'shop_owner', 'superadmin'],
+    redirectTo: '/',
+  },
+  {
+    path: '/vendor/payouts',
+    allowedRoles: ['shop_owner', 'superadmin'],
+    redirectTo: '/manage-shop',
+  },
+  {
+    path: '/places',
+    allowedRoles: ALL_ROLES,
+  },
+  {
+    path: '/referral',
+    allowedRoles: ALL_ROLES,
+  },
+  {
+    path: '/scheduled',
+    allowedRoles: ALL_ROLES,
+  },
+  {
+    path: '/group',
+    allowedRoles: ALL_ROLES,
+  },
+  {
+    path: '/order-placed',
+    allowedRoles: ALL_ROLES,
+  },
+  {
     path: '/delivery-dashboard',
-    allowedRoles: ['delivery'],
+    allowedRoles: ['delivery', 'superadmin'],
+    redirectTo: '/',
+  },
+  {
+    path: '/rider-onboarding',
+    allowedRoles: ['delivery', 'superadmin'],
     redirectTo: '/',
   },
   {
     path: '/handler-dashboard',
-    allowedRoles: ['handler'],
+    allowedRoles: ['handler', 'superadmin'],
     redirectTo: '/',
   },
   {
     path: '/user-profile',
-    allowedRoles: ['customer', 'shop_owner', 'delivery', 'handler', 'superadmin'],
+    allowedRoles: ALL_ROLES,
   },
   {
     path: '/order-status',
-    allowedRoles: ['customer', 'shop_owner', 'delivery', 'handler', 'superadmin'],
+    allowedRoles: ALL_ROLES,
+  },
+  {
+    path: '/checkout',
+    allowedRoles: ALL_ROLES,
   },
   {
     path: '/make-request',
-    allowedRoles: ['customer', 'shop_owner', 'delivery', 'handler', 'superadmin'],
+    allowedRoles: ALL_ROLES,
+  },
+  {
+    path: '/notifications',
+    allowedRoles: ALL_ROLES,
+  },
+  {
+    path: '/settings',
+    allowedRoles: ALL_ROLES,
   },
 ];
 
@@ -60,8 +109,8 @@ const UnauthorizedScreen = ({ userRole, requiredRoles }: {
   userRole: string; 
   requiredRoles: string[] 
 }) => (
-  <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-white p-4">
-    <motion.div
+  <div className="min-h-screen-safe flex items-center justify-center bg-gradient-to-br from-amber-50 to-white p-4">
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-md w-full"
@@ -114,13 +163,13 @@ const UnauthorizedScreen = ({ userRole, requiredRoles }: {
           </button>
           <button
             onClick={() => window.location.href = '/'}
-            className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-colors"
+            className="flex-1 px-4 py-2 bg-amber-500 hover:bg-gold-deep text-white rounded-lg font-medium transition-colors"
           >
             Go Home
           </button>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   </div>
 );
 
@@ -137,9 +186,12 @@ const checkRoutePermission = (
     path.startsWith(route.path)
   );
 
-  // If no specific route config, allow access (public route)
+  // Default deny. Everything reaching this component is already behind
+  // ProtectedRoute, so an unlisted path means a missing entry in the table —
+  // treating that as public is how /manage-shop ended up open to customers.
   if (!routeConfig) {
-    return { allowed: true };
+    console.warn(`[ProtectedRoute] No permission entry for "${path}" — denying by default.`);
+    return { allowed: false, requiredRoles: [] };
   }
 
   // Check if user role is in allowed roles
@@ -159,57 +211,70 @@ const checkRoutePermission = (
 const ProtectedRoute = () => {
   const { isAuthenticated, user, isLoading } = useAuth();
   const location = useLocation();
-  const [hasShownToast, setHasShownToast] = useState(false);
 
-  // Show loading screen while checking authentication
+  const path = location.pathname;
+  const userRole = user?.role;
+
+  // Resolve the decision before any early return. Every hook below must run on
+  // every render — hooks placed after a conditional return change the hook count
+  // between renders, which React rejects with "rendered fewer hooks than
+  // expected" the moment the branch flips (a session expiring, a role loading).
+  const permission = checkRoutePermission(path, userRole);
+  const deniedReason = isLoading
+    ? null
+    : !isAuthenticated
+      ? "unauthenticated"
+      : !permission.allowed
+        ? "unauthorized"
+        : null;
+
+  // Toasts are side effects: firing them during render also triggered a
+  // setState-in-render warning and duplicated the message.
+  useEffect(() => {
+    if (deniedReason === "unauthenticated") {
+      toast.error("Please sign in to access this page");
+    } else if (deniedReason === "unauthorized") {
+      const roles = permission.requiredRoles?.join(" or ");
+      toast.error(
+        roles
+          ? `Access denied. This page requires ${roles} role.`
+          : "Access denied."
+      );
+    }
+    // Keyed on the path so navigating to another blocked page notifies again,
+    // while re-renders of the same page stay quiet.
+  }, [deniedReason, location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (isLoading) {
     return <LoadingScreen />;
   }
 
-  // Redirect to login if not authenticated
-  if (!isAuthenticated) {
-    // Save the intended destination
+  if (deniedReason === "unauthenticated") {
+    // Send them to the login page, keeping the intended destination
     const from = location.pathname + location.search;
-    
-    if (!hasShownToast) {
-      toast.error("Please sign in to access this page");
-      setHasShownToast(true);
-    }
-    
-    return <Navigate to="/" state={{ from }} replace />;
-  }
-
-  // Check role-based permissions
-  const path = location.pathname;
-  const userRole = user?.role;
-
-  const permission = checkRoutePermission(path, userRole);
-
-  // If access denied, show unauthorized screen or redirect
-  if (!permission.allowed) {
-    if (!hasShownToast) {
-      toast.error(`Access denied. This page requires ${permission.requiredRoles?.join(' or ')} role.`);
-      setHasShownToast(true);
-    }
-
-    // If a specific redirect is configured, use it
-    if (permission.redirectTo) {
-      return <Navigate to={permission.redirectTo} replace />;
-    }
-
-    // Otherwise, show unauthorized screen
+    const staffDest = ["/super-admin", "/delivery-dashboard", "/handler-dashboard"].some(
+      (p) => location.pathname === p || location.pathname.startsWith(`${p}/`)
+    );
     return (
-      <UnauthorizedScreen 
-        userRole={userRole || 'unknown'} 
-        requiredRoles={permission.requiredRoles || []} 
+      <Navigate
+        to={staffDest ? "/staff/login" : "/login"}
+        state={{ from }}
+        replace
       />
     );
   }
 
-  // Reset toast flag when route changes
-  useEffect(() => {
-    setHasShownToast(false);
-  }, [location.pathname]);
+  if (deniedReason === "unauthorized") {
+    if (permission.redirectTo) {
+      return <Navigate to={permission.redirectTo} replace />;
+    }
+    return (
+      <UnauthorizedScreen
+        userRole={userRole || 'unknown'}
+        requiredRoles={permission.requiredRoles || []}
+      />
+    );
+  }
 
   // Access granted
   return <Outlet />;

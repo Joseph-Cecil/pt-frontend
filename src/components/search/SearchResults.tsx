@@ -1,144 +1,147 @@
-import { useSearchRestaurants } from "@/api/RestaurantApi";
+import { Link } from "react-router-dom";
+import { useDirectorySearch } from "@/api/RestaurantApi";
+import { ALL_AREAS_ID } from "@/api/geoApi";
 import SearchResultCard from "@/components/SearchResultCard";
 import SearchResultCardSkeleton from "@/components/SearchResultCardSkeleton";
-import { SearchState } from "@/pages/SearchPage";
+import { SearchState } from "@/types";
 import { MapPin, Store, Search } from "lucide-react";
 
 interface SearchResultsProps {
   searchState: SearchState;
   selectedArea: string;
+  selectedAreaName?: string;
+  shopsAreaName?: string;
+  buyFrom: string;
   onClearSearch: () => void;
   onAreaChange: (area: string) => void;
 }
 
-const SearchResults = ({ 
-  searchState, 
-  selectedArea, 
-  onClearSearch, 
-  onAreaChange 
+const panelClass = "rounded-[4px] border border-divider bg-white p-5";
+
+const SearchResults = ({
+  searchState,
+  selectedArea,
+  selectedAreaName,
+  shopsAreaName,
+  buyFrom,
+  onClearSearch,
+  onAreaChange,
 }: SearchResultsProps) => {
-  const {
-    results,
-    isLoading: isLoadingResults,
-  } = useSearchRestaurants(searchState, selectedArea || undefined);
+  const isAll = !selectedArea || selectedArea === ALL_AREAS_ID;
+  const { results, isLoading: isLoadingResults } = useDirectorySearch(
+    searchState,
+    isAll ? ALL_AREAS_ID : selectedArea,
+    isAll ? "any" : buyFrom
+  );
 
-  const isAreaSelected = !!selectedArea;
-  const isSearchingOrFiltering = searchState.searchQuery || searchState.selectedCuisines.length > 0;
+  const deliverLabel = isAll ? "all areas" : selectedAreaName || "your area";
+  const shopsLabel = isAll ? "all areas" : shopsAreaName || deliverLabel;
+  const isSearchingOrFiltering =
+    !!searchState.searchQuery || searchState.selectedCuisines.length > 0;
 
-  if (!isAreaSelected) {
-    // Case 1: No area selected
-    return (
-      <div className="bg-white rounded-xl shadow-md border border-gray-200 p-12 text-center">
-        <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <MapPin className="w-10 h-10 text-orange-500" />
-        </div>
-        <h3 className="text-2xl font-bold text-gray-900 mb-3">Select a Shopping Area</h3>
-        <p className="text-gray-600 mb-6 max-w-md mx-auto">
-          Choose an area from the dropdown above to explore shops and products available in your location.
-        </p>
-      </div>
-    );
-  }
+  const total = results?.pagination?.total ?? 0;
+  const heading = isSearchingOrFiltering
+    ? searchState.searchQuery
+      ? `Results for “${searchState.searchQuery}”`
+      : "Filtered shops"
+    : isAll
+      ? "Shops in all areas"
+      : buyFrom === "any"
+        ? "Shops we can reach"
+        : `Shops in ${shopsLabel}`;
 
-  if (!isSearchingOrFiltering) {
-    // Case 2: Area selected, no search/filter
-    return (
-      <div className="space-y-6">
-        <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center">
-              <MapPin className="w-5 h-5 text-orange-500 mr-2" />
-              <h3 className="text-xl font-bold text-gray-900">Shops in {selectedArea}</h3>
-            </div>
-            <span className="text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-700 font-medium">
-              {results?.pagination?.total !== undefined ? results.pagination.total : 0} shops
-            </span>
-          </div>
-
-          {isLoadingResults ? (
-            <SearchResultCardSkeleton />
-          ) : results?.data && results.data.length > 0 ? (
-            <div className="space-y-4">
-              {results.data.map((restaurant) => (
-                <SearchResultCard 
-                  key={(restaurant as any)._id} 
-                  restaurant={restaurant as any} 
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Store className="w-10 h-10 text-gray-400" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                No shops found
-              </h3>
-              <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                We couldn't find any shops in {selectedArea}. Try selecting a different area.
-              </p>
-              <button
-                onClick={() => onAreaChange("")}
-                className="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors shadow-md"
-              >
-                Change Area
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // Case 3: Area selected with search/filter
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-4">
+      <div className={panelClass}>
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-xl font-bold text-gray-900 flex items-center">
-              <Search className="w-5 h-5 text-orange-500 mr-2" />
-              Results for "{searchState.searchQuery}"
+            <h3 className="flex items-center gap-2 font-heading text-xl font-semibold">
+              {isSearchingOrFiltering ? (
+                <Search className="size-5 text-gold" aria-hidden />
+              ) : (
+                <MapPin className="size-5 text-gold" aria-hidden />
+              )}
+              {heading}
             </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              Searching in {selectedArea}
-              {searchState.selectedCuisines.length > 0 && ` • Filtered by ${searchState.selectedCuisines.length} categories`}
+            <p className="mt-1 text-sm text-ink/55">
+              {isSearchingOrFiltering
+                ? `Delivering to ${deliverLabel}${
+                    !isAll &&
+                    buyFrom !== "same" &&
+                    buyFrom !== "any" &&
+                    shopsLabel !== deliverLabel
+                      ? ` · buying from ${shopsLabel}`
+                      : buyFrom === "any" || isAll
+                        ? " · buying from anywhere we can reach"
+                        : ""
+                  }${
+                    searchState.selectedCuisines.length > 0
+                      ? ` · ${searchState.selectedCuisines.length} categories`
+                      : ""
+                  }`
+                : isAll
+                  ? "Pick an area when you’re ready — delivery fees use your neighbourhood"
+                  : null}
             </p>
           </div>
-          <span className="text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-700 font-medium">
-            {results?.pagination?.total !== undefined ? results.pagination.total : 0} results
+          <span className="rounded-full border border-gold px-3 py-1 text-sm font-medium tabular-nums text-gold-deep">
+            {total} {isSearchingOrFiltering ? "results" : "shops"}
           </span>
         </div>
 
         {isLoadingResults ? (
           <SearchResultCardSkeleton />
         ) : results?.data && results.data.length > 0 ? (
-          <div className="space-y-4">
+          <div className="divide-y divide-divider">
             {results.data.map((restaurant) => (
-              <SearchResultCard 
-                key={(restaurant as any)._id} 
-                restaurant={restaurant as any} 
+              <SearchResultCard
+                key={(restaurant as any)._id}
+                restaurant={restaurant as any}
               />
             ))}
           </div>
         ) : (
-          <div className="text-center py-12">
-            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Search className="w-10 h-10 text-gray-400" />
+          <div className="py-12 text-center">
+            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-[4px] border border-gold text-gold">
+              {isSearchingOrFiltering ? (
+                <Search className="size-8" aria-hidden />
+              ) : (
+                <Store className="size-8" aria-hidden />
+              )}
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">
-              No results found
+            <h3 className="font-heading text-lg font-semibold text-ink">
+              {isSearchingOrFiltering ? "We no find that" : "No shops found"}
             </h3>
-            <p className="text-gray-600 mb-6 max-w-md mx-auto">
-              We couldn't find any matches for "{searchState.searchQuery}" in {selectedArea}.
-              {searchState.selectedCuisines.length > 0 && " Try adjusting your filters or search terms."}
+            <p className="mx-auto mt-2 max-w-md text-pretty text-sm text-ink/70">
+              {isSearchingOrFiltering
+                ? `Nothing matched${
+                    searchState.searchQuery ? ` “${searchState.searchQuery}”` : ""
+                  } in ${shopsLabel}. Send a rider — e go buy am for you.`
+                : `We couldn’t find shops for ${shopsLabel}. Try another area or send a rider.`}
             </p>
-            <button
-              onClick={onClearSearch}
-              className="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors shadow-md"
-            >
-              Clear Search
-            </button>
+            <div className="mt-6 flex flex-col items-center gap-3">
+              <Link
+                to={`/make-request${
+                  searchState.searchQuery
+                    ? `?q=${encodeURIComponent(searchState.searchQuery)}`
+                    : ""
+                }`}
+                className="inline-flex h-11 items-center rounded-[4px] border border-gold bg-transparent px-5 font-heading font-semibold text-gold-deep no-underline"
+              >
+                Send a rider for it
+              </Link>
+              <button
+                type="button"
+                onClick={
+                  isSearchingOrFiltering
+                    ? onClearSearch
+                    : () => onAreaChange(ALL_AREAS_ID)
+                }
+                className="text-sm text-gold-deep underline"
+              >
+                {isSearchingOrFiltering ? "Clear search" : "Browse all areas"}
+              </button>
+            </div>
           </div>
         )}
       </div>

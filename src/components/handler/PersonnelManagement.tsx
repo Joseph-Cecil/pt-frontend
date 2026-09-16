@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import { DataTableSkeleton } from "@/components/loading";
 
+const dashboardCard =
+  "rounded-[4px] border border-divider bg-white";
+
 const PersonnelManagement = () => {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [newPersonnel, setNewPersonnel] = useState({
@@ -76,12 +79,12 @@ const PersonnelManagement = () => {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Delivery Personnel</h2>
-          <p className="text-gray-600">Manage your delivery team</p>
+          <h2 className="text-2xl font-bold text-stone-900">Delivery personnel</h2>
+          <p className="text-stone-600">Manage your delivery team</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-orange-500 hover:bg-orange-600">
+            <Button className="border border-gold text-gold-deep bg-transparent hover:bg-transparent">
               <UserPlus className="w-4 h-4 mr-2" />
               Add Delivery Personnel
             </Button>
@@ -174,7 +177,7 @@ const PersonnelManagement = () => {
                 <Button
                   type="submit"
                   disabled={createPersonnelMutation.isLoading}
-                  className="bg-orange-500 hover:bg-orange-600"
+                  className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
                 >
                   {createPersonnelMutation.isLoading ? "Creating..." : "Create"}
                 </Button>
@@ -185,10 +188,10 @@ const PersonnelManagement = () => {
       </div>
 
       {/* Personnel List */}
-      <Card>
+      <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle>Your Delivery Personnel</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-stone-900">Your delivery personnel</CardTitle>
+          <CardDescription className="text-stone-600">
             Manage and monitor your delivery team
           </CardDescription>
         </CardHeader>
@@ -196,11 +199,11 @@ const PersonnelManagement = () => {
           {deliveryPersonnel && deliveryPersonnel.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {deliveryPersonnel.map((person) => (
-                <Card key={person._id} className="p-4">
+                <Card key={person._id} className="p-4 rounded-[4px] border border-divider bg-surface">
                   <div className="flex items-start justify-between">
                     <div className="space-y-2">
-                      <h3 className="font-semibold">{person.name}</h3>
-                      <div className="space-y-1 text-sm text-gray-600">
+                      <h3 className="font-semibold text-stone-900">{person.name}</h3>
+                      <div className="space-y-1 text-sm text-stone-600">
                         <div className="flex items-center">
                           <Phone className="w-4 h-4 mr-2" />
                           {person.phoneNumber}
@@ -221,13 +224,13 @@ const PersonnelManagement = () => {
               ))}
             </div>
           ) : (
-            <div className="text-center py-8">
-              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No delivery personnel yet</h3>
-              <p className="text-gray-600 mb-4">Start building your team by adding delivery personnel.</p>
+            <div className="text-center py-8 rounded-[4px] border border-dashed border-divider bg-surface">
+              <Users className="w-12 h-12 text-stone-200 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-stone-900 mb-2">No delivery personnel yet</h3>
+              <p className="text-stone-600 mb-4 text-pretty">Start building your team by adding delivery personnel.</p>
               <Button 
                 onClick={() => setIsCreateDialogOpen(true)}
-                className="bg-orange-500 hover:bg-orange-600"
+                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add First Personnel

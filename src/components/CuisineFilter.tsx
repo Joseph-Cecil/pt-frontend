@@ -45,7 +45,7 @@ const CuisineFilter = ({
 
       {/* Selected count badge */}
       {selectedCuisines.length > 0 && (
-        <div className="text-xs text-orange-600 font-medium">
+        <div className="text-xs font-medium text-gold-deep">
           {selectedCuisines.length} selected
         </div>
       )}
@@ -64,8 +64,8 @@ const CuisineFilter = ({
                   relative flex items-center justify-center cursor-pointer
                   text-xs font-medium py-2 px-3 rounded-lg border transition-all
                   ${isSelected
-                    ? "bg-orange-50 border-orange-500 text-orange-700"
-                    : "bg-white border-gray-200 text-gray-700 hover:border-gray-300"
+                    ? "border-gold text-gold-deep"
+                    : "border-divider text-ink/70 hover:border-gold"
                   }
                 `}
               >

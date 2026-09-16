@@ -9,8 +9,14 @@
  */
 
 import { toast } from 'sonner';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
+import {
+    API_BASE_URL,
+    CREDENTIALS,
+    buildUrl as buildSharedUrl,
+    extractErrorMessage,
+    messageForStatus,
+    isJwtToken,
+} from './http';
 
 // ============================================
 // Types
@@ -47,38 +53,13 @@ class ApiClientError extends Error implements ApiError {
 }
 
 const handleApiError = async (response: Response, showToast: boolean = true): Promise<never> => {
-    let errorMessage = 'An error occurred';
-    let errorData: any = null;
+    const { message, data } = await extractErrorMessage(response);
 
-    try {
-        errorData = await response.json();
-        errorMessage = errorData.message || errorData.error || errorMessage;
-    } catch {
-        // Response might not be JSON
-        errorMessage = response.statusText || errorMessage;
-    }
-
-    // Show user-friendly toast
     if (showToast) {
-        if (response.status === 401) {
-            toast.error('Session expired. Please log in again.');
-        } else if (response.status === 403) {
-            toast.error('Access denied');
-        } else if (response.status === 404) {
-            toast.error('Resource not found');
-        } else if (response.status >= 500) {
-            toast.error('Server error. Please try again later.');
-        } else {
-            toast.error(errorMessage);
-        }
+        toast.error(messageForStatus(response.status, message));
     }
 
-    throw new ApiClientError(
-        errorMessage,
-        response.status,
-        response.statusText,
-        errorData
-    );
+    throw new ApiClientError(message, response.status, response.statusText, data);
 };
 
 // ============================================
@@ -91,26 +72,15 @@ const buildHeaders = (token?: string, customHeaders?: HeadersInit): HeadersInit 
         ...customHeaders,
     };
 
-    if (token) {
+    if (isJwtToken(token)) {
         headers['Authorization'] = `Bearer ${token}`;
     }
 
     return headers;
 };
 
-const buildUrl = (endpoint: string, params?: Record<string, any>): string => {
-    const url = new URL(endpoint.startsWith('/') ? endpoint : `/${endpoint}`, API_BASE_URL);
-
-    if (params) {
-        Object.entries(params).forEach(([key, value]) => {
-            if (value !== undefined && value !== null) {
-                url.searchParams.append(key, String(value));
-            }
-        });
-    }
-
-    return url.toString();
-};
+const buildUrl = (endpoint: string, params?: Record<string, any>): string =>
+    buildSharedUrl(endpoint, params);
 
 // ============================================
 // Main API Client
@@ -125,17 +95,20 @@ const apiClient = {
         params?: Record<string, any>,
         options: ApiClientOptions = {}
     ): Promise<T> {
-        const { token, skipAuth, showErrorToast = true, ...fetchOptions } = options;
+        // `headers` is pulled out separately: spreading fetchOptions after setting
+        // headers used to replace the built object wholesale, silently dropping
+        // Content-Type and Authorization whenever a caller passed one header.
+        const { token, skipAuth, showErrorToast = true, headers: customHeaders, ...fetchOptions } = options;
 
         const url = buildUrl(endpoint, params);
-        const headers = buildHeaders(skipAuth ? undefined : token, fetchOptions.headers);
+        const headers = buildHeaders(skipAuth ? undefined : token, customHeaders);
 
         try {
             const response = await fetch(url, {
                 method: 'GET',
-                headers,
-                credentials: 'include',
+                credentials: CREDENTIALS,
                 ...fetchOptions,
+                headers,
             });
 
             if (!response.ok) {
@@ -159,18 +132,21 @@ const apiClient = {
         data?: any,
         options: ApiClientOptions = {}
     ): Promise<T> {
-        const { token, skipAuth, showErrorToast = true, ...fetchOptions } = options;
+        // `headers` is pulled out separately: spreading fetchOptions after setting
+        // headers used to replace the built object wholesale, silently dropping
+        // Content-Type and Authorization whenever a caller passed one header.
+        const { token, skipAuth, showErrorToast = true, headers: customHeaders, ...fetchOptions } = options;
 
         const url = buildUrl(endpoint);
-        const headers = buildHeaders(skipAuth ? undefined : token, fetchOptions.headers);
+        const headers = buildHeaders(skipAuth ? undefined : token, customHeaders);
 
         try {
             const response = await fetch(url, {
                 method: 'POST',
-                headers,
                 body: data ? JSON.stringify(data) : undefined,
-                credentials: 'include',
+                credentials: CREDENTIALS,
                 ...fetchOptions,
+                headers,
             });
 
             if (!response.ok) {
@@ -199,18 +175,21 @@ const apiClient = {
         data?: any,
         options: ApiClientOptions = {}
     ): Promise<T> {
-        const { token, skipAuth, showErrorToast = true, ...fetchOptions } = options;
+        // `headers` is pulled out separately: spreading fetchOptions after setting
+        // headers used to replace the built object wholesale, silently dropping
+        // Content-Type and Authorization whenever a caller passed one header.
+        const { token, skipAuth, showErrorToast = true, headers: customHeaders, ...fetchOptions } = options;
 
         const url = buildUrl(endpoint);
-        const headers = buildHeaders(skipAuth ? undefined : token, fetchOptions.headers);
+        const headers = buildHeaders(skipAuth ? undefined : token, customHeaders);
 
         try {
             const response = await fetch(url, {
                 method: 'PATCH',
-                headers,
                 body: data ? JSON.stringify(data) : undefined,
-                credentials: 'include',
+                credentials: CREDENTIALS,
                 ...fetchOptions,
+                headers,
             });
 
             if (!response.ok) {
@@ -237,17 +216,20 @@ const apiClient = {
         endpoint: string,
         options: ApiClientOptions = {}
     ): Promise<T> {
-        const { token, skipAuth, showErrorToast = true, ...fetchOptions } = options;
+        // `headers` is pulled out separately: spreading fetchOptions after setting
+        // headers used to replace the built object wholesale, silently dropping
+        // Content-Type and Authorization whenever a caller passed one header.
+        const { token, skipAuth, showErrorToast = true, headers: customHeaders, ...fetchOptions } = options;
 
         const url = buildUrl(endpoint);
-        const headers = buildHeaders(skipAuth ? undefined : token, fetchOptions.headers);
+        const headers = buildHeaders(skipAuth ? undefined : token, customHeaders);
 
         try {
             const response = await fetch(url, {
                 method: 'DELETE',
-                headers,
-                credentials: 'include',
+                credentials: CREDENTIALS,
                 ...fetchOptions,
+                headers,
             });
 
             if (!response.ok) {
@@ -275,18 +257,21 @@ const apiClient = {
         data?: any,
         options: ApiClientOptions = {}
     ): Promise<T> {
-        const { token, skipAuth, showErrorToast = true, ...fetchOptions } = options;
+        // `headers` is pulled out separately: spreading fetchOptions after setting
+        // headers used to replace the built object wholesale, silently dropping
+        // Content-Type and Authorization whenever a caller passed one header.
+        const { token, skipAuth, showErrorToast = true, headers: customHeaders, ...fetchOptions } = options;
 
         const url = buildUrl(endpoint);
-        const headers = buildHeaders(skipAuth ? undefined : token, fetchOptions.headers);
+        const headers = buildHeaders(skipAuth ? undefined : token, customHeaders);
 
         try {
             const response = await fetch(url, {
                 method: 'PUT',
-                headers,
                 body: data ? JSON.stringify(data) : undefined,
-                credentials: 'include',
+                credentials: CREDENTIALS,
                 ...fetchOptions,
+                headers,
             });
 
             if (!response.ok) {

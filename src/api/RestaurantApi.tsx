@@ -1,4 +1,4 @@
-import { SearchState } from "@/pages/SearchPage";
+import type { SearchState } from "@/types";
 import { Restaurant, RestaurantSearchResponse } from "@/types";
 import { useQuery } from "react-query";
 import apiClient from "@/lib/apiClient";
@@ -9,15 +9,23 @@ export const useGetRestaurant = (restaurantId?: string) => {
     return apiClient.get<Restaurant>(`/api/restaurant/${restaurantId}`, undefined, { skipAuth: true });
   };
 
-  const { data: restaurant, isLoading } = useQuery(
-    "fetchRestaurant",
+  const { data: restaurant, isLoading, isFetching } = useQuery(
+    ["fetchRestaurant", restaurantId],
     getRestaurantByIdRequest,
     {
       enabled: !!restaurantId,
     }
   );
 
-  return { restaurant, isLoading };
+  const isStale =
+    Boolean(restaurantId) &&
+    Boolean(restaurant) &&
+    String(restaurant._id) !== String(restaurantId);
+
+  return {
+    restaurant: isStale ? undefined : restaurant,
+    isLoading: isLoading || isStale || (isFetching && !restaurant),
+  };
 };
 
 export const useGetAllRestaurants = (
@@ -73,6 +81,40 @@ export const useSearchRestaurants = (
     results,
     isLoading,
   };
+};
+
+export type BuyFromMode = "same" | "any" | string;
+
+export const useDirectorySearch = (
+  searchState: SearchState,
+  deliverTo?: string,
+  buyFrom: BuyFromMode = "same",
+  options?: { enabled?: boolean }
+) => {
+  const createSearchRequest = async (): Promise<RestaurantSearchResponse> => {
+    const area = deliverTo?.trim() || "all";
+    const params: Record<string, string> = {
+      deliverTo: area,
+      buyFrom: area === "all" ? "any" : buyFrom,
+      q: searchState.searchQuery,
+      page: searchState.page.toString(),
+      selectedCuisines: searchState.selectedCuisines.join(","),
+      sortOption: searchState.sortOption,
+    };
+    return apiClient.get<RestaurantSearchResponse>(
+      "/api/restaurant/search",
+      params,
+      { skipAuth: true }
+    );
+  };
+
+  const { data: results, isLoading } = useQuery(
+    ["directorySearch", deliverTo || "all", buyFrom, searchState],
+    createSearchRequest,
+    { enabled: options?.enabled !== false }
+  );
+
+  return { results, isLoading };
 };
 
 export const useGetAreas = () => {

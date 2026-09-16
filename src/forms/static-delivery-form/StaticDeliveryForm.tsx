@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -29,7 +30,7 @@ import {
   ArrowRight,
   X
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -50,14 +51,14 @@ type Props = {
   onSave: (data: UserFormData) => void;
   initialArea?: string;
   initialShop?: string;
+  initialOrder?: string;
 };
 
-const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
+const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: Props) => {
   // Form state
   const [loading, setLoading] = useState(false);
   const [complete, setComplete] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-  const [showSuccess, setShowSuccess] = useState(false);
   
   // Location inputs
   const [areaInput, setAreaInput] = useState(initialArea || "");
@@ -68,6 +69,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
   // Mobile optimization
   const [isMobileView, setIsMobileView] = useState(false);
   const [showMobileSearch, setShowMobileSearch] = useState(false);
+  const mobileSearchRef = useFocusTrap<HTMLDivElement>(showMobileSearch, () => setShowMobileSearch(false));
   const [mobileSearchType, setMobileSearchType] = useState<'area' | 'shop'>('area');
   
   // Refs for dropdown handling
@@ -83,7 +85,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
   const form = useForm<UserFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      order: "",
+      order: initialOrder || "",
       name: "",
       phoneNumber: "",
       location: initialShop || initialArea || "",
@@ -272,15 +274,12 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
     try {
       await onSave(data);
       setComplete(true);
-      setShowSuccess(true);
-      // Let animation show before resetting
       setTimeout(() => {
         form.reset();
         setAreaInput("");
         setShopInput("");
         setCurrentStep(0);
-        setShowSuccess(false);
-      }, 3000);
+      }, 1500);
     } catch (error) {
       console.error("Error submitting form:", error);
     } finally {
@@ -307,11 +306,11 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
   };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="bg-gradient-to-b from-white to-orange-50 dark:from-gray-900 dark:to-gray-800 rounded-xl shadow-lg p-4 sm:p-6 max-w-full sm:max-w-4xl mx-auto border border-orange-100 dark:border-gray-700"
+      className="bg-gradient-to-b from-white to-stone-50 dark:from-gray-900 dark:to-gray-800 rounded-xl shadow-lg p-4 sm:p-6 max-w-full sm:max-w-4xl mx-auto border border-stone-100 dark:border-gray-700"
     >
       <Form {...form}>
         <form 
@@ -320,22 +319,22 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
           className="space-y-5"
         >
           {/* Header with Progress Indicator */}
-          <div className="relative pb-5 border-b border-orange-100 dark:border-gray-700">
-            <motion.div 
+          <div className="relative pb-5 border-b border-stone-100 dark:border-gray-700">
+            <m.div 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               className="flex justify-between items-center mb-5"
             >
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6 text-orange-500" />
+                <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6 text-stone-500" />
                 <span>Quick Order</span>
               </h2>
               
               <div className="flex items-center gap-1 text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
                 <span>{currentStep + 1}/{formSteps.length}</span>
               </div>
-            </motion.div>
+            </m.div>
             
             {/* Progress Steps - Mobile Optimized */}
             <div className="flex justify-between w-full mb-2">
@@ -350,14 +349,14 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                     }
                   }}
                 >
-                  <motion.div 
+                  <m.div 
                     initial={{ scale: 0.8 }}
                     animate={{ 
                       scale: 1,
                       backgroundColor: currentStep >= idx 
                         ? isStepValid[idx] 
-                          ? 'rgb(249 115 22)' // orange-500
-                          : 'rgb(251 146 60)' // orange-400 
+                          ? 'rgb(249 115 22)' // stone-500
+                          : 'rgb(182 130 53)' // gold 
                         : 'rgb(229 231 235)' // gray-200
                     }}
                     className={cn(
@@ -370,11 +369,11 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                     ) : (
                       <step.icon className="h-5 w-5" />
                     )}
-                  </motion.div>
+                  </m.div>
                   
                   <span className={cn(
                     "text-xs font-medium",
-                    currentStep === idx ? "text-orange-600 dark:text-orange-400" : "text-gray-500 dark:text-gray-400"
+                    currentStep === idx ? "text-gold-deep dark:text-gold" : "text-gray-500 dark:text-gray-400"
                   )}>
                     {step.title}
                   </span>
@@ -384,10 +383,10 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
             
             {/* Progress Bar */}
             <div className="h-1.5 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-              <motion.div 
+              <m.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${((currentStep + (isStepValid[currentStep] ? 1 : 0.5)) / formSteps.length) * 100}%` }}
-                className="h-full bg-orange-500 rounded-full"
+                className="h-full bg-stone-500 rounded-full"
               />
             </div>
           </div>
@@ -406,7 +405,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
             <AnimatePresence initial={false} custom={currentStep}>
               {/* Step 1: Order Details */}
               {currentStep === 0 && (
-                <motion.div
+                <m.div
                   key="step-1"
                   custom={currentStep}
                   variants={slideVariants}
@@ -415,14 +414,14 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                   exit="exit"
                   className="space-y-5"
                 >
-                  <motion.div 
+                  <m.div 
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
                     className="flex flex-col sm:flex-row sm:items-start sm:gap-4"
                   >
-                    <div className="bg-orange-100 dark:bg-orange-900/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
-                      <ShoppingBag className="h-6 w-6 text-orange-500" />
+                    <div className="bg-stone-100 dark:bg-ink/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
+                      <ShoppingBag className="h-6 w-6 text-stone-500" />
                     </div>
                     
                     <div className="space-y-2 flex-1">
@@ -441,7 +440,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                             <FormControl>
                               <Textarea 
                                 {...field} 
-                                className="min-h-[120px] sm:min-h-[140px] resize-y bg-white dark:bg-gray-800 border-orange-100 dark:border-gray-700 rounded-xl text-base focus:border-orange-300 focus:ring focus:ring-orange-200 dark:focus:ring-orange-900/30 transition-all"
+                                className="min-h-[120px] sm:min-h-[140px] resize-y bg-white dark:bg-gray-800 border-stone-100 dark:border-gray-700 rounded-xl text-base focus:border-amber-300 focus:ring focus:ring-stone-200 dark:focus:ring-gold/20 transition-all"
                                 placeholder="e.g., 2 packs of rice, 1 chicken, tomatoes, etc."
                               />
                             </FormControl>
@@ -453,13 +452,13 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                         )}
                       />
                     </div>
-                  </motion.div>
-                </motion.div>
+                  </m.div>
+                </m.div>
               )}
 
               {/* Step 2: Location Selection */}
               {currentStep === 1 && (
-                <motion.div
+                <m.div
                   key="step-2"
                   custom={currentStep}
                   variants={slideVariants}
@@ -468,14 +467,14 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                   exit="exit"
                   className="space-y-5"
                 >
-                  <motion.div 
+                  <m.div 
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
                     className="flex flex-col sm:flex-row sm:items-start sm:gap-4"
                   >
-                    <div className="bg-orange-100 dark:bg-orange-900/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
-                      <Store className="h-6 w-6 text-orange-500" />
+                    <div className="bg-stone-100 dark:bg-ink/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
+                      <Store className="h-6 w-6 text-stone-500" />
                     </div>
                     
                     <div className="space-y-4 flex-1">
@@ -494,16 +493,16 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                           {/* Area Button */}
                           <div className="space-y-2">
                             <label className="text-sm font-medium flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                              <MapPin className="h-4 w-4 text-orange-500" />
+                              <MapPin className="h-4 w-4 text-stone-500" />
                               Area
                             </label>
                             <Button
                               type="button"
                               variant="outline"
                               onClick={() => openMobileSearch('area')}
-                              className="w-full justify-start border-orange-100 dark:border-gray-700 h-12 rounded-xl text-left"
+                              className="w-full justify-start border-stone-100 dark:border-gray-700 h-12 rounded-xl text-left"
                             >
-                              <MapPin className="h-5 w-5 text-orange-400 mr-2" />
+                              <MapPin className="h-5 w-5 text-gold mr-2" />
                               {areaInput ? areaInput : "Select an area"}
                             </Button>
                           </div>
@@ -511,7 +510,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                           {/* Shop Button - Only enabled if area is selected */}
                           <div className="space-y-2">
                             <label className="text-sm font-medium flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                              <Store className="h-4 w-4 text-orange-500" />
+                              <Store className="h-4 w-4 text-stone-500" />
                               Shop
                             </label>
                             <Button
@@ -519,9 +518,9 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                               variant="outline"
                               onClick={() => openMobileSearch('shop')}
                               disabled={!areaInput}
-                              className="w-full justify-start border-orange-100 dark:border-gray-700 h-12 rounded-xl text-left"
+                              className="w-full justify-start border-stone-100 dark:border-gray-700 h-12 rounded-xl text-left"
                             >
-                              <Store className="h-5 w-5 text-orange-400 mr-2" />
+                              <Store className="h-5 w-5 text-gold mr-2" />
                               {shopInput ? shopInput : (areaInput ? "Select a shop" : "Select an area first")}
                             </Button>
                           </div>
@@ -532,7 +531,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                           {/* Area Input */}
                           <div ref={areaRef} className="relative space-y-2">
                             <label className="text-sm font-medium flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                              <MapPin className="h-4 w-4 text-orange-500" />
+                              <MapPin className="h-4 w-4 text-stone-500" />
                               Select Area
                             </label>
                             <div className="relative">
@@ -544,25 +543,25 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                                 }}
                                 onFocus={() => setShowAreaDropdown(true)}
                                 placeholder="Type or select an area"
-                                className="bg-white dark:bg-gray-800 border-orange-100 dark:border-gray-700 rounded-xl focus:border-orange-300 focus:ring focus:ring-orange-200 dark:focus:ring-orange-900/30 pl-10 transition-all"
+                                className="bg-white dark:bg-gray-800 border-stone-100 dark:border-gray-700 rounded-xl focus:border-amber-300 focus:ring focus:ring-stone-200 dark:focus:ring-gold/20 pl-10 transition-all"
                               />
-                              <MapPin className="h-5 w-5 text-orange-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                              <MapPin className="h-5 w-5 text-gold absolute left-3 top-1/2 transform -translate-y-1/2" />
                             </div>
                             
                             {showAreaDropdown && (
-                              <motion.div 
+                              <m.div 
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-orange-100 dark:border-gray-700 rounded-xl shadow-lg max-h-60 overflow-auto"
+                                className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-stone-100 dark:border-gray-700 rounded-xl shadow-lg max-h-60 overflow-auto"
                               >
                                 {filteredAreas.length > 0 ? (
                                   filteredAreas.map((area, idx) => (
                                     <div
                                       key={idx}
-                                      className="px-4 py-3 hover:bg-orange-50 dark:hover:bg-gray-700 cursor-pointer text-gray-900 dark:text-gray-100 text-sm flex items-center gap-2 transition-colors"
+                                      className="px-4 py-3 hover:bg-stone-50 dark:hover:bg-gray-700 cursor-pointer text-gray-900 dark:text-gray-100 text-sm flex items-center gap-2 transition-colors"
                                       onClick={() => handleAreaSelect(area)}
                                     >
-                                      <MapPin className="h-4 w-4 text-orange-400" />
+                                      <MapPin className="h-4 w-4 text-gold" />
                                       {area}
                                     </div>
                                   ))
@@ -571,14 +570,14 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                                     No areas found. Type to add a custom area.
                                   </div>
                                 )}
-                              </motion.div>
+                              </m.div>
                             )}
                           </div>
 
                           {/* Shop Input */}
                           <div ref={shopRef} className="relative space-y-2">
                             <label className="text-sm font-medium flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                              <Store className="h-4 w-4 text-orange-500" />
+                              <Store className="h-4 w-4 text-stone-500" />
                               Select Shop
                             </label>
                             <div className="relative">
@@ -590,30 +589,30 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                                 }}
                                 onFocus={() => setShowShopDropdown(true)}
                                 placeholder={areaInput ? "Type or select a shop" : "Select an area first"}
-                                className="bg-white dark:bg-gray-800 border-orange-100 dark:border-gray-700 rounded-xl focus:border-orange-300 focus:ring focus:ring-orange-200 dark:focus:ring-orange-900/30 pl-10 transition-all"
+                                className="bg-white dark:bg-gray-800 border-stone-100 dark:border-gray-700 rounded-xl focus:border-amber-300 focus:ring focus:ring-stone-200 dark:focus:ring-gold/20 pl-10 transition-all"
                                 disabled={!areaInput}
                               />
-                              <Store className="h-5 w-5 text-orange-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                              <Store className="h-5 w-5 text-gold absolute left-3 top-1/2 transform -translate-y-1/2" />
                             </div>
                             
                             {showShopDropdown && areaInput && (
-                              <motion.div 
+                              <m.div 
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-orange-100 dark:border-gray-700 rounded-xl shadow-lg max-h-60 overflow-auto"
+                                className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-stone-100 dark:border-gray-700 rounded-xl shadow-lg max-h-60 overflow-auto"
                               >
                                 {filteredShops.length > 0 ? (
                                   filteredShops.map((shop, idx) => (
                                     <div
                                       key={idx}
-                                      className="px-4 py-3 hover:bg-orange-50 dark:hover:bg-gray-700 cursor-pointer text-gray-900 dark:text-gray-100 text-sm flex items-center justify-between transition-colors"
+                                      className="px-4 py-3 hover:bg-stone-50 dark:hover:bg-gray-700 cursor-pointer text-gray-900 dark:text-gray-100 text-sm flex items-center justify-between transition-colors"
                                       onClick={() => handleShopSelect(shop.restaurantName)}
                                     >
                                       <div className="flex items-center gap-2">
-                                        <Store className="h-4 w-4 text-orange-400" />
+                                        <Store className="h-4 w-4 text-gold" />
                                         <span>{shop.restaurantName}</span>
                                       </div>
-                                      <Badge variant="outline" className="text-xs bg-orange-50 dark:bg-gray-700 text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-800">
+                                      <Badge variant="outline" className="text-xs bg-stone-50 dark:bg-gray-700 text-gold-deep dark:text-gold border-stone-200 dark:border-gold/40">
                                         {shop.areaName}
                                       </Badge>
                                     </div>
@@ -623,7 +622,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                                     No shops found. Type to add a custom shop.
                                   </div>
                                 )}
-                              </motion.div>
+                              </m.div>
                             )}
                           </div>
                         </div>
@@ -631,12 +630,12 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                       
                       {/* Selection confirmation */}
                       {(areaInput || shopInput) && (
-                        <motion.div
+                        <m.div
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="mt-3 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-100 dark:border-orange-900/30"
+                          className="mt-3 p-3 bg-stone-50 dark:bg-ink/20 rounded-xl border border-stone-100 dark:border-gold/30"
                         >
-                          <p className="text-sm font-medium text-orange-700 dark:text-orange-300 flex items-center gap-2">
+                          <p className="text-sm font-medium text-gold-deep dark:text-amber-300 flex items-center gap-2">
                             <Check className="h-4 w-4 flex-shrink-0" />
                             <span>
                               We'll try to buy from{' '}
@@ -645,16 +644,16 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                               </span>
                             </span>
                           </p>
-                        </motion.div>
+                        </m.div>
                       )}
                     </div>
-                  </motion.div>
-                </motion.div>
+                  </m.div>
+                </m.div>
               )}
 
               {/* Step 3: Delivery & Contact */}
               {currentStep === 2 && (
-                <motion.div
+                <m.div
                   key="step-3"
                   custom={currentStep}
                   variants={slideVariants}
@@ -663,7 +662,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                   exit="exit"
                   className="space-y-5"
                 >
-                  <motion.div 
+                  <m.div 
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
@@ -671,8 +670,8 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                   >
                     {/* Delivery Location */}
                     <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
-                      <div className="bg-orange-100 dark:bg-orange-900/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
-                        <MapPin className="h-6 w-6 text-orange-500" />
+                      <div className="bg-stone-100 dark:bg-ink/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
+                        <MapPin className="h-6 w-6 text-stone-500" />
                       </div>
                       
                       <div className="space-y-3 flex-1">
@@ -694,10 +693,10 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                                 <div className="relative">
                                   <Textarea 
                                     {...field} 
-                                    className="min-h-[80px] resize-y bg-white dark:bg-gray-800 border-orange-100 dark:border-gray-700 rounded-xl pl-10 focus:border-orange-300 focus:ring focus:ring-orange-200 dark:focus:ring-orange-900/30 transition-all"
+                                    className="min-h-[80px] resize-y bg-white dark:bg-gray-800 border-stone-100 dark:border-gray-700 rounded-xl pl-10 focus:border-amber-300 focus:ring focus:ring-stone-200 dark:focus:ring-gold/20 transition-all"
                                     placeholder="Enter your full delivery address with landmarks"
                                   />
-                                  <MapPin className="h-5 w-5 text-orange-400 absolute left-3 top-3" />
+                                  <MapPin className="h-5 w-5 text-gold absolute left-3 top-3" />
                                 </div>
                               </FormControl>
                               <FormDescription className="text-xs text-gray-500 dark:text-gray-500">
@@ -712,8 +711,8 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                     
                     {/* Personal Details */}
                     <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4 pt-3">
-                      <div className="bg-orange-100 dark:bg-orange-900/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
-                        <User className="h-6 w-6 text-orange-500" />
+                      <div className="bg-stone-100 dark:bg-ink/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
+                        <User className="h-6 w-6 text-stone-500" />
                       </div>
                       
                       <div className="space-y-3 flex-1">
@@ -737,11 +736,11 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                                   <div className="relative">
                                     <Input 
                                       {...field} 
-                                      className="h-12 bg-white dark:bg-gray-800 border-orange-100 dark:border-gray-700 rounded-xl pl-10 focus:border-orange-300 focus:ring focus:ring-orange-200 dark:focus:ring-orange-900/30 transition-all"
+                                      className="h-12 bg-white dark:bg-gray-800 border-stone-100 dark:border-gray-700 rounded-xl pl-10 focus:border-amber-300 focus:ring focus:ring-stone-200 dark:focus:ring-gold/20 transition-all"
                                       placeholder="Your full name"
                                       autoComplete="name"
                                     />
-                                    <User className="h-5 w-5 text-orange-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                                    <User className="h-5 w-5 text-gold absolute left-3 top-1/2 transform -translate-y-1/2" />
                                   </div>
                                 </FormControl>
                                 <FormMessage />
@@ -761,11 +760,11 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                                       {...field} 
                                       type="tel" 
                                       inputMode="tel" 
-                                      className="h-12 bg-white dark:bg-gray-800 border-orange-100 dark:border-gray-700 rounded-xl pl-10 focus:border-orange-300 focus:ring focus:ring-orange-200 dark:focus:ring-orange-900/30 transition-all"
+                                      className="h-12 bg-white dark:bg-gray-800 border-stone-100 dark:border-gray-700 rounded-xl pl-10 focus:border-amber-300 focus:ring focus:ring-stone-200 dark:focus:ring-gold/20 transition-all"
                                       placeholder="Your phone number"
                                       autoComplete="tel"
                                     />
-                                    <Phone className="h-5 w-5 text-orange-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                                    <Phone className="h-5 w-5 text-gold absolute left-3 top-1/2 transform -translate-y-1/2" />
                                   </div>
                                 </FormControl>
                                 <FormMessage />
@@ -778,7 +777,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                         <div className="pt-2">
                           <details className="group">
                             <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                              <MessageSquare className="h-4 w-4 text-orange-500" />
+                              <MessageSquare className="h-4 w-4 text-stone-500" />
                               <span>Additional details (optional)</span>
                               <ChevronRight className="h-4 w-4 ml-auto transition-transform group-open:rotate-90" />
                             </summary>
@@ -790,7 +789,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                                   <FormControl>
                                     <Textarea 
                                       {...field} 
-                                      className="min-h-[60px] resize-y bg-white dark:bg-gray-800 border-orange-100 dark:border-gray-700 rounded-xl focus:border-orange-300 focus:ring focus:ring-orange-200 dark:focus:ring-orange-900/30 transition-all"
+                                      className="min-h-[60px] resize-y bg-white dark:bg-gray-800 border-stone-100 dark:border-gray-700 rounded-xl focus:border-amber-300 focus:ring focus:ring-stone-200 dark:focus:ring-gold/20 transition-all"
                                       placeholder="Special instructions or notes"
                                     />
                                   </FormControl>
@@ -802,20 +801,20 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                         </div>
                       </div>
                     </div>
-                  </motion.div>
-                </motion.div>
+                  </m.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between pt-4 border-t border-orange-100 dark:border-gray-700">
+          <div className="flex justify-between pt-4 border-t border-stone-100 dark:border-gray-700">
             {currentStep > 0 ? (
               <Button 
                 type="button"
                 onClick={prevStep}
                 variant="outline"
-                className="border-orange-200 dark:border-gray-700 text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-gray-800 h-12 w-24"
+                className="border-stone-200 dark:border-gray-700 text-gold-deep dark:text-gold hover:bg-stone-50 dark:hover:bg-gray-800 h-12 w-24"
               >
                 <ChevronLeft className="h-4 w-4 mr-2" />
                 Back
@@ -828,7 +827,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
               <Button 
                 type="button"
                 onClick={nextStep}
-                className="bg-orange-500 hover:bg-orange-600 text-white h-12 px-6"
+                className="bg-stone-500 hover:bg-gold-deep text-white h-12 px-6"
                 disabled={!isStepValid[currentStep]}
               >
                 Continue
@@ -841,7 +840,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                 ) : (
                   <Button 
                     type="submit" 
-                    className="bg-orange-500 hover:bg-orange-600 text-white h-12 px-6 flex items-center gap-2"
+                    className="bg-stone-500 hover:bg-gold-deep text-white h-12 px-6 flex items-center gap-2"
                     disabled={!isStepValid[currentStep]}
                   >
                     <span>Place Order</span>
@@ -857,31 +856,36 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
       {/* Mobile Search Modal */}
       <AnimatePresence>
         {showMobileSearch && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/50 z-50 flex flex-col"
           >
-            <motion.div 
+            <m.div 
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25 }}
+              ref={mobileSearchRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={mobileSearchType === 'area' ? 'Select area' : 'Select shop'}
+              tabIndex={-1}
               className="mt-auto bg-white dark:bg-gray-900 rounded-t-2xl p-4 pt-6 pb-8 max-h-[85vh] overflow-auto"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold">
                   {mobileSearchType === 'area' ? 'Select Area' : 'Select Shop'}
                 </h3>
-                <Button 
+                <Button aria-label="Close search" 
                   type="button" 
                   variant="ghost" 
                   size="icon"
                   onClick={() => setShowMobileSearch(false)}
                   className="h-8 w-8 rounded-full"
                 >
-                  <X className="h-5 w-5" />
+                  <X aria-hidden="true" className="h-5 w-5" />
                 </Button>
               </div>
               
@@ -897,29 +901,29 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                     }
                   }}
                   placeholder={`Search for a ${mobileSearchType}...`}
-                  className="h-12 pl-10 bg-white dark:bg-gray-800 border-orange-100 dark:border-gray-700 rounded-xl"
+                  className="h-12 pl-10 bg-white dark:bg-gray-800 border-stone-100 dark:border-gray-700 rounded-xl"
                   autoFocus
                 />
                 <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
                   {mobileSearchType === 'area' ? (
-                    <MapPin className="h-5 w-5 text-orange-400" />
+                    <MapPin className="h-5 w-5 text-gold" />
                   ) : (
-                    <Store className="h-5 w-5 text-orange-400" />
+                    <Store className="h-5 w-5 text-gold" />
                   )}
                 </div>
               </div>
               
               {/* Search Results */}
-              <div className="space-y-1 max-h-[60vh] overflow-auto rounded-xl border border-orange-100 dark:border-gray-700">
+              <div className="space-y-1 max-h-[60vh] overflow-auto rounded-xl border border-stone-100 dark:border-gray-700">
                 {mobileSearchType === 'area' ? (
                   filteredAreas.length > 0 ? (
                     filteredAreas.map((area, idx) => (
                       <div
                         key={idx}
-                        className="p-4 hover:bg-orange-50 dark:hover:bg-gray-800 cursor-pointer text-gray-900 dark:text-gray-100 flex items-center gap-3 transition-colors"
+                        className="p-4 hover:bg-stone-50 dark:hover:bg-gray-800 cursor-pointer text-gray-900 dark:text-gray-100 flex items-center gap-3 transition-colors"
                         onClick={() => handleAreaSelect(area)}
                       >
-                        <MapPin className="h-5 w-5 text-orange-400 flex-shrink-0" />
+                        <MapPin className="h-5 w-5 text-gold flex-shrink-0" />
                         <span className="font-medium">{area}</span>
                       </div>
                     ))
@@ -933,14 +937,14 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                     filteredShops.map((shop, idx) => (
                       <div
                         key={idx}
-                        className="p-4 hover:bg-orange-50 dark:hover:bg-gray-800 cursor-pointer text-gray-900 dark:text-gray-100 flex items-center justify-between transition-colors"
+                        className="p-4 hover:bg-stone-50 dark:hover:bg-gray-800 cursor-pointer text-gray-900 dark:text-gray-100 flex items-center justify-between transition-colors"
                         onClick={() => handleShopSelect(shop.restaurantName)}
                       >
                         <div className="flex items-center gap-3">
-                          <Store className="h-5 w-5 text-orange-400 flex-shrink-0" />
+                          <Store className="h-5 w-5 text-gold flex-shrink-0" />
                           <span className="font-medium">{shop.restaurantName}</span>
                         </div>
-                        <Badge variant="outline" className="text-xs bg-orange-50 dark:bg-gray-700 text-orange-600 dark:text-orange-400">
+                        <Badge variant="outline" className="text-xs bg-stone-50 dark:bg-gray-700 text-gold-deep dark:text-gold">
                           {shop.areaName}
                         </Badge>
                       </div>
@@ -955,7 +959,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                 {/* Custom Entry Option */}
                 {(mobileSearchType === 'area' ? areaInput : shopInput) && (
                   <div
-                    className="p-4 bg-orange-50 dark:bg-orange-900/20 cursor-pointer text-orange-700 dark:text-orange-300 flex items-center gap-3"
+                    className="p-4 bg-stone-50 dark:bg-ink/20 cursor-pointer text-gold-deep dark:text-amber-300 flex items-center gap-3"
                     onClick={() => {
                       if (mobileSearchType === 'area') {
                         handleAreaSelect(areaInput);
@@ -964,7 +968,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                       }
                     }}
                   >
-                    <div className="bg-orange-100 dark:bg-orange-800/30 p-1 rounded-full">
+                    <div className="bg-stone-100 dark:bg-ink/30 p-1 rounded-full">
                       <Check className="h-4 w-4" />
                     </div>
                     <span className="font-medium">
@@ -973,52 +977,12 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop }: Props) => {
                   </div>
                 )}
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
 
-      {/* Success Animation */}
-      <AnimatePresence>
-        {showSuccess && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 flex items-center justify-center bg-black/60 z-50 p-4"
-            onClick={() => setShowSuccess(false)}
-          >
-            <motion.div 
-              className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl max-w-xs sm:max-w-md w-full mx-auto text-center"
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              transition={{ type: "spring", damping: 25 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <motion.div 
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", delay: 0.1, damping: 10 }}
-                className="mx-auto bg-green-100 dark:bg-green-900/30 rounded-full p-3 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center mb-4"
-              >
-                <Check className="h-8 w-8 sm:h-10 sm:w-10 text-green-600 dark:text-green-400" />
-              </motion.div>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Order Placed!</h2>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
-                Your order has been successfully submitted. We'll contact you shortly!
-              </p>
-              <Button
-                onClick={() => setShowSuccess(false)}
-                className="bg-orange-500 hover:bg-orange-600 text-white w-full h-12 rounded-xl"
-              >
-                Done
-              </Button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+    </m.div>
   );
 };
 

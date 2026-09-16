@@ -21,7 +21,7 @@ import {
   ShoppingCart,
   Sparkles
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -320,8 +320,8 @@ const RegisterPage = () => {
   // ============================================
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 px-4 py-12">
-      <motion.div
+    <div className="flex min-h-screen-safe items-center justify-center bg-[#f3f2f2] px-4 py-12 text-stone-800 selection:bg-amber-100 selection:text-ink">
+      <m.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
@@ -329,65 +329,65 @@ const RegisterPage = () => {
       >
         {/* Header */}
         <div className="text-center mb-8">
-          <motion.div
+          <m.div
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
           >
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+            <h1 className="mb-2 text-balance text-3xl font-semibold text-stone-900 md:text-4xl">
               Create your account
             </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              Join AGO Deliver for fast food delivery
+            <p className="text-pretty text-stone-600">
+              Join AGO Deliver for neighborhood delivery
             </p>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* Registration Form */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-8"
+          className="rounded-2xl bg-white p-8 shadow-[0_12px_32px_-18px_rgba(234,88,12,0.45)] outline outline-1 outline-amber-100/80"
         >
           {/* Checkout Notice */}
           <AnimatePresence>
             {isCheckout && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 className="mb-6"
               >
-                <Alert className="bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-900/20 dark:border-orange-800">
+                <Alert className="bg-amber-50 border-amber-200 text-gold-deep dark:bg-ink/20 dark:border-gold-deep">
                   <div className="flex items-center gap-2">
-                    <ShoppingCart className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                    <ShoppingCart className="h-4 w-4 text-gold-deep dark:text-gold" />
                     <AlertDescription className="text-sm font-medium">
                       Create an account to complete your checkout
                     </AlertDescription>
                   </div>
                 </Alert>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
           {/* Success Animation */}
           <AnimatePresence>
             {isSuccess && (
-              <motion.div
+              <m.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
                 className="absolute inset-0 flex items-center justify-center bg-white/90 dark:bg-gray-800/90 rounded-2xl z-10"
               >
                 <div className="text-center">
-                  <motion.div
+                  <m.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1, rotate: 360 }}
                     transition={{ type: "spring", stiffness: 200 }}
                   >
                     <CheckCircle2 className="w-20 h-20 text-green-500 mx-auto mb-4" />
-                  </motion.div>
+                  </m.div>
                   <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
                     Account Created!
                   </p>
@@ -395,7 +395,7 @@ const RegisterPage = () => {
                     Redirecting...
                   </p>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
@@ -421,14 +421,14 @@ const RegisterPage = () => {
                 )}
               />
               {touched.name && errors.name && (
-                <motion.p
+                <m.p
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1"
                 >
                   <AlertCircle className="w-3 h-3" />
                   {errors.name}
-                </motion.p>
+                </m.p>
               )}
             </div>
 
@@ -453,14 +453,14 @@ const RegisterPage = () => {
                 )}
               />
               {touched.email && errors.email && (
-                <motion.p
+                <m.p
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1"
                 >
                   <AlertCircle className="w-3 h-3" />
                   {errors.email}
-                </motion.p>
+                </m.p>
               )}
             </div>
 
@@ -485,34 +485,34 @@ const RegisterPage = () => {
                     touched.password && errors.password && "border-red-500 focus:border-red-500"
                   )}
                 />
-                <button
+                <button aria-label={showPassword ? 'Hide password' : 'Show password'}
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
                   tabIndex={-1}
                 >
                   {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
+                    <EyeOff aria-hidden="true" className="w-4 h-4" />
                   ) : (
-                    <Eye className="w-4 h-4" />
+                    <Eye aria-hidden="true" className="w-4 h-4" />
                   )}
                 </button>
               </div>
               
               {touched.password && errors.password && (
-                <motion.p
+                <m.p
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1"
                 >
                   <AlertCircle className="w-3 h-3" />
                   {errors.password}
-                </motion.p>
+                </m.p>
               )}
 
               {/* Password Strength Indicator */}
               {password && !errors.password && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-2"
@@ -546,7 +546,7 @@ const RegisterPage = () => {
                     {passwordStrength === 'medium' && '👍 Medium strength'}
                     {passwordStrength === 'strong' && '🔒 Strong password'}
                   </p>
-                </motion.div>
+                </m.div>
               )}
             </div>
 
@@ -560,20 +560,20 @@ const RegisterPage = () => {
               />
               <Label htmlFor="terms" className="text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
                 I agree to the{" "}
-                <Link to="/terms" className="text-orange-600 hover:underline dark:text-orange-400" target="_blank">
+                <Link to="/terms" className="text-gold-deep hover:underline dark:text-gold" target="_blank">
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link to="/privacy" className="text-orange-600 hover:underline dark:text-orange-400" target="_blank">
+                <Link to="/privacy" className="text-gold-deep hover:underline dark:text-gold" target="_blank">
                   Privacy Policy
                 </Link>
               </Label>
             </div>
 
             {/* Benefits */}
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 rounded-lg p-4 space-y-2 border border-orange-200 dark:border-orange-800">
+            <div className="bg-gradient-to-br from-amber-50 to-amber-100 dark:from-ink/20 dark:to-gold-deep/20 rounded-lg p-4 space-y-2 border border-amber-200 dark:border-gold-deep">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+                <Sparkles className="w-4 h-4 text-gold-deep dark:text-gold" />
                 <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                   Member Benefits
                 </p>
@@ -597,7 +597,7 @@ const RegisterPage = () => {
             {/* General Error Message */}
             <AnimatePresence>
               {errors.general && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -606,7 +606,7 @@ const RegisterPage = () => {
                     <AlertCircle className="h-4 w-4" />
                     <AlertDescription>{errors.general}</AlertDescription>
                   </Alert>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
 
@@ -615,7 +615,7 @@ const RegisterPage = () => {
               type="submit"
               disabled={loading || !isFormValid}
               className={cn(
-                "w-full bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white font-semibold shadow-lg transition-all",
+                "h-11 w-full bg-gold-deep font-semibold text-white transition-colors hover:bg-gold-deep",
                 (!isFormValid && !loading) && "opacity-50 cursor-not-allowed"
               )}
             >
@@ -658,16 +658,16 @@ const RegisterPage = () => {
           <div className="text-center">
             <Link
               to={`/login${returnTo !== "/" ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300 transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-gold-deep hover:text-gold-deep dark:text-gold dark:hover:text-amber-300 transition-colors"
             >
               Sign in instead
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Footer */}
-        <motion.p
+        <m.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
@@ -681,8 +681,8 @@ const RegisterPage = () => {
           <Link to="/privacy" className="underline hover:text-gray-700 dark:hover:text-gray-300">
             Privacy Policy
           </Link>
-        </motion.p>
-      </motion.div>
+        </m.p>
+      </m.div>
     </div>
   );
 };

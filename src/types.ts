@@ -3,18 +3,31 @@ export type User = {
     profilePicture: any;
     role: string;
     _id: string;
-    email: string;
+    email?: string;
     name: string;
     phoneNumber: string;
+    whatsappNumber?: string;
+    authMethod?: "password" | "whatsapp_otp";
+    phoneVerifiedAt?: string | null;
     areaName: string;
     streetName: string;
     houseNumber: string
+    homeAreaId?: string
+    clusterId?: string
+    completedOrdersCount?: number
+    freeDeliveryCredits?: number
+    referralCode?: string
 }
 
 export type MenuItem = {
     _id:string;
     name: string;
     price: number;
+    imageUrl?: string;
+    description?: string;
+    soldOut?: boolean;
+    soldOutUntil?: string | null;
+    category?: string;
 }
 
 export type Restaurant = {
@@ -27,10 +40,31 @@ export type Restaurant = {
     areaName: string;
     location: string;
     estimateDeliveryTime: number;
+    areaId?: string;
+    deliveryAreaIds?: string[];
+    category?: string;
+    isOpen?: boolean;
+    soldOut?: boolean;
+    sponsored?: boolean;
+    verified?: boolean;
+    disabled?: boolean;
+    prepTimeMinutes?: number;
+    avgPrepMinutes?: number;
+    acceptRate?: number;
+    rejectionRate?: number;
+    openingHours?: { open?: string; close?: string; days?: string[] };
+    momoPayout?: { network?: string; number?: string; accountName?: string };
     cuisines: string[];
     menuItems: MenuItem[];
     imageUrl: string;
     lastUpdated: string;
+}
+
+export type SearchState = {
+    searchQuery: string;
+    page: number;
+    selectedCuisines: string[];
+    sortOption: string;
 }
 
 export type OrderStatus = "pending" | "placed" | "received" | "preparing" | "readyForPickup" | "seen" | "inProgress" | "outForDelivery" | "paid" | "delivered"
@@ -56,10 +90,27 @@ export type Order = {
         streetName: string;
         houseNumber: string;
     };
+    /** Items subtotal only — excludes delivery and service fees. */
     totalAmount: number;
+    deliveryFee?: number;
+    serviceFee?: number;
+    /** What the customer owes: totalAmount + deliveryFee + serviceFee. */
+    grandTotal?: number;
+    tipGhs?: number;
     status: OrderStatus;
     createdAt: string;
     restaurantId: string;
+    channel?: "app" | "whatsapp";
+    whatsappThreadId?: string | null;
+    rating?: { score: number; comment?: string };
+    riderRating?: { score: number; comment?: string };
+    rejection?: { rejectedAt?: string; reason?: string };
+    cancellation?: {
+      cancelledAt?: string;
+      cancelledBy?: string;
+      reason?: string;
+      refundGhs?: number;
+    };
 }
 
 export type AdminOrder = {
@@ -78,7 +129,12 @@ export type AdminOrder = {
         streetName: string;
         houseNumber: string;
     };
+    /** Items subtotal only — excludes delivery and service fees. */
     totalAmount: number;
+    deliveryFee?: number;
+    serviceFee?: number;
+    /** What the customer owes: totalAmount + deliveryFee + serviceFee. */
+    grandTotal?: number;
     status: OrderStatus;
     createdAt: string;
     restaurantId: string;
