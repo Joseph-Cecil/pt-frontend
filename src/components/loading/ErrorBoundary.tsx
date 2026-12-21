@@ -37,11 +37,11 @@ class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen-safe bg-gray-50 flex items-center justify-center p-4">
+        <div className="min-h-screen-safe bg-ago-sand flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
-              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <AlertTriangle className="w-8 h-8 text-red-600" />
+              <div className="w-16 h-16 bg-ago-red-tint rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertTriangle className="w-8 h-8 text-ago-red" />
               </div>
               <CardTitle className="text-xl">Something went wrong</CardTitle>
               <CardDescription>
@@ -50,8 +50,8 @@ class ErrorBoundary extends Component<Props, State> {
             </CardHeader>
             <CardContent className="text-center space-y-4">
               {this.state.error && (
-                <div className="p-3 bg-gray-100 rounded-lg text-left">
-                  <p className="text-sm text-gray-600 font-mono">
+                <div className="p-3 bg-ago-sand rounded-lg text-left">
+                  <p className="text-sm text-ago-muted font-mono">
                     {this.state.error.message}
                   </p>
                 </div>

@@ -18,11 +18,11 @@ const CuisinesSection = () => {
   return (
     <div className="space-y-6">
       <div className="border-b pb-4 mb-2">
-        <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-ago-ink dark:text-gray-200 flex items-center gap-2">
           <Utensils className="h-5 w-5 text-gold" />
           Food Categories
         </h2>
-        <FormDescription className="text-sm text-gray-500 mt-1">
+        <FormDescription className="text-sm text-ago-muted mt-1">
           Select all food categories that your shop offers to help customers find your items
         </FormDescription>
       </div>
@@ -30,12 +30,12 @@ const CuisinesSection = () => {
       {/* Search filter - only show if there are many cuisines */}
       {cuisineList.length > 10 && (
         <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ago-muted h-4 w-4" />
           <Input
             placeholder="Search categories..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+            className="pl-9 bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700"
           />
         </div>
       )}
@@ -52,7 +52,7 @@ const CuisinesSection = () => {
                 />
               ))
             ) : (
-              <div className="col-span-full text-center py-6 text-gray-500">
+              <div className="col-span-full text-center py-6 text-ago-muted">
                 No categories match your search. Try a different term.
               </div>
             )}

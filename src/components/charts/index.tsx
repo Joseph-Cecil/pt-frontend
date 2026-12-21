@@ -17,11 +17,11 @@ export const BarChart = ({ data }: { data: any[] }) => {
                 minHeight: '4px'
               }}
             ></div>
-            <div className="text-xs mt-1 text-gray-600">{item.name}</div>
+            <div className="text-xs mt-1 text-ago-muted">{item.name}</div>
           </div>
         ))}
       </div>
-      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-gray-500">
+      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-ago-muted">
         <div>GH₵0</div>
         <div>{`GH₵${maxValue.toFixed(2)}`}</div>
       </div>
@@ -45,7 +45,7 @@ export const LineChart = ({ data }: { data: any[] }) => {
         <polyline
           points={points}
           fill="none"
-          stroke="rgb(249 115 22)"
+          stroke="#0E7C4A"
           strokeWidth="2"
         />
         {data.map((item, index) => {
@@ -57,12 +57,12 @@ export const LineChart = ({ data }: { data: any[] }) => {
               cx={x}
               cy={y}
               r="1.5"
-              fill="rgb(249 115 22)"
+              fill="#0E7C4A"
             />
           );
         })}
       </svg>
-      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-gray-500">
+      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-ago-muted">
         {data.map((item, index) => (
           <div key={index} className="text-xs">{item.name}</div>
         ))}

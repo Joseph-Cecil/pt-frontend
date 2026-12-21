@@ -66,15 +66,15 @@ const HandlerCard = memo(({
 
           {/* Info */}
           <div className="space-y-2 text-sm">
-            <div className="flex items-center gap-2 text-gray-600">
+            <div className="flex items-center gap-2 text-ago-muted">
               <Phone className="w-4 h-4" />
               <span>{handler.phoneNumber}</span>
             </div>
-            <div className="flex items-center gap-2 text-gray-600">
+            <div className="flex items-center gap-2 text-ago-muted">
               <Mail className="w-4 h-4" />
               <span className="truncate">{handler.email}</span>
             </div>
-            <div className="flex items-center gap-2 text-gray-600">
+            <div className="flex items-center gap-2 text-ago-muted">
               <Calendar className="w-4 h-4" />
               <span>Joined {formatDate(handler.createdAt)}</span>
             </div>
@@ -137,7 +137,7 @@ const HandlersTab = memo(() => {
       <div className="flex justify-center py-12">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-gold-deep mx-auto mb-2" />
-          <p className="text-sm text-gray-600">Loading handlers...</p>
+          <p className="text-sm text-ago-muted">Loading handlers...</p>
         </div>
       </div>
     );
@@ -148,8 +148,8 @@ const HandlersTab = memo(() => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-gray-900">Handler Management</h2>
-          <p className="text-sm text-gray-600">Manage handlers and their delivery personnel</p>
+          <h2 className="text-xl md:text-2xl font-bold text-ago-ink">Handler Management</h2>
+          <p className="text-sm text-ago-muted">Manage handlers and their delivery personnel</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
@@ -286,9 +286,9 @@ const HandlersTab = memo(() => {
             </div>
           ) : (
             <div className="text-center py-12">
-              <Users className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No handlers yet</h3>
-              <p className="text-gray-600 mb-4">Create your first handler to start managing delivery personnel.</p>
+              <Users className="w-12 h-12 text-ago-muted mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-ago-ink mb-2">No handlers yet</h3>
+              <p className="text-ago-muted mb-4">Create your first handler to start managing delivery personnel.</p>
               <Button 
                 onClick={() => setIsCreateDialogOpen(true)}
                 className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
@@ -319,7 +319,7 @@ const HandlersTab = memo(() => {
             {isLoadingPersonnel ? (
               <div className="text-center py-8">
                 <Loader2 className="w-6 h-6 animate-spin text-gold-deep mx-auto mb-2" />
-                <p className="text-sm text-gray-600">Loading personnel...</p>
+                <p className="text-sm text-ago-muted">Loading personnel...</p>
               </div>
             ) : handlerPersonnel?.deliveryPersonnel && handlerPersonnel.deliveryPersonnel.length > 0 ? (
               <div className="space-y-4">
@@ -339,7 +339,7 @@ const HandlersTab = memo(() => {
                           </div>
                           <h5 className="font-semibold">{person.name}</h5>
                         </div>
-                        <div className="space-y-1 text-sm text-gray-600">
+                        <div className="space-y-1 text-sm text-ago-muted">
                           <div className="flex items-center gap-2">
                             <Phone className="w-4 h-4" />
                             <span>{person.phoneNumber}</span>
@@ -370,9 +370,9 @@ const HandlersTab = memo(() => {
               </div>
             ) : (
               <div className="text-center py-8">
-                <Truck className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No delivery personnel</h3>
-                <p className="text-gray-600">This handler doesn't have any delivery personnel yet.</p>
+                <Truck className="w-12 h-12 text-ago-muted mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-ago-ink mb-2">No delivery personnel</h3>
+                <p className="text-ago-muted">This handler doesn't have any delivery personnel yet.</p>
               </div>
             )}
           </CardContent>

@@ -53,7 +53,7 @@ const AppDownloadSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
         >
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm">
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-ago-green-tint px-4 py-2 text-sm font-semibold text-ago-green-deep shadow-sm">
             {isInstalled
               ? isStandalone
                 ? "App Installed & Running"
@@ -61,11 +61,11 @@ const AppDownloadSection = () => {
               : "Install Available"}
           </p>
 
-          <h2 className="text-balance text-3xl font-semibold text-stone-900 md:text-4xl lg:text-5xl">
+          <h2 className="text-balance text-3xl font-semibold text-ago-ink md:text-4xl lg:text-5xl">
             {isInstalled ? "You're All Set" : "Install Our App Today"}
           </h2>
 
-          <p className="mx-auto mt-4 max-w-md text-pretty text-lg text-stone-600 lg:mx-0">
+          <p className="mx-auto mt-4 max-w-md text-pretty text-lg text-ago-muted lg:mx-0">
             {isInstalled
               ? "Thanks for installing. You now have the full AGO Deliver experience from your home screen."
               : "Get the full AGO Deliver experience with our Progressive Web App. Works on all devices, no app store needed."}
@@ -88,7 +88,7 @@ const AppDownloadSection = () => {
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-paper">
                     <item.icon className="size-4 text-gold-deep" aria-hidden />
                   </div>
-                  <span className="text-sm font-medium text-stone-700">{item.label}</span>
+                  <span className="text-sm font-medium text-ago-ink">{item.label}</span>
                 </div>
               ))}
             </div>
@@ -105,13 +105,13 @@ const AppDownloadSection = () => {
               >
                 <div className="rounded-2xl border border-divider bg-white p-5">
                   <div className="mb-4 flex items-start justify-between gap-3">
-                    <h4 className="font-semibold text-stone-800">
+                    <h4 className="font-semibold text-ago-ink">
                       How to install on {platformInfo.platform}
                     </h4>
                     <button
                       type="button"
                       onClick={() => setShowInstructions(false)}
-                      className="flex size-11 items-center justify-center rounded-full text-stone-400 transition-colors duration-150 hover:text-stone-700"
+                      className="flex size-11 items-center justify-center rounded-full text-ago-muted transition-colors duration-150 hover:text-ago-ink"
                       aria-label="Close instructions"
                     >
                       <X className="size-5" aria-hidden />
@@ -124,7 +124,7 @@ const AppDownloadSection = () => {
                         <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-deep text-sm font-semibold tabular-nums text-white">
                           {index + 1}
                         </span>
-                        <span className="pt-0.5 text-pretty text-stone-700">{step}</span>
+                        <span className="pt-0.5 text-pretty text-ago-ink">{step}</span>
                       </li>
                     ))}
                   </ol>
@@ -172,20 +172,20 @@ const AppDownloadSection = () => {
                 )}
               </>
             ) : (
-              <div className="flex w-full items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-6 py-4 sm:w-auto">
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-                  <Check className="size-6 text-emerald-600" aria-hidden />
+              <div className="flex w-full items-center gap-4 rounded-2xl border border-ago-green-tint bg-ago-green-tint px-6 py-4 sm:w-auto">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ago-green-tint">
+                  <Check className="size-6 text-ago-green" aria-hidden />
                 </div>
                 <div className="text-left">
-                  <p className="font-semibold text-emerald-800">Successfully Installed</p>
-                  <p className="text-sm text-emerald-600">Find it on your home screen</p>
+                  <p className="font-semibold text-ago-green-deep">Successfully Installed</p>
+                  <p className="text-sm text-ago-green">Find it on your home screen</p>
                 </div>
               </div>
             )}
           </div>
 
           {import.meta.env.DEV && !isInstalled && (
-            <div className={cn("mt-4 rounded-lg bg-stone-100 p-3 font-mono text-xs text-stone-600")}>
+            <div className={cn("mt-4 rounded-lg bg-ago-sand p-3 font-mono text-xs text-ago-muted")}>
               <div>Platform: {platform}</div>
               <div>Installable: {isInstallable ? "Yes" : "No"}</div>
               <div>Engagement: {engagementScore}%</div>
@@ -209,8 +209,8 @@ const AppDownloadSection = () => {
             <div className="absolute -right-6 -top-6 z-20 rounded-2xl bg-surface p-4 shadow-xl">
               <Download className="size-8 text-gold-deep" aria-hidden />
             </div>
-            <div className="absolute -bottom-6 -left-6 z-20 rounded-2xl bg-emerald-100 p-4 shadow-xl">
-              <Check className="size-8 text-emerald-600" aria-hidden />
+            <div className="absolute -bottom-6 -left-6 z-20 rounded-2xl bg-ago-green-tint p-4 shadow-xl">
+              <Check className="size-8 text-ago-green" aria-hidden />
             </div>
             <div
               className="absolute inset-0 -z-10 scale-150 rounded-full bg-gold/20 blur-3xl"

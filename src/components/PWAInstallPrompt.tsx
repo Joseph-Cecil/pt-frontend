@@ -78,7 +78,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
           transition={{ type: "spring", damping: 20, stiffness: 300 }}
           className={`fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-50 ${className}`}
         >
-          <Card className="bg-gradient-to-br from-white to-stone-50 shadow-2xl border-2 border-stone-200 overflow-hidden">
+          <Card className="bg-gradient-to-br from-white to-ago-sand shadow-2xl border-2 border-ago-line overflow-hidden">
             <CardContent className="p-0">
               {/* Header with gradient */}
               <div className="bg-gradient-to-r from-ink to-ink p-4 text-white">
@@ -89,7 +89,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                     </div>
                     <div>
                       <h3 className="font-bold text-lg">Install AGO Deliver</h3>
-                      <p className="text-xs text-stone-100">Get the best experience</p>
+                      <p className="text-xs text-ago-muted">Get the best experience</p>
                     </div>
                   </div>
                   <button
@@ -121,26 +121,26 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                 {/* Benefits */}
                 <div className="mb-4">
                   <div className="grid grid-cols-1 gap-2">
-                    <div className="flex items-center gap-3 text-sm text-gray-700">
-                      <div className="w-8 h-8 bg-stone-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <div className="flex items-center gap-3 text-sm text-ago-ink">
+                      <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
                         <Wifi className="w-4 h-4 text-gold-deep" />
                       </div>
                       <span className="font-medium">Works offline – no internet needed</span>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-gray-700">
-                      <div className="w-8 h-8 bg-stone-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <div className="flex items-center gap-3 text-sm text-ago-ink">
+                      <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
                         <Bell className="w-4 h-4 text-gold-deep" />
                       </div>
                       <span className="font-medium">Get instant order notifications</span>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-gray-700">
-                      <div className="w-8 h-8 bg-stone-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <div className="flex items-center gap-3 text-sm text-ago-ink">
+                      <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
                         <Smartphone className="w-4 h-4 text-gold-deep" />
                       </div>
                       <span className="font-medium">Quick access from home screen</span>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-gray-700">
-                      <div className="w-8 h-8 bg-stone-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <div className="flex items-center gap-3 text-sm text-ago-ink">
+                      <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
                         <Zap className="w-4 h-4 text-gold-deep" />
                       </div>
                       <span className="font-medium">Faster loading & smoother experience</span>
@@ -157,17 +157,17 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                       exit={{ height: 0, opacity: 0 }}
                       className="mb-4"
                     >
-                      <div className="bg-stone-50 border border-stone-200 rounded-lg p-3">
+                      <div className="bg-ago-sand border border-ago-line rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-2">
                           <span className="text-xl">{platformInfo.icon}</span>
-                          <span className="font-semibold text-sm text-gray-800">
+                          <span className="font-semibold text-sm text-ago-ink">
                             {platformInfo.platform} Installation:
                           </span>
                         </div>
                         <ol className="space-y-1.5">
                           {platformInfo.steps.map((step, index) => (
-                            <li key={index} className="flex items-start gap-2 text-xs text-gray-700">
-                              <span className="flex-shrink-0 w-5 h-5 bg-stone-200 rounded-full flex items-center justify-center text-gold-deep font-bold text-xs">
+                            <li key={index} className="flex items-start gap-2 text-xs text-ago-ink">
+                              <span className="flex-shrink-0 w-5 h-5 bg-ago-line rounded-full flex items-center justify-center text-gold-deep font-bold text-xs">
                                 {index + 1}
                               </span>
                               <span className="pt-0.5">{step}</span>
@@ -192,7 +192,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
 
                     <button
                       onClick={() => setShowInstructions(true)}
-                      className="w-full text-xs text-gray-500 hover:text-gray-700 transition-colors py-2 flex items-center justify-center gap-1"
+                      className="w-full text-xs text-ago-muted hover:text-ago-ink transition-colors py-2 flex items-center justify-center gap-1"
                     >
                       <span>Show manual instructions</span>
                       <ChevronDown className="w-3 h-3" />
@@ -200,7 +200,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
 
                     <button
                       onClick={handleDismissTemporary}
-                      className="w-full text-sm text-gray-500 hover:text-gray-700 transition-colors py-2"
+                      className="w-full text-sm text-ago-muted hover:text-ago-ink transition-colors py-2"
                       title="Hide for now (will show again later)"
                     >
                       Not now
@@ -220,7 +220,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
 
                     <button
                       onClick={handleDismiss}
-                      className="w-full text-sm text-gray-600 hover:text-gray-800 transition-colors py-2 font-medium"
+                      className="w-full text-sm text-ago-muted hover:text-ago-ink transition-colors py-2 font-medium"
                     >
                       Got it, thanks!
                     </button>

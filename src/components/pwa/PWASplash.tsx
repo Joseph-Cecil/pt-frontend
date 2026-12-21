@@ -79,27 +79,16 @@ const PWASplash = ({ ready = true }: PWASplashProps) => {
           aria-hidden="true"
           className="fixed inset-0 z-[10000] flex items-center justify-center overflow-hidden"
           style={{
-            background:
-              "radial-gradient(120% 80% at 50% 40%, #faf9f8 0%, #f3f2f2 55%, #ebe8e4 100%)",
+            background: "#0E7C4A",
           }}
           initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.02 }}
           transition={{ duration: EXIT_MS / 1000, ease: easeLuxury }}
         >
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.35]"
-            style={{
-              backgroundImage:
-                "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E\")",
-              backgroundSize: "180px 180px",
-              mixBlendMode: "multiply",
-            }}
-          />
-
           <div className="relative flex flex-col items-center px-8 text-center">
             <m.div
-              className="font-heading text-[clamp(2.75rem,8vw,4.25rem)] font-semibold leading-none tracking-tight"
+              className="font-display text-[clamp(2.75rem,8vw,4.25rem)] font-extrabold leading-none tracking-[-0.03em]"
               initial={
                 reduceMotion
                   ? false
@@ -108,12 +97,12 @@ const PWASplash = ({ ready = true }: PWASplashProps) => {
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ duration: 0.9, ease: easeLuxury, delay: 0.08 }}
             >
-              <span className="text-ink">AgO</span>
-              <span className="text-gold">Deliver</span>
+              <span className="text-white">Ago</span>
+              <span className="text-ago-sun">Deliver</span>
             </m.div>
 
             <m.div
-              className="mt-6 h-px w-16 origin-center bg-gold/80"
+              className="mt-6 h-1 w-16 origin-center rounded-full bg-ago-sun"
               initial={reduceMotion ? false : { scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
               transition={{

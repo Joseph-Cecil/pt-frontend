@@ -109,45 +109,45 @@ const UnauthorizedScreen = ({ userRole, requiredRoles }: {
   userRole: string; 
   requiredRoles: string[] 
 }) => (
-  <div className="min-h-screen-safe flex items-center justify-center bg-gradient-to-br from-amber-50 to-white p-4">
+  <div className="min-h-screen-safe flex items-center justify-center bg-gradient-to-br from-ago-sun-tint to-white p-4">
     <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-md w-full"
     >
-      <div className="bg-white rounded-2xl shadow-2xl p-8 text-center border-t-4 border-red-500">
-        <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <ShieldAlert className="w-10 h-10 text-red-600" />
+      <div className="bg-white rounded-2xl shadow-2xl p-8 text-center border-t-4 border-ago-red">
+        <div className="w-20 h-20 bg-ago-red-tint rounded-full flex items-center justify-center mx-auto mb-6">
+          <ShieldAlert className="w-10 h-10 text-ago-red" />
         </div>
         
-        <h1 className="text-2xl font-bold text-gray-900 mb-3">
+        <h1 className="text-2xl font-bold text-ago-ink mb-3">
           Access Denied
         </h1>
         
-        <p className="text-gray-600 mb-6">
+        <p className="text-ago-muted mb-6">
           You don't have permission to access this page.
         </p>
         
-        <div className="bg-gray-50 rounded-lg p-4 mb-6 text-left">
+        <div className="bg-ago-sand rounded-lg p-4 mb-6 text-left">
           <div className="flex items-start gap-3 mb-3">
-            <Lock className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" />
+            <Lock className="w-5 h-5 text-ago-muted flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-gray-700 mb-1">
+              <p className="text-sm font-semibold text-ago-ink mb-1">
                 Your Role
               </p>
-              <p className="text-xs text-gray-600 capitalize">
+              <p className="text-xs text-ago-muted capitalize">
                 {userRole.replace('_', ' ')}
               </p>
             </div>
           </div>
           
           <div className="flex items-start gap-3">
-            <Lock className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" />
+            <Lock className="w-5 h-5 text-ago-muted flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-gray-700 mb-1">
+              <p className="text-sm font-semibold text-ago-ink mb-1">
                 Required Roles
               </p>
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-ago-muted">
                 {requiredRoles.map(r => r.replace('_', ' ')).join(', ')}
               </p>
             </div>
@@ -157,13 +157,13 @@ const UnauthorizedScreen = ({ userRole, requiredRoles }: {
         <div className="flex gap-3">
           <button
             onClick={() => window.history.back()}
-            className="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
+            className="flex-1 px-4 py-2 bg-ago-sand hover:bg-ago-line text-ago-ink rounded-lg font-medium transition-colors"
           >
             Go Back
           </button>
           <button
             onClick={() => window.location.href = '/'}
-            className="flex-1 px-4 py-2 bg-amber-500 hover:bg-gold-deep text-white rounded-lg font-medium transition-colors"
+            className="flex-1 px-4 py-2 bg-ago-sun hover:bg-ago-sun-soft text-ago-ink rounded-lg font-bold transition-colors"
           >
             Go Home
           </button>

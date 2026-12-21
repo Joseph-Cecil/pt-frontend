@@ -108,8 +108,8 @@ const PayoutsTab = () => {
             <PopoverContent className="w-80">
               <div className="space-y-2">
                 <h4 className="font-medium">Delivery Personnel Earnings</h4>
-                <p className="text-sm text-gray-600">Earnings calculated from:</p>
-                <ul className="text-sm text-gray-600 space-y-1 list-disc pl-5">
+                <p className="text-sm text-ago-muted">Earnings calculated from:</p>
+                <ul className="text-sm text-ago-muted space-y-1 list-disc pl-5">
                   <li>Share of delivery fees from shop orders</li>
                   <li>Share of delivery fees from static orders</li>
                   <li>Share of service fees from mobile money</li>
@@ -122,9 +122,9 @@ const PayoutsTab = () => {
           <div className="grid md:grid-cols-2 gap-6">
             {/* Shop & Static Orders */}
             <div className="space-y-4">
-              <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200">
+              <div className="bg-ago-green-tint dark:bg-blue-900/20 p-4 rounded-lg border border-ago-green-tint">
                 <h3 className="font-medium flex items-center gap-2 mb-3">
-                  <Truck className="w-5 h-5 text-blue-500" />
+                  <Truck className="w-5 h-5 text-ago-green" />
                   Delivery Fees (Shop & Static)
                 </h3>
                 
@@ -132,7 +132,7 @@ const PayoutsTab = () => {
                   <div>
                     <div className="flex justify-between mb-1">
                       <Label className="text-sm">Personnel Share (%)</Label>
-                      <span className="text-xs text-blue-600 font-medium">{deliveryPct}%</span>
+                      <span className="text-xs text-ago-green font-medium">{deliveryPct}%</span>
                     </div>
                     <Input 
                       type="number" 
@@ -159,16 +159,16 @@ const PayoutsTab = () => {
             
             {/* Mobile Money */}
             <div className="space-y-4">
-              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200">
+              <div className="bg-ago-green-tint dark:bg-green-900/20 p-4 rounded-lg border border-ago-green-tint">
                 <h3 className="font-medium flex items-center gap-2 mb-3">
-                  <Smartphone className="w-5 h-5 text-green-500" />
+                  <Smartphone className="w-5 h-5 text-ago-green" />
                   Mobile Money Service Fees
                 </h3>
                 
                 <div>
                   <div className="flex justify-between mb-1">
                     <Label className="text-sm">Personnel Share (%)</Label>
-                    <span className="text-xs text-green-600 font-medium">{mmSharePct}%</span>
+                    <span className="text-xs text-ago-green font-medium">{mmSharePct}%</span>
                   </div>
                   <Input 
                     type="number" 
@@ -263,14 +263,14 @@ const PayoutsTab = () => {
                       exit={{ opacity: 0, x: -100 }}
                       transition={{ delay: index * 0.05 }}
                     >
-                      <Card className={`border ${payout.isPaid ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'}`}>
+                      <Card className={`border ${payout.isPaid ? 'bg-ago-green-tint border-ago-green-tint' : 'bg-ago-sun-tint border-ago-sun-tint'}`}>
                         <CardHeader className="pb-2">
                           <div className="flex items-center justify-between">
                             <CardTitle className="text-base flex items-center gap-2">
                               <User className="w-4 h-4" />
                               {payout.deliveryPersonnel?.name || 'Unknown'}
                             </CardTitle>
-                            <Badge variant={payout.isPaid ? "success" : "secondary"} className={payout.isPaid ? "bg-green-500" : "bg-amber-500"}>
+                            <Badge variant={payout.isPaid ? "success" : "secondary"} className={payout.isPaid ? "bg-ago-green" : "bg-ago-sun"}>
                               {payout.isPaid ? "Paid" : "Unpaid"}
                             </Badge>
                           </div>
@@ -281,7 +281,7 @@ const PayoutsTab = () => {
                         
                         <CardContent className="pt-3">
                           <div className="flex items-center justify-between mb-3">
-                            <span className="text-sm text-gray-600">Total Due</span>
+                            <span className="text-sm text-ago-muted">Total Due</span>
                             <span className="text-xl font-bold tabular-nums">₵{(payout.amountDue || 0).toFixed(2)}</span>
                           </div>
                           
@@ -290,7 +290,7 @@ const PayoutsTab = () => {
                             {payout.breakdown?.deliveryFeeShare > 0 && (
                               <div className="flex items-center justify-between text-sm">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                  <div className="w-2 h-2 bg-ago-green rounded-full"></div>
                                   <span>Shop Orders ({payout.breakdown.ordersCount || 0})</span>
                                 </div>
                                 <span className="font-medium">₵{(payout.breakdown.deliveryFeeShare || 0).toFixed(2)}</span>
@@ -300,7 +300,7 @@ const PayoutsTab = () => {
                             {payout.breakdown?.serviceFeeShare > 0 && (
                               <div className="flex items-center justify-between text-sm">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
+                                  <div className="w-2 h-2 bg-ago-green rounded-full"></div>
                                   <span>Service Fees</span>
                                 </div>
                                 <span className="font-medium">₵{(payout.breakdown.serviceFeeShare || 0).toFixed(2)}</span>
@@ -310,7 +310,7 @@ const PayoutsTab = () => {
                             {payout.breakdown?.staticFeeShare > 0 && (
                               <div className="flex items-center justify-between text-sm">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                                  <div className="w-2 h-2 bg-ago-green rounded-full"></div>
                                   <span>Static Orders</span>
                                 </div>
                                 <span className="font-medium">₵{(payout.breakdown.staticFeeShare || 0).toFixed(2)}</span>
@@ -320,7 +320,7 @@ const PayoutsTab = () => {
                             {payout.breakdown?.mmFeeShare > 0 && (
                               <div className="flex items-center justify-between text-sm">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                  <div className="w-2 h-2 bg-ago-green rounded-full"></div>
                                   <span>Mobile Money</span>
                                 </div>
                                 <span className="font-medium">₵{(payout.breakdown.mmFeeShare || 0).toFixed(2)}</span>
@@ -330,7 +330,7 @@ const PayoutsTab = () => {
                           
                           <Button 
                             size="sm" 
-                            className={payout.isPaid ? "bg-amber-500 hover:bg-amber-600 w-full" : "bg-green-600 hover:bg-green-700 w-full"}
+                            className={payout.isPaid ? "bg-ago-sun hover:bg-ago-sun-deep w-full" : "bg-ago-green hover:bg-ago-green-deep w-full"}
                             onClick={async() => { 
                               await togglePayoutPaid(payout._id); 
                               refetchPayouts(); 
@@ -353,8 +353,8 @@ const PayoutsTab = () => {
                     </m.div>
                   ))
                 ) : (
-                  <div className="md:col-span-2 flex flex-col items-center justify-center py-12 text-gray-500">
-                    <Wallet className="w-12 h-12 text-gray-300 mb-2" />
+                  <div className="md:col-span-2 flex flex-col items-center justify-center py-12 text-ago-muted">
+                    <Wallet className="w-12 h-12 text-ago-muted mb-2" />
                     <p>No payouts available</p>
                     <p className="text-sm mt-1">Payouts are generated weekly</p>
                   </div>

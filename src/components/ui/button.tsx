@@ -3,38 +3,38 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const outlinedGold =
-  "border border-gold bg-transparent text-gold-deep hover:bg-gold/10 active:bg-gold/20";
+const solidGreen =
+  "border border-ago-green bg-ago-green text-white hover:bg-ago-green-deep hover:border-ago-green-deep";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-[4px] font-heading text-sm font-semibold ring-offset-paper transition-[color,background-color,border-color,transform] duration-200 ease-classical focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45 active:scale-[0.96]",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-xl font-friendly text-sm font-bold ring-offset-white transition-[color,background-color,border-color,transform] duration-200 ease-classical focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ago-green focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45 active:scale-[0.96]",
   {
     variants: {
       variant: {
-        default: outlinedGold,
+        default: solidGreen,
         destructive:
-          "border border-destructive bg-transparent text-destructive hover:bg-destructive/10",
+          "border border-ago-red bg-ago-red text-white hover:bg-ago-red-deep hover:border-ago-red-deep",
         outline:
-          "border border-divider bg-transparent text-ink hover:bg-ink/[0.07]",
+          "border border-ago-line bg-white text-ago-ink hover:border-ago-ink hover:bg-ago-sand",
         secondary:
-          "border border-divider bg-transparent text-ink hover:bg-ink/[0.07]",
+          "border border-transparent bg-ago-sand text-ago-ink hover:bg-ago-green-tint",
         ghost:
-          "border border-transparent bg-transparent text-gold-deep hover:bg-gold/10",
-        link: "border-transparent bg-transparent text-gold-deep underline-offset-4 hover:underline",
-        expandIcon: outlinedGold,
-        ringHover: outlinedGold,
-        shine: outlinedGold,
-        gooeyRight: outlinedGold,
-        gooeyLeft: outlinedGold,
+          "border border-transparent bg-transparent text-ago-green-deep hover:bg-ago-green-tint",
+        link: "border-transparent bg-transparent text-ago-green underline-offset-4 hover:underline",
+        expandIcon: solidGreen,
+        ringHover: solidGreen,
+        shine: solidGreen,
+        gooeyRight: solidGreen,
+        gooeyLeft: solidGreen,
         linkHover1:
-          "relative border-transparent bg-transparent text-gold-deep after:absolute after:bottom-2 after:h-px after:w-2/3 after:origin-bottom-left after:scale-x-100 after:bg-gold after:transition-transform after:duration-300 after:ease-classical hover:after:origin-bottom-right hover:after:scale-x-0",
+          "relative border-transparent bg-transparent text-ago-green after:absolute after:bottom-2 after:h-0.5 after:w-2/3 after:origin-bottom-left after:scale-x-100 after:rounded-full after:bg-ago-green after:transition-transform after:duration-300 after:ease-classical hover:after:origin-bottom-right hover:after:scale-x-0",
         linkHover2:
-          "relative border-transparent bg-transparent text-gold-deep after:absolute after:bottom-2 after:h-px after:w-2/3 after:origin-bottom-right after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 after:ease-classical hover:after:origin-bottom-left hover:after:scale-x-100",
+          "relative border-transparent bg-transparent text-ago-green after:absolute after:bottom-2 after:h-0.5 after:w-2/3 after:origin-bottom-right after:scale-x-0 after:rounded-full after:bg-ago-green after:transition-transform after:duration-300 after:ease-classical hover:after:origin-bottom-left hover:after:scale-x-100",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-[4px] px-3",
-        lg: "h-11 rounded-[4px] px-8",
+        sm: "h-9 rounded-xl px-3",
+        lg: "h-12 rounded-xl px-8",
         icon: "size-10",
       },
     },

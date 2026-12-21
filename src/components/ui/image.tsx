@@ -95,7 +95,7 @@ export const Image: React.FC<ImageProps> = ({
             {showPlaceholder && (
                 <div
                     className={cn(
-                        'absolute inset-0 bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700',
+                        'absolute inset-0 bg-gradient-to-r from-ago-line via-ago-line to-ago-line dark:from-gray-700 dark:via-gray-600 dark:to-gray-700',
                         placeholder === 'shimmer' && 'animate-shimmer bg-[length:200%_100%]'
                     )}
                 />

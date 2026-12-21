@@ -4,44 +4,49 @@
 
 @layer base {
   :root {
-    /* AGO Deliver — Classical paper / ink / gold */
-    --color-paper: #f3f2f2;
-    --color-surface: #eae9e9;
-    --color-ink: #201f1d;
-    --color-gold: #b68235;
-    --color-gold-deep: #7d5411;
-    --color-divider: color-mix(in srgb, #201f1d 16%, transparent);
+    /* AGO Deliver — redesign palette (see REDESIGN.md). Legacy names kept so
+       older screens and shadcn/ui primitives follow the new look. */
+    --color-paper: #ffffff;
+    --color-surface: #f4f2ee;
+    --color-ink: #1a1714;
+    --color-gold: #0e7c4a;
+    --color-gold-deep: #0a5c37;
+    --color-divider: #e5e1da;
 
-    --background: 0 4% 95%;
-    --foreground: 30 5% 12%;
+    --background: 0 0% 100%;
+    --foreground: 30 13% 9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 30 5% 12%;
+    --card-foreground: 30 13% 9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 30 5% 12%;
+    --popover-foreground: 30 13% 9%;
 
-    /* gold #b68235 — outlined chrome, never filled CTAs */
-    --primary: 36 55% 46%;
-    --primary-foreground: 0 4% 95%;
+    /* ago-green #0E7C4A */
+    --primary: 153 80% 27%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 3% 92%;
-    --secondary-foreground: 30 5% 12%;
+    /* ago-sand #F4F2EE */
+    --secondary: 40 21% 95%;
+    --secondary-foreground: 30 13% 9%;
 
-    --muted: 0 3% 92%;
-    --muted-foreground: 30 4% 38%;
+    --muted: 40 21% 95%;
+    --muted-foreground: 34 8% 34%;
 
-    --accent: 33 100% 95%;
-    --accent-foreground: 36 76% 28%;
+    /* ago-green-tint #E3F4EA */
+    --accent: 145 43% 92%;
+    --accent-foreground: 153 80% 20%;
 
-    --destructive: 0 84% 40%;
+    /* ago-red #D7372B */
+    --destructive: 4 68% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 4% 82%;
-    --input: 30 4% 82%;
-    --ring: 36 55% 46%;
+    /* ago-line #ECE8E1 */
+    --border: 38 22% 90%;
+    --input: 38 22% 90%;
+    --ring: 153 80% 27%;
 
-    --radius: 0.25rem;
+    --radius: 0.75rem;
 
     --ease-classical: cubic-bezier(0.2, 0, 0, 1);
   }
@@ -80,34 +85,34 @@
 @layer components {
   .plate {
     box-sizing: border-box;
-    border: 6px solid #eae9e9;
-    outline: 1px solid rgba(32, 31, 29, 0.16);
-    filter: sepia(0.22) saturate(0.82) contrast(1.05);
+    overflow: hidden;
+    border-radius: 18px;
+    background: #f4f2ee;
   }
 
   .kicker {
     font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 0.16em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #7d5411;
+    color: #0a5c37;
   }
 
   .chip {
     display: inline-flex;
     align-items: center;
-    font-size: 11px;
-    letter-spacing: 0.02em;
-    padding: 3px 10px;
-    border-radius: 3px;
-    border: 1px solid #b68235;
-    color: #7d5411;
-    background: transparent;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    color: #ffffff;
+    background: #0e7c4a;
   }
 
   .chip-muted {
-    border-color: var(--color-divider);
-    color: color-mix(in srgb, #201f1d 70%, transparent);
+    color: #1a1714;
+    background: #f4f2ee;
   }
 }
 
@@ -146,10 +151,10 @@
   h2,
   h3,
   h4 {
-    font-family: "Cormorant Garamond", ui-serif, Georgia, serif;
-    font-weight: 600;
-    line-height: 1.12;
-    letter-spacing: -0.015em;
+    font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
   :focus {
@@ -157,13 +162,13 @@
   }
 
   :focus-visible {
-    outline: 2px solid #b68235;
+    outline: 2px solid #0e7c4a;
     outline-offset: 2px;
     box-shadow: none;
   }
 
   ::selection {
-    background: color-mix(in srgb, #b68235 30%, transparent);
+    background: color-mix(in srgb, #ffc93c 55%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {

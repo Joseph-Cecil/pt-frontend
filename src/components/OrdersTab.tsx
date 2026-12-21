@@ -77,7 +77,7 @@ const OrdersTab = memo(() => {
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ago-muted w-4 h-4" />
               <Input
                 placeholder="Search orders..."
                 value={searchTerm}
@@ -123,7 +123,7 @@ const OrdersTab = memo(() => {
                 <div className="space-y-2">
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className="font-mono text-xs text-gray-500">#{order._id.slice(-6)}</p>
+                      <p className="font-mono text-xs text-ago-muted">#{order._id.slice(-6)}</p>
                       <p className="font-semibold">{order.restaurant?.restaurantName}</p>
                     </div>
                     <Badge variant={getStatusColor(order.status) as any}>
@@ -131,7 +131,7 @@ const OrdersTab = memo(() => {
                     </Badge>
                   </div>
                   <div className="text-sm">
-                    <p className="text-gray-600">{order.user?.name}</p>
+                    <p className="text-ago-muted">{order.user?.name}</p>
                     <p className="font-bold text-lg tabular-nums">₵{getOrderGrandTotal(order).toFixed(2)}</p>
                   </div>
                 </div>
@@ -144,18 +144,18 @@ const OrdersTab = memo(() => {
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left py-3 px-4 font-medium text-gray-700">ID</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-700">Restaurant</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-700">Customer</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-700">Status</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-700">Amount</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-700">Date</th>
+                  <th className="text-left py-3 px-4 font-medium text-ago-ink">ID</th>
+                  <th className="text-left py-3 px-4 font-medium text-ago-ink">Restaurant</th>
+                  <th className="text-left py-3 px-4 font-medium text-ago-ink">Customer</th>
+                  <th className="text-left py-3 px-4 font-medium text-ago-ink">Status</th>
+                  <th className="text-left py-3 px-4 font-medium text-ago-ink">Amount</th>
+                  <th className="text-left py-3 px-4 font-medium text-ago-ink">Date</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredOrders.length > 0 ? (
                   filteredOrders.map((order: any) => (
-                    <tr key={order._id} className="border-b hover:bg-gray-50">
+                    <tr key={order._id} className="border-b hover:bg-ago-sand">
                       <td className="py-3 px-4 font-mono text-sm">#{order._id.slice(-6)}</td>
                       <td className="py-3 px-4">{order.restaurant?.restaurantName}</td>
                       <td className="py-3 px-4">{order.user?.name}</td>
@@ -182,15 +182,15 @@ const OrdersTab = memo(() => {
                         </Select>
                       </td>
                       <td className="py-3 px-4 font-semibold tabular-nums">₵{getOrderGrandTotal(order).toFixed(2)}</td>
-                      <td className="py-3 px-4 text-sm text-gray-500">
+                      <td className="py-3 px-4 text-sm text-ago-muted">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-gray-500">
-                      <Package className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <td colSpan={6} className="py-12 text-center text-ago-muted">
+                      <Package className="w-12 h-12 text-ago-muted mx-auto mb-3" />
                       <p>No orders found</p>
                     </td>
                   </tr>

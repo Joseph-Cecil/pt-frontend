@@ -19,31 +19,31 @@ const ChartSkeleton = ({
             {/* Y-axis */}
             <div className="absolute left-0 top-0 w-8 h-full flex flex-col justify-between">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-4 w-6 bg-gray-300 rounded animate-pulse"></div>
+                <div key={i} className="h-4 w-6 bg-ago-line rounded animate-pulse"></div>
               ))}
             </div>
             {/* Chart area */}
-            <div className="ml-8 h-full bg-gray-100 rounded">
+            <div className="ml-8 h-full bg-ago-sand rounded">
               {/* Line path simulation */}
               <svg className="w-full h-full" viewBox="0 0 400 300">
                 <path
                   d="M 20 250 Q 100 200 200 150 T 380 50"
-                  stroke="#e5e7eb"
+                  stroke="#ECE8E1"
                   strokeWidth="3"
                   fill="none"
                   className="animate-pulse"
                 />
                 {/* Data points */}
-                <circle cx="20" cy="250" r="4" fill="#e5e7eb" className="animate-pulse" />
-                <circle cx="100" cy="200" r="4" fill="#e5e7eb" className="animate-pulse" />
-                <circle cx="200" cy="150" r="4" fill="#e5e7eb" className="animate-pulse" />
-                <circle cx="380" cy="50" r="4" fill="#e5e7eb" className="animate-pulse" />
+                <circle cx="20" cy="250" r="4" fill="#ECE8E1" className="animate-pulse" />
+                <circle cx="100" cy="200" r="4" fill="#ECE8E1" className="animate-pulse" />
+                <circle cx="200" cy="150" r="4" fill="#ECE8E1" className="animate-pulse" />
+                <circle cx="380" cy="50" r="4" fill="#ECE8E1" className="animate-pulse" />
               </svg>
             </div>
             {/* X-axis */}
             <div className="absolute bottom-0 left-8 right-0 h-8 flex justify-between items-center">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-4 w-12 bg-gray-300 rounded animate-pulse"></div>
+                <div key={i} className="h-4 w-12 bg-ago-line rounded animate-pulse"></div>
               ))}
             </div>
           </div>
@@ -55,7 +55,7 @@ const ChartSkeleton = ({
             {/* Y-axis */}
             <div className="absolute left-0 top-0 w-8 h-full flex flex-col justify-between">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-4 w-6 bg-gray-300 rounded animate-pulse"></div>
+                <div key={i} className="h-4 w-6 bg-ago-line rounded animate-pulse"></div>
               ))}
             </div>
             {/* Chart area */}
@@ -63,7 +63,7 @@ const ChartSkeleton = ({
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="bg-gray-300 rounded-t animate-pulse"
+                  className="bg-ago-line rounded-t animate-pulse"
                   style={{ 
                     width: '12%', 
                     height: `${Math.random() * 80 + 20}%` 
@@ -74,7 +74,7 @@ const ChartSkeleton = ({
             {/* X-axis */}
             <div className="absolute bottom-0 left-8 right-0 h-8 flex justify-between items-center px-4">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-4 w-8 bg-gray-300 rounded animate-pulse"></div>
+                <div key={i} className="h-4 w-8 bg-ago-line rounded animate-pulse"></div>
               ))}
             </div>
           </div>
@@ -84,7 +84,7 @@ const ChartSkeleton = ({
         return (
           <div className="flex items-center justify-center" style={{ height: `${height}px` }}>
             <div className="relative">
-              <div className="w-48 h-48 bg-gray-300 rounded-full animate-pulse"></div>
+              <div className="w-48 h-48 bg-ago-line rounded-full animate-pulse"></div>
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="w-24 h-24 bg-white rounded-full"></div>
               </div>
@@ -98,16 +98,16 @@ const ChartSkeleton = ({
             {/* Y-axis */}
             <div className="absolute left-0 top-0 w-8 h-full flex flex-col justify-between">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-4 w-6 bg-gray-300 rounded animate-pulse"></div>
+                <div key={i} className="h-4 w-6 bg-ago-line rounded animate-pulse"></div>
               ))}
             </div>
             {/* Chart area */}
-            <div className="ml-8 h-full bg-gray-100 rounded">
+            <div className="ml-8 h-full bg-ago-sand rounded">
               <svg className="w-full h-full" viewBox="0 0 400 300">
                 <defs>
                   <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#e5e7eb" stopOpacity="0.3" />
-                    <stop offset="100%" stopColor="#e5e7eb" stopOpacity="0.1" />
+                    <stop offset="0%" stopColor="#ECE8E1" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#ECE8E1" stopOpacity="0.1" />
                   </linearGradient>
                 </defs>
                 <path
@@ -117,7 +117,7 @@ const ChartSkeleton = ({
                 />
                 <path
                   d="M 20 250 Q 100 200 200 150 T 380 50"
-                  stroke="#e5e7eb"
+                  stroke="#ECE8E1"
                   strokeWidth="2"
                   fill="none"
                   className="animate-pulse"
@@ -127,21 +127,21 @@ const ChartSkeleton = ({
             {/* X-axis */}
             <div className="absolute bottom-0 left-8 right-0 h-8 flex justify-between items-center">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-4 w-12 bg-gray-300 rounded animate-pulse"></div>
+                <div key={i} className="h-4 w-12 bg-ago-line rounded animate-pulse"></div>
               ))}
             </div>
           </div>
         );
       
       default:
-        return <div className="w-full bg-gray-300 rounded animate-pulse" style={{ height: `${height}px` }}></div>;
+        return <div className="w-full bg-ago-line rounded animate-pulse" style={{ height: `${height}px` }}></div>;
     }
   };
 
   return (
     <Card>
       <CardHeader>
-        <div className="h-6 w-48 bg-gray-300 rounded animate-pulse"></div>
+        <div className="h-6 w-48 bg-ago-line rounded animate-pulse"></div>
       </CardHeader>
       <CardContent>
         {renderChartSkeleton()}
@@ -149,8 +149,8 @@ const ChartSkeleton = ({
           <div className="flex justify-center mt-4 space-x-4">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="flex items-center space-x-2">
-                <div className="w-3 h-3 bg-gray-300 rounded animate-pulse"></div>
-                <div className="h-4 w-16 bg-gray-300 rounded animate-pulse"></div>
+                <div className="w-3 h-3 bg-ago-line rounded animate-pulse"></div>
+                <div className="h-4 w-16 bg-ago-line rounded animate-pulse"></div>
               </div>
             ))}
           </div>

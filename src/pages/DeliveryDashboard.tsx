@@ -900,8 +900,8 @@ const DeliveryDashboard = () => {
                     <span
                       className={
                         Number(remittance.varianceGhs) < 0
-                          ? " text-red-700"
-                          : " text-emerald-800"
+                          ? " text-ago-red-deep"
+                          : " text-ago-green-deep"
                       }
                     >
                       {" "}

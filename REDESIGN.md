@@ -224,7 +224,29 @@ Photos are the core of this design. Every visual slot should show a real photo w
 
 ---
 
-## 10. Converting a page: checklist
+## 10. Legacy names and staff dashboards
+
+The old Classical names still exist but now point at the new palette, so any screen not yet
+rewritten (mainly the staff dashboards and their tabs) already looks on-brand:
+
+| Old name | Now means |
+|---|---|
+| `paper` | white |
+| `surface` | `ago-sand` |
+| `ink` | `ago-ink` |
+| `gold` / `gold-deep` / `gold-light` / `gold-100` | `ago-green` / `-deep` / `-soft` / `-tint` |
+| `divider` | a warm hairline (`#E5E1DA`) |
+| `font-sans` / `font-heading` | DM Sans / Bricolage Grotesque |
+| shadcn `--primary`, `--ring`, `--accent`… | green, green, green tint… (`src/global.css`) |
+
+Stock Tailwind colours (`blue-500`, `gray-600`, `amber-100`…) were swept onto the palette: blues,
+purples and greens → green; ambers and oranges → yellow; reds → red; greys → sand/line/muted/ink.
+Don't add new stock palette colours; use `ago-*`.
+
+Staff dashboards use `StaffShell` (black banner, yellow role pill, stat tiles with yellow numbers)
+and `StaffTabs` (green pill tabs). Keep them dense: smaller type, more rows per screen, no hero photos.
+
+## 11. Converting a page: checklist
 
 1. Root: `bg-white font-friendly text-ago-ink`, container from section 4.
 2. Replace Classical classes: `font-heading` → `font-display font-extrabold`, `gold*` → green/yellow roles,
@@ -239,7 +261,7 @@ Photos are the core of this design. Every visual slot should show a real photo w
 
 ---
 
-## 11. Where things live
+## 12. Where things live
 
 | What | Where |
 |---|---|

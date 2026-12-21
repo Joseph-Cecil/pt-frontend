@@ -46,7 +46,7 @@ const AgentFloatPanel = () => {
                   <td className="py-2 pr-3">{row.agent.areaName || "—"}</td>
                   <td
                     className={`py-2 pr-3 tabular-nums ${
-                      row.low ? "text-red-800" : "text-ink"
+                      row.low ? "text-ago-red-deep" : "text-ink"
                     }`}
                   >
                     ₵{Number(row.balanceGhs).toFixed(2)}

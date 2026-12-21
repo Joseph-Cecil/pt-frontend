@@ -41,7 +41,7 @@ const AdvertCarousel = ({ adverts, autoPlayInterval = 6000 }: AdvertCarouselProp
       aria-roledescription="carousel"
       aria-label="Featured adverts"
     >
-      <div className="relative aspect-[5/3] overflow-hidden rounded-[1.75rem] bg-stone-900 sm:aspect-[21/9]">
+      <div className="relative aspect-[5/3] overflow-hidden rounded-[1.75rem] bg-ago-ink sm:aspect-[21/9]">
         <AnimatePresence mode="wait" initial={false}>
           <m.img
             key={activeSlide._id}
@@ -61,7 +61,7 @@ const AdvertCarousel = ({ adverts, autoPlayInterval = 6000 }: AdvertCarouselProp
           />
         </AnimatePresence>
 
-        <div className="absolute inset-0 bg-stone-950/40" aria-hidden />
+        <div className="absolute inset-0 bg-ago-ink/40" aria-hidden />
 
         <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-8">
           <div className="flex max-w-xl flex-col gap-3">

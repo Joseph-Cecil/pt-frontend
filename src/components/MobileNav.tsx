@@ -57,7 +57,7 @@ const MobileNav = () => {
           icon: MapPin,
           label: "Find Shop",
           description: "Browse shops in your area",
-          color: "text-blue-600 bg-blue-50",
+          color: "text-ago-green bg-ago-green-tint",
         },
         {
           to: "/make-request",
@@ -78,7 +78,7 @@ const MobileNav = () => {
         icon: Truck,
         label: "Delivery Dashboard",
         description: "Manage deliveries & earnings",
-        color: "text-emerald-600 bg-emerald-50",
+        color: "text-ago-green bg-ago-green-tint",
         badge: "Delivery",
       });
     }
@@ -90,7 +90,7 @@ const MobileNav = () => {
           icon: Shield,
           label: "Admin Dashboard",
           description: "System management",
-          color: "text-indigo-600 bg-indigo-50",
+          color: "text-ago-green bg-ago-green-tint",
           badge: "Admin",
         },
         {
@@ -98,7 +98,7 @@ const MobileNav = () => {
           icon: Wallet,
           label: "Finance",
           description: "Platform earnings & rider pay",
-          color: "text-amber-700 bg-amber-50",
+          color: "text-ago-sun-deep bg-ago-sun-tint",
           badge: "Money",
         },
         {
@@ -106,7 +106,7 @@ const MobileNav = () => {
           icon: MessageCircle,
           label: "WhatsApp",
           description: "Outbound queue & retries",
-          color: "text-emerald-700 bg-emerald-50",
+          color: "text-ago-green-deep bg-ago-green-tint",
           badge: "WA",
         }
       );
@@ -118,7 +118,7 @@ const MobileNav = () => {
         icon: Users,
         label: "Handler Dashboard",
         description: "Manage operations",
-        color: "text-cyan-600 bg-cyan-50",
+        color: "text-ago-green bg-ago-green-tint",
         badge: "Handler",
       });
     }
@@ -130,14 +130,14 @@ const MobileNav = () => {
         icon: MapPin,
         label: "Find Shop",
         description: "Browse shops near you",
-        color: "text-blue-600 bg-blue-50",
+        color: "text-ago-green bg-ago-green-tint",
       },
       {
         to: "/order-status",
         icon: Package,
         label: "Order Status",
         description: "Track your orders",
-        color: "text-blue-600 bg-blue-50",
+        color: "text-ago-green bg-ago-green-tint",
       },
       {
         to: "/make-request",
@@ -151,21 +151,21 @@ const MobileNav = () => {
         icon: Wallet,
         label: "Request Mobile Money",
         description: "Get an Agent bring service to you",
-        color: "text-yellow-600 bg-yellow-50",
+        color: "text-ago-sun-deep bg-ago-sun-tint",
       },
       {
         to: "/user-profile",
         icon: User,
         label: "My Profile",
         description: "Manage your account",
-        color: "text-green-600 bg-green-50",
+        color: "text-ago-green bg-ago-green-tint",
       },
       {
         to: "/manage-shop",
         icon: Store,
         label: isShopOwner ? "My Shop" : "Create Shop",
         description: isShopOwner ? "Manage your shop & orders" : "Start your own shop",
-        color: "text-purple-600 bg-purple-50",
+        color: "text-ago-green bg-ago-green-tint",
       }
     );
 
@@ -370,17 +370,17 @@ const MobileNav = () => {
               <>
                 <button
                   onClick={() => handleLinkClick('/settings')}
-                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 transition-colors group"
+                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-ago-sand transition-colors group"
                 >
-                  <Settings className="h-5 w-5 text-gray-600 group-hover:text-gray-900" />
-                  <span className="text-gray-700 group-hover:text-gray-900 font-medium">Settings</span>
+                  <Settings className="h-5 w-5 text-ago-muted group-hover:text-ago-ink" />
+                  <span className="text-ago-ink group-hover:text-ago-ink font-medium">Settings</span>
                 </button>
                 <button
                   onClick={() => handleLinkClick('/help')}
-                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 transition-colors group"
+                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-ago-sand transition-colors group"
                 >
-                  <HelpCircle className="h-5 w-5 text-gray-600 group-hover:text-gray-900" />
-                  <span className="text-gray-700 group-hover:text-gray-900 font-medium">Help & Support</span>
+                  <HelpCircle className="h-5 w-5 text-ago-muted group-hover:text-ago-ink" />
+                  <span className="text-ago-ink group-hover:text-ago-ink font-medium">Help & Support</span>
                 </button>
               </>
             )} */}

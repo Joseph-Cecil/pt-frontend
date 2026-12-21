@@ -18,8 +18,9 @@ export const theme = {
   },
   extend: {
     fontFamily: {
-      sans: ["Lora", "ui-serif", "Georgia", "serif"],
-      heading: ["Cormorant Garamond", "ui-serif", "Georgia", "serif"],
+      // Legacy names now point at the redesign fonts so unconverted screens follow along.
+      sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+      heading: ["Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
       // Colourful redesign
       display: ["Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
       friendly: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
@@ -36,16 +37,19 @@ export const theme = {
         sun: { DEFAULT: "#FFC93C", soft: "#FFDE85", tint: "#FDE7B0", deep: "#6B4A00" },
         red: { DEFAULT: "#D7372B", deep: "#B3261E", soft: "#E25F55", tint: "#FBE3E1" },
       },
-      paper: "#f3f2f2",
-      surface: "#eae9e9",
-      ink: "#201f1d",
+      // Legacy Classical names, remapped onto the redesign palette so staff
+      // dashboards and any unconverted screen pick up the new look.
+      // Prefer the ago-* tokens in new code.
+      paper: "#FFFFFF",
+      surface: "#F4F2EE",
+      ink: "#1A1714",
       gold: {
-        DEFAULT: "#b68235",
-        deep: "#7d5411",
-        light: "#e1ad66",
-        100: "#fff3e4",
+        DEFAULT: "#0E7C4A",
+        deep: "#0A5C37",
+        light: "#2E9466",
+        100: "#E3F4EA",
       },
-      divider: "rgba(32, 31, 29, 0.16)",
+      divider: "#E5E1DA",
       border: "hsl(var(--border))",
       input: "hsl(var(--input))",
       ring: "hsl(var(--ring))",

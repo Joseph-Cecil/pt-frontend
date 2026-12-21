@@ -37,13 +37,13 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
   return (
     <div 
       className={`relative rounded-[4px] border p-4 transition-all duration-200
-        ${isHovered ? 'bg-gray-50 dark:bg-gray-800/40' : 'bg-white dark:bg-gray-800/20'}
-        ${isLast ? 'border-dashed border-gray-300 dark:border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
+        ${isHovered ? 'bg-ago-sand dark:bg-gray-800/40' : 'bg-white dark:bg-gray-800/20'}
+        ${isLast ? 'border-dashed border-ago-line dark:border-gray-700' : 'border-ago-line dark:border-gray-700'}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Drag handle (decorative for now) */}
-      <div className="absolute left-3 top-1/2 -translate-y-1/2 cursor-grab text-gray-400 opacity-60 hidden sm:block">
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 cursor-grab text-ago-muted opacity-60 hidden sm:block">
         <Menu className="h-5 w-5" />
       </div>
       
@@ -75,14 +75,14 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
             name={`menuItems.${index}.name`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-gray-700 dark:text-gray-300">
+                <FormLabel className="text-ago-ink dark:text-gray-300">
                   Item Name
                 </FormLabel>
                 <FormControl>
                   <Input
                     {...field}
                     placeholder="e.g., Jollof Rice, Fried Chicken"
-                    className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    className="bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700"
                   />
                 </FormControl>
                 <FormMessage />
@@ -98,13 +98,13 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
             name={`menuItems.${index}.price`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-gray-700 dark:text-gray-300">
+                <FormLabel className="text-ago-ink dark:text-gray-300">
                   Price (₵)
                 </FormLabel>
                 <FormControl>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                      <DollarSign className="h-4 w-4 text-gray-400" />
+                      <DollarSign className="h-4 w-4 text-ago-muted" />
                     </div>
                     <Input
                       {...field}
@@ -112,7 +112,7 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
                       step="0.01"
                       min="0"
                       placeholder="15.00"
-                      className="pl-9 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                      className="pl-9 bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700"
                     />
                   </div>
                 </FormControl>
@@ -129,7 +129,7 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
             onClick={handleRemove}
             variant="outline"
             size="sm"
-            className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+            className="text-ago-red border-ago-red-tint hover:bg-ago-red-tint hover:text-ago-red-deep"
           >
             <Trash2 className="h-4 w-4 mr-2" />
             Remove Item

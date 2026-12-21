@@ -161,11 +161,11 @@ const BannerManager = () => {
       <Card className={dashboardCard}>
         <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <CardTitle className="text-stone-900">Homepage banner</CardTitle>
-            <CardDescription className="text-stone-600">Control the global advert banner visibility.</CardDescription>
+            <CardTitle className="text-ago-ink">Homepage banner</CardTitle>
+            <CardDescription className="text-ago-muted">Control the global advert banner visibility.</CardDescription>
           </div>
           <div className="flex items-center gap-3">
-            <Label htmlFor="banner-toggle" className="text-sm text-stone-600">
+            <Label htmlFor="banner-toggle" className="text-sm text-ago-muted">
               {isBannerEnabled ? "Enabled" : "Disabled"}
             </Label>
             <Switch
@@ -181,8 +181,8 @@ const BannerManager = () => {
       {/* Create Advert Form */}
       <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle className="text-stone-900">Upload new slide</CardTitle>
-          <CardDescription className="text-stone-600">Add creative assets for the carousel.</CardDescription>
+          <CardTitle className="text-ago-ink">Upload new slide</CardTitle>
+          <CardDescription className="text-ago-muted">Add creative assets for the carousel.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -246,7 +246,7 @@ const BannerManager = () => {
                 disabled={createAdvert.isLoading}
                 className="border-divider"
               />
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-ago-muted">
                 Recommended: 1920x1080px (16:9 ratio) • Max 5MB • JPG, PNG, WebP
               </p>
             </div>
@@ -271,10 +271,10 @@ const BannerManager = () => {
                       className="h-full w-full object-cover" 
                     />
                   </div>
-                  <div className="flex-1 text-sm text-gray-600">
-                    <p className="font-medium text-gray-900">Preview</p>
+                  <div className="flex-1 text-sm text-ago-muted">
+                    <p className="font-medium text-ago-ink">Preview</p>
                     <p className="text-xs mt-1">{imageFile.name}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-ago-muted">
                       {(imageFile.size / 1024).toFixed(2)} KB
                     </p>
                   </div>
@@ -308,24 +308,24 @@ const BannerManager = () => {
       {/* Live Slides List */}
       <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between text-stone-900">
+          <CardTitle className="flex items-center justify-between text-ago-ink">
             <span>Live slides</span>
             {adverts.length > 0 && (
               <Badge variant="secondary">{adverts.length} total</Badge>
             )}
           </CardTitle>
-          <CardDescription className="text-stone-600">Manage what customers see on the homepage.</CardDescription>
+          <CardDescription className="text-ago-muted">Manage what customers see on the homepage.</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="py-10 text-center text-stone-500">
+            <div className="py-10 text-center text-ago-muted">
               <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin text-gold-deep opacity-70" />
               <p>Loading slides...</p>
             </div>
           ) : adverts.length === 0 ? (
-            <div className="py-10 text-center text-stone-500 rounded-[4px] border border-dashed border-divider bg-surface">
+            <div className="py-10 text-center text-ago-muted rounded-[4px] border border-dashed border-divider bg-surface">
               <Image className="w-12 h-12 mx-auto mb-3 text-gold/40" />
-              <p className="font-medium text-stone-800">No slides yet</p>
+              <p className="font-medium text-ago-ink">No slides yet</p>
               <p className="text-sm">Upload one to get started.</p>
             </div>
           ) : (
@@ -350,10 +350,10 @@ const BannerManager = () => {
                   </div>
                   <div className="p-4 space-y-3">
                     <div>
-                      <p className="font-semibold text-gray-900">
+                      <p className="font-semibold text-ago-ink">
                         {ad.title || "Untitled slide"}
                       </p>
-                      <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+                      <p className="text-xs text-ago-muted flex items-center gap-1 mt-1">
                         <Layers className="w-3 h-3" /> Order {ad.order}
                       </p>
                     </div>

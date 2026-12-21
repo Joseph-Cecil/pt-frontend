@@ -41,7 +41,7 @@ const ShopCard = memo(({
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-lg truncate">{shop.restaurantName}</h3>
-              <p className="text-sm text-gray-500 font-mono">#{shop._id.slice(-6)}</p>
+              <p className="text-sm text-ago-muted font-mono">#{shop._id.slice(-6)}</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -63,18 +63,18 @@ const ShopCard = memo(({
 
         {/* Info */}
         <div className="space-y-2 text-sm">
-          <div className="flex items-center gap-2 text-gray-600">
+          <div className="flex items-center gap-2 text-ago-muted">
             <MapPin className="w-4 h-4" />
             <span>{shop.areaName || 'N/A'}</span>
           </div>
           {shop.phoneNumber && (
-            <div className="flex items-center gap-2 text-gray-600">
+            <div className="flex items-center gap-2 text-ago-muted">
               <Phone className="w-4 h-4" />
               <span>{shop.phoneNumber}</span>
             </div>
           )}
           {shop.email && (
-            <div className="flex items-center gap-2 text-gray-600">
+            <div className="flex items-center gap-2 text-ago-muted">
               <Mail className="w-4 h-4" />
               <span className="truncate">{shop.email}</span>
             </div>
@@ -183,7 +183,7 @@ const ShopsTab = memo(() => {
       <div className="flex justify-center py-12">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-gold-deep mx-auto mb-2" />
-          <p className="text-sm text-gray-600">Loading shops...</p>
+          <p className="text-sm text-ago-muted">Loading shops...</p>
         </div>
       </div>
     );
@@ -216,7 +216,7 @@ const ShopsTab = memo(() => {
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ago-muted w-4 h-4" />
               <Input
                 placeholder="Search shops..."
                 value={searchTerm}
@@ -279,8 +279,8 @@ const ShopsTab = memo(() => {
             >
               <Card className="p-12">
                 <div className="text-center">
-                  <Store className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className="text-gray-500">No shops found</p>
+                  <Store className="w-12 h-12 text-ago-muted mx-auto mb-3" />
+                  <p className="text-ago-muted">No shops found</p>
                   {(searchTerm || statusFilter !== 'all' || verificationFilter !== 'all') && (
                     <Button
                       variant="outline"

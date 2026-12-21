@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-type Stat = { label: string; value: string; hint?: string };
+type Stat = { label: string; value: React.ReactNode; hint?: string };
 
 type StaffShellProps = {
   role: string;
@@ -14,8 +14,8 @@ type StaffShellProps = {
 };
 
 /**
- * Classical staff chrome: ink banner, gold kickers, tabular stats, paper body.
- * Used by rider / handler / admin / vendor dashboards.
+ * Staff chrome: black banner, yellow role pill, chunky stat tiles, white body.
+ * Used by rider / handler / admin / vendor dashboards. Kept dense on purpose.
  */
 const StaffShell = ({
   role,
@@ -28,15 +28,19 @@ const StaffShell = ({
   className,
 }: StaffShellProps) => {
   return (
-    <div className={cn("min-h-screen-safe bg-paper text-ink", className)}>
-      <header className="border-b border-ink bg-ink px-4 py-5 text-paper">
+    <div className={cn("min-h-screen-safe bg-white font-friendly text-ago-ink", className)}>
+      <header className="bg-ago-ink px-4 pb-5 pt-4 text-white">
         <div className={cn("mx-auto", maxWidthClassName)}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-gold">{role}</p>
-              <h1 className="mt-1 text-balance font-heading text-3xl font-semibold">{title}</h1>
+              <span className="inline-block rounded-full bg-ago-sun px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.06em] text-ago-ink">
+                {role}
+              </span>
+              <h1 className="mt-2 text-balance font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl">
+                {title}
+              </h1>
               {subtitle ? (
-                <p className="mt-1 text-pretty text-sm text-paper/70">{subtitle}</p>
+                <p className="mt-1 text-pretty text-sm text-white/75">{subtitle}</p>
               ) : null}
             </div>
             {actions ? <div className="shrink-0">{actions}</div> : null}
@@ -44,19 +48,21 @@ const StaffShell = ({
           {stats && stats.length > 0 ? (
             <div
               className={cn(
-                "mt-5 grid gap-3 border-t border-paper/15 pt-4",
+                "mt-4 grid gap-2",
                 stats.length <= 2 && "grid-cols-2",
                 stats.length === 3 && "grid-cols-3",
                 stats.length >= 4 && "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
               )}
             >
               {stats.map((s) => (
-                <div key={s.label}>
-                  <p className="text-[11px] uppercase tracking-[0.12em] text-paper/50">{s.label}</p>
-                  <p className="mt-0.5 font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
+                <div key={s.label} className="min-w-0 rounded-2xl bg-white/10 px-3 py-2.5">
+                  <p className="truncate text-[11px] font-bold uppercase tracking-[0.08em] text-white/60">
+                    {s.label}
+                  </p>
+                  <p className="mt-0.5 truncate font-display text-2xl font-extrabold tabular-nums text-ago-sun sm:text-[28px]">
                     {s.value}
                   </p>
-                  {s.hint ? <p className="text-xs text-paper/50">{s.hint}</p> : null}
+                  {s.hint ? <p className="truncate text-xs text-white/60">{s.hint}</p> : null}
                 </div>
               ))}
             </div>
@@ -77,17 +83,22 @@ export const StaffTabs = ({
   active: string;
   onChange: (id: string) => void;
 }) => (
-  <nav className="flex gap-1 overflow-x-auto border-b border-divider text-sm">
+  <nav
+    role="tablist"
+    className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 font-friendly text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  >
     {tabs.map((t) => (
       <button
         key={t.id}
         type="button"
+        role="tab"
+        aria-selected={active === t.id}
         onClick={() => onChange(t.id)}
         className={cn(
-          "shrink-0 border-b-2 px-3 py-3 font-heading sm:flex-1",
+          "h-10 shrink-0 rounded-full px-4 transition-colors sm:flex-1",
           active === t.id
-            ? "border-gold text-gold-deep"
-            : "border-transparent text-ink/50 hover:text-ink"
+            ? "bg-ago-green font-bold text-white"
+            : "bg-ago-sand font-medium text-ago-ink hover:bg-ago-green-tint"
         )}
       >
         {t.label}

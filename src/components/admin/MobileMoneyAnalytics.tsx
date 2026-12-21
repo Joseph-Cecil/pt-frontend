@@ -63,8 +63,8 @@ const MobileMoneyAnalytics = () => {
         </CardHeader>
         <CardContent>
           <div className="text-center py-8">
-            <BarChart3 className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600">No mobile money data available</p>
+            <BarChart3 className="w-12 h-12 text-ago-muted mx-auto mb-4" />
+            <p className="text-ago-muted">No mobile money data available</p>
           </div>
         </CardContent>
       </Card>
@@ -85,48 +85,48 @@ const MobileMoneyAnalytics = () => {
       <CardContent className="space-y-6">
         {/* Key Metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="text-center p-4 bg-blue-50 rounded-lg">
-            <p className="text-sm text-gray-600 mb-1">Total Requests</p>
-            <p className="text-2xl font-bold text-blue-600">{metrics.totalCount}</p>
+          <div className="text-center p-4 bg-ago-green-tint rounded-lg">
+            <p className="text-sm text-ago-muted mb-1">Total Requests</p>
+            <p className="text-2xl font-bold text-ago-green">{metrics.totalCount}</p>
           </div>
-          <div className="text-center p-4 bg-green-50 rounded-lg">
-            <p className="text-sm text-gray-600 mb-1">Completed</p>
-            <p className="text-2xl font-bold text-green-600">{metrics.completed}</p>
+          <div className="text-center p-4 bg-ago-green-tint rounded-lg">
+            <p className="text-sm text-ago-muted mb-1">Completed</p>
+            <p className="text-2xl font-bold text-ago-green">{metrics.completed}</p>
           </div>
-          <div className="text-center p-4 bg-yellow-50 rounded-lg">
-            <p className="text-sm text-gray-600 mb-1">In Progress</p>
-            <p className="text-2xl font-bold text-yellow-600">{metrics.inProgress}</p>
+          <div className="text-center p-4 bg-ago-sun-tint rounded-lg">
+            <p className="text-sm text-ago-muted mb-1">In Progress</p>
+            <p className="text-2xl font-bold text-ago-sun-deep">{metrics.inProgress}</p>
           </div>
-          <div className="text-center p-4 bg-red-50 rounded-lg">
-            <p className="text-sm text-gray-600 mb-1">Cancelled</p>
-            <p className="text-2xl font-bold text-red-600">{metrics.cancelled}</p>
+          <div className="text-center p-4 bg-ago-red-tint rounded-lg">
+            <p className="text-sm text-ago-muted mb-1">Cancelled</p>
+            <p className="text-2xl font-bold text-ago-red">{metrics.cancelled}</p>
           </div>
         </div>
 
         {/* Financial Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 bg-gray-50 rounded-lg">
+          <div className="p-4 bg-ago-sand rounded-lg">
             <h4 className="font-semibold mb-2">Total Volume</h4>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Total Amount:</span>
+                <span className="text-sm text-ago-muted">Total Amount:</span>
                 <span className="font-semibold">₵{metrics.totalAmount.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Total Fees:</span>
+                <span className="text-sm text-ago-muted">Total Fees:</span>
                 <span className="font-semibold">₵{metrics.totalFees.toFixed(2)}</span>
               </div>
             </div>
           </div>
-          <div className="p-4 bg-gray-50 rounded-lg">
+          <div className="p-4 bg-ago-sand rounded-lg">
             <h4 className="font-semibold mb-2">Completed Volume</h4>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Completed Amount:</span>
+                <span className="text-sm text-ago-muted">Completed Amount:</span>
                 <span className="font-semibold">₵{metrics.completedAmount.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Completed Fees:</span>
+                <span className="text-sm text-ago-muted">Completed Fees:</span>
                 <span className="font-semibold">₵{metrics.completedFees.toFixed(2)}</span>
               </div>
             </div>
@@ -135,30 +135,30 @@ const MobileMoneyAnalytics = () => {
 
         {/* Performance Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 bg-green-50 rounded-lg">
+          <div className="p-4 bg-ago-green-tint rounded-lg">
             <h4 className="font-semibold mb-2">Completion Rate</h4>
             <div className="flex items-center gap-2">
-              <div className="flex-1 bg-gray-200 rounded-full h-2">
+              <div className="flex-1 bg-ago-line rounded-full h-2">
                 <div 
-                  className="bg-green-500 h-2 rounded-full transition-all duration-300"
+                  className="bg-ago-green h-2 rounded-full transition-all duration-300"
                   style={{ width: `${metrics.completionRate}%` }}
                 ></div>
               </div>
-              <span className="text-sm font-semibold text-green-600">
+              <span className="text-sm font-semibold text-ago-green">
                 {metrics.completionRate.toFixed(1)}%
               </span>
             </div>
           </div>
-          <div className="p-4 bg-red-50 rounded-lg">
+          <div className="p-4 bg-ago-red-tint rounded-lg">
             <h4 className="font-semibold mb-2">Cancellation Rate</h4>
             <div className="flex items-center gap-2">
-              <div className="flex-1 bg-gray-200 rounded-full h-2">
+              <div className="flex-1 bg-ago-line rounded-full h-2">
                 <div 
-                  className="bg-red-500 h-2 rounded-full transition-all duration-300"
+                  className="bg-ago-red h-2 rounded-full transition-all duration-300"
                   style={{ width: `${metrics.cancellationRate}%` }}
                 ></div>
               </div>
-              <span className="text-sm font-semibold text-red-600">
+              <span className="text-sm font-semibold text-ago-red">
                 {metrics.cancellationRate.toFixed(1)}%
               </span>
             </div>
@@ -166,7 +166,7 @@ const MobileMoneyAnalytics = () => {
         </div>
 
         {/* Network Breakdown */}
-        <div className="p-4 bg-gray-50 rounded-lg">
+        <div className="p-4 bg-ago-sand rounded-lg">
           <h4 className="font-semibold mb-3">Network Distribution</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {Object.entries(metrics.networkBreakdown).map(([network, count]) => {
@@ -174,20 +174,20 @@ const MobileMoneyAnalytics = () => {
               const percentage = (countNum / metrics.totalCount) * 100;
               const getNetworkColor = () => {
                 switch (network) {
-                  case 'MTN': return 'bg-yellow-500';
+                  case 'MTN': return 'bg-ago-sun';
                   case 'Telecel':
-                  case 'Vodafone': return 'bg-red-500';
+                  case 'Vodafone': return 'bg-ago-red';
                   case 'AT':
-                  case 'AirtelTigo': return 'bg-blue-500';
-                  default: return 'bg-gray-500';
+                  case 'AirtelTigo': return 'bg-ago-green';
+                  default: return 'bg-ago-muted';
                 }
               };
               return (
                 <div key={network} className="text-center">
                   <div className={`w-3 h-3 rounded-full mx-auto mb-1 ${getNetworkColor()}`}></div>
-                  <p className="text-xs text-gray-600">{network}</p>
+                  <p className="text-xs text-ago-muted">{network}</p>
                   <p className="text-sm font-semibold">{countNum}</p>
-                  <p className="text-xs text-gray-500">{percentage.toFixed(1)}%</p>
+                  <p className="text-xs text-ago-muted">{percentage.toFixed(1)}%</p>
                 </div>
               );
             })}

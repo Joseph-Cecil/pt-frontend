@@ -258,8 +258,8 @@ const BinCollectorPanel = () => {
                 <p
                   className={
                     f.isPaid
-                      ? "text-xs uppercase tracking-wide text-emerald-700"
-                      : "text-xs uppercase tracking-wide text-amber-800"
+                      ? "text-xs uppercase tracking-wide text-ago-green-deep"
+                      : "text-xs uppercase tracking-wide text-ago-sun-deep"
                   }
                 >
                   {f.isPaid ? "Paid" : "Unpaid"}

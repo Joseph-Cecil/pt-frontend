@@ -342,8 +342,8 @@ const HandlerDashboard = () => {
                         <span
                           className={
                             Number(row.varianceGhs) < 0
-                              ? " text-red-700"
-                              : " text-emerald-800"
+                              ? " text-ago-red-deep"
+                              : " text-ago-green-deep"
                           }
                         >
                           {" "}
@@ -386,7 +386,7 @@ const HandlerDashboard = () => {
                       <button
                         type="button"
                         disabled={confirming}
-                        className="border border-divider px-3 py-1.5 text-red-700"
+                        className="border border-divider px-3 py-1.5 text-ago-red-deep"
                         onClick={() =>
                           void confirmRemit({
                             remittanceId: row._id,

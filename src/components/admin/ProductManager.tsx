@@ -273,7 +273,7 @@ const ProductManager = () => {
         </div>
 
         {errorMessage ? (
-          <p className="px-4 py-6 text-sm text-red-600 sm:px-6">{errorMessage}</p>
+          <p className="px-4 py-6 text-sm text-ago-red sm:px-6">{errorMessage}</p>
         ) : products.length === 0 && !isLoading ? (
           <div className="px-4 py-10 text-center sm:px-6">
             <Image className="mx-auto mb-3 size-10 text-gold/40" aria-hidden />

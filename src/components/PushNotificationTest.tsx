@@ -19,8 +19,8 @@ const PushNotificationTest: React.FC = () => {
 
   const getStatusIcon = () => {
     if (isLoading) return <AlertCircle className="h-4 w-4 animate-spin" />;
-    if (isSubscribed) return <CheckCircle className="h-4 w-4 text-green-500" />;
-    return <XCircle className="h-4 w-4 text-gray-400" />;
+    if (isSubscribed) return <CheckCircle className="h-4 w-4 text-ago-green" />;
+    return <XCircle className="h-4 w-4 text-ago-muted" />;
   };
 
   const getStatusText = () => {
@@ -32,11 +32,11 @@ const PushNotificationTest: React.FC = () => {
   const getPermissionBadge = () => {
     switch (permission) {
       case 'granted':
-        return <Badge className="bg-green-100 text-green-800">Granted</Badge>;
+        return <Badge className="bg-ago-green-tint text-ago-green-deep">Granted</Badge>;
       case 'denied':
-        return <Badge className="bg-red-100 text-red-800">Denied</Badge>;
+        return <Badge className="bg-ago-red-tint text-ago-red-deep">Denied</Badge>;
       default:
-        return <Badge className="bg-gray-100 text-gray-800">Not Requested</Badge>;
+        return <Badge className="bg-ago-sand text-ago-ink">Not Requested</Badge>;
     }
   };
 
@@ -53,7 +53,7 @@ const PushNotificationTest: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center text-gray-500">
+          <div className="text-center text-ago-muted">
             <AlertCircle className="h-8 w-8 mx-auto mb-2" />
             <p>Please use a modern browser like Chrome, Firefox, or Safari</p>
           </div>
@@ -75,8 +75,8 @@ const PushNotificationTest: React.FC = () => {
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-            <p className="text-sm text-red-600">{error}</p>
+          <div className="p-3 bg-ago-red-tint border border-ago-red-tint rounded-md">
+            <p className="text-sm text-ago-red">{error}</p>
           </div>
         )}
 
@@ -119,7 +119,7 @@ const PushNotificationTest: React.FC = () => {
               <Button
                 onClick={sendTestNotification}
                 disabled={isLoading}
-                className="w-full bg-blue-600 hover:bg-blue-700"
+                className="w-full bg-ago-green hover:bg-ago-green-deep"
               >
                 <TestTube className="h-4 w-4 mr-2" />
                 {isLoading ? 'Sending...' : 'Send Test Notification'}
@@ -129,7 +129,7 @@ const PushNotificationTest: React.FC = () => {
         </div>
 
         {/* Info */}
-        <div className="text-xs text-gray-500 space-y-1">
+        <div className="text-xs text-ago-muted space-y-1">
           <p><strong>Supported:</strong> {isSupported ? 'Yes' : 'No'}</p>
           <p><strong>Permission:</strong> {permission}</p>
           <p><strong>Subscribed:</strong> {isSubscribed ? 'Yes' : 'No'}</p>

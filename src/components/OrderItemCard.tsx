@@ -94,19 +94,19 @@ const OrderItemCard = ({ order }: Props) => {
 
   const getStatusColor = (status: OrderStatus) => {
     const colors = {
-      pending: "bg-yellow-100 text-yellow-800 border-yellow-300",
-      placed: "bg-blue-100 text-blue-800 border-blue-300",
-      received: "bg-indigo-100 text-indigo-800 border-indigo-300",
+      pending: "bg-ago-sun-tint text-ago-sun-deep border-ago-sun-soft",
+      placed: "bg-ago-green-tint text-ago-green-deep border-ago-green-soft",
+      received: "bg-ago-green-tint text-ago-green-deep border-ago-green-soft",
       preparing: "bg-surface text-ink border-gold",
-      readyForPickup: "bg-purple-100 text-purple-800 border-purple-300",
-      seen: "bg-cyan-100 text-cyan-800 border-cyan-300",
-      inProgress: "bg-amber-100 text-amber-800 border-amber-300",
+      readyForPickup: "bg-ago-green-tint text-ago-green-deep border-ago-green-soft",
+      seen: "bg-ago-green-tint text-ago-green-deep border-ago-green-soft",
+      inProgress: "bg-ago-sun-tint text-ago-sun-deep border-ago-sun-soft",
       outForDelivery: "bg-surface text-ink border-gold",
-      paid: "bg-emerald-100 text-emerald-800 border-emerald-300",
-      delivered: "bg-green-100 text-green-800 border-green-300",
-      cancelled: "bg-red-100 text-red-800 border-red-300"
+      paid: "bg-ago-green-tint text-ago-green-deep border-ago-green-soft",
+      delivered: "bg-ago-green-tint text-ago-green-deep border-ago-green-soft",
+      cancelled: "bg-ago-red-tint text-ago-red-deep border-ago-red-soft"
     };
-    return colors[status] || "bg-gray-100 text-gray-800 border-gray-300";
+    return colors[status] || "bg-ago-sand text-ago-ink border-ago-line";
   };
 
   // Helper function to safely convert quantity string to number
@@ -125,7 +125,7 @@ const OrderItemCard = ({ order }: Props) => {
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-200">
-      <CardHeader className="bg-gray-50 dark:bg-gray-900/50">
+      <CardHeader className="bg-ago-sand dark:bg-gray-900/50">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-surface dark:bg-gold/10 rounded-lg">
@@ -135,7 +135,7 @@ const OrderItemCard = ({ order }: Props) => {
               <CardTitle className="text-lg font-semibold">
                 Order #{order._id?.slice(-6).toUpperCase()}
               </CardTitle>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-ago-muted dark:text-gray-400">
                 {getDate()} at {getTime()}
               </p>
             </div>
@@ -154,24 +154,24 @@ const OrderItemCard = ({ order }: Props) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <User className="w-4 h-4 text-gray-400 mt-0.5" />
+              <User className="w-4 h-4 text-ago-muted mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                <p className="text-sm font-medium text-ago-muted dark:text-gray-400">
                   Customer
                 </p>
-                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                <p className="text-sm font-semibold text-ago-ink dark:text-gray-100">
                   {order.deliveryDetails.name}
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Phone className="w-4 h-4 text-gray-400 mt-0.5" />
+              <Phone className="w-4 h-4 text-ago-muted mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                <p className="text-sm font-medium text-ago-muted dark:text-gray-400">
                   Phone
                 </p>
-                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                <p className="text-sm font-semibold text-ago-ink dark:text-gray-100">
                   {order.deliveryDetails.phoneNumber}
                 </p>
               </div>
@@ -180,24 +180,24 @@ const OrderItemCard = ({ order }: Props) => {
 
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
+              <MapPin className="w-4 h-4 text-ago-muted mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                <p className="text-sm font-medium text-ago-muted dark:text-gray-400">
                   Delivery Address
                 </p>
-                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                <p className="text-sm font-semibold text-ago-ink dark:text-gray-100">
                   {formatAddress(order.deliveryDetails)}
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <CreditCard className="w-4 h-4 text-gray-400 mt-0.5" />
+              <CreditCard className="w-4 h-4 text-ago-muted mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                <p className="text-sm font-medium text-ago-muted dark:text-gray-400">
                   Total Amount
                 </p>
-                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                <p className="text-lg font-bold text-ago-ink dark:text-gray-100">
                   ₵{getOrderGrandTotal(order).toFixed(2)}
                 </p>
               </div>
@@ -210,7 +210,7 @@ const OrderItemCard = ({ order }: Props) => {
         {/* Order Items */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-ago-ink dark:text-gray-300 flex items-center gap-2">
               <ShoppingBag className="w-4 h-4" />
               Order Items ({order.cartItems.length})
             </h3>
@@ -219,9 +219,9 @@ const OrderItemCard = ({ order }: Props) => {
             </Badge>
           </div>
           
-          <div className="bg-gray-50 dark:bg-gray-900/30 rounded-lg overflow-hidden">
+          <div className="bg-ago-sand dark:bg-gray-900/30 rounded-lg overflow-hidden">
             {/* Table Header - Hidden on mobile */}
-            <div className="hidden sm:grid sm:grid-cols-12 gap-4 px-4 py-2 bg-gray-100 dark:bg-gray-800/50 text-xs font-medium text-gray-600 dark:text-gray-400">
+            <div className="hidden sm:grid sm:grid-cols-12 gap-4 px-4 py-2 bg-ago-sand dark:bg-gray-800/50 text-xs font-medium text-ago-muted dark:text-gray-400">
               <div className="col-span-6">Item</div>
               <div className="col-span-2 text-right">Price</div>
               <div className="col-span-2 text-center">Qty</div>
@@ -229,7 +229,7 @@ const OrderItemCard = ({ order }: Props) => {
             </div>
             
             {/* Items */}
-            <div className="divide-y divide-gray-200 dark:divide-gray-700">
+            <div className="divide-y divide-ago-line dark:divide-gray-700">
               {order.cartItems.map((cartItem, index) => {
                 const price = Number(cartItem.price);
                 const quantity = getQuantityAsNumber(cartItem.quantity);
@@ -238,19 +238,19 @@ const OrderItemCard = ({ order }: Props) => {
                 return (
                   <div 
                     key={index}
-                    className="p-4 hover:bg-gray-100/50 dark:hover:bg-gray-800/30 transition-colors"
+                    className="p-4 hover:bg-ago-sand/50 dark:hover:bg-gray-800/30 transition-colors"
                   >
                     {/* Mobile Layout */}
                     <div className="sm:hidden space-y-2">
                       <div className="flex justify-between items-start">
-                        <h4 className="font-medium text-gray-800 dark:text-gray-200 flex-1 pr-2">
+                        <h4 className="font-medium text-ago-ink dark:text-gray-200 flex-1 pr-2">
                           {cartItem.name}
                         </h4>
-                        <span className="font-bold text-gray-900 dark:text-gray-100">
+                        <span className="font-bold text-ago-ink dark:text-gray-100">
                           ₵{itemTotal.toFixed(2)}
                         </span>
                       </div>
-                      <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center gap-4 text-sm text-ago-muted dark:text-gray-400">
                         <span>₵{price.toFixed(2)} each</span>
                         <span>•</span>
                         <span>Quantity: {cartItem.quantity}</span>
@@ -260,11 +260,11 @@ const OrderItemCard = ({ order }: Props) => {
                     {/* Desktop Layout */}
                     <div className="hidden sm:grid sm:grid-cols-12 gap-4 items-center">
                       <div className="col-span-6">
-                        <p className="font-medium text-gray-800 dark:text-gray-200">
+                        <p className="font-medium text-ago-ink dark:text-gray-200">
                           {cartItem.name}
                         </p>
                       </div>
-                      <div className="col-span-2 text-right text-gray-600 dark:text-gray-400">
+                      <div className="col-span-2 text-right text-ago-muted dark:text-gray-400">
                         ₵{price.toFixed(2)}
                       </div>
                       <div className="col-span-2 text-center">
@@ -272,7 +272,7 @@ const OrderItemCard = ({ order }: Props) => {
                           {cartItem.quantity}
                         </Badge>
                       </div>
-                      <div className="col-span-2 text-right font-bold text-gray-900 dark:text-gray-100">
+                      <div className="col-span-2 text-right font-bold text-ago-ink dark:text-gray-100">
                         ₵{itemTotal.toFixed(2)}
                       </div>
                     </div>
@@ -283,14 +283,14 @@ const OrderItemCard = ({ order }: Props) => {
             
             {/* Custom item pricing — the customer guessed, the shop decides */}
             {awaitingPrices && (
-              <div className="border-t border-amber-200 bg-amber-50 dark:bg-amber-900/20 p-4">
+              <div className="border-t border-ago-sun-tint bg-ago-sun-tint dark:bg-amber-900/20 p-4">
                 <div className="flex items-start gap-2 mb-3">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                  <AlertTriangle className="w-4 h-4 text-ago-sun-deep mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                    <p className="text-sm font-semibold text-ago-sun-deep dark:text-amber-200">
                       Confirm prices for custom items
                     </p>
-                    <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
+                    <p className="text-xs text-ago-sun-deep dark:text-amber-300 mt-0.5">
                       The customer estimated these. Enter what they actually cost — the
                       total updates and the customer is told before pickup.
                     </p>
@@ -300,14 +300,14 @@ const OrderItemCard = ({ order }: Props) => {
                 <div className="space-y-2">
                   {customItems.map((item: any) => (
                     <div key={item.menuItemId} className="flex items-center gap-3">
-                      <span className="flex-1 text-sm text-gray-900 dark:text-gray-100">
+                      <span className="flex-1 text-sm text-ago-ink dark:text-gray-100">
                         {item.quantity} &times; {item.name}
                       </span>
-                      <span className="text-xs text-gray-500 whitespace-nowrap">
+                      <span className="text-xs text-ago-muted whitespace-nowrap">
                         est. ₵{Number(item.price).toFixed(2)}
                       </span>
                       <div className="flex items-center gap-1">
-                        <span className="text-sm text-gray-600">₵</span>
+                        <span className="text-sm text-ago-muted">₵</span>
                         <Input
                           type="number"
                           min="0"
@@ -331,7 +331,7 @@ const OrderItemCard = ({ order }: Props) => {
                 <Button
                   onClick={handleConfirmPrices}
                   disabled={isConfirming}
-                  className="mt-3 w-full sm:w-auto bg-amber-600 hover:bg-amber-700"
+                  className="mt-3 w-full sm:w-auto bg-ago-sun-deep hover:bg-ago-sun-deep"
                 >
                   {isConfirming ? "Confirming…" : "Confirm prices"}
                 </Button>
@@ -339,19 +339,19 @@ const OrderItemCard = ({ order }: Props) => {
             )}
 
             {/* Summary Footer */}
-            <div className="bg-gray-100 dark:bg-gray-800/50 p-4 space-y-2">
+            <div className="bg-ago-sand dark:bg-gray-800/50 p-4 space-y-2">
               <div className="flex justify-between items-center text-sm">
-                <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
+                <span className="text-ago-muted dark:text-gray-400">Subtotal</span>
                 <span className="font-medium">
                   ₵{order.cartItems.reduce((sum, item) => 
                     sum + getItemTotal(item.price, item.quantity), 0).toFixed(2)}
                 </span>
               </div>
-              <div className="flex justify-between items-center text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex justify-between items-center text-sm text-ago-muted dark:text-gray-400">
                 <span>Delivery Fee</span>
                 <span>₵{getOrderDeliveryFee(order).toFixed(2)}</span>
               </div>
-              <div className="flex justify-between items-center pt-2 border-t border-gray-300 dark:border-gray-600">
+              <div className="flex justify-between items-center pt-2 border-t border-ago-line dark:border-gray-600">
                 <span className="font-semibold">Total Amount</span>
                 <span className="text-xl font-bold text-gold-deep dark:text-gold">
                   ₵{getOrderGrandTotal(order).toFixed(2)}
@@ -367,7 +367,7 @@ const OrderItemCard = ({ order }: Props) => {
         <div className="space-y-3">
           <Label 
             htmlFor="status" 
-            className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2"
+            className="text-sm font-semibold text-ago-ink dark:text-gray-300 flex items-center gap-2"
           >
             <Clock className="w-4 h-4" />
             Update Order Status
@@ -399,12 +399,12 @@ const OrderItemCard = ({ order }: Props) => {
                 >
                   <span className="flex items-center gap-2">
                     <div className={`w-2 h-2 rounded-full ${
-                      status.value === 'pending' ? 'bg-yellow-500' :
-                      status.value === 'preparing' ? 'bg-blue-500' :
-                      status.value === 'readyForPickup' ? 'bg-purple-500' :
+                      status.value === 'pending' ? 'bg-ago-sun' :
+                      status.value === 'preparing' ? 'bg-ago-green' :
+                      status.value === 'readyForPickup' ? 'bg-ago-green' :
                       status.value === 'outForDelivery' ? 'bg-paper0' :
-                      status.value === 'delivered' ? 'bg-green-500' :
-                      'bg-red-500'
+                      status.value === 'delivered' ? 'bg-ago-green' :
+                      'bg-ago-red'
                     }`} />
                     {status.label}
                   </span>

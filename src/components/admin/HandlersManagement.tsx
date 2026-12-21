@@ -75,12 +75,12 @@ const HandlersManagement = () => {
     <div className="space-y-6">
       {/* Unassigned riders — the re-linking worklist */}
       {Array.isArray(unassignedPersonnel) && unassignedPersonnel.length > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <h3 className="text-sm font-semibold text-amber-900">
+        <div className="rounded-lg border border-ago-sun-tint bg-ago-sun-tint p-4">
+          <h3 className="text-sm font-semibold text-ago-sun-deep">
             {unassignedPersonnel.length} delivery rider
             {unassignedPersonnel.length === 1 ? "" : "s"} not linked to a handler
           </h3>
-          <p className="text-xs text-amber-800 mt-1 mb-3">
+          <p className="text-xs text-ago-sun-deep mt-1 mb-3">
             Riders added before handler links were stored have no handler on record.
             That association was never saved and cannot be recovered, so assign them here —
             until you do, they are missing from handler dashboards and analytics.
@@ -94,7 +94,7 @@ const HandlersManagement = () => {
                 <span className="flex-1 min-w-[10rem] text-sm">
                   <span className="font-medium">{person.name || person.email}</span>
                   {person.areaName && (
-                    <span className="text-gray-500"> · {person.areaName}</span>
+                    <span className="text-ago-muted"> · {person.areaName}</span>
                   )}
                 </span>
                 <select
@@ -134,8 +134,8 @@ const HandlersManagement = () => {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Handler Management</h2>
-          <p className="text-gray-600">Manage handlers and their delivery personnel</p>
+          <h2 className="text-2xl font-bold text-ago-ink">Handler Management</h2>
+          <p className="text-ago-muted">Manage handlers and their delivery personnel</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
@@ -261,7 +261,7 @@ const HandlersManagement = () => {
                         <h3 className="font-semibold text-lg">{handler.name}</h3>
                         <Badge variant="secondary">{handler.areaName}</Badge>
                       </div>
-                      <div className="space-y-1 text-sm text-gray-600">
+                      <div className="space-y-1 text-sm text-ago-muted">
                         <div className="flex items-center">
                           <Phone className="w-4 h-4 mr-2" />
                           {handler.phoneNumber}
@@ -296,9 +296,9 @@ const HandlersManagement = () => {
             </div>
           ) : (
             <div className="text-center py-8">
-              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No handlers yet</h3>
-              <p className="text-gray-600 mb-4">Create your first handler to start managing delivery personnel.</p>
+              <Users className="w-12 h-12 text-ago-muted mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-ago-ink mb-2">No handlers yet</h3>
+              <p className="text-ago-muted mb-4">Create your first handler to start managing delivery personnel.</p>
               <Button 
                 onClick={() => setIsCreateDialogOpen(true)}
                 className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
@@ -325,16 +325,16 @@ const HandlersManagement = () => {
               <DataTableSkeleton columns={3} rows={2} />
             ) : handlerPersonnel?.deliveryPersonnel && handlerPersonnel.deliveryPersonnel.length > 0 ? (
               <div className="space-y-4">
-                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                <div className="mb-4 p-4 bg-ago-sand rounded-lg">
                   <h4 className="font-semibold">Handler: {handlerPersonnel.handler.name}</h4>
-                  <p className="text-sm text-gray-600">{handlerPersonnel.handler.email}</p>
+                  <p className="text-sm text-ago-muted">{handlerPersonnel.handler.email}</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {handlerPersonnel.deliveryPersonnel.map((person) => (
                     <Card key={person._id} className="p-4">
                       <div className="space-y-2">
                         <h5 className="font-semibold">{person.name}</h5>
-                        <div className="space-y-1 text-sm text-gray-600">
+                        <div className="space-y-1 text-sm text-ago-muted">
                           <div className="flex items-center">
                             <Phone className="w-4 h-4 mr-2" />
                             {person.phoneNumber}
@@ -356,9 +356,9 @@ const HandlersManagement = () => {
               </div>
             ) : (
               <div className="text-center py-8">
-                <Truck className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No delivery personnel</h3>
-                <p className="text-gray-600">This handler doesn't have any delivery personnel yet.</p>
+                <Truck className="w-12 h-12 text-ago-muted mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-ago-ink mb-2">No delivery personnel</h3>
+                <p className="text-ago-muted">This handler doesn't have any delivery personnel yet.</p>
               </div>
             )}
           </CardContent>

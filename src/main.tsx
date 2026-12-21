@@ -1,9 +1,5 @@
 // main.tsx
 
-import "@fontsource/cormorant-garamond/latin-400.css"
-import "@fontsource/cormorant-garamond/latin-600.css"
-import "@fontsource/lora/latin-400.css"
-import "@fontsource/lora/latin-600.css"
 import "@fontsource/bricolage-grotesque/latin-600.css"
 import "@fontsource/bricolage-grotesque/latin-800.css"
 import "@fontsource/dm-sans/latin-400.css"
@@ -81,7 +77,7 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
 }) => {
   if (isReloading) {
     return (
-      <div className="fixed bottom-4 right-4 bg-gray-800 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
+      <div className="fixed bottom-4 right-4 bg-ago-ink text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
         <div className="flex items-center gap-3">
           <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
           <p className="font-semibold">Applying update...</p>
@@ -101,7 +97,7 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
       <div className="flex gap-2">
         <button
           onClick={onUpdate}
-          className="px-4 py-2 bg-white text-gold-deep rounded hover:bg-gray-100 transition-colors font-medium"
+          className="px-4 py-2 bg-white text-gold-deep rounded hover:bg-ago-sand transition-colors font-medium"
         >
           Update Now
         </button>

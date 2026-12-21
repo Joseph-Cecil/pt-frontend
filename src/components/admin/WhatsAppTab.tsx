@@ -18,11 +18,11 @@ const FILTERS: { id: WhatsAppOutboundStatus | "all"; label: string }[] = [
 const statusClass = (status: string) => {
   switch (status) {
     case "sent":
-      return "text-emerald-800";
+      return "text-ago-green-deep";
     case "failed":
-      return "text-red-700";
+      return "text-ago-red-deep";
     case "skipped":
-      return "text-amber-800";
+      return "text-ago-sun-deep";
     default:
       return "text-ink/60";
   }
@@ -143,7 +143,7 @@ const WhatsAppTab = () => {
 
       {isLoading && <p className="text-sm text-ink/50">Loading queue…</p>}
       {isError && (
-        <p className="text-sm text-red-700">
+        <p className="text-sm text-ago-red-deep">
           {error instanceof Error ? error.message : "Could not load queue"}
         </p>
       )}
@@ -174,7 +174,7 @@ const WhatsAppTab = () => {
                 {row.attempts ? ` · ${row.attempts} attempt${row.attempts === 1 ? "" : "s"}` : ""}
               </p>
               {row.error && (
-                <p className="text-xs text-red-700">{row.error}</p>
+                <p className="text-xs text-ago-red-deep">{row.error}</p>
               )}
             </div>
             {row.status !== "sent" && (

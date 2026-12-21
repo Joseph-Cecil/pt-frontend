@@ -248,7 +248,7 @@ const BinsTab = () => {
                 <span
                   className={
                     c.isOnline
-                      ? "text-xs uppercase tracking-wide text-emerald-700"
+                      ? "text-xs uppercase tracking-wide text-ago-green-deep"
                       : "text-xs uppercase tracking-wide text-ink/45"
                   }
                 >

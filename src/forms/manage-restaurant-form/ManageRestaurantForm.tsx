@@ -156,10 +156,10 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
       >
         {/* Header */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-stone-900 mb-2 text-balance">
+          <h2 className="text-2xl font-bold text-ago-ink mb-2 text-balance">
             {restaurant ? "Update shop" : "Create shop"}
           </h2>
-          <p className="text-stone-600 text-pretty">
+          <p className="text-ago-muted text-pretty">
             {restaurant
               ? "Update your shop information and menu on AGO Deliver"
               : "Set up your shop to start receiving orders"}
@@ -176,8 +176,8 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
                 transition={{ delay: index * 0.1 }}
               >
                 <Card className={`overflow-hidden ${dashboardCard}`}>
-                  <CardHeader className="bg-[#f3f2f2] border-b border-divider">
-                    <CardTitle className="flex items-center gap-3 text-stone-900">
+                  <CardHeader className="bg-ago-sand border-b border-divider">
+                    <CardTitle className="flex items-center gap-3 text-ago-ink">
                       <div className="p-2 bg-surface rounded-[4px]">
                         <div className="text-gold-deep">
                           {section.icon}
@@ -204,7 +204,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
               <Button
                 type="button"
                 variant="outline"
-                className="border-divider text-stone-700 hover:bg-paper"
+                className="border-divider text-ago-ink hover:bg-paper"
                 onClick={() => form.reset()}
                 disabled={isLoading}
               >

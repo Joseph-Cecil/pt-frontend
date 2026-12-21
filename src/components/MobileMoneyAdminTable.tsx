@@ -84,7 +84,7 @@ const MobileMoneyAdminTable = memo(() => {
       {/* Search and Filter */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ago-muted w-5 h-5" />
           <Input
             placeholder="Search..."
             value={searchTerm}
@@ -125,9 +125,9 @@ const MobileMoneyAdminTable = memo(() => {
             <div className="space-y-2">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="font-mono text-xs text-gray-500">#{request._id.slice(-6)}</p>
+                  <p className="font-mono text-xs text-ago-muted">#{request._id.slice(-6)}</p>
                   <p className="font-semibold">{request.user?.name}</p>
-                  <p className="text-sm text-gray-500">{request.phoneNumber}</p>
+                  <p className="text-sm text-ago-muted">{request.phoneNumber}</p>
                 </div>
                 <Badge className="capitalize">{request.status.replace('_', ' ')}</Badge>
               </div>

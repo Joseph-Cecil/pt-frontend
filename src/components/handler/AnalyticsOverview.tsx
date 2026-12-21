@@ -36,17 +36,17 @@ const AnalyticsOverview = () => {
       {/* Period Selector */}
       <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle className="flex items-center text-stone-900">
+          <CardTitle className="flex items-center text-ago-ink">
             <BarChart3 className="w-5 h-5 mr-2 text-gold-deep" />
             Analytics
           </CardTitle>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-ago-muted">
             Select a time period to view detailed analytics
           </p>
         </CardHeader>
         <CardContent>
           <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-            <SelectTrigger className="w-48 border-stone-100">
+            <SelectTrigger className="w-48 border-ago-line">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -125,8 +125,8 @@ const AnalyticsOverview = () => {
 
       <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle className="text-stone-900">My weekly pay</CardTitle>
-          <p className="text-sm text-stone-600">
+          <CardTitle className="text-ago-ink">My weekly pay</CardTitle>
+          <p className="text-sm text-ago-muted">
             Your share of Ago&apos;s platform share from your team&apos;s jobs, Mon–Sun.
           </p>
         </CardHeader>
@@ -159,8 +159,8 @@ const AnalyticsOverview = () => {
                     <p
                       className={
                         row.isPaid
-                          ? "text-xs uppercase tracking-wide text-emerald-700"
-                          : "text-xs uppercase tracking-wide text-amber-800"
+                          ? "text-xs uppercase tracking-wide text-ago-green-deep"
+                          : "text-xs uppercase tracking-wide text-ago-sun-deep"
                       }
                     >
                       {row.isPaid ? "Paid" : "Unpaid"}

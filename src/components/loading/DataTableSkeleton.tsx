@@ -18,8 +18,8 @@ const DataTableSkeleton = ({
       {showHeader && (
         <CardHeader>
           <div className="flex justify-between items-center">
-            <div className="h-6 w-48 bg-gray-300 rounded animate-pulse"></div>
-            <div className="h-8 w-24 bg-gray-300 rounded animate-pulse"></div>
+            <div className="h-6 w-48 bg-ago-line rounded animate-pulse"></div>
+            <div className="h-8 w-24 bg-ago-line rounded animate-pulse"></div>
           </div>
         </CardHeader>
       )}
@@ -28,7 +28,7 @@ const DataTableSkeleton = ({
           {/* Table Header */}
           <div className="grid gap-4 p-4 border-b" style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}>
             {Array.from({ length: columns }).map((_, i) => (
-              <div key={i} className="h-4 bg-gray-300 rounded animate-pulse"></div>
+              <div key={i} className="h-4 bg-ago-line rounded animate-pulse"></div>
             ))}
           </div>
           
@@ -36,7 +36,7 @@ const DataTableSkeleton = ({
           {Array.from({ length: rows }).map((_, rowIndex) => (
             <div key={rowIndex} className="grid gap-4 p-4 border-b" style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}>
               {Array.from({ length: columns }).map((_, colIndex) => (
-                <div key={colIndex} className="h-4 bg-gray-300 rounded animate-pulse"></div>
+                <div key={colIndex} className="h-4 bg-ago-line rounded animate-pulse"></div>
               ))}
             </div>
           ))}
@@ -45,10 +45,10 @@ const DataTableSkeleton = ({
         {/* Pagination Skeleton */}
         {showPagination && (
           <div className="flex justify-between items-center mt-6 pt-4 border-t">
-            <div className="h-4 w-32 bg-gray-300 rounded animate-pulse"></div>
+            <div className="h-4 w-32 bg-ago-line rounded animate-pulse"></div>
             <div className="flex space-x-2">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-8 w-8 bg-gray-300 rounded animate-pulse"></div>
+                <div key={i} className="h-8 w-8 bg-ago-line rounded animate-pulse"></div>
               ))}
             </div>
           </div>

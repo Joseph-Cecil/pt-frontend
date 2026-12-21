@@ -216,10 +216,10 @@ const UsernameMenu = () => {
             </AvatarFallback>
           </Avatar>
           <div className="hidden lg:flex flex-col items-start">
-            <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 max-w-[120px] truncate">
+            <span className="text-sm font-semibold text-ago-ink dark:text-gray-100 max-w-[120px] truncate">
               {user?.name || "Account"}
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+            <span className="text-xs text-ago-muted dark:text-gray-400 capitalize">
               {userRole.replace('_', ' ')}
             </span>
           </div>
@@ -229,7 +229,7 @@ const UsernameMenu = () => {
       
       <DropdownMenuContent 
         align="end" 
-        className="w-[320px] sm:w-[360px] p-3 bg-white font-friendly text-ago-ink dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-xl"
+        className="w-[320px] sm:w-[360px] p-3 bg-white font-friendly text-ago-ink dark:bg-gray-900 border border-ago-line dark:border-gray-700 shadow-2xl rounded-xl"
       >
         {/* User Info Header */}
         <DropdownMenuLabel className="p-0 mb-3">
@@ -261,7 +261,7 @@ const UsernameMenu = () => {
         {currentRoleItems.length > 0 && (
           <>
             <div className="px-2 py-1">
-              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-ago-muted dark:text-gray-400 uppercase tracking-wider">
                 Quick Access
               </p>
             </div>
@@ -274,7 +274,7 @@ const UsernameMenu = () => {
                       "flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 cursor-pointer group",
                       item.highlight
                         ? "bg-ago-green-tint hover:bg-ago-green-tint/70"
-                        : "hover:bg-gray-50 dark:hover:bg-gray-800"
+                        : "hover:bg-ago-sand dark:hover:bg-gray-800"
                     )}
                     onClick={() => setOpen(false)}
                   >
@@ -283,7 +283,7 @@ const UsernameMenu = () => {
                         "transition-colors",
                         item.highlight
                           ? "text-ago-green-deep"
-                          : "text-gray-600 dark:text-gray-400 group-hover:text-ago-green-deep"
+                          : "text-ago-muted dark:text-gray-400 group-hover:text-ago-green-deep"
                       )}>
                         {item.icon}
                       </span>
@@ -292,23 +292,23 @@ const UsernameMenu = () => {
                           "font-medium text-sm",
                           item.highlight
                             ? "text-ago-green-deep"
-                            : "text-gray-700 dark:text-gray-200 group-hover:text-ago-green-deep"
+                            : "text-ago-ink dark:text-gray-200 group-hover:text-ago-green-deep"
                         )}>
                           {item.label}
                         </span>
                         {item.description && (
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                          <span className="text-xs text-ago-muted dark:text-gray-400">
                             {item.description}
                           </span>
                         )}
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-ago-green-deep group-hover:translate-x-1 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-ago-muted group-hover:text-ago-green-deep group-hover:translate-x-1 transition-all" />
                   </Link>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
-            <DropdownMenuSeparator className="my-2 bg-gray-200 dark:bg-gray-700" />
+            <DropdownMenuSeparator className="my-2 bg-ago-line dark:bg-gray-700" />
           </>
         )}
 
@@ -318,22 +318,22 @@ const UsernameMenu = () => {
             <DropdownMenuItem asChild>
               <Link 
                 to="/manage-shop" 
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-ago-sand dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
                 onClick={() => setOpen(false)}
               >
-                <Store className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-ago-green-deep transition-colors" />
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-ago-green-deep">
+                <Store className="w-4 h-4 text-ago-muted dark:text-gray-400 group-hover:text-ago-green-deep transition-colors" />
+                <span className="font-medium text-sm text-ago-ink dark:text-gray-200 group-hover:text-ago-green-deep">
                   Create/Manage Shop
                 </span>
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="my-2 bg-gray-200 dark:bg-gray-700" />
+            <DropdownMenuSeparator className="my-2 bg-ago-line dark:bg-gray-700" />
           </>
         )}
 
         {/* Common Menu Items */}
         <div className="px-2 py-1">
-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+          <p className="text-xs font-semibold text-ago-muted dark:text-gray-400 uppercase tracking-wider">
             Account
           </p>
         </div>
@@ -342,13 +342,13 @@ const UsernameMenu = () => {
             <DropdownMenuItem key={index} asChild>
               <Link 
                 to={item.path} 
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-ago-sand dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
                 onClick={() => setOpen(false)}
               >
-                <span className="text-gray-600 dark:text-gray-400 group-hover:text-ago-green-deep transition-colors">
+                <span className="text-ago-muted dark:text-gray-400 group-hover:text-ago-green-deep transition-colors">
                   {item.icon}
                 </span>
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-ago-green-deep">
+                <span className="font-medium text-sm text-ago-ink dark:text-gray-200 group-hover:text-ago-green-deep">
                   {item.label}
                 </span>
               </Link>
@@ -356,19 +356,19 @@ const UsernameMenu = () => {
           ))}
         </DropdownMenuGroup>
 
-        <DropdownMenuSeparator className="my-2 bg-gray-200 dark:bg-gray-700" />
+        <DropdownMenuSeparator className="my-2 bg-ago-line dark:bg-gray-700" />
 
         {/* Additional Actions */}
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
             <Link 
               to="/notifications" 
-              className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
+              className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-ago-sand dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
               onClick={() => setOpen(false)}
             >
               <div className="flex items-center gap-3">
-                <Bell className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-ago-green-deep transition-colors" />
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-ago-green-deep">
+                <Bell className="w-4 h-4 text-ago-muted dark:text-gray-400 group-hover:text-ago-green-deep transition-colors" />
+                <span className="font-medium text-sm text-ago-ink dark:text-gray-200 group-hover:text-ago-green-deep">
                   Notifications
                 </span>
               </div>
@@ -381,7 +381,7 @@ const UsernameMenu = () => {
           </DropdownMenuItem>
         </DropdownMenuGroup>
 
-        <DropdownMenuSeparator className="my-2 bg-gray-200 dark:bg-gray-700" />
+        <DropdownMenuSeparator className="my-2 bg-ago-line dark:bg-gray-700" />
 
         {/* Sign Out Button */}
         <DropdownMenuItem asChild>
@@ -397,8 +397,8 @@ const UsernameMenu = () => {
         </DropdownMenuItem>
 
         {/* Footer */}
-        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-          <p className="text-xs text-center text-gray-500 dark:text-gray-400">
+        <div className="mt-3 pt-3 border-t border-ago-line dark:border-gray-700">
+          <p className="text-xs text-center text-ago-muted dark:text-gray-400">
             AGO Deliver v1.0
           </p>
         </div>

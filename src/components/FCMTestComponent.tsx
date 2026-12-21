@@ -131,7 +131,7 @@ const FCMTestComponent: React.FC = () => {
   const getPermissionBadge = () => {
     switch (permission) {
       case 'granted':
-        return <Badge variant="default" className="bg-green-500"><CheckCircle className="w-3 h-3 mr-1" />Granted</Badge>;
+        return <Badge variant="default" className="bg-ago-green"><CheckCircle className="w-3 h-3 mr-1" />Granted</Badge>;
       case 'denied':
         return <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Denied</Badge>;
       case 'default':

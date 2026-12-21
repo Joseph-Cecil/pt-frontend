@@ -79,8 +79,8 @@ const PersonnelManagement = () => {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-stone-900">Delivery personnel</h2>
-          <p className="text-stone-600">Manage your delivery team</p>
+          <h2 className="text-2xl font-bold text-ago-ink">Delivery personnel</h2>
+          <p className="text-ago-muted">Manage your delivery team</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
@@ -190,8 +190,8 @@ const PersonnelManagement = () => {
       {/* Personnel List */}
       <Card className={dashboardCard}>
         <CardHeader>
-          <CardTitle className="text-stone-900">Your delivery personnel</CardTitle>
-          <CardDescription className="text-stone-600">
+          <CardTitle className="text-ago-ink">Your delivery personnel</CardTitle>
+          <CardDescription className="text-ago-muted">
             Manage and monitor your delivery team
           </CardDescription>
         </CardHeader>
@@ -202,8 +202,8 @@ const PersonnelManagement = () => {
                 <Card key={person._id} className="p-4 rounded-[4px] border border-divider bg-surface">
                   <div className="flex items-start justify-between">
                     <div className="space-y-2">
-                      <h3 className="font-semibold text-stone-900">{person.name}</h3>
-                      <div className="space-y-1 text-sm text-stone-600">
+                      <h3 className="font-semibold text-ago-ink">{person.name}</h3>
+                      <div className="space-y-1 text-sm text-ago-muted">
                         <div className="flex items-center">
                           <Phone className="w-4 h-4 mr-2" />
                           {person.phoneNumber}
@@ -225,9 +225,9 @@ const PersonnelManagement = () => {
             </div>
           ) : (
             <div className="text-center py-8 rounded-[4px] border border-dashed border-divider bg-surface">
-              <Users className="w-12 h-12 text-stone-200 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-stone-900 mb-2">No delivery personnel yet</h3>
-              <p className="text-stone-600 mb-4 text-pretty">Start building your team by adding delivery personnel.</p>
+              <Users className="w-12 h-12 text-ago-muted mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-ago-ink mb-2">No delivery personnel yet</h3>
+              <p className="text-ago-muted mb-4 text-pretty">Start building your team by adding delivery personnel.</p>
               <Button 
                 onClick={() => setIsCreateDialogOpen(true)}
                 className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"

@@ -9,35 +9,35 @@ import {
   
   export const ORDER_STATUS_CONFIG = {
     pending: { 
-      color: "bg-gradient-to-r from-yellow-500 to-amber-500 border-yellow-600", 
+      color: "bg-gradient-to-r from-ago-sun to-ago-sun border-ago-sun-deep", 
       textColor: "text-white",
       label: "Pending",
       icon: "⏳",
       estimate: "60-90 minutes"
     },
     processing: { 
-      color: "bg-gradient-to-r from-blue-500 to-indigo-500 border-blue-600", 
+      color: "bg-gradient-to-r from-ago-green to-ago-green border-ago-green", 
       textColor: "text-white",
       label: "Processing",
       icon: "🔄",
       estimate: "30-45 minutes"
     },
     delivering: {
-      color: "bg-gradient-to-r from-purple-500 to-indigo-500 border-purple-600",
+      color: "bg-gradient-to-r from-ago-green to-ago-green border-ago-green",
       textColor: "text-white",
       label: "Out for Delivery",
       icon: "🚚",
       estimate: "15-30 minutes"
     },
     delivered: { 
-      color: "bg-gradient-to-r from-green-500 to-emerald-500 border-green-600", 
+      color: "bg-gradient-to-r from-ago-green to-ago-green border-ago-green", 
       textColor: "text-white",
       label: "Delivered",
       icon: "✅",
       estimate: "Delivered"
     },
     cancelled: { 
-      color: "bg-gradient-to-r from-red-500 to-pink-500 border-red-600", 
+      color: "bg-gradient-to-r from-ago-red to-ago-red border-ago-red", 
       textColor: "text-white",
       label: "Cancelled",
       icon: "❌",

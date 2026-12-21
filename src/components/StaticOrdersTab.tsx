@@ -35,7 +35,7 @@ const StaticOrderCard = memo(({
         {/* Header */}
         <div className="flex items-start justify-between">
           <div>
-            <p className="font-mono text-xs text-gray-500">#{order._id.slice(-6)}</p>
+            <p className="font-mono text-xs text-ago-muted">#{order._id.slice(-6)}</p>
             <h3 className="font-semibold text-lg">{order.staticOrder}</h3>
           </div>
           <Badge variant={order.status === 'delivered' ? 'success' : 'default'}>
@@ -45,20 +45,20 @@ const StaticOrderCard = memo(({
 
         {/* Info */}
         <div className="space-y-2 text-sm">
-          <div className="flex items-center gap-2 text-gray-600">
+          <div className="flex items-center gap-2 text-ago-muted">
             <User className="w-4 h-4" />
             <span>{order.name}</span>
           </div>
-          <div className="flex items-center gap-2 text-gray-600">
+          <div className="flex items-center gap-2 text-ago-muted">
             <MapPin className="w-4 h-4" />
             <span>{order.deliveryLocation || order.location}</span>
           </div>
-          <div className="flex items-center gap-2 text-gray-600">
+          <div className="flex items-center gap-2 text-ago-muted">
             <Calendar className="w-4 h-4" />
             <span className="text-xs">{new Date(order.createdAt).toLocaleDateString()}</span>
           </div>
           {order.deliveryPersonnel && (
-            <div className="flex items-center gap-2 text-gray-600">
+            <div className="flex items-center gap-2 text-ago-muted">
               <Truck className="w-4 h-4" />
               <span>{order.deliveryPersonnel.name}</span>
             </div>
@@ -160,7 +160,7 @@ const StaticOrdersTab = memo(() => {
       <div className="flex justify-center py-12">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-gold-deep mx-auto mb-2" />
-          <p className="text-sm text-gray-600">Loading static orders...</p>
+          <p className="text-sm text-ago-muted">Loading static orders...</p>
         </div>
       </div>
     );
@@ -193,7 +193,7 @@ const StaticOrdersTab = memo(() => {
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ago-muted w-4 h-4" />
               <Input
                 placeholder="Search static orders..."
                 value={searchTerm}
@@ -243,8 +243,8 @@ const StaticOrdersTab = memo(() => {
             >
               <Card className="p-12">
                 <div className="text-center">
-                  <Truck className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className="text-gray-500">No static orders found</p>
+                  <Truck className="w-12 h-12 text-ago-muted mx-auto mb-3" />
+                  <p className="text-ago-muted">No static orders found</p>
                   {(searchTerm || statusFilter !== 'all') && (
                     <Button
                       variant="outline"

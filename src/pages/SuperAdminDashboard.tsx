@@ -1124,7 +1124,7 @@ const HandlersTab = () => {
           </div>
           <div>
             <p className="text-ink/50">Open variances</p>
-            <p className="font-heading text-lg tabular-nums text-red-700">
+            <p className="font-heading text-lg tabular-nums text-ago-red-deep">
               {summary?.openVariances ?? 0}
             </p>
           </div>
@@ -1180,7 +1180,7 @@ const HandlersTab = () => {
                                 : `₵${Number(r.declaredRemitGhs).toFixed(2)}`}
                               {r.declaredRemitGhs != null &&
                                 Math.abs(Number(r.varianceGhs || 0)) >= 0.01 && (
-                                  <span className="text-red-700">
+                                  <span className="text-ago-red-deep">
                                     {" "}
                                     · var ₵{Number(r.varianceGhs).toFixed(2)}
                                   </span>

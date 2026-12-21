@@ -149,7 +149,7 @@ const FinanceTab = () => {
         <p className="text-sm text-ink/55">Loading finance…</p>
       )}
       {isError && (
-        <p className="text-sm text-red-700">
+        <p className="text-sm text-ago-red-deep">
           {(error as Error)?.message || "Failed to load"}{" "}
           <button type="button" className="underline" onClick={() => void refetch()}>
             Retry
@@ -280,8 +280,8 @@ const FinanceTab = () => {
                                       <span
                                         className={
                                           emp.isPaid
-                                            ? "text-xs uppercase tracking-wide text-emerald-700"
-                                            : "text-xs uppercase tracking-wide text-amber-800"
+                                            ? "text-xs uppercase tracking-wide text-ago-green-deep"
+                                            : "text-xs uppercase tracking-wide text-ago-sun-deep"
                                         }
                                       >
                                         {emp.isPaid ? "Paid" : "Unpaid"}
