@@ -13,6 +13,7 @@ type BinJob = {
   loadType: "bags" | "full_skip";
   bagCount?: number;
   preferredWindow?: string;
+  missedUs?: boolean;
   notes?: string;
   feeGhs: number;
   status: "assigned" | "enroute" | "collected" | "pending" | "cancelled";
@@ -35,6 +36,17 @@ const weekLabel = (start: string, end: string) =>
   `${new Date(start).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(
     end
   ).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+
+const jobMeta = (job: BinJob) => {
+  const load =
+    job.loadType === "full_skip"
+      ? "Full skip"
+      : `${job.bagCount || 1} bag${(job.bagCount || 1) === 1 ? "" : "s"}`;
+  const missed = job.missedUs || job.preferredWindow === "missed_us";
+  const window =
+    job.preferredWindow && job.preferredWindow !== "missed_us" ? ` · ${job.preferredWindow}` : "";
+  return `${job.areaName} · ${load}${window}${missed ? " · truck missed them" : ""}`;
+};
 
 const getJson = async (path: string) => {
   const res = await apiFetch(path);
@@ -91,11 +103,19 @@ const BinCollectorPanel = () => {
     }
   );
 
+  const fees: BinFeeWeek[] = feesData?.fees || [];
+  const feePct = Number(feesData?.feePct ?? 0.7);
+  const myShare = (fee: number) => fee * (1 - feePct);
+
   const advance = async (job: BinJob) => {
     const next = job.status === "assigned" ? "enroute" : "collected";
     try {
       await setStatus({ id: job._id, status: next });
-      toast.success(next === "enroute" ? "On the way" : `Collected — ${money(job.feeGhs)} is yours`);
+      toast.success(
+        next === "enroute"
+          ? "On the way"
+          : `Collected — ${money(myShare(job.feeGhs))} of the booking fee + your gate price is yours`
+      );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not update");
     }
@@ -103,8 +123,6 @@ const BinCollectorPanel = () => {
 
   const openJobs: BinJob[] = openData?.requests || [];
   const jobs: BinJob[] = jobsData?.requests || [];
-  const fees: BinFeeWeek[] = feesData?.fees || [];
-  const feePct = Number(feesData?.feePct ?? 0.05);
   const owed = fees.filter((f) => !f.isPaid).reduce((s, f) => s + (Number(f.amountDue) || 0), 0);
 
   return (
@@ -125,16 +143,15 @@ const BinCollectorPanel = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-heading font-semibold">{job.landmark}</p>
-                  <p className="text-sm text-ink/70">
-                    {job.areaName} ·{" "}
-                    {job.loadType === "full_skip"
-                      ? "Full skip"
-                      : `${job.bagCount || 1} bag${(job.bagCount || 1) === 1 ? "" : "s"}`}
-                    {job.preferredWindow ? ` · ${job.preferredWindow.replace("_", " ")}` : ""}
-                  </p>
+                  <p className="text-sm text-ink/70">{jobMeta(job)}</p>
                   {job.notes && <p className="mt-1 text-xs text-ink/55">“{job.notes}”</p>}
                 </div>
-                <p className="font-heading text-lg font-semibold tabular-nums">{money(job.feeGhs)}</p>
+                <div className="text-right">
+                  <p className="font-heading text-lg font-semibold tabular-nums">
+                    {money(myShare(job.feeGhs))}
+                  </p>
+                  <p className="text-xs text-ink/55">+ your gate price</p>
+                </div>
               </div>
               <button
                 type="button"
@@ -162,8 +179,9 @@ const BinCollectorPanel = () => {
         <p className="kicker">Bin pickups</p>
         <h2 className="mt-1 font-heading text-xl font-semibold">My bin jobs</h2>
         <p className="mt-1 text-sm text-ink/65">
-          Collect the fee from the customer — it is yours. Each week you pay Ago{" "}
-          {Math.round(feePct * 100)}% of what you collected to stay on the platform.
+          Collect the booking fee from the customer, plus your own price for taking the bin —
+          that gate price is all yours. You keep {Math.round((1 - feePct) * 100)}% of the booking
+          fee and pay Ago {Math.round(feePct * 100)}% each week.
         </p>
 
         <ul className="mt-4 divide-y divide-divider border-t border-divider">
@@ -172,13 +190,7 @@ const BinCollectorPanel = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-heading font-semibold">{job.landmark}</p>
-                  <p className="text-sm text-ink/70">
-                    {job.areaName} ·{" "}
-                    {job.loadType === "full_skip"
-                      ? "Full skip"
-                      : `${job.bagCount || 1} bag${(job.bagCount || 1) === 1 ? "" : "s"}`}
-                    {job.preferredWindow ? ` · ${job.preferredWindow.replace("_", " ")}` : ""}
-                  </p>
+                  <p className="text-sm text-ink/70">{jobMeta(job)}</p>
                   <p className="mt-1 text-xs text-ink/55">
                     {job.customerName ? `${job.customerName} · ` : ""}
                     <a className="text-gold-deep" href={`tel:${job.phoneNumber}`}>
@@ -200,6 +212,7 @@ const BinCollectorPanel = () => {
                 </div>
                 <div className="text-right">
                   <p className="font-heading text-lg font-semibold tabular-nums">{money(job.feeGhs)}</p>
+                  <p className="text-xs text-ink/55">booking fee</p>
                   <p className="text-xs uppercase tracking-[0.12em] text-gold-deep">{job.status}</p>
                 </div>
               </div>
@@ -209,7 +222,7 @@ const BinCollectorPanel = () => {
                 className="mt-3 h-10 w-full border border-gold font-heading text-sm font-semibold text-gold-deep disabled:opacity-50"
                 onClick={() => void advance(job)}
               >
-                {job.status === "assigned" ? "I'm on the way" : "Bin collected — fee received"}
+                {job.status === "assigned" ? "I'm on the way" : "Bin collected — booking fee received"}
               </button>
             </li>
           ))}
@@ -236,7 +249,7 @@ const BinCollectorPanel = () => {
               <div>
                 <p className="font-heading font-semibold">{weekLabel(f.weekStart, f.weekEnd)}</p>
                 <p className="mt-0.5 text-xs text-ink/55">
-                  {f.jobsCount} bins · {money(f.grossCollectedGhs)} collected ·{" "}
+                  {f.jobsCount} bins · {money(f.grossCollectedGhs)} booking fees ·{" "}
                   {Math.round(Number(f.feePct) * 100)}%
                 </p>
               </div>

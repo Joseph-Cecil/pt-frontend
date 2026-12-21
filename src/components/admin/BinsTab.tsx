@@ -22,6 +22,7 @@ type BinReq = {
   loadType: "bags" | "full_skip";
   bagCount?: number;
   preferredWindow?: string;
+  missedUs?: boolean;
   feeGhs: number;
   status: string;
   collectorUser?: { _id: string; name: string; phoneNumber?: string } | null;
@@ -314,8 +315,9 @@ const BinsTab = () => {
                 </p>
                 <p className="text-xs text-ink/60">
                   {r.trackingId || r._id.slice(-6)} ·{" "}
-                  {r.loadType === "full_skip" ? "Full skip" : `${r.bagCount || 1} bag(s)`} · ₵
-                  {Number(r.feeGhs || 0).toFixed(2)} · {r.phoneNumber}
+                  {r.loadType === "full_skip" ? "Full skip" : `${r.bagCount || 1} bag(s)`}
+                  {r.missedUs || r.preferredWindow === "missed_us" ? " · truck missed them" : ""} ·
+                  booking ₵{Number(r.feeGhs || 0).toFixed(2)} · {r.phoneNumber}
                 </p>
                 <p className="mt-0.5 text-xs text-ink/55">
                   Status: <strong className="uppercase">{r.status}</strong>

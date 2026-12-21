@@ -9,7 +9,6 @@ const WINDOWS = [
   { id: "morning", label: "Morning" },
   { id: "afternoon", label: "Afternoon" },
   { id: "evening", label: "Evening" },
-  { id: "missed_us", label: "They missed us" },
 ] as const;
 
 const inputClass =
@@ -27,6 +26,7 @@ const BinRequestPage = () => {
   const [bagCount, setBagCount] = useState(2);
   const [windowId, setWindowId] =
     useState<(typeof WINDOWS)[number]["id"]>("morning");
+  const [missedUs, setMissedUs] = useState(false);
   const [areaName, setAreaName] = useState("");
   const [landmark, setLandmark] = useState("");
   const [phone, setPhone] = useState(user?.phoneNumber || user?.whatsappNumber || "");
@@ -50,6 +50,7 @@ const BinRequestPage = () => {
       loadType,
       bagCount: String(bagCount),
       window: windowId,
+      missedUs: String(missedUs),
     });
     let cancelled = false;
     apiFetch(`/api/bin/quote?${q}`)
@@ -61,7 +62,7 @@ const BinRequestPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [loadType, bagCount, windowId]);
+  }, [loadType, bagCount, windowId, missedUs]);
 
   const feeLabel = useMemo(
     () => (feeGhs != null ? `₵${feeGhs.toFixed(2)}` : "…"),
@@ -91,6 +92,7 @@ const BinRequestPage = () => {
           loadType,
           bagCount: loadType === "bags" ? bagCount : undefined,
           preferredWindow: windowId,
+          missedUs,
           notes,
           channel: "app",
         }),
@@ -115,8 +117,9 @@ const BinRequestPage = () => {
           Call the collector
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          Bags or a full skip. We send a trained partner — not a random chop rider.
-          Fee stays in the ₵5–30 band.
+          Bags or a full skip. We send a trained partner — not a random chop rider. You pay
+          the booking fee below; the collector tells you their price for taking the bin when
+          they arrive.
         </p>
 
         {trackingId && (
@@ -124,7 +127,7 @@ const BinRequestPage = () => {
             <p className="text-xs uppercase tracking-wide text-gold-deep">Tracking</p>
             <p className="font-mono">{trackingId}</p>
             {feeGhs != null && (
-              <p className="mt-1 text-sm tabular-nums">Fee {feeLabel}</p>
+              <p className="mt-1 text-sm tabular-nums">Booking fee {feeLabel}</p>
             )}
             <button
               type="button"
@@ -193,6 +196,20 @@ const BinRequestPage = () => {
                 </button>
               ))}
             </div>
+            <label className="mt-3 flex items-start gap-3 rounded-[4px] border border-divider bg-white px-3 py-3 text-sm">
+              <input
+                type="checkbox"
+                checked={missedUs}
+                onChange={(e) => setMissedUs(e.target.checked)}
+                className="mt-0.5 size-4 accent-gold"
+              />
+              <span>
+                <span className="block font-heading font-semibold">The truck missed us</span>
+                <span className="block text-ink/65">
+                  Zoomlion or the municipal truck skipped your pickup. We treat it as urgent (+₵3).
+                </span>
+              </span>
+            </label>
           </section>
 
           <section className="space-y-3">
@@ -243,11 +260,16 @@ const BinRequestPage = () => {
             </label>
           </section>
 
-          <div className="flex items-baseline justify-between border-t border-divider pt-4">
-            <span className="text-sm text-ink/70">Collection fee</span>
-            <span className="font-heading text-2xl font-semibold tabular-nums text-gold-deep">
-              {feeLabel}
-            </span>
+          <div className="border-t border-divider pt-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-ink/70">Booking fee</span>
+              <span className="font-heading text-2xl font-semibold tabular-nums text-gold-deep">
+                {feeLabel}
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-ink/55">
+              Pay the collector on arrival, plus their price for taking the bin.
+            </p>
           </div>
 
           <button

@@ -52,6 +52,12 @@ const SERVICES = [
     desc: (_count?: number) => "Protection & care · plain packaging",
     to: () => "/wellness",
   },
+  {
+    n: "06",
+    title: "Bin collection",
+    desc: (_count?: number) => "Bags or full skip · pickup at your gate",
+    to: () => "/bin",
+  },
 ] as const;
 
 function Homepage() {

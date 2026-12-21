@@ -373,10 +373,10 @@ const FinanceTab = () => {
           <LedgerSection
             kind="binFee"
             kicker="Receivable"
-            title="Bin collector platform fees"
-            description={`Collectors keep what customers pay for bin pickups and owe Ago ${pct(
+            title="Bin booking fees owed"
+            description={`Collectors take the booking fee on arrival and owe Ago ${pct(
               rates?.binPlatformFeePct
-            )} of each week’s total. Only collected fees count as Ago income.`}
+            )} of each week’s total. Their gate price for taking the bin is theirs. Only collected fees count as Ago income.`}
             weeks={ledgers?.binFees?.weeks || []}
             paidLabel="Collected"
             emptyText={`No bins collected in this ${period}.`}
@@ -397,8 +397,8 @@ const FinanceTab = () => {
                 <strong>100%</strong> of static shopping fees, paid ads, and collected shelf fees.
               </li>
               <li>
-                Bin collectors keep bin fees and pay Ago{" "}
-                <strong>{pct(rates?.binPlatformFeePct)}</strong> weekly. Handlers earn{" "}
+                Ago gets <strong>{pct(rates?.binPlatformFeePct)}</strong> of bin booking fees,
+                paid weekly by collectors (their gate price is theirs). Handlers earn{" "}
                 <strong>{pct(rates?.handlerSharePct)}</strong> of Ago’s share from their team.
               </li>
               <li>

@@ -32,7 +32,7 @@ const PayoutsTab = () => {
   const [defaultDeliveryFee, setDefaultDeliveryFee] = useState<number>(settings?.defaultDeliveryFee || 5);
   const [mmSharePct, setMmSharePct] = useState<number>(settings?.mobileMoneyFeeSharePercentage || 60);
   const [handlerSharePct, setHandlerSharePct] = useState<number>(settings?.handlerSharePercentage ?? 10);
-  const [binFeePct, setBinFeePct] = useState<number>(settings?.binPlatformFeePercentage ?? 5);
+  const [binFeePct, setBinFeePct] = useState<number>(settings?.binPlatformFeePercentage ?? 70);
 
   // Update local state when settings load
   useMemo(() => {
@@ -41,7 +41,7 @@ const PayoutsTab = () => {
       setDefaultDeliveryFee(settings.defaultDeliveryFee ?? 5);
       setMmSharePct(settings.mobileMoneyFeeSharePercentage ?? 60);
       setHandlerSharePct(settings.handlerSharePercentage ?? 10);
-      setBinFeePct(settings.binPlatformFeePercentage ?? 5);
+      setBinFeePct(settings.binPlatformFeePercentage ?? 70);
     }
   }, [settings]);
 
@@ -199,7 +199,7 @@ const PayoutsTab = () => {
                 </div>
                 <div>
                   <div className="flex justify-between mb-1">
-                    <Label className="text-sm">Bin collector platform fee (%)</Label>
+                    <Label className="text-sm">Ago share of bin booking fee (%)</Label>
                     <span className="text-xs font-medium text-gold-deep">{binFeePct}%</span>
                   </div>
                   <Input
@@ -209,7 +209,9 @@ const PayoutsTab = () => {
                     min="0"
                     max="100"
                   />
-                  <p className="mt-1 text-xs text-ink/50">Collectors owe Ago this share of bin fees each week.</p>
+                  <p className="mt-1 text-xs text-ink/50">
+                    Collectors owe Ago this share of booking fees each week. Their gate price on arrival is theirs.
+                  </p>
                 </div>
               </div>
             </div>
