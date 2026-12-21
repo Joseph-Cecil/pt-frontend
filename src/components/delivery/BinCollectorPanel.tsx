@@ -44,11 +44,33 @@ const getJson = async (path: string) => {
 
 const BinCollectorPanel = () => {
   const qc = useQueryClient();
+  const { data: openData, isLoading: loadingOpen } = useQuery(
+    ["binCollectorAvailable"],
+    () => getJson("/api/bin/collector/available"),
+    { refetchInterval: 15000 }
+  );
   const { data: jobsData, isLoading } = useQuery(["binCollectorJobs"], () =>
     getJson("/api/bin/collector")
   );
   const { data: feesData } = useQuery(["binCollectorFees"], () =>
     getJson("/api/bin/collector/fees")
+  );
+
+  const { mutateAsync: claimJob, isLoading: claiming } = useMutation(
+    async (id: string) => {
+      const res = await apiFetch(`/api/bin/collector/${id}/claim`, {
+        method: "POST",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || "Could not claim");
+      return data;
+    },
+    {
+      onSuccess: () => {
+        void qc.invalidateQueries(["binCollectorAvailable"]);
+        void qc.invalidateQueries(["binCollectorJobs"]);
+      },
+    }
   );
 
   const { mutateAsync: setStatus, isLoading: saving } = useMutation(
@@ -79,6 +101,7 @@ const BinCollectorPanel = () => {
     }
   };
 
+  const openJobs: BinJob[] = openData?.requests || [];
   const jobs: BinJob[] = jobsData?.requests || [];
   const fees: BinFeeWeek[] = feesData?.fees || [];
   const feePct = Number(feesData?.feePct ?? 0.05);
@@ -86,6 +109,55 @@ const BinCollectorPanel = () => {
 
   return (
     <section className="mt-6 space-y-6">
+      <div className="rounded-[4px] border border-gold/40 bg-white px-4 py-5">
+        <p className="kicker">Open requests</p>
+        <h2 className="mt-1 font-heading text-xl font-semibold">
+          Available bin pickups ({openJobs.length})
+        </h2>
+        <p className="mt-1 text-sm text-ink/65">
+          Open requests stay here until a bin collector claims them. Claim a pickup to move it to
+          your jobs below.
+        </p>
+
+        <ul className="mt-4 divide-y divide-divider border-t border-divider">
+          {openJobs.map((job) => (
+            <li key={job._id} className="py-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-heading font-semibold">{job.landmark}</p>
+                  <p className="text-sm text-ink/70">
+                    {job.areaName} ·{" "}
+                    {job.loadType === "full_skip"
+                      ? "Full skip"
+                      : `${job.bagCount || 1} bag${(job.bagCount || 1) === 1 ? "" : "s"}`}
+                    {job.preferredWindow ? ` · ${job.preferredWindow.replace("_", " ")}` : ""}
+                  </p>
+                  {job.notes && <p className="mt-1 text-xs text-ink/55">“{job.notes}”</p>}
+                </div>
+                <p className="font-heading text-lg font-semibold tabular-nums">{money(job.feeGhs)}</p>
+              </div>
+              <button
+                type="button"
+                disabled={claiming}
+                className="mt-3 h-10 w-full border border-gold font-heading text-sm font-semibold text-gold-deep disabled:opacity-50"
+                onClick={() =>
+                  void claimJob(job._id)
+                    .then(() => toast.success("Bin job claimed — it's now in My bin jobs"))
+                    .catch((e) => toast.error(e instanceof Error ? e.message : "Could not claim"))
+                }
+              >
+                {claiming ? "Claiming…" : "Claim pickup"}
+              </button>
+            </li>
+          ))}
+          {!openJobs.length && (
+            <li className="py-6 text-center text-sm text-ink/50">
+              {loadingOpen ? "Checking for open requests…" : "No open bin requests right now."}
+            </li>
+          )}
+        </ul>
+      </div>
+
       <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
         <p className="kicker">Bin pickups</p>
         <h2 className="mt-1 font-heading text-xl font-semibold">My bin jobs</h2>

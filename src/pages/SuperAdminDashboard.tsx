@@ -38,6 +38,7 @@ import AgentFloatPanel from "@/components/admin/AgentFloatPanel";
 import StaticOrderQuoteCell from "@/components/admin/StaticOrderQuoteCell";
 import BannerManager from "@/components/admin/BannerManager";
 import FinanceTab from "@/components/admin/FinanceTab";
+import BinsTab from "@/components/admin/BinsTab";
 import WhatsAppTab from "@/components/admin/WhatsAppTab";
 import CrossAreaFeesPanel from "@/components/admin/CrossAreaFeesPanel";
 import { getOrderGrandTotal } from "@/utils/orderTotals";
@@ -47,6 +48,7 @@ type Tab =
   | "shops"
   | "static"
   | "services"
+  | "bins"
   | "products"
   | "marketing"
   | "analytics"
@@ -61,6 +63,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "shops", label: "Shops" },
   { id: "static", label: "Static" },
   { id: "services", label: "Services" },
+  { id: "bins", label: "Bins" },
   { id: "products", label: "Products" },
   { id: "marketing", label: "Marketing" },
   { id: "analytics", label: "Analytics" },
@@ -152,6 +155,7 @@ const SuperAdminDashboard = () => {
           {tab === "shops" && <ShopsTab />}
           {tab === "static" && <StaticTab />}
           {tab === "services" && <ServiceOrderManager />}
+          {tab === "bins" && <BinsTab />}
           {tab === "products" && <ProductsTab />}
           {tab === "marketing" && <MarketingTab />}
           {tab === "analytics" && <AnalyticsTab overview={overview} />}
