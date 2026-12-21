@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { Banknote } from "lucide-react";
 import { useAuth } from "@/auth/AuthProvider";
 import { useCreateMobileMoneyRequest } from "@/api/MyUserApi";
 import { apiFetch } from "@/api/apiFetch";
+import { Chip, CostSummary, OptionCard, ServiceShell, Step } from "@/components/service/ServiceUi";
+import { fieldClass, labelClass, redButtonClass } from "@/lib/formStyles";
+import { cn } from "@/lib/utils";
 
 const NETWORKS = ["MTN", "Telecel", "AT"] as const;
 const QUICK = [100, 200, 500, 1000];
-const inputClass =
-  "mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3 text-ink outline-none focus-visible:ring-2 focus-visible:ring-gold";
 
 const MobileMoneyRequestPage = () => {
   const navigate = useNavigate();
@@ -78,118 +80,135 @@ const MobileMoneyRequestPage = () => {
 
   if (!isInitialized || !isAuthenticated) return null;
 
+  const phoneLooksWrong = phoneNumber !== "" && !/^0\d{9}$/.test(phoneNumber);
+
   return (
-    <div className="mx-auto max-w-xl text-ink">
-        <p className="kicker">Mobile money</p>
-        <h1 className="font-heading text-3xl font-semibold text-balance">
-          {type === "withdraw" ? "Cash out at your door" : "Agent go collect the cash"}
-        </h1>
-        <p className="mt-2 text-sm text-ink/70">
+    <ServiceShell
+      kicker="MoMo to your door"
+      title={type === "withdraw" ? "Cash out" : "Agent go"}
+      highlight={type === "withdraw" ? "at your door." : "collect the cash."}
+      intro={
+        <>
           {type === "withdraw"
             ? "Agent comes with the cash. You confirm the MoMo on your phone."
             : "Agent takes cash from you and sends it to the number."}{" "}
           Usually under 30 minutes in North Accra.
-        </p>
+        </>
+      }
+      image="/home/services/momo.webp"
+      icon={Banknote}
+    >
+      <form onSubmit={submit} className="mt-5 space-y-4">
+        <Step n={1} title="What do you need?">
+          <div className="grid grid-cols-2 gap-2.5">
+            <OptionCard
+              selected={type === "withdraw"}
+              onClick={() => setType("withdraw")}
+              title="Cash out"
+              sub="Agent brings cash, you send MoMo"
+            />
+            <OptionCard
+              selected={type === "deposit"}
+              onClick={() => setType("deposit")}
+              title="Cash in"
+              sub="You give cash, agent sends MoMo"
+            />
+          </div>
+        </Step>
 
-        <form onSubmit={submit} className="mt-6 space-y-5">
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["withdraw", "Cash out"],
-                ["deposit", "Cash in"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setType(id)}
-                className={`h-11 rounded-[4px] border font-heading font-semibold ${
-                  type === id ? "border-gold text-gold-deep" : "border-divider text-ink/70"
-                }`}
-              >
-                {label}
-              </button>
+        <Step n={2} title="Network">
+          <div className="flex flex-wrap gap-2">
+            {NETWORKS.map((n) => (
+              <Chip key={n} selected={network === n} onClick={() => setNetwork(n)}>
+                {n}
+              </Chip>
             ))}
           </div>
+        </Step>
 
-          <div>
-            <p className="text-sm">Network</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {NETWORKS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setNetwork(n)}
-                  className={`chip ${network === n ? "border-gold text-gold-deep" : ""}`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
+        <Step n={3} title="How much?">
+          <div className="flex flex-wrap gap-2">
+            {QUICK.map((n) => (
+              <Chip key={n} selected={Number(amount) === n} onClick={() => setAmount(String(n))}>
+                ₵{n}
+              </Chip>
+            ))}
           </div>
-
-          <label className="block text-sm">
+          <label className={cn(labelClass, "mt-4")}>
             Amount (₵)
-            <input
-              value={amount}
-              onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
-              className={inputClass}
-              inputMode="decimal"
-            />
-            <div className="mt-2 flex flex-wrap gap-2">
-              {QUICK.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setAmount(String(n))}
-                  className={`rounded-[4px] border px-3 py-1.5 text-sm ${
-                    Number(amount) === n ? "border-gold text-gold-deep" : "border-divider"
-                  }`}
-                >
-                  ₵{n}
-                </button>
-              ))}
+            <div className="relative">
+              <span className="pointer-events-none absolute left-4 top-1/2 mt-1 -translate-y-1/2 font-bold text-ago-muted">
+                ₵
+              </span>
+              <input
+                value={amount}
+                onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
+                className={cn(fieldClass, "pl-8 font-bold tabular-nums")}
+                inputMode="decimal"
+                placeholder="0"
+              />
             </div>
           </label>
+        </Step>
 
-          <div className="rounded-[4px] border border-divider bg-white p-4 text-sm">
-            <div className="flex justify-between">
-              <span>Amount</span>
-              <span className="tabular-nums">₵{Number(amount || 0).toFixed(2)}</span>
-            </div>
-            <div className="mt-1 flex justify-between">
-              <span>Agent fee</span>
-              <span className="tabular-nums text-gold-deep">₵{fee.toFixed(2)}</span>
-            </div>
+        <CostSummary
+          title="What it costs"
+          rows={[
+            [type === "withdraw" ? "Cash out" : "Cash in", `₵${Number(amount || 0).toFixed(2)}`],
+            ["Agent fee", `₵${fee.toFixed(2)}`],
+          ]}
+        />
+
+        <Step n={4} title="Your details">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={labelClass}>
+              Name
+              <input
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                className={fieldClass}
+                autoComplete="name"
+              />
+            </label>
+            <label className={labelClass}>
+              WhatsApp / MoMo number
+              <input
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+                className={cn(fieldClass, "tabular-nums", phoneLooksWrong && "border-ago-red")}
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="024 512 8890"
+                aria-invalid={phoneLooksWrong}
+                aria-describedby="momo-phone-hint"
+              />
+              <span
+                id="momo-phone-hint"
+                className={cn(
+                  "mt-1.5 block text-sm font-medium",
+                  phoneLooksWrong ? "font-bold text-ago-red-deep" : "text-ago-muted"
+                )}
+              >
+                10 digits, starting with 0.
+              </span>
+            </label>
+            <label className={cn(labelClass, "sm:col-span-2")}>
+              Note <span className="font-medium text-ago-muted">(optional)</span>
+              <input
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className={fieldClass}
+                placeholder="Landmark, or best time to come"
+              />
+            </label>
           </div>
+        </Step>
 
-          <label className="block text-sm">
-            Name
-            <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} className={inputClass} />
-          </label>
-          <label className="block text-sm">
-            WhatsApp / MoMo number
-            <input
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              className={inputClass}
-              inputMode="tel"
-            />
-          </label>
-          <label className="block text-sm">
-            Note (optional)
-            <input value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClass} />
-          </label>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep disabled:opacity-50"
-          >
-            {loading ? "Sending…" : "Request agent"}
-          </button>
-        </form>
-    </div>
+        <button type="submit" disabled={loading} className={redButtonClass}>
+          {loading ? "Sending…" : "Request agent"}
+        </button>
+      </form>
+    </ServiceShell>
   );
 };
 

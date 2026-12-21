@@ -152,7 +152,7 @@ export const CostSummary = ({
   intro?: ReactNode;
   rows: [label: ReactNode, value: string][];
   totalLabel?: string;
-  total: string;
+  total?: string;
 }) => (
   <section className="rounded-[22px] bg-ago-sun p-5 lg:p-6">
     <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">{title}</h2>
@@ -164,10 +164,12 @@ export const CostSummary = ({
           <dd>{value}</dd>
         </div>
       ))}
-      <div className="flex items-baseline justify-between border-t border-ago-ink/15 pt-2.5">
-        <dt className="font-bold">{totalLabel}</dt>
-        <dd className="font-display text-[28px] font-extrabold tabular-nums">{total}</dd>
-      </div>
+      {total && (
+        <div className="flex items-baseline justify-between border-t border-ago-ink/15 pt-2.5">
+          <dt className="font-bold">{totalLabel}</dt>
+          <dd className="font-display text-[28px] font-extrabold tabular-nums">{total}</dd>
+        </div>
+      )}
     </dl>
   </section>
 );

@@ -312,7 +312,7 @@ const AppRoutes = () => {
       <Route
         path="/mobile-money/request"
         element={
-          <PageWrapper routeType="form">
+          <PageWrapper routeType="form" noPadding contained={false}>
             <MobileMoneyRequestPage />
           </PageWrapper>
         }
@@ -321,7 +321,7 @@ const AppRoutes = () => {
       <Route
         path="/mobile-money/status"
         element={
-          <PageWrapper routeType="list">
+          <PageWrapper routeType="list" noPadding contained={false}>
             <MobileMoneyStatusPage />
           </PageWrapper>
         }
