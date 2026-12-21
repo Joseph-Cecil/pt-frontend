@@ -501,7 +501,7 @@ const AppRoutes = () => {
         <Route
           path="/order-status/:orderId/cancel"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <CancelOrderPage />
             </PageWrapper>
           }
@@ -510,7 +510,7 @@ const AppRoutes = () => {
         <Route
           path="/order-status/:orderId/rate"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <RateOrderPage />
             </PageWrapper>
           }

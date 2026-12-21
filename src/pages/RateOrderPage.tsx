@@ -1,36 +1,59 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { ArrowLeft, Bike, Star, Store, type LucideIcon } from "lucide-react";
 import { useRateOrder } from "@/api/OrderApi";
 import { useAuth } from "@/auth/AuthProvider";
+import { cn } from "@/lib/utils";
+
+const SCORE_WORDS = ["", "Bad", "Not good", "Okay", "Good", "Excellent"];
 
 const StarRow = ({
   value,
   onChange,
   label,
+  icon: Icon,
 }: {
   value: number;
   onChange: (n: number) => void;
   label: string;
+  icon: LucideIcon;
 }) => (
-  <div>
-    <p className="text-sm">{label}</p>
-    <div className="mt-2 flex gap-2">
+  <section className="rounded-[22px] border border-ago-line p-5">
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.02em]">
+        <span className="flex size-9 items-center justify-center rounded-full bg-ago-green-tint text-ago-green-deep">
+          <Icon className="size-4" aria-hidden />
+        </span>
+        {label}
+      </h2>
+      <span className="text-sm font-bold text-ago-green-deep" aria-live="polite">
+        {SCORE_WORDS[value]}
+      </span>
+    </div>
+    <div className="mt-3 flex gap-1" role="radiogroup" aria-label={`${label} rating`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
-          aria-label={`${n} star`}
+          role="radio"
+          aria-checked={value === n}
+          aria-label={`${n} star${n === 1 ? "" : "s"}`}
           onClick={() => onChange(n)}
-          className={`size-10 rounded-[4px] border font-heading ${
-            value >= n ? "border-gold text-gold-deep" : "border-divider text-ink/40"
-          }`}
+          className="flex size-12 items-center justify-center rounded-full transition-transform hover:bg-ago-sun-tint active:scale-[0.9]"
         >
-          {n}
+          <Star
+            className={cn(
+              "size-8",
+              value >= n ? "fill-ago-sun text-ago-sun-deep" : "fill-transparent text-ago-line"
+            )}
+            strokeWidth={1.75}
+            aria-hidden
+          />
         </button>
       ))}
     </div>
-  </div>
+  </section>
 );
 
 const RateOrderPage = () => {
@@ -60,21 +83,40 @@ const RateOrderPage = () => {
   };
 
   return (
-    <div className="mx-auto max-w-xl text-ink">
-        <p className="kicker">Rate</p>
-        <h1 className="font-heading text-3xl font-semibold">How was it?</h1>
-        <p className="mt-1 text-sm text-ink/70">
-          Tip was already collected at checkout — this is just stars.
-        </p>
+    <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
+      <div className="mx-auto w-full max-w-xl px-4 pb-12 pt-3 sm:px-6">
+        <Link
+          to={orderId ? `/order-status/${orderId}` : "/order-status"}
+          className="mb-3 inline-flex h-11 items-center gap-1.5 text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          Back to order
+        </Link>
 
-        <form onSubmit={submit} className="mt-6 space-y-6">
-          <StarRow label="Shop" value={score} onChange={setScore} />
-          <StarRow label="Rider" value={riderScore} onChange={setRiderScore} />
-          <label className="block text-sm">
-            Note (optional)
+        <section className="rounded-[28px] bg-ago-green p-5 text-white sm:p-8">
+          <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink">
+            Rate your order
+          </span>
+          <h1 className="mt-3 font-display text-[40px] font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+            How was <span className="text-ago-sun">it?</span>
+          </h1>
+          <p className="mt-2 text-[15px]">
+            Your dash was already collected at checkout — this is just stars.
+          </p>
+        </section>
+
+        <form onSubmit={submit} className="mt-5 space-y-4">
+          <StarRow label="Shop" icon={Store} value={score} onChange={setScore} />
+          <StarRow label="Rider" icon={Bike} value={riderScore} onChange={setRiderScore} />
+          <label className="block rounded-[22px] border border-ago-line p-5">
+            <span className="font-display text-xl font-extrabold tracking-[-0.02em]">
+              Anything to add?
+            </span>
+            <span className="ml-1.5 text-sm text-ago-muted">Optional</span>
             <textarea
-              className="mt-1 w-full rounded-[4px] border border-divider bg-white px-3 py-2"
+              className="mt-3 w-full rounded-xl border border-ago-line bg-white px-3.5 py-3 text-base outline-none placeholder:text-ago-muted focus:border-ago-green focus:ring-4 focus:ring-ago-green-tint"
               rows={3}
+              placeholder="What went well, or what we fit do better"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
             />
@@ -82,11 +124,12 @@ const RateOrderPage = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep"
+            className="flex h-12 w-full items-center justify-center rounded-xl bg-ago-red text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.97] disabled:opacity-50"
           >
-            {isLoading ? "Saving…" : "Submit"}
+            {isLoading ? "Saving…" : "Send rating"}
           </button>
         </form>
+      </div>
     </div>
   );
 };

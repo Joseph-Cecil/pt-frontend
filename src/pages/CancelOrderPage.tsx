@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { AlertCircle, ArrowLeft, Bike, Store } from "lucide-react";
 import { apiFetch } from "@/api/apiFetch";
 import { useAuth } from "@/auth/AuthProvider";
+import { cn } from "@/lib/utils";
 
 type Quote = {
   refundGhs: number;
@@ -64,71 +66,137 @@ const CancelOrderPage = () => {
     return null;
   }
 
+  const orderLink = orderId ? `/order-status/${orderId}` : "/order-status";
+
   return (
-    <div className="mx-auto max-w-xl text-ink">
-        <p className="kicker">Cancel</p>
-        <h1 className="font-heading text-3xl font-semibold">Before you cancel</h1>
-        <p className="mt-2 text-sm text-ink/70">
-          The number below is what the server will honour — not a guess on your phone.
+    <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
+      <div className="mx-auto w-full max-w-xl px-4 pb-12 pt-3 sm:px-6">
+        <Link
+          to={orderLink}
+          className="mb-3 inline-flex h-11 items-center gap-1.5 text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          Back to order
+        </Link>
+
+        <h1 className="font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl">
+          Before you cancel
+        </h1>
+        <p className="mt-2 text-pretty text-[15px] text-ago-muted">
+          The refund below is what the server will honour — not a guess on your phone.
         </p>
 
-        {loading || !quote ? (
-          <p className="mt-6 text-sm text-ink/60">Loading quote…</p>
+        {loading ? (
+          <div className="mt-6 space-y-4 motion-safe:animate-pulse" aria-busy="true">
+            <p className="sr-only">Loading quote…</p>
+            <div className="h-48 rounded-[22px] bg-ago-sand" aria-hidden />
+            <div className="h-24 rounded-[22px] bg-ago-sand" aria-hidden />
+          </div>
+        ) : !quote ? (
+          <div className="mt-6 rounded-[22px] bg-ago-sand px-5 py-10 text-center">
+            <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-ago-sun">
+              <AlertCircle className="size-6" aria-hidden />
+            </div>
+            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+              We couldn’t load your refund
+            </h2>
+            <p className="mt-2 text-[15px] text-ago-muted">
+              Check your connection and try again, or ask us for help.
+            </p>
+            <Link
+              to={`/help?orderId=${orderId ?? ""}`}
+              className="mt-5 inline-flex h-11 items-center text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+            >
+              Get help with this order
+            </Link>
+          </div>
         ) : (
           <div className="mt-6 space-y-4">
-            <div className="rounded-[4px] border border-divider bg-white p-4 text-sm">
-              <div className="flex justify-between">
-                <span>Items</span>
-                <span className="tabular-nums">₵{quote.itemsRefundGhs.toFixed(2)}</span>
-              </div>
-              <div className="mt-1 flex justify-between">
-                <span>Delivery</span>
-                <span className="tabular-nums">₵{quote.deliveryRefundGhs.toFixed(2)}</span>
-              </div>
-              <div className="mt-1 flex justify-between">
-                <span>Tip</span>
-                <span className="tabular-nums">₵{quote.tipRefundGhs.toFixed(2)}</span>
-              </div>
-              <div className="mt-3 flex justify-between font-heading text-lg font-semibold">
-                <span>Refund</span>
-                <span className="tabular-nums">₵{quote.refundGhs.toFixed(2)}</span>
-              </div>
-              <p className="mt-2 text-xs text-ink/55">
+            {/* Refund */}
+            <section className="rounded-[22px] bg-ago-sand p-5 lg:p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">
+                You get back
+              </p>
+              <p className="mt-1 font-display text-5xl font-extrabold tabular-nums tracking-[-0.02em]">
+                ₵{quote.refundGhs.toFixed(2)}
+              </p>
+              <dl className="mt-4 space-y-2 border-t border-ago-ink/10 pt-4 text-[15px]">
+                <div className="flex justify-between tabular-nums">
+                  <dt>Items</dt>
+                  <dd>₵{quote.itemsRefundGhs.toFixed(2)}</dd>
+                </div>
+                <div className="flex justify-between tabular-nums">
+                  <dt>Delivery</dt>
+                  <dd>₵{quote.deliveryRefundGhs.toFixed(2)}</dd>
+                </div>
+                <div className="flex justify-between tabular-nums">
+                  <dt>Dash</dt>
+                  <dd>₵{quote.tipRefundGhs.toFixed(2)}</dd>
+                </div>
+              </dl>
+            </section>
+
+            {/* Why */}
+            <ul className="space-y-2">
+              <li className="flex items-start gap-3 rounded-2xl bg-ago-sun-tint px-4 py-3 text-[15px]">
+                <Store className="mt-0.5 size-5 shrink-0 text-ago-sun-deep" aria-hidden />
                 {quote.vendorAccepted
                   ? "Shop already accepted — item money stays with them."
                   : "Shop has not accepted yet — full items refund."}
-                {quote.riderCollected ? " Rider already collected — delivery not refunded." : ""}
-              </p>
-            </div>
+              </li>
+              {quote.riderCollected && (
+                <li className="flex items-start gap-3 rounded-2xl bg-ago-sun-tint px-4 py-3 text-[15px]">
+                  <Bike className="mt-0.5 size-5 shrink-0 text-ago-sun-deep" aria-hidden />
+                  Rider already collected — delivery not refunded.
+                </li>
+              )}
+            </ul>
 
-            <div>
-              <p className="text-sm">Reason</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+            {/* Reason */}
+            <section className="rounded-[22px] border border-ago-line p-5 lg:p-6">
+              <h2 id="cancel-reason" className="font-display text-xl font-extrabold tracking-[-0.02em]">
+                Why are you cancelling?
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-labelledby="cancel-reason">
                 {REASONS.map((r) => (
                   <button
                     key={r}
                     type="button"
+                    role="radio"
+                    aria-checked={reason === r}
                     onClick={() => setReason(r)}
-                    className={`rounded-[4px] border px-3 py-1.5 text-sm ${
-                      reason === r ? "border-gold text-gold-deep" : "border-divider"
-                    }`}
+                    className={cn(
+                      "h-11 rounded-full px-4 text-[15px] transition-colors",
+                      reason === r
+                        ? "bg-ago-green font-bold text-white"
+                        : "bg-ago-sand font-medium text-ago-ink hover:bg-ago-green-tint"
+                    )}
                   >
                     {r}
                   </button>
                 ))}
               </div>
-            </div>
+            </section>
 
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void confirm()}
-              className="flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep disabled:opacity-50"
-            >
-              {submitting ? "Cancelling…" : "Confirm cancel"}
-            </button>
+            <div className="flex flex-col items-center gap-2 pt-2">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void confirm()}
+                className="flex h-12 w-full items-center justify-center rounded-xl bg-ago-red text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.97] disabled:opacity-50"
+              >
+                {submitting ? "Cancelling…" : "Confirm cancel"}
+              </button>
+              <Link
+                to={orderLink}
+                className="flex h-11 items-center px-3 text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+              >
+                Keep my order
+              </Link>
+            </div>
           </div>
         )}
+      </div>
     </div>
   );
 };
