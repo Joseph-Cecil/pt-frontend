@@ -217,3 +217,113 @@ export const ResultDialog = ({
     </div>
   </div>
 );
+
+/** Whole-row on/off switch with a title and optional explanation. */
+export const ToggleRow = ({
+  checked,
+  onChange,
+  title,
+  description,
+  icon: Icon,
+  className,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  title: ReactNode;
+  description?: ReactNode;
+  icon?: LucideIcon;
+  className?: string;
+}) => (
+  <label
+    className={cn(
+      "flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-ago-line bg-white p-4",
+      className
+    )}
+  >
+    <span className="flex items-start gap-3">
+      {Icon && (
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ago-green-tint text-ago-green-deep">
+          <Icon className="size-5" aria-hidden />
+        </span>
+      )}
+      <span>
+        <span className="block font-bold">{title}</span>
+        {description && <span className="block text-sm text-ago-muted">{description}</span>}
+      </span>
+    </span>
+    <span className="relative shrink-0">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="peer sr-only"
+      />
+      <span
+        aria-hidden
+        className="block h-7 w-12 rounded-full bg-ago-line transition-colors peer-checked:bg-ago-green peer-focus-visible:ring-4 peer-focus-visible:ring-ago-sun"
+      />
+      <span
+        aria-hidden
+        className="absolute left-1 top-1 size-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"
+      />
+    </span>
+  </label>
+);
+
+/** − n + counter. */
+export const Counter = ({
+  value,
+  onChange,
+  min = 1,
+  max = 99,
+  label,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+  min?: number;
+  max?: number;
+  label: string;
+}) => (
+  <div className="inline-flex items-center gap-1 rounded-full bg-white p-1 ring-1 ring-ago-green" role="group" aria-label={label}>
+    <button
+      type="button"
+      aria-label={`Fewer ${label.toLowerCase()}`}
+      disabled={value <= min}
+      onClick={() => onChange(Math.max(min, value - 1))}
+      className="flex size-10 items-center justify-center rounded-full text-xl font-bold text-ago-green-deep transition-transform hover:bg-ago-green-tint active:scale-[0.92] disabled:opacity-30"
+    >
+      −
+    </button>
+    <span className="min-w-10 text-center font-display text-2xl font-extrabold tabular-nums" aria-live="polite">
+      {value}
+    </span>
+    <button
+      type="button"
+      aria-label={`More ${label.toLowerCase()}`}
+      disabled={value >= max}
+      onClick={() => onChange(Math.min(max, value + 1))}
+      className="flex size-10 items-center justify-center rounded-full bg-ago-green text-xl font-bold text-white transition-transform hover:bg-ago-green-deep active:scale-[0.92] disabled:opacity-30"
+    >
+      +
+    </button>
+  </div>
+);
+
+/** Green "booked" confirmation shown at the top of a page after sending. */
+export const BookedBanner = ({ code, children }: { code: string; children?: ReactNode }) => (
+  <section
+    role="status"
+    className="mt-5 flex items-start gap-3 rounded-[22px] bg-ago-green-tint p-5 text-ago-green-deep"
+  >
+    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ago-green text-white">
+      <Check className="size-5" strokeWidth={3} aria-hidden />
+    </span>
+    <div className="min-w-0 flex-1">
+      <p className="font-display text-xl font-extrabold tracking-[-0.02em]">We don hear you.</p>
+      <p className="mt-0.5 text-sm">
+        Tracking code <span className="font-mono font-bold text-ago-ink">{code}</span>
+      </p>
+      {children}
+    </div>
+  </section>
+);

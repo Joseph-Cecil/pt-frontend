@@ -1,18 +1,28 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { MapPin, Trash2, Truck } from "lucide-react";
 import { apiFetch } from "@/api/apiFetch";
 import { useAuth } from "@/auth/AuthProvider";
 import { persistHomeAreaId, readStoredHomeAreaId, useGeoAreas } from "@/api/geoApi";
+import {
+  BookedBanner,
+  Chip,
+  Counter,
+  CostSummary,
+  OptionCard,
+  ServiceShell,
+  Step,
+  ToggleRow,
+} from "@/components/service/ServiceUi";
+import { fieldClass, labelClass, redButtonClass } from "@/lib/formStyles";
+import { cn } from "@/lib/utils";
 
 const WINDOWS = [
   { id: "morning", label: "Morning" },
   { id: "afternoon", label: "Afternoon" },
   { id: "evening", label: "Evening" },
 ] as const;
-
-const inputClass =
-  "mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3 text-ink outline-none focus-visible:ring-2 focus-visible:ring-gold";
 
 /**
  * Phase 13 — Bin / garbage collection (not in the 53 screens).
@@ -110,116 +120,84 @@ const BinRequestPage = () => {
   };
 
   return (
-    <div className="text-ink">
-      <div className="mx-auto max-w-xl">
-        <p className="kicker">Bin collection</p>
-        <h1 className="font-heading text-3xl font-semibold text-balance">
-          Call the collector
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          Bags or a full skip. We send a trained partner — not a random chop rider. You pay
-          the booking fee below; the collector tells you their price for taking the bin when
-          they arrive.
-        </p>
+    <ServiceShell
+      kicker="Bin collection"
+      title="Call the"
+      highlight="collector."
+      intro="Bags or a full skip. We send a trained partner — not a random chop rider. You pay the booking fee below; the collector tells you their price for taking the bin when they arrive."
+      image="/home/services/bin.webp"
+      icon={Trash2}
+    >
+      {trackingId && (
+        <BookedBanner code={trackingId}>
+          {feeGhs != null && (
+            <p className="mt-0.5 text-sm tabular-nums">
+              Booking fee <strong className="text-ago-ink">{feeLabel}</strong>
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate(`/order-status?trackingId=${trackingId}`)}
+            className="mt-1 h-11 text-sm font-bold text-ago-green hover:text-ago-green-deep"
+          >
+            Track in My orders
+          </button>
+        </BookedBanner>
+      )}
 
-        {trackingId && (
-          <div className="mt-5 rounded-[4px] border border-divider bg-white p-4">
-            <p className="text-xs uppercase tracking-wide text-gold-deep">Tracking</p>
-            <p className="font-mono">{trackingId}</p>
-            {feeGhs != null && (
-              <p className="mt-1 text-sm tabular-nums">Booking fee {feeLabel}</p>
-            )}
-            <button
-              type="button"
-              onClick={() => navigate(`/order-status?trackingId=${trackingId}`)}
-              className="mt-3 text-sm text-gold-deep"
-            >
-              Track in My jobs
-            </button>
+      <form onSubmit={onSubmit} className="mt-5 space-y-4">
+        <Step n={1} title="What to collect">
+          <div className="grid grid-cols-2 gap-2.5">
+            <OptionCard
+              selected={loadType === "bags"}
+              onClick={() => setLoadType("bags")}
+              title="Bags"
+              sub="Rubbish bags at your gate"
+            />
+            <OptionCard
+              selected={loadType === "full_skip"}
+              onClick={() => setLoadType("full_skip")}
+              title="Full skip"
+              sub="A full bin or skip"
+            />
           </div>
-        )}
-
-        <form onSubmit={onSubmit} className="mt-6 space-y-6">
-          <section>
-            <h2 className="font-heading text-xl font-semibold">What to collect</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {(
-                [
-                  ["bags", "Bags"],
-                  ["full_skip", "Full skip"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setLoadType(id)}
-                  className={`h-11 rounded-[4px] border font-heading text-sm font-semibold ${
-                    loadType === id
-                      ? "border-gold bg-gold/10 text-gold-deep"
-                      : "border-divider bg-white"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+          {loadType === "bags" && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ago-sand p-4">
+              <span className="font-bold">How many bags</span>
+              <Counter value={bagCount} onChange={setBagCount} min={1} max={20} label="Bags" />
             </div>
-            {loadType === "bags" && (
-              <label className="mt-3 block text-sm">
-                How many bags
-                <input
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={bagCount}
-                  onChange={(e) => setBagCount(Number(e.target.value) || 1)}
-                  className={inputClass}
-                />
-              </label>
-            )}
-          </section>
+          )}
+        </Step>
 
-          <section>
-            <h2 className="font-heading text-xl font-semibold">Window</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {WINDOWS.map((w) => (
-                <button
-                  key={w.id}
-                  type="button"
-                  onClick={() => setWindowId(w.id)}
-                  className={`h-11 rounded-[4px] border text-sm ${
-                    windowId === w.id
-                      ? "border-gold bg-gold/10 text-gold-deep"
-                      : "border-divider bg-white"
-                  }`}
-                >
-                  {w.label}
-                </button>
-              ))}
-            </div>
-            <label className="mt-3 flex items-start gap-3 rounded-[4px] border border-divider bg-white px-3 py-3 text-sm">
-              <input
-                type="checkbox"
-                checked={missedUs}
-                onChange={(e) => setMissedUs(e.target.checked)}
-                className="mt-0.5 size-4 accent-gold"
-              />
-              <span>
-                <span className="block font-heading font-semibold">The truck missed us</span>
-                <span className="block text-ink/65">
-                  Zoomlion or the municipal truck skipped your pickup. We treat it as urgent (+₵3).
-                </span>
+        <Step n={2} title="When">
+          <div className="flex flex-wrap gap-2">
+            {WINDOWS.map((w) => (
+              <Chip key={w.id} selected={windowId === w.id} onClick={() => setWindowId(w.id)}>
+                {w.label}
+              </Chip>
+            ))}
+          </div>
+          <ToggleRow
+            className="mt-4"
+            checked={missedUs}
+            onChange={setMissedUs}
+            icon={Truck}
+            title="The truck missed us"
+            description="Zoomlion or the municipal truck skipped your pickup. We treat it as urgent (+₵3)."
+          />
+        </Step>
+
+        <Step n={3} title="Where">
+          <div className="space-y-4">
+            <label className={labelClass}>
+              <span className="flex items-center gap-1.5">
+                <MapPin className="size-4 text-ago-green" aria-hidden />
+                Area
               </span>
-            </label>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="font-heading text-xl font-semibold">Where</h2>
-            <label className="block text-sm">
-              Area
               <select
                 value={areaName}
                 onChange={(e) => setAreaName(e.target.value)}
-                className={inputClass}
+                className={cn(fieldClass, "font-bold")}
                 required
               >
                 <option value="">Pick your area</option>
@@ -230,65 +208,62 @@ const BinRequestPage = () => {
                 ))}
               </select>
             </label>
-            <label className="block text-sm">
+            <label className={labelClass}>
               Landmark / gate
               <input
                 value={landmark}
                 onChange={(e) => setLandmark(e.target.value)}
                 placeholder="Blue gate near the mosque"
-                className={inputClass}
+                className={fieldClass}
                 required
               />
             </label>
-            <label className="block text-sm">
+            <label className={labelClass}>
               Phone
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className={inputClass}
+                className={fieldClass}
+                inputMode="tel"
+                autoComplete="tel"
                 required
               />
             </label>
-            <label className="block text-sm">
-              Notes (optional)
+            <label className={labelClass}>
+              Notes <span className="font-medium text-ago-muted">(optional)</span>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
-                className={`${inputClass} h-auto py-2`}
+                className={cn(fieldClass, "h-auto py-3")}
               />
             </label>
-          </section>
-
-          <div className="border-t border-divider pt-4">
-            <div className="flex items-baseline justify-between">
-              <span className="text-sm text-ink/70">Booking fee</span>
-              <span className="font-heading text-2xl font-semibold tabular-nums text-gold-deep">
-                {feeLabel}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-ink/55">
-              Pay the collector on arrival, plus their price for taking the bin.
-            </p>
           </div>
+        </Step>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex h-12 w-full items-center justify-center rounded-[4px] border border-gold font-heading text-base font-semibold text-gold-deep disabled:opacity-50"
-          >
-            {loading ? "Sending…" : "Book collection"}
-          </button>
-        </form>
+        <CostSummary
+          title="What it costs"
+          intro="Pay the collector on arrival, plus their price for taking the bin."
+          rows={[]}
+          totalLabel="Booking fee"
+          total={feeLabel}
+        />
 
-        <p className="mt-6 text-center text-xs text-ink/55">
-          Municipal partner required for dump sites — Ago only dispatches the collector.
-        </p>
-        <Link to="/" className="mt-4 block text-center text-sm text-gold-deep">
-          Back home
-        </Link>
-      </div>
-    </div>
+        <button type="submit" disabled={loading} className={redButtonClass}>
+          {loading ? "Sending…" : "Book collection"}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-ago-muted">
+        Municipal partner required for dump sites — Ago only dispatches the collector.
+      </p>
+      <Link
+        to="/"
+        className="mt-1 flex h-11 items-center justify-center text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+      >
+        Back home
+      </Link>
+    </ServiceShell>
   );
 };
 

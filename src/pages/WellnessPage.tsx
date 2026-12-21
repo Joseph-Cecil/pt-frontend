@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Minus, Plus, X } from "lucide-react";
+import { EyeOff, HeartPulse, Minus, Package, Plus, ShieldCheck, X } from "lucide-react";
 import { apiFetch } from "@/api/apiFetch";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useWellnessDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
+import FallbackImage from "@/components/FallbackImage";
+import { BookedBanner, Chip, ServiceShell, ToggleRow } from "@/components/service/ServiceUi";
+import { fieldClass, labelClass, outlineButtonClass, redButtonClass } from "@/lib/formStyles";
+import { cn } from "@/lib/utils";
 
 const CART_KEY = "ago.wellnessCart";
 const AGE_KEY = "ago.wellnessAgeConfirmed";
@@ -239,153 +243,199 @@ const WellnessPage = () => {
   };
 
   return (
-    <div className="pb-28 text-ink">
-      <div className="mx-auto max-w-xl">
-        <p className="kicker">Wellness</p>
-        <h1 className="font-heading text-3xl font-semibold text-balance">
-          Nobody's business <em>but yours.</em>
-        </h1>
-        <p className="mt-2 text-pretty text-sm text-ink/70">
-          Sealed plain bag. The rider never sees the list. Hide it from your order history if you want.
-        </p>
-
+    <ServiceShell
+      kicker="Wellness"
+      title="Nobody's business"
+      highlight="but yours."
+      intro="Sealed plain bag. The rider never sees the list. Hide it from your order history if you want."
+      image="/home/services/wellness.webp"
+      icon={HeartPulse}
+    >
+      <div className="pb-24">
         {trackingId && (
-          <div className="mt-5 rounded-[4px] border border-divider bg-white p-4">
-            <p className="text-xs uppercase tracking-wide text-gold-deep">Tracking</p>
-            <p className="font-mono">{trackingId}</p>
+          <BookedBanner code={trackingId}>
             {serverTotal !== null && (
-              <p className="text-sm tabular-nums">Total ₵{serverTotal.toFixed(2)}</p>
+              <p className="mt-0.5 text-sm tabular-nums">
+                Total <strong className="text-ago-ink">₵{serverTotal.toFixed(2)}</strong>
+              </p>
             )}
-          </div>
+          </BookedBanner>
         )}
 
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setActive(c.id)}
-              className={`rounded-[4px] border px-3 py-1.5 text-sm ${
-                active === c.id ? "border-gold text-gold-deep" : "border-divider"
-              }`}
-            >
+            <Chip key={c.id} selected={active === c.id} onClick={() => setActive(c.id)} className="shrink-0">
               {c.label}
-            </button>
+            </Chip>
           ))}
         </div>
 
-        <div className="mt-4 divide-y divide-divider border-y border-divider">
+        <div className="mt-4">
           {loading ? (
-            <p className="py-8 text-sm text-ink/60">Loading…</p>
+            <div className="grid gap-3 motion-safe:animate-pulse sm:grid-cols-2" aria-busy="true">
+              <p className="sr-only">Loading…</p>
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="h-[112px] rounded-[22px] bg-ago-sand" aria-hidden />
+              ))}
+            </div>
           ) : filtered.length === 0 ? (
-            <p className="py-8 text-sm text-ink/60">Nothing in this shelf yet.</p>
+            <p className="rounded-[22px] bg-ago-sand px-5 py-10 text-center text-[15px] text-ago-muted">
+              Nothing in this shelf yet.
+            </p>
           ) : (
-            filtered.map((p) => (
-              <div
-                key={p.id}
-                className={`flex items-center gap-3 py-3.5 ${p.soldOut ? "opacity-55" : ""}`}
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-heading text-lg font-semibold leading-tight">{p.name}</p>
-                  <p className="text-sm text-ink/65">
-                    {p.brand} · ₵{p.price.toFixed(2)}
-                    {p.soldOut ? " · Sold out" : ""}
-                  </p>
-                </div>
-                {cart[p.id] ? (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label={`Remove one ${p.name}`}
-                      onClick={() => setQty(p.id, cart[p.id] - 1)}
-                      className="flex size-[34px] items-center justify-center rounded-[4px] border border-gold"
-                    >
-                      <Minus className="size-4 text-gold" aria-hidden />
-                    </button>
-                    <span className="min-w-6 text-center tabular-nums">{cart[p.id]}</span>
-                    <button
-                      type="button"
-                      aria-label={`Add one ${p.name}`}
-                      disabled={p.soldOut}
-                      onClick={() => add(p)}
-                      className="flex size-[34px] items-center justify-center rounded-[4px] border border-gold disabled:opacity-40"
-                    >
-                      <Plus className="size-4 text-gold" aria-hidden />
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={p.soldOut}
-                    onClick={() => add(p)}
-                    className="h-9 rounded-[4px] border border-gold px-3 font-heading text-sm font-semibold text-gold-deep disabled:opacity-40"
+            <div className="grid gap-3 sm:grid-cols-2">
+              {filtered.map((p) => {
+                const qty = cart[p.id] || 0;
+                return (
+                  <div
+                    key={p.id}
+                    className={cn(
+                      "flex items-center gap-3 rounded-[22px] border bg-white p-3 transition-colors",
+                      qty ? "border-ago-green bg-ago-green-tint/40" : "border-ago-line",
+                      p.soldOut && "opacity-60"
+                    )}
                   >
-                    Add
-                  </button>
-                )}
-              </div>
-            ))
+                    <div className="size-20 shrink-0 overflow-hidden rounded-2xl">
+                      <FallbackImage
+                        srcs={[p.imageUrl]}
+                        className="size-full object-cover"
+                        fallback={
+                          <div className="flex size-full items-center justify-center bg-ago-sun-tint text-ago-sun-deep">
+                            <HeartPulse className="size-8" strokeWidth={1.75} aria-hidden />
+                          </div>
+                        }
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold leading-snug">{p.name}</p>
+                      {p.brand && <p className="text-[13px] text-ago-muted">{p.brand}</p>}
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="font-display text-lg font-extrabold tabular-nums">
+                          ₵{p.price.toFixed(2)}
+                        </span>
+                        {p.requiresAgeConfirm && (
+                          <span className="rounded-full bg-ago-sun px-2 py-0.5 text-[11px] font-bold">18+</span>
+                        )}
+                        {p.soldOut && (
+                          <span className="rounded-full bg-ago-ink px-2 py-0.5 text-[11px] font-bold text-white">
+                            Sold out
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    {qty ? (
+                      <div className="flex shrink-0 items-center gap-1 rounded-full bg-white p-0.5 ring-1 ring-ago-green">
+                        <button
+                          type="button"
+                          aria-label={`Remove one ${p.name}`}
+                          onClick={() => setQty(p.id, qty - 1)}
+                          className="flex size-10 items-center justify-center rounded-full text-ago-green-deep hover:bg-ago-green-tint active:scale-[0.92]"
+                        >
+                          <Minus className="size-4" strokeWidth={2.5} aria-hidden />
+                        </button>
+                        <span className="min-w-5 text-center font-bold tabular-nums" aria-live="polite">
+                          {qty}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Add one ${p.name}`}
+                          disabled={p.soldOut}
+                          onClick={() => add(p)}
+                          className="flex size-10 items-center justify-center rounded-full bg-ago-green text-white hover:bg-ago-green-deep active:scale-[0.92] disabled:opacity-40"
+                        >
+                          <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`Add ${p.name}`}
+                        disabled={p.soldOut}
+                        onClick={() => add(p)}
+                        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ago-green text-white transition-transform hover:bg-ago-green-deep active:scale-[0.92] disabled:opacity-40"
+                      >
+                        <Plus className="size-5" strokeWidth={2.5} aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
 
-        <label className="mt-5 block text-sm">
-          Can't find it? Describe what you need
+        <label className="mt-6 block rounded-[22px] bg-ago-sun p-5">
+          <span className="text-xs font-bold uppercase tracking-[0.08em] text-ago-sun-deep">
+            Can’t find it?
+          </span>
+          <span className="mt-1 block font-display text-xl font-extrabold tracking-[-0.02em]">
+            Describe what you need
+          </span>
           <textarea
             value={customRequest}
             onChange={(e) => setCustomRequest(e.target.value)}
             rows={2}
-            className="mt-1 w-full rounded-[4px] border border-divider bg-white px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className={cn(fieldClass, "h-auto border-0 py-3")}
+            placeholder="We go find am and keep it quiet"
           />
         </label>
       </div>
 
       {(cartCount > 0 || customRequest) && (
-        <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 border-t border-divider bg-paper px-4 py-3 lg:bottom-0">
+        <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 border-t border-ago-line bg-white px-4 py-3 font-friendly lg:bottom-0">
           <button
             type="button"
             onClick={openCheckout}
-            className="mx-auto flex h-11 w-full max-w-xl items-center justify-between rounded-[4px] border border-gold px-4 font-heading font-semibold text-gold-deep"
+            className="mx-auto flex h-12 w-full max-w-3xl items-center justify-between rounded-xl bg-ago-red px-5 text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.98]"
           >
-            <span>Checkout · {cartCount} item{cartCount === 1 ? "" : "s"}</span>
+            <span className="flex items-center gap-2">
+              <span className="flex size-7 items-center justify-center rounded-full bg-white text-sm tabular-nums text-ago-red-deep">
+                {cartCount}
+              </span>
+              Checkout
+            </span>
             <span className="tabular-nums">₵{(cartTotal + deliveryFee).toFixed(2)}</span>
           </button>
         </div>
       )}
 
       {ageOverlayOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
           <div
             ref={ageRef}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="wellness-age-title"
-            className="w-full max-w-sm rounded-[4px] border border-divider bg-paper p-5 shadow-lg"
+            className="w-full max-w-sm rounded-[28px] bg-white p-6 font-friendly text-ago-ink"
           >
-            <p id="wellness-age-title" className="font-heading text-xl font-semibold">
+            <span className="flex size-14 items-center justify-center rounded-full bg-ago-sun">
+              <ShieldCheck className="size-7" aria-hidden />
+            </span>
+            <p id="wellness-age-title" className="mt-4 font-display text-2xl font-extrabold tracking-[-0.02em]">
               Confirm you are 18+
             </p>
-            <p className="mt-2 text-sm text-ink/70">
+            <p className="mt-2 text-[15px] text-ago-muted">
               {ageAsk
                 ? `${ageAsk.name} is a restricted item. We do not deliver to minors.`
                 : "Your cart includes a restricted item. Confirm you are 18 or older to continue."}
             </p>
             {!ageAsk && (
-              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-[4px] border border-divider bg-white px-3 py-3 text-sm">
+              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-ago-line p-4 text-[15px]">
                 <input
                   type="checkbox"
-                  className="mt-0.5 size-4 accent-[var(--gold,#b8860b)]"
+                  className="mt-0.5 size-5 accent-[#0E7C4A]"
                   checked={ageConfirmed}
                   onChange={(e) => setAgeConfirmed(e.target.checked)}
                 />
                 <span>I confirm I am 18 years of age or older.</span>
               </label>
             )}
-            <div className="mt-4 flex gap-2">
+            <div className="mt-5 grid gap-2">
               <button
                 type="button"
                 disabled={!ageAsk && !ageConfirmed}
-                className="h-11 flex-1 rounded-[4px] border border-gold font-heading font-semibold text-gold-deep disabled:opacity-40"
+                className={redButtonClass}
                 onClick={() => {
                   if (ageAsk) {
                     confirmAge(ageAsk);
@@ -403,7 +453,7 @@ const WellnessPage = () => {
               </button>
               <button
                 type="button"
-                className="h-11 flex-1 rounded-[4px] border border-divider"
+                className={outlineButtonClass}
                 onClick={() => {
                   setAgeAsk(null);
                   setAgeGateOpen(false);
@@ -417,31 +467,43 @@ const WellnessPage = () => {
       )}
 
       {showCheckout && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
           <form
             ref={checkoutRef}
             onSubmit={submit}
-            className="w-full max-w-md rounded-[4px] border border-divider bg-paper p-5"
+            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white p-5 font-friendly text-ago-ink sm:rounded-[28px] sm:p-6"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-2xl font-semibold">Deliver quietly</h2>
-              <button type="button" aria-label="Close" onClick={() => setShowCheckout(false)}>
-                <X className="size-5" />
+              <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Deliver quietly</h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setShowCheckout(false)}
+                className="flex size-11 items-center justify-center rounded-full bg-ago-sand hover:bg-ago-green-tint"
+              >
+                <X className="size-5" aria-hidden />
               </button>
             </div>
-            <label className="mt-4 flex items-center justify-between text-sm">
-              <span>Sealed plain bag</span>
-              <input type="checkbox" checked={isDiscrete} onChange={(e) => setIsDiscrete(e.target.checked)} />
-            </label>
-            <label className="mt-2 flex items-center justify-between text-sm">
-              <span>Hide from my order history</span>
-              <input type="checkbox" checked={hideHistory} onChange={(e) => setHideHistory(e.target.checked)} />
-            </label>
+            <div className="mt-4 space-y-2">
+              <ToggleRow
+                checked={isDiscrete}
+                onChange={setIsDiscrete}
+                icon={Package}
+                title="Sealed plain bag"
+                description="Nothing on the outside says what is inside."
+              />
+              <ToggleRow
+                checked={hideHistory}
+                onChange={setHideHistory}
+                icon={EyeOff}
+                title="Hide from my order history"
+              />
+            </div>
             {needsAgeConfirm && (
-              <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-[4px] border border-divider bg-white px-3 py-3 text-sm">
+              <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl bg-ago-sun-tint p-4 text-[15px]">
                 <input
                   type="checkbox"
-                  className="mt-0.5 size-4"
+                  className="mt-0.5 size-5 accent-[#0E7C4A]"
                   checked={ageConfirmed}
                   onChange={(e) => setAgeConfirmed(e.target.checked)}
                   required
@@ -449,54 +511,60 @@ const WellnessPage = () => {
                 <span>I confirm I am 18 years of age or older.</span>
               </label>
             )}
-            <label className="mt-3 block text-sm">
-              Address
-              <input
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                className="mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3"
-                required
-              />
-            </label>
-            <label className="mt-3 block text-sm">
-              Phone
-              <input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3"
-                inputMode="tel"
-                required
-              />
-            </label>
-            <label className="mt-3 block text-sm">
-              Note
-              <input
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3"
-              />
-            </label>
-            <div className="mt-4 text-sm">
-              <div className="flex justify-between">
-                <span>Goods</span>
-                <span className="tabular-nums">₵{cartTotal.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Delivery</span>
-                <span className="tabular-nums">₵{deliveryFee.toFixed(2)}</span>
-              </div>
+            <div className="mt-4 space-y-4">
+              <label className={labelClass}>
+                Address
+                <input
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className={fieldClass}
+                  placeholder="House number, street, landmark"
+                  required
+                />
+              </label>
+              <label className={labelClass}>
+                Phone
+                <input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className={fieldClass}
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required
+                />
+              </label>
+              <label className={labelClass}>
+                Note <span className="font-medium text-ago-muted">(optional)</span>
+                <input value={notes} onChange={(e) => setNotes(e.target.value)} className={fieldClass} />
+              </label>
             </div>
+            <dl className="mt-5 space-y-1.5 rounded-2xl bg-ago-sand p-4 text-[15px]">
+              <div className="flex justify-between tabular-nums">
+                <dt>Goods</dt>
+                <dd>₵{cartTotal.toFixed(2)}</dd>
+              </div>
+              <div className="flex justify-between tabular-nums">
+                <dt>Delivery</dt>
+                <dd>₵{deliveryFee.toFixed(2)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between border-t border-ago-ink/10 pt-2">
+                <dt className="font-bold">Total</dt>
+                <dd className="font-display text-2xl font-extrabold tabular-nums">
+                  ₵{(cartTotal + deliveryFee).toFixed(2)}
+                </dd>
+              </div>
+            </dl>
             <button
               type="submit"
               disabled={submitLoading || (needsAgeConfirm && !ageConfirmed)}
-              className="mt-4 flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep disabled:opacity-50"
+              className={cn(redButtonClass, "mt-4")}
             >
               {submitLoading ? "Sending…" : "Place order"}
             </button>
           </form>
         </div>
       )}
-    </div>
+    </ServiceShell>
   );
 };
 

@@ -341,7 +341,7 @@ const AppRoutes = () => {
       <Route
         path="/wellness"
         element={
-          <PageWrapper routeType="list">
+          <PageWrapper routeType="list" noPadding contained={false}>
             <WellnessPage />
           </PageWrapper>
         }
@@ -351,7 +351,7 @@ const AppRoutes = () => {
       <Route
         path="/bin"
         element={
-          <PageWrapper routeType="form">
+          <PageWrapper routeType="form" noPadding contained={false}>
             <BinRequestPage />
           </PageWrapper>
         }
