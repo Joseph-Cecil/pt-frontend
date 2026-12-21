@@ -71,6 +71,60 @@ export const useTodayEarnings = () => {
   );
 };
 
+export type RiderRemittance = {
+  _id: string;
+  dateKey: string;
+  expectedCollectedGhs: number;
+  expectedRemitGhs: number;
+  /** Legacy field — 0 under remit-all (fees+tips pay Monday, not kept in cash). */
+  riderKeepGhs: number;
+  mondayDueGhs?: number;
+  tipsGhs: number;
+  feeShareGhs: number;
+  declaredRemitGhs: number | null;
+  varianceGhs: number;
+  jobCount: number;
+  status: string;
+  note?: string;
+  breakdown?: Record<string, number>;
+};
+
+export const useMyRemittance = (date?: string) => {
+  const { isAuthenticated } = useAuth();
+  return useQuery(
+    ["riderRemittance", date || "today"],
+    async () => {
+      const q = date ? `?date=${date}` : "";
+      const res = await apiFetch(`/api/delivery/remittance${q}`);
+      if (!res.ok) throw new Error("Failed to load remittance");
+      return res.json() as Promise<RiderRemittance>;
+    },
+    { enabled: isAuthenticated }
+  );
+};
+
+export const useSubmitRemittance = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async (body: { declaredRemitGhs: number; note?: string; date?: string }) => {
+      const res = await apiFetch("/api/delivery/remittance", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Submit failed");
+      }
+      return res.json() as Promise<RiderRemittance>;
+    },
+    {
+      onSuccess: () => {
+        qc.invalidateQueries(["riderRemittance"]);
+      },
+    }
+  );
+};
+
 export const useGetDeliveryOrders = () => {
   const { isAuthenticated } = useAuth();
   const { data: orders, isLoading, error } = useQuery({

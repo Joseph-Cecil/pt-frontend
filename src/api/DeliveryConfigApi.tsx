@@ -1,6 +1,12 @@
 import { useQuery } from "react-query";
 import { apiFetch } from "./apiFetch";
-import { setBaseDeliveryFeeGhs } from "@/utils/deliveryFees";
+import {
+  setBaseDeliveryFeeGhs,
+  setCrossAreaFeesGhs,
+  setLaunchAreas,
+} from "@/utils/deliveryFees";
+
+export type LaunchAreaRef = { slug: string; name: string };
 
 export type DeliveryConfig = {
   baseDeliveryFeeGhs: number;
@@ -13,6 +19,8 @@ export type DeliveryConfig = {
   momoFeePct: number;
   momoFeeFloorGhs: number;
   momoFeeCapGhs: number;
+  crossAreaFeesGhs: Record<string, number>;
+  areas: LaunchAreaRef[];
 };
 
 export const useDeliveryConfig = () =>
@@ -26,6 +34,13 @@ export const useDeliveryConfig = () =>
       if (Number.isFinite(fee) && fee >= 0) {
         setBaseDeliveryFeeGhs(fee);
       }
+      const cross =
+        data.crossAreaFeesGhs && typeof data.crossAreaFeesGhs === "object"
+          ? (data.crossAreaFeesGhs as Record<string, number>)
+          : {};
+      setCrossAreaFeesGhs(cross);
+      const areas = Array.isArray(data.areas) ? data.areas : [];
+      setLaunchAreas(areas);
       return {
         baseDeliveryFeeGhs: Number.isFinite(fee) ? fee : 8,
         feeMinGhs: Number(data.feeMinGhs) || 1,
@@ -37,11 +52,17 @@ export const useDeliveryConfig = () =>
         momoFeePct: Number(data.momoFeePct) || 3,
         momoFeeFloorGhs: Number(data.momoFeeFloorGhs) || 1,
         momoFeeCapGhs: Number(data.momoFeeCapGhs) || 20,
+        crossAreaFeesGhs: cross,
+        areas,
       };
     },
     {
       staleTime: 60_000,
-      onSuccess: (data) => setBaseDeliveryFeeGhs(data.baseDeliveryFeeGhs),
+      onSuccess: (data) => {
+        setBaseDeliveryFeeGhs(data.baseDeliveryFeeGhs);
+        setCrossAreaFeesGhs(data.crossAreaFeesGhs);
+        setLaunchAreas(data.areas);
+      },
     }
   );
 

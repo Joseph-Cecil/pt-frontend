@@ -11,6 +11,7 @@ import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 import { cn } from "@/lib/utils";
 import SponsoredSlideshow, { type SponsoredSlide } from "@/components/SponsoredSlideshow";
 import HomeSearchResults from "@/components/HomeSearchResults";
+import DeliverToPrompt, { useDeliverToModalOpen } from "@/components/DeliverToPrompt";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   matchStrongServiceIntent,
@@ -74,6 +75,10 @@ function Homepage() {
       null
     );
   }, [areas, areaId, user]);
+
+  const { open: areaModalOpen, dismiss: dismissAreaModal } = useDeliverToModalOpen(
+    Boolean(area)
+  );
 
   const deliverTo = area?._id || ALL_AREAS_ID;
   const buyFromMode = area ? "same" : "any";
@@ -255,6 +260,14 @@ function Homepage() {
         <span className="italic text-gold-deep">We bring am.</span>
       </h1>
 
+      {area && (
+        <p className="mt-3 text-sm text-ink/70">
+          Delivery in <strong>{area.name}</strong>:{" "}
+          <span className="tabular-nums text-gold-deep">₵{deliveryFee.toFixed(0)}</span> same
+          area. Other neighbourhoods may cost more — shown on each shop.
+        </p>
+      )}
+
       <div ref={searchWrapRef} className="relative mt-4">
         <form onSubmit={onSearch}>
           <label className="flex items-center gap-2.5 rounded-[4px] border border-gold bg-white px-3.5 py-3">
@@ -410,6 +423,18 @@ function Homepage() {
           </button>
         ))}
       </div>
+
+      <DeliverToPrompt
+        open={areaModalOpen}
+        areas={areas}
+        sameAreaFeeGhs={deliveryFee}
+        onSelect={(id) => {
+          persistHomeAreaId(id);
+          setAreaId(id);
+          dismissAreaModal();
+        }}
+        onDismiss={dismissAreaModal}
+      />
     </div>
   );
 }

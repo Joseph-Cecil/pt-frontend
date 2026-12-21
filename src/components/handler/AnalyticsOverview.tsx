@@ -77,7 +77,7 @@ const AnalyticsOverview = () => {
         
         <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-ink/60">Handler Earnings</CardTitle>
+            <CardTitle className="text-sm font-medium text-ink/60">Platform Share</CardTitle>
             <TrendingUp className="h-4 w-4 text-ink/50" />
           </CardHeader>
           <CardContent>
@@ -85,7 +85,7 @@ const AnalyticsOverview = () => {
               {formatCurrency(analytics?.handlerEarnings || 0)}
             </div>
             <p className="text-xs text-ink/50">
-              Your commission
+              Ago&apos;s residual share — not handler pay
             </p>
           </CardContent>
         </Card>

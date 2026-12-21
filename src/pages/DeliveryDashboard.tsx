@@ -10,6 +10,8 @@ import {
   useRiderMe,
   useSetOnline,
   useTodayEarnings,
+  useMyRemittance,
+  useSubmitRemittance,
   useUpdateDeliveryOrderStatus,
   useUpdateServiceStatus,
 } from "@/api/DeliveryApi";
@@ -219,6 +221,10 @@ const DeliveryDashboard = () => {
   const { user, isAuthenticated } = useAuth();
   const { data: me } = useRiderMe();
   const { data: today, refetch: refetchToday } = useTodayEarnings();
+  const { data: remittance, refetch: refetchRemit } = useMyRemittance();
+  const { mutateAsync: submitRemit, isLoading: submittingRemit } = useSubmitRemittance();
+  const [remitAmount, setRemitAmount] = useState("");
+  const [remitNote, setRemitNote] = useState("");
   const online = Boolean(me?.isOnline);
   const { mutateAsync: setOnline, isLoading: toggling } = useSetOnline();
   const { data: inbox, refetch: refetchInbox } = useRiderInbox();
@@ -847,6 +853,113 @@ const DeliveryDashboard = () => {
               Earnings are your share of delivery / service fees plus tips. Item totals go to the
               shop — you collect them for the customer, but they are not your pay.
             </p>
+
+            <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
+              <p className="kicker">End of day</p>
+              <h3 className="mt-1 font-heading text-lg font-semibold">Cash remittance</h3>
+              <p className="mt-1 text-sm text-ink/60">
+                Hand over <strong>all</strong> customer cash to your handler end of day. Your fee
+                share + tips are paid on Monday — do not keep them in cash.
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <p className="text-ink/50">Collected (est.)</p>
+                  <p className="font-heading text-xl tabular-nums">
+                    {money(remittance?.expectedCollectedGhs)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-ink/50">Due Monday (fees+tips)</p>
+                  <p className="font-heading text-xl tabular-nums">
+                    {money(
+                      remittance?.mondayDueGhs ??
+                        Number(remittance?.feeShareGhs || 0) +
+                          Number(remittance?.tipsGhs || 0)
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-ink/50">Hand to handler</p>
+                  <p className="font-heading text-xl tabular-nums text-gold-deep">
+                    {money(remittance?.expectedRemitGhs)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-ink/50">Status</p>
+                  <p className="font-heading text-sm uppercase tracking-[0.12em]">
+                    {(remittance?.status || "open").replace(/_/g, " ")}
+                  </p>
+                </div>
+              </div>
+              {remittance?.declaredRemitGhs != null && (
+                <p className="mt-3 text-sm">
+                  Declared {money(remittance.declaredRemitGhs)}
+                  {Math.abs(Number(remittance.varianceGhs || 0)) >= 0.01 && (
+                    <span
+                      className={
+                        Number(remittance.varianceGhs) < 0
+                          ? " text-red-700"
+                          : " text-emerald-800"
+                      }
+                    >
+                      {" "}
+                      · variance {money(remittance.varianceGhs)}
+                    </span>
+                  )}
+                </p>
+              )}
+              {remittance &&
+                !["handler_confirmed", "admin_cleared"].includes(remittance.status) && (
+                  <div className="mt-4 space-y-2 border-t border-divider pt-4">
+                    <label className="block text-sm">
+                      Amount handing to handler (₵)
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        className="mt-1 w-full border border-divider px-3 py-2 tabular-nums"
+                        placeholder={String(remittance.expectedRemitGhs ?? 0)}
+                        value={remitAmount}
+                        onChange={(e) => setRemitAmount(e.target.value)}
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full border border-divider px-3 py-2 text-sm"
+                      placeholder="Note (optional)"
+                      value={remitNote}
+                      onChange={(e) => setRemitNote(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      disabled={submittingRemit}
+                      className="w-full border border-gold py-2 font-heading text-gold-deep"
+                      onClick={() => {
+                        const amount =
+                          remitAmount === ""
+                            ? Number(remittance.expectedRemitGhs)
+                            : Number(remitAmount);
+                        void submitRemit({
+                          declaredRemitGhs: amount,
+                          note: remitNote || undefined,
+                        })
+                          .then(() => {
+                            toast.success("Remittance submitted to handler");
+                            setRemitAmount("");
+                            setRemitNote("");
+                            void refetchRemit();
+                            void refetchToday();
+                          })
+                          .catch((e) =>
+                            toast.error(e instanceof Error ? e.message : "Failed")
+                          );
+                      }}
+                    >
+                      {submittingRemit ? "Submitting…" : "Submit to handler"}
+                    </button>
+                  </div>
+                )}
+            </div>
           </section>
         )}
 

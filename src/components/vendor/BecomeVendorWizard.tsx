@@ -17,7 +17,7 @@ type Props = {
 };
 
 /**
- * Screen 15 — 4-step become-a-vendor flow. Photo first; 10% commission stated.
+ * Screen 15 — 4-step become-a-vendor flow. Photo first; shops keep 100% of item sales.
  * Admin still verifies; this never sets verified.
  */
 const BecomeVendorWizard = ({ onCreated }: Props) => {

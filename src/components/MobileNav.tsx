@@ -29,6 +29,7 @@ import {
   MapPin,
   Users,
   Wallet,
+  MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -99,6 +100,14 @@ const MobileNav = () => {
           description: "Platform earnings & rider pay",
           color: "text-amber-700 bg-amber-50",
           badge: "Money",
+        },
+        {
+          to: "/super-admin?tab=whatsapp",
+          icon: MessageCircle,
+          label: "WhatsApp",
+          description: "Outbound queue & retries",
+          color: "text-emerald-700 bg-emerald-50",
+          badge: "WA",
         }
       );
     }

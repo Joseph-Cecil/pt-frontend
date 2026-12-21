@@ -199,6 +199,7 @@ export const useUpdateSettings = () => {
     momoFeePct?: number;
     momoFeeFloorGhs?: number;
     momoFeeCapGhs?: number;
+    crossAreaFeesGhs?: Record<string, number>;
   }) => {
     const res = await apiFetch("/api/admin-order/settings", {
       method: "PATCH",
@@ -402,5 +403,92 @@ export const usePatchAdminAd = () => {
       return res.json();
     },
     { onSuccess: () => qc.invalidateQueries(["adminAds"]) }
+  );
+};
+
+export type WhatsAppOutboundStatus = "queued" | "sent" | "failed" | "skipped";
+
+export type WhatsAppOutboundRow = {
+  _id: string;
+  toE164: string;
+  messageType: "template" | "text";
+  templateName: string;
+  bodyParams?: string[];
+  previewText?: string;
+  relatedOrderId?: string | null;
+  relatedKind?: string;
+  status: WhatsAppOutboundStatus;
+  metaMessageId?: string | null;
+  error?: string | null;
+  attempts?: number;
+  sentAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export const useAdminWhatsAppOutbound = (
+  status: WhatsAppOutboundStatus | "all" = "all",
+  page = 1,
+  limit = 40
+) =>
+  useQuery(
+    ["adminWhatsAppOutbound", status, page, limit],
+    async () => {
+      const q = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+      });
+      if (status !== "all") q.set("status", status);
+      const res = await apiFetch(`/api/admin-order/whatsapp/outbound?${q}`);
+      if (!res.ok) throw new Error("Failed to fetch WhatsApp queue");
+      return res.json() as Promise<{
+        rows: WhatsAppOutboundRow[];
+        total: number;
+        page: number;
+        limit: number;
+        byStatus: Record<WhatsAppOutboundStatus, number>;
+        live: boolean;
+        templatesLiveFlag: boolean;
+        hasCredentials: boolean;
+      }>;
+    },
+    { keepPreviousData: true, refetchInterval: 30_000 }
+  );
+
+export const useRetryWhatsAppOutbound = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async (id: string) => {
+      const res = await apiFetch(`/api/admin-order/whatsapp/outbound/${id}/retry`, {
+        method: "POST",
+        body: "{}",
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.message || "Retry failed");
+      }
+      return res.json() as Promise<WhatsAppOutboundRow>;
+    },
+    { onSuccess: () => qc.invalidateQueries(["adminWhatsAppOutbound"]) }
+  );
+};
+
+export const useFlushWhatsAppQueue = () => {
+  const qc = useQueryClient();
+  return useMutation(
+    async (limit?: number | void) => {
+      const res = await apiFetch("/api/admin-order/whatsapp/flush", {
+        method: "POST",
+        body: JSON.stringify({ limit: typeof limit === "number" ? limit : 40 }),
+      });
+      if (!res.ok) throw new Error("Flush failed");
+      return res.json() as Promise<{
+        sent: number;
+        skipped: number;
+        failed: number;
+        checked: number;
+      }>;
+    },
+    { onSuccess: () => qc.invalidateQueries(["adminWhatsAppOutbound"]) }
   );
 };

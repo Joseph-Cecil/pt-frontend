@@ -1,25 +1,42 @@
 import { useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
+import { toast } from "sonner";
 import { useAuth } from "@/auth/AuthProvider";
 import {
   useAssignJob,
+  useConfirmRemittance,
   useCreateDeliveryPersonnel,
-  useGetHandlerAnalytics,
+  useGetAllHandlers,
   useHandlerOpsBoard,
+  useHandlerRemittances,
 } from "@/api/HandlerApi";
 import StaffShell, { StaffTabs } from "@/components/staff/StaffShell";
 
-type Tab = "queue" | "riders" | "stages";
+type Tab = "queue" | "riders" | "cash" | "stages";
+
+const money = (n?: number | null) =>
+  n == null || Number.isNaN(Number(n)) ? "—" : `₵${Number(n).toFixed(2)}`;
 
 const HandlerDashboard = () => {
   const { user, isAuthenticated } = useAuth();
-  const { data: ops, isLoading } = useHandlerOpsBoard();
-  const { data: analytics } = useGetHandlerAnalytics("week");
+  const isSuperadmin = user?.role === "superadmin";
+  const { data: handlers } = useGetAllHandlers(isSuperadmin);
+  const [scopeHandlerId, setScopeHandlerId] = useState("");
+  const { data: ops, isLoading } = useHandlerOpsBoard(
+    isSuperadmin ? scopeHandlerId || undefined : undefined
+  );
+  const { data: remitData, refetch: refetchRemit } = useHandlerRemittances(
+    undefined,
+    !isSuperadmin
+  );
   const { mutateAsync: assignJob, isLoading: assigning } = useAssignJob();
   const { mutateAsync: createRider } = useCreateDeliveryPersonnel();
+  const { mutateAsync: confirmRemit, isLoading: confirming } = useConfirmRemittance();
   const [tab, setTab] = useState<Tab>("queue");
   const [riderPick, setRiderPick] = useState<Record<string, string>>({});
   const [showCreate, setShowCreate] = useState(false);
+  const [disputeId, setDisputeId] = useState<string | null>(null);
+  const [disputeReason, setDisputeReason] = useState("");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -32,6 +49,8 @@ const HandlerDashboard = () => {
 
   const riders = ops?.riders || [];
   const defaultRider = riders[0]?._id || "";
+  const remitRows = remitData?.rows || [];
+  const remitSummary = remitData?.summary;
 
   const lateCount = useMemo(() => {
     const n = ops?.needsEye;
@@ -54,20 +73,29 @@ const HandlerDashboard = () => {
   const assign = (kind: string, orderId: string) => {
     const riderId = riderPick[orderId] || defaultRider;
     if (!riderId) return;
-    void assignJob({ kind, orderId, riderId });
+    void assignJob({
+      kind,
+      orderId,
+      riderId,
+      ...(isSuperadmin && scopeHandlerId ? { handlerId: scopeHandlerId } : {}),
+    });
   };
 
   return (
     <StaffShell
       role="Handler"
       title="Ops board"
-      subtitle="Unassigned queue, late jobs that need your eye, and wait-at-shop stage splits."
+      subtitle="Unassigned queue, late jobs that need your eye, and end-of-day cash from your riders."
       stats={[
         { label: "Needs eye", value: String(lateCount) },
         { label: "Riders", value: String(riders.length) },
         {
-          label: "Week earnings",
-          value: `₵${(analytics?.handlerEarnings ?? 0).toFixed(0)}`,
+          label: "Today remit due",
+          value: money(remitSummary?.expectedRemitGhs),
+        },
+        {
+          label: "Pending confirm",
+          value: String(remitSummary?.pendingConfirm ?? 0),
         },
       ]}
     >
@@ -75,11 +103,33 @@ const HandlerDashboard = () => {
         tabs={[
           { id: "queue", label: "Queue" },
           { id: "riders", label: "Riders" },
+          { id: "cash", label: "Cash" },
           { id: "stages", label: "Stages" },
         ]}
         active={tab}
         onChange={(id) => setTab(id as Tab)}
       />
+
+      {isSuperadmin && (
+        <label className="mt-4 flex max-w-sm flex-col gap-1 text-sm">
+          <span className="text-ink/60">Handler team</span>
+          <select
+            className="h-10 border border-divider bg-white px-3"
+            value={scopeHandlerId}
+            onChange={(e) => {
+              setScopeHandlerId(e.target.value);
+              setRiderPick({});
+            }}
+          >
+            <option value="">All riders</option>
+            {(handlers || []).map((h: { _id: string; name: string }) => (
+              <option key={h._id} value={h._id}>
+                {h.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {isLoading && <p className="mt-8 text-sm text-ink/60">Loading…</p>}
 
@@ -230,6 +280,141 @@ const HandlerDashboard = () => {
                 </span>
               </li>
             ))}
+          </ul>
+        </div>
+      )}
+
+      {tab === "cash" && (
+        <div className="mt-6 space-y-6">
+          <div>
+            <p className="kicker">End of day</p>
+            <h2 className="font-heading text-xl font-semibold">Rider remittances</h2>
+            <p className="mt-1 text-sm text-ink/60">
+              Confirm cash handed over. Admin sees the same numbers — variances stay open until
+              cleared.
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3 border border-divider p-3 text-sm sm:grid-cols-4">
+              <div>
+                <p className="text-ink/50">Expected</p>
+                <p className="font-heading text-lg tabular-nums">
+                  {money(remitSummary?.expectedRemitGhs)}
+                </p>
+              </div>
+              <div>
+                <p className="text-ink/50">Declared</p>
+                <p className="font-heading text-lg tabular-nums">
+                  {money(remitSummary?.declaredRemitGhs)}
+                </p>
+              </div>
+              <div>
+                <p className="text-ink/50">Pending</p>
+                <p className="font-heading text-lg tabular-nums">
+                  {remitSummary?.pendingConfirm ?? 0}
+                </p>
+              </div>
+              <div>
+                <p className="text-ink/50">Disputed</p>
+                <p className="font-heading text-lg tabular-nums">
+                  {remitSummary?.disputed ?? 0}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ul className="divide-y divide-divider border border-divider">
+            {remitRows.map((row: any) => {
+              const rider = row.riderId;
+              const name =
+                typeof rider === "object" && rider?.name ? rider.name : "Rider";
+              return (
+                <li key={row._id} className="space-y-2 px-4 py-3 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="font-heading font-semibold">{name}</p>
+                    <span className="text-xs uppercase tracking-[0.12em] text-ink/55">
+                      {String(row.status || "").replace(/_/g, " ")}
+                    </span>
+                  </div>
+                  <p className="tabular-nums text-ink/70">
+                    Expected {money(row.expectedRemitGhs)} · Declared{" "}
+                    {money(row.declaredRemitGhs)}
+                    {row.declaredRemitGhs != null &&
+                      Math.abs(Number(row.varianceGhs || 0)) >= 0.01 && (
+                        <span
+                          className={
+                            Number(row.varianceGhs) < 0
+                              ? " text-red-700"
+                              : " text-emerald-800"
+                          }
+                        >
+                          {" "}
+                          · var {money(row.varianceGhs)}
+                        </span>
+                      )}
+                  </p>
+                  {row.status === "submitted" && (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={confirming}
+                        className="border border-gold px-3 py-1.5 text-gold-deep"
+                        onClick={() =>
+                          void confirmRemit({
+                            remittanceId: row._id,
+                            confirm: true,
+                          }).then(() => refetchRemit())
+                        }
+                      >
+                        Confirm received
+                      </button>
+                      <button
+                        type="button"
+                        className="border border-divider px-3 py-1.5"
+                        onClick={() => setDisputeId(row._id)}
+                      >
+                        Dispute
+                      </button>
+                    </div>
+                  )}
+                  {disputeId === row._id && (
+                    <div className="flex flex-wrap gap-2">
+                      <input
+                        className="min-w-[12rem] flex-1 border border-divider px-2 py-1.5"
+                        placeholder="Why?"
+                        value={disputeReason}
+                        onChange={(e) => setDisputeReason(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        disabled={confirming}
+                        className="border border-divider px-3 py-1.5 text-red-700"
+                        onClick={() =>
+                          void confirmRemit({
+                            remittanceId: row._id,
+                            confirm: false,
+                            disputeReason,
+                          })
+                            .then(() => {
+                              setDisputeId(null);
+                              setDisputeReason("");
+                              void refetchRemit();
+                            })
+                            .catch((e) =>
+                              toast.error(e instanceof Error ? e.message : "Failed")
+                            )
+                        }
+                      >
+                        Submit dispute
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+            {!remitRows.length && (
+              <li className="px-4 py-8 text-center text-ink/50">
+                No remittances for today yet.
+              </li>
+            )}
           </ul>
         </div>
       )}

@@ -1,14 +1,27 @@
 import { Restaurant } from "@/types";
 import { Link } from "react-router-dom";
 import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
+import { quoteDeliveryForShop } from "@/utils/deliveryFees";
 import { cn } from "@/lib/utils";
 
 type Props = {
   restaurant: Restaurant & { sponsored?: boolean };
+  /** Customer deliver-to area slug; when missing/all, shows same-area base fee. */
+  deliverToSlug?: string | null;
 };
 
-const SearchResultCard = ({ restaurant }: Props) => {
-  const deliveryFee = useBaseDeliveryFeeGhs();
+const SearchResultCard = ({ restaurant, deliverToSlug }: Props) => {
+  const baseFee = useBaseDeliveryFeeGhs();
+  const shopArea =
+    (restaurant as any).areaName ||
+    (restaurant as any).area?.name ||
+    restaurant.location;
+  const quoted = quoteDeliveryForShop(shopArea, deliverToSlug || null);
+  const deliveryFee = quoted ?? baseFee;
+  const crossArea =
+    Boolean(deliverToSlug && deliverToSlug !== "all") &&
+    quoted != null &&
+    quoted !== baseFee;
   const sponsored = Boolean(restaurant.sponsored);
   const category =
     restaurant.category ||
@@ -44,10 +57,14 @@ const SearchResultCard = ({ restaurant }: Props) => {
         <p className="text-xs text-ink/65">
           {category}
           {subtitle ? ` · ${subtitle}` : ""}
+          {shopArea ? ` · ${shopArea}` : ""}
         </p>
-        <p className="mt-1 flex gap-3 text-xs tabular-nums text-ink/80">
+        <p className="mt-1 flex flex-wrap gap-3 text-xs tabular-nums text-ink/80">
           <span>{restaurant.estimateDeliveryTime || 20} min</span>
-          <span>₵{deliveryFee}</span>
+          <span>
+            ₵{deliveryFee.toFixed(0)}
+            {crossArea ? " · other area" : " delivery"}
+          </span>
         </p>
       </div>
     </Link>

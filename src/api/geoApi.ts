@@ -62,3 +62,40 @@ export const useGeoAreas = (cluster?: string) => {
   );
   return { areas: data || [], isLoading };
 };
+
+export type DeliveryQuote = {
+  serviceable: boolean;
+  feeGhs: number;
+  sellerArea?: { id: string; name: string; slug: string };
+  deliverTo?: { id: string; name: string; slug: string };
+  message?: string;
+};
+
+/** Server-authoritative fee for shop area → customer deliver-to. */
+export const useDeliveryQuote = (
+  sellerArea?: string | null,
+  deliverTo?: string | null,
+  enabled = true
+) =>
+  useQuery(
+    ["deliveryQuote", sellerArea, deliverTo],
+    async (): Promise<DeliveryQuote> => {
+      try {
+        return await apiClient.get<DeliveryQuote>(
+          "/api/geo/quote",
+          { from: sellerArea!, to: deliverTo! },
+          { skipAuth: true, showErrorToast: false }
+        );
+      } catch (err: any) {
+        return {
+          serviceable: false,
+          feeGhs: 0,
+          message: err?.message || "Not serviceable",
+        };
+      }
+    },
+    {
+      enabled: Boolean(enabled && sellerArea && deliverTo),
+      staleTime: 30_000,
+    }
+  );

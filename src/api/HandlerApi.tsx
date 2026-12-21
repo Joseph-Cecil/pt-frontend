@@ -17,9 +17,13 @@ export type HandlerAnalytics = {
   totalSales: number;
   totalOrders: number;
   totalStaticOrders: number;
+  totalGasOrders?: number;
+  totalWellnessOrders?: number;
   totalMobileMoneyRequests: number;
   totalDeliveryPersonnelEarnings: number;
+  /** Ago platform residual share — NOT handler pay (legacy field name). */
   handlerEarnings: number;
+  platformShareGhs?: number;
   deliveryPersonnelCount: number;
   personnelPerformance: PersonnelPerformance[];
 };
@@ -32,6 +36,8 @@ export type PersonnelPerformance = {
   areaName: string;
   ordersCount: number;
   staticOrdersCount: number;
+  gasOrdersCount?: number;
+  wellnessOrdersCount?: number;
   mobileMoneyRequestsCount: number;
   totalSales: number;
   earnings: number;
@@ -106,10 +112,11 @@ export const useCreateDeliveryPersonnel = () => {
   });
 };
 
-export const useGetAllHandlers = () =>
+export const useGetAllHandlers = (enabled = true) =>
   useQuery({
     queryKey: ["admin", "handlers"],
     queryFn: () => authFetch("/api/handler/all"),
+    enabled,
   });
 
 export const useCreateHandler = () => {
@@ -170,17 +177,20 @@ export const useAssignPersonnelToHandler = () => {
   });
 };
 
-export const useHandlerOpsBoard = () =>
+export const useHandlerOpsBoard = (handlerId?: string) =>
   useQuery({
-    queryKey: ["handler", "ops"],
-    queryFn: () => authFetch("/api/handler/ops"),
+    queryKey: ["handler", "ops", handlerId || ""],
+    queryFn: () => {
+      const q = handlerId ? `?handlerId=${encodeURIComponent(handlerId)}` : "";
+      return authFetch(`/api/handler/ops${q}`);
+    },
     refetchInterval: () => livePollInterval(LIVE_POLL_MS.handler),
   });
 
 export const useAssignJob = () => {
   const queryClient = useQueryClient();
   return useMutation(
-    (body: { kind: string; orderId: string; riderId: string }) =>
+    (body: { kind: string; orderId: string; riderId: string; handlerId?: string }) =>
       authFetch("/api/handler/assign-job", {
         method: "POST",
         body: JSON.stringify(body),
@@ -189,6 +199,68 @@ export const useAssignJob = () => {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["handler", "ops"] });
         toast.success("Assigned");
+      },
+      onError: (error: Error) => {
+        toast.error(error.message);
+      },
+    }
+  );
+};
+
+export const useHandlerRemittances = (date?: string, enabled = true) =>
+  useQuery({
+    queryKey: ["handler", "remittances", date || "today"],
+    queryFn: () =>
+      authFetch(`/api/handler/remittances${date ? `?date=${date}` : ""}`),
+    enabled,
+  });
+
+export const useConfirmRemittance = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    (body: {
+      remittanceId: string;
+      confirm: boolean;
+      disputeReason?: string;
+    }) =>
+      authFetch(`/api/handler/remittances/${body.remittanceId}/confirm`, {
+        method: "POST",
+        body: JSON.stringify({
+          confirm: body.confirm,
+          disputeReason: body.disputeReason,
+        }),
+      }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["handler", "remittances"] });
+        toast.success("Updated");
+      },
+      onError: (error: Error) => {
+        toast.error(error.message);
+      },
+    }
+  );
+};
+
+export const useAdminHandlerMoney = (date?: string) =>
+  useQuery({
+    queryKey: ["admin", "handler-money", date || "today"],
+    queryFn: () =>
+      authFetch(`/api/handler/admin/money${date ? `?date=${date}` : ""}`),
+  });
+
+export const useAdminClearRemittance = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    (remittanceId: string) =>
+      authFetch(`/api/handler/admin/remittances/${remittanceId}/clear`, {
+        method: "POST",
+        body: "{}",
+      }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["admin", "handler-money"] });
+        toast.success("Cleared");
       },
       onError: (error: Error) => {
         toast.error(error.message);

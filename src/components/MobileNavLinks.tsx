@@ -13,7 +13,8 @@ import {
   HelpCircle,
   Truck,
   Shield,
-  Wallet
+  Wallet,
+  MessageCircle,
 } from "lucide-react";
 
 type MobileNavLinksProps = {
@@ -60,6 +61,13 @@ function MobileNavLinks({ onNavigate }: MobileNavLinksProps) {
           label: "Finance",
           description: "Platform earnings & rider pay",
           color: "text-amber-700 bg-amber-50",
+        },
+        {
+          to: "/super-admin?tab=whatsapp",
+          icon: MessageCircle,
+          label: "WhatsApp",
+          description: "Outbound queue & retries",
+          color: "text-emerald-700 bg-emerald-50",
         }
       );
     }

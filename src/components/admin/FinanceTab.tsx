@@ -26,6 +26,9 @@ const FinanceTab = () => {
   const rates = data?.rates;
   const lines = data?.lines ? Object.values(data.lines) : [];
   const payrollWeeks = data?.payrollWeeks || [];
+  const jobsCompletedTotal = (
+    Object.values(data?.jobsCompleted || {}) as unknown[]
+  ).reduce<number>((sum, n) => sum + Number(n || 0), 0);
 
   const onTogglePaid = async (payoutId: string, name: string, currentlyPaid: boolean) => {
     setTogglingId(payoutId);
@@ -48,8 +51,9 @@ const FinanceTab = () => {
         <p className="kicker">Finance</p>
         <h2 className="font-heading text-xl font-semibold">Platform earnings</h2>
         <p className="mt-1 max-w-2xl text-sm text-ink/65">
-          AgoDeliver’s money only — delivery and service fees, shopping fees, ads, and shelf
-          fees. Vendor item sales are pass-through and are not counted as platform income.
+          AgoDeliver’s money — delivery and service fees, gas fill and wellness goods, shopping
+          fees, ads, and shelf fees. Shop item sales are pass-through and are not counted as
+          platform income.
         </p>
       </div>
 
@@ -132,7 +136,7 @@ const FinanceTab = () => {
             <StatCard
               label="Owner keep (Ago)"
               value={money(s?.ownerKeepGhs)}
-              hint="Platform share of fees + shopping + ads + shelf accrual"
+              hint="Platform share of fees + gas/wellness goods + shopping + ads + shelf accrual"
               emphasize
             />
             <StatCard
@@ -229,8 +233,11 @@ const FinanceTab = () => {
                                         <p className="text-xs text-ink/50">{emp.phone}</p>
                                       )}
                                       <p className="mt-1 text-xs text-ink/45">
-                                        Shop {money(emp.breakdown?.shopOrders?.earnings)} ·
-                                        Static {money(emp.breakdown?.staticOrders?.earnings)} ·
+                                        Shop {money(emp.breakdown?.shopOrders?.earnings)}
+                                        {(emp.breakdown?.tipsInShopEarningsGhs || 0) > 0
+                                          ? ` (tips ${money(emp.breakdown.tipsInShopEarningsGhs)})`
+                                          : ""}{" "}
+                                        · Static {money(emp.breakdown?.staticOrders?.earnings)} ·
                                         Gas {money(emp.breakdown?.gasOrders?.earnings)} ·
                                         Wellness {money(emp.breakdown?.wellnessOrders?.earnings)} ·
                                         MoMo {money(emp.breakdown?.mobileMoneyTransactions?.earnings)}
@@ -310,8 +317,8 @@ const FinanceTab = () => {
               <li>
                 Ago keeps <strong>{pct(rates?.platformDeliveryPct)}</strong> of those delivery
                 fees and <strong>{pct(rates?.platformMmPct)}</strong> of MoMo fees, plus{" "}
-                <strong>100%</strong> of static shopping fees, bin fees, paid ads, and weekly
-                shop shelf fees.
+                <strong>100%</strong> of gas fill and wellness goods, static shopping fees, bin
+                fees, paid ads, and weekly shop shelf fees.
               </li>
               <li>
                 Change shares under <strong>Payouts</strong>. Use the payroll section above to
@@ -363,14 +370,12 @@ const FinanceTab = () => {
                   <tr>
                     <td className="px-3 py-3">Totals (activity)</td>
                     <td className="px-3 py-3 tabular-nums">
-                      {Object.values(data.jobsCompleted || {}).reduce(
-                        (a: number, b: any) => a + Number(b || 0),
-                        0
-                      )}
+                      {jobsCompletedTotal}
                     </td>
                     <td className="px-3 py-3 tabular-nums">
                       {money(
                         (s?.grossServiceFeesGhs || 0) +
+                          (s?.grossGoodsGhs || 0) +
                           (data.lines?.adverts?.grossGhs || 0) +
                           (data.lines?.weeklyShopFees?.grossGhs || 0)
                       )}
@@ -397,7 +402,6 @@ const FinanceTab = () => {
                   value={money(data.vendorPassThrough?.shopItemSalesGhs)}
                 />
                 <Row label="MoMo transfer amounts" value="Excluded" />
-                <Row label="Gas fill / wellness goods" value="Excluded" />
                 <Row label="Static goods estimate" value="Excluded" />
               </dl>
               <p className="mt-3 text-xs text-ink/50">{data.vendorPassThrough?.note}</p>
@@ -412,7 +416,11 @@ const FinanceTab = () => {
                 <strong className="tabular-nums">{money(s?.riderEntitlementGhs)}</strong>; you’ve
                 marked <strong className="tabular-nums">{money(s?.ridersPaidGhs)}</strong> paid
                 and <strong className="tabular-nums">{money(s?.ridersUnpaidGhs)}</strong> still
-                unpaid.
+                unpaid. After those rider payments, net balance (incl. accrued shelf fees) is{" "}
+                <strong className="tabular-nums text-gold-deep">
+                  {money(s?.ownerAfterRiderPaymentsGhs)}
+                </strong>
+                .
               </p>
               <p className="mt-2 text-xs text-ink/50">{s?.ownerKeepNote}</p>
             </div>

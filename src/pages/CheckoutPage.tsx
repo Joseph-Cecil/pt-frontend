@@ -6,8 +6,9 @@ import { useGetRestaurant } from "@/api/RestaurantApi";
 import { useGetMyUser } from "@/api/MyUserApi";
 import { getUserSettings, updateUserSettings } from "@/api/settingsApi";
 import { useAuth } from "@/auth/AuthProvider";
-import { readStoredHomeAreaId } from "@/api/geoApi";
-import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
+import { readStoredHomeAreaId, useDeliveryQuote, useGeoAreas } from "@/api/geoApi";
+import { useBaseDeliveryFeeGhs, useDeliveryConfig } from "@/api/DeliveryConfigApi";
+import { quoteDeliveryForShop, slugFromAreaName } from "@/utils/deliveryFees";
 import { CartItem } from "@/pages/DetailPage";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,24 @@ const CheckoutPage = () => {
   const { currentUser, isLoading: userLoading } = useGetMyUser();
   const { createCheckoutSession, isLoading: placing } = useCreateCheckoutSession();
   const baseDeliveryFee = useBaseDeliveryFeeGhs();
+  useDeliveryConfig(); // hydrate matrix
+  const { areas } = useGeoAreas();
+
+  const deliverToId = readStoredHomeAreaId() || currentUser?.homeAreaId;
+  const deliverToSlug =
+    areas.find((a) => a._id === deliverToId)?.slug ||
+    slugFromAreaName(currentUser?.areaName) ||
+    null;
+  const shopAreaSlug =
+    slugFromAreaName((restaurant as any)?.areaName) ||
+    (restaurant as any)?.areaId ||
+    null;
+
+  const { data: quote } = useDeliveryQuote(
+    shopAreaSlug || (restaurant as any)?.areaName,
+    deliverToSlug,
+    Boolean(restaurant && deliverToSlug)
+  );
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     if (!restaurantId) return [];
@@ -61,12 +80,19 @@ const CheckoutPage = () => {
   };
 
   const itemsTotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const deliveryFee = restaurant ? baseDeliveryFee : 0;
+  const estimated =
+    quote?.serviceable && typeof quote.feeGhs === "number"
+      ? quote.feeGhs
+      : quoteDeliveryForShop((restaurant as any)?.areaName, deliverToSlug) ??
+        baseDeliveryFee;
+  const deliveryFee = restaurant ? estimated : 0;
   const loyaltyFree =
     (currentUser?.freeDeliveryCredits ?? 0) > 0 && deliveryFee > 0;
   const quotedDelivery = loyaltyFree ? 0 : deliveryFee;
   const grand = itemsTotal + quotedDelivery + tip;
   const hasCustom = cartItems.some((i) => i._id.startsWith("custom-"));
+  const crossArea =
+    Boolean(deliverToSlug && shopAreaSlug && deliverToSlug !== shopAreaSlug);
 
   const addressLine = useMemo(() => {
     if (!currentUser) return "";
@@ -336,7 +362,14 @@ const CheckoutPage = () => {
                 <dd>₵{itemsTotal.toFixed(2)}</dd>
               </div>
               <div className="flex justify-between tabular-nums">
-                <dt>Delivery{loyaltyFree ? " (loyalty)" : ""}</dt>
+                <dt>
+                  Delivery
+                  {loyaltyFree
+                    ? " (loyalty)"
+                    : crossArea
+                      ? " (other area)"
+                      : ""}
+                </dt>
                 <dd>₵{quotedDelivery.toFixed(2)}</dd>
               </div>
               <div className="flex justify-between tabular-nums">

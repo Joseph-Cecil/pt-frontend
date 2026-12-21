@@ -28,6 +28,7 @@ import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { PWAProvider } from './contexts/PWAContext' // ✅ Import PWAProvider
 import { Toaster } from './components/ui/sonner'
 import LoadingScreen from './components/loading/LoadingScreen'
+import PWASplash from './components/pwa/PWASplash'
 import { toast } from 'sonner'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useDeliveryConfig } from './api/DeliveryConfigApi'
@@ -148,6 +149,8 @@ const AppShell: React.FC<AppShellProps> = ({
 
   return (
     <>
+      <PWASplash ready={isInitialized} />
+
       {isInitialized ? (
         <PWAProvider>
           <AppRoutes />

@@ -5,6 +5,8 @@ import SearchResultCard from "@/components/SearchResultCard";
 import SearchResultCardSkeleton from "@/components/SearchResultCardSkeleton";
 import { SearchState } from "@/types";
 import { MapPin, Store, Search } from "lucide-react";
+import { useGeoAreas } from "@/api/geoApi";
+import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 
 interface SearchResultsProps {
   searchState: SearchState;
@@ -28,6 +30,11 @@ const SearchResults = ({
   onAreaChange,
 }: SearchResultsProps) => {
   const isAll = !selectedArea || selectedArea === ALL_AREAS_ID;
+  const { areas } = useGeoAreas();
+  const sameAreaFee = useBaseDeliveryFeeGhs();
+  const deliverToSlug = isAll
+    ? null
+    : areas.find((a) => a._id === selectedArea)?.slug || null;
   const { results, isLoading: isLoadingResults } = useDirectorySearch(
     searchState,
     isAll ? ALL_AREAS_ID : selectedArea,
@@ -81,7 +88,9 @@ const SearchResults = ({
                   }`
                 : isAll
                   ? "Pick an area when you’re ready — delivery fees use your neighbourhood"
-                  : null}
+                  : `Delivering to ${deliverLabel} · same-area ₵${sameAreaFee.toFixed(0)}${
+                      buyFrom !== "same" ? " · other-area fees shown on each shop" : ""
+                    }`}
             </p>
           </div>
           <span className="rounded-full border border-gold px-3 py-1 text-sm font-medium tabular-nums text-gold-deep">
@@ -97,6 +106,7 @@ const SearchResults = ({
               <SearchResultCard
                 key={(restaurant as any)._id}
                 restaurant={restaurant as any}
+                deliverToSlug={deliverToSlug}
               />
             ))}
           </div>

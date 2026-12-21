@@ -24,13 +24,22 @@ import {
   useVerifyShop,
 } from "@/api/AdminApi";
 import { useGetAllStaticOrdersAdmin } from "@/api/StaticOrderApi";
-import { useGetAllHandlers, useCreateHandler } from "@/api/HandlerApi";
+import {
+  useGetAllHandlers,
+  useCreateHandler,
+  useAdminHandlerMoney,
+  useAdminClearRemittance,
+  useGetUnassignedPersonnel,
+  useAssignPersonnelToHandler,
+} from "@/api/HandlerApi";
 import ServiceOrderManager from "@/components/admin/ServiceOrderManager";
 import ProductManager from "@/components/admin/ProductManager";
 import AgentFloatPanel from "@/components/admin/AgentFloatPanel";
 import StaticOrderQuoteCell from "@/components/admin/StaticOrderQuoteCell";
 import BannerManager from "@/components/admin/BannerManager";
 import FinanceTab from "@/components/admin/FinanceTab";
+import WhatsAppTab from "@/components/admin/WhatsAppTab";
+import CrossAreaFeesPanel from "@/components/admin/CrossAreaFeesPanel";
 import { getOrderGrandTotal } from "@/utils/orderTotals";
 
 type Tab =
@@ -42,6 +51,7 @@ type Tab =
   | "marketing"
   | "analytics"
   | "finance"
+  | "whatsapp"
   | "momo"
   | "payouts"
   | "handlers";
@@ -55,6 +65,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "marketing", label: "Marketing" },
   { id: "analytics", label: "Analytics" },
   { id: "finance", label: "Finance" },
+  { id: "whatsapp", label: "WhatsApp" },
   { id: "momo", label: "MoMo" },
   { id: "payouts", label: "Payouts" },
   { id: "handlers", label: "Handlers" },
@@ -145,6 +156,7 @@ const SuperAdminDashboard = () => {
           {tab === "marketing" && <MarketingTab />}
           {tab === "analytics" && <AnalyticsTab overview={overview} />}
           {tab === "finance" && <FinanceTab />}
+          {tab === "whatsapp" && <WhatsAppTab />}
           {tab === "momo" && <MomoTab />}
           {tab === "payouts" && <PayoutsTab rates={overview?.rates} />}
           {tab === "handlers" && <HandlersTab />}
@@ -919,6 +931,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
         </button>
       </section>
 
+      <CrossAreaFeesPanel />
+
       <section>
         <p className="kicker">Screen 39</p>
         <h2 className="font-heading text-xl font-semibold">Monday payouts</h2>
@@ -991,8 +1005,14 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
 const HandlersTab = () => {
   const { data: handlers } = useGetAllHandlers();
   const { data: apps } = useRiderApplications();
+  const { data: money, refetch: refetchMoney, isFetching } = useAdminHandlerMoney();
+  const { data: unassigned } = useGetUnassignedPersonnel();
   const { mutateAsync: patchStatus } = usePatchRiderOnboarding();
   const { mutateAsync: createHandler } = useCreateHandler();
+  const { mutateAsync: clearRemit } = useAdminClearRemittance();
+  const { mutateAsync: assignToHandler } = useAssignPersonnelToHandler();
+  const [openHandler, setOpenHandler] = useState<string | null>(null);
+  const [linkPick, setLinkPick] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -1003,8 +1023,143 @@ const HandlersTab = () => {
     password: "",
   });
 
+  const summary = money?.summary;
+  const moneyRows = money?.handlers || [];
+  const handlerOptions = (handlers || []).map((h: any) => ({
+    id: h._id,
+    name: h.name,
+  }));
+
   return (
     <div className="space-y-8">
+      <section>
+        <p className="kicker">Money</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-xl font-semibold">Handler rollup</h2>
+            <p className="mt-1 text-sm text-ink/60">
+              Today&apos;s remittance ({money?.dateKey || "—"}) + this week&apos;s rider pay under
+              each handler. Variances stay visible until you clear them.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="h-9 border border-divider px-3 text-sm"
+            disabled={isFetching}
+            onClick={() => void refetchMoney()}
+          >
+            Refresh
+          </button>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 border border-divider p-3 text-sm sm:grid-cols-4">
+          <div>
+            <p className="text-ink/50">Expected remit</p>
+            <p className="font-heading text-lg tabular-nums">
+              ₵{Number(summary?.expectedRemitGhs || 0).toFixed(2)}
+            </p>
+          </div>
+          <div>
+            <p className="text-ink/50">Declared</p>
+            <p className="font-heading text-lg tabular-nums">
+              ₵{Number(summary?.declaredRemitGhs || 0).toFixed(2)}
+            </p>
+          </div>
+          <div>
+            <p className="text-ink/50">Open variances</p>
+            <p className="font-heading text-lg tabular-nums text-red-700">
+              {summary?.openVariances ?? 0}
+            </p>
+          </div>
+          <div>
+            <p className="text-ink/50">Week rider due</p>
+            <p className="font-heading text-lg tabular-nums">
+              ₵{Number(summary?.weekDueGhs || 0).toFixed(2)}
+            </p>
+          </div>
+        </div>
+
+        <ul className="mt-4 divide-y divide-divider border border-divider">
+          {moneyRows.map((row: any) => {
+            const h = row.handler;
+            const open = openHandler === h._id;
+            return (
+              <li key={h._id} className="px-4 py-3 text-sm">
+                <button
+                  type="button"
+                  className="flex w-full flex-wrap items-baseline justify-between gap-2 text-left"
+                  onClick={() => setOpenHandler(open ? null : h._id)}
+                >
+                  <span className="font-heading font-semibold">
+                    {h.name} · {h.areaName || "—"}
+                  </span>
+                  <span className="tabular-nums text-ink/60">
+                    {row.riderCount} riders · remit ₵
+                    {Number(row.expectedRemitGhs || 0).toFixed(2)} · week ₵
+                    {Number(row.weekDueGhs || 0).toFixed(2)}
+                    {row.openVariances ? ` · ${row.openVariances} var` : ""}
+                    {row.disputed ? ` · ${row.disputed} disputed` : ""}
+                  </span>
+                </button>
+                {open && (
+                  <div className="mt-3 space-y-2 border-t border-divider pt-3">
+                    {(row.remittances || []).map((r: any) => {
+                      const riderName =
+                        typeof r.riderId === "object" && r.riderId?.name
+                          ? r.riderId.name
+                          : "Rider";
+                      return (
+                        <div
+                          key={r._id}
+                          className="flex flex-wrap items-center justify-between gap-2"
+                        >
+                          <div>
+                            <p className="font-heading font-semibold">{riderName}</p>
+                            <p className="text-xs tabular-nums text-ink/60">
+                              {String(r.status).replace(/_/g, " ")} · expected ₵
+                              {Number(r.expectedRemitGhs || 0).toFixed(2)} · declared{" "}
+                              {r.declaredRemitGhs == null
+                                ? "—"
+                                : `₵${Number(r.declaredRemitGhs).toFixed(2)}`}
+                              {r.declaredRemitGhs != null &&
+                                Math.abs(Number(r.varianceGhs || 0)) >= 0.01 && (
+                                  <span className="text-red-700">
+                                    {" "}
+                                    · var ₵{Number(r.varianceGhs).toFixed(2)}
+                                  </span>
+                                )}
+                            </p>
+                          </div>
+                          {r.status !== "admin_cleared" &&
+                            ["submitted", "handler_confirmed", "disputed"].includes(
+                              r.status
+                            ) && (
+                              <button
+                                type="button"
+                                className="border border-gold px-2 py-1 text-xs text-gold-deep"
+                                onClick={() =>
+                                  void clearRemit(r._id).then(() => refetchMoney())
+                                }
+                              >
+                                Clear
+                              </button>
+                            )}
+                        </div>
+                      );
+                    })}
+                    {!row.remittances?.length && (
+                      <p className="text-ink/50">No remittances today for this team.</p>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+          {!moneyRows.length && (
+            <li className="px-4 py-6 text-ink/50">No handlers yet.</li>
+          )}
+        </ul>
+      </section>
+
       <section>
         <p className="kicker">Screen 40</p>
         <h2 className="font-heading text-xl font-semibold">Rider applications</h2>
@@ -1044,6 +1199,53 @@ const HandlersTab = () => {
       </section>
 
       <section>
+        <h2 className="font-heading text-lg font-semibold">Unassigned riders</h2>
+        <ul className="mt-2 divide-y divide-divider border-t border-divider text-sm">
+          {(unassigned || []).map((r: any) => (
+            <li key={r._id} className="flex flex-wrap items-center gap-2 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-heading font-semibold">{r.name}</p>
+                <p className="text-xs text-ink/60">{r.phoneNumber || r.areaName}</p>
+              </div>
+              <select
+                className="border border-divider px-2 py-1"
+                value={linkPick[r._id] || ""}
+                onChange={(e) =>
+                  setLinkPick((p) => ({ ...p, [r._id]: e.target.value }))
+                }
+              >
+                <option value="">Handler…</option>
+                {handlerOptions.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="border border-gold px-2 py-1 text-xs text-gold-deep"
+                disabled={!linkPick[r._id]}
+                onClick={() =>
+                  void assignToHandler({
+                    personnelId: r._id,
+                    handlerId: linkPick[r._id],
+                  }).then(() => {
+                    void refetchMoney();
+                    toast.success("Linked");
+                  })
+                }
+              >
+                Link
+              </button>
+            </li>
+          ))}
+          {!unassigned?.length && (
+            <li className="py-6 text-ink/50">All riders have a handler.</li>
+          )}
+        </ul>
+      </section>
+
+      <section>
         <h2 className="font-heading text-lg font-semibold">Handlers</h2>
         <ul className="mt-2 divide-y divide-divider border-t border-divider text-sm">
           {(handlers || []).map((h: any) => (
@@ -1067,7 +1269,12 @@ const HandlersTab = () => {
           <button
             type="button"
             className="w-full border border-gold py-2 font-heading text-gold-deep"
-            onClick={() => void createHandler(form).then(() => toast.success("Handler created"))}
+            onClick={() =>
+              void createHandler(form).then(() => {
+                toast.success("Handler created");
+                void refetchMoney();
+              })
+            }
           >
             Create
           </button>

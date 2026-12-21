@@ -17,6 +17,7 @@ import {
   Users,
   ShoppingBag,
   Wallet,
+  MessageCircle,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -173,6 +174,13 @@ const UsernameMenu = () => {
         label: "Finance",
         path: "/super-admin?tab=finance",
         description: "Platform earnings & rider pay",
+        highlight: true
+      },
+      {
+        icon: <MessageCircle className="w-4 h-4" />,
+        label: "WhatsApp",
+        path: "/super-admin?tab=whatsapp",
+        description: "Outbound queue & retries",
         highlight: true
       },
     ],

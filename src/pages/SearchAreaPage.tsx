@@ -10,6 +10,8 @@ import { useAuth } from "@/auth/AuthProvider";
 import apiClient from "@/lib/apiClient";
 import { cuisineList } from "@/config/restaurant-options-config";
 import { cn } from "@/lib/utils";
+import DeliverToPrompt, { useDeliverToModalOpen } from "@/components/DeliverToPrompt";
+import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 
 const SearchControls = lazy(() => import("@/components/search/SearchControls"));
 const SearchResults = lazy(() => import("@/components/search/SearchResults"));
@@ -29,6 +31,7 @@ const SearchAreaPage = () => {
   );
   const { areas, isLoading: isLoadingAreas } = useGeoAreas();
   const { token, user } = useAuth();
+  const sameAreaFee = useBaseDeliveryFeeGhs();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedArea, setSelectedArea] = useState(ALL_AREAS_ID);
   const [buyFrom, setBuyFrom] = useState("any");
@@ -87,6 +90,7 @@ const SearchAreaPage = () => {
   };
 
   const isAllAreas = !selectedArea || selectedArea === ALL_AREAS_ID;
+  const { open: areaModalOpen, dismiss: dismissAreaModal } = useDeliverToModalOpen(!isAllAreas);
   const selectedAreaName = isAllAreas
     ? "All areas"
     : areas.find((a) => a._id === selectedArea)?.name;
@@ -119,6 +123,7 @@ const SearchAreaPage = () => {
     const nextBuy = next === ALL_AREAS_ID ? "any" : "same";
     setBuyFrom(nextBuy);
     persistHomeAreaId(next);
+    if (next !== ALL_AREAS_ID) dismissAreaModal();
     syncSearchParams({ deliverTo: next, buyFrom: nextBuy, q: "" });
     if (token && next !== ALL_AREAS_ID && user?.name && user?.phoneNumber) {
       const area = areas.find((a) => a._id === next);
@@ -255,6 +260,13 @@ const SearchAreaPage = () => {
           </aside>
 
           <main className="space-y-6">
+            {!isAllAreas && (
+              <p className="text-sm text-ink/70">
+                Delivering to <strong>{selectedAreaName}</strong> · same-area{" "}
+                <span className="tabular-nums text-gold-deep">₵{sameAreaFee.toFixed(0)}</span>
+                . Change <em>Buy from</em> anytime — other-area fees show on each shop.
+              </p>
+            )}
             <Suspense
               fallback={
                 <PageSkeleton
@@ -376,6 +388,14 @@ const SearchAreaPage = () => {
           </main>
         </div>
       </div>
+
+      <DeliverToPrompt
+        open={areaModalOpen}
+        areas={areas}
+        sameAreaFeeGhs={sameAreaFee}
+        onSelect={handleAreaSelection}
+        onDismiss={dismissAreaModal}
+      />
     </div>
   );
 };

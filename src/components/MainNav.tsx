@@ -15,6 +15,7 @@ import {
   Shield,
   Download,
   Wallet,
+  MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import UsernameMenu from "./Username";
@@ -84,6 +85,14 @@ const MainNav = () => {
       href: "/super-admin?tab=finance",
       icon: <Wallet className="w-4 h-4" />,
       label: "Finance",
+      auth: true,
+      roles: ["superadmin"],
+      badge: null,
+    },
+    {
+      href: "/super-admin?tab=whatsapp",
+      icon: <MessageCircle className="w-4 h-4" />,
+      label: "WhatsApp",
       auth: true,
       roles: ["superadmin"],
       badge: null,

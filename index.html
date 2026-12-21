@@ -44,6 +44,84 @@
     />
   </head>
   <body>
+    <!-- Instant PWA cold-start splash (standalone only). React takes over and removes this. -->
+    <style>
+      #ago-pwa-boot {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background: radial-gradient(120% 80% at 50% 40%, #faf9f8 0%, #f3f2f2 55%, #ebe8e4 100%);
+        font-family: "Cormorant Garamond", Georgia, serif;
+        transition: opacity 80ms ease;
+        pointer-events: none;
+      }
+      @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay) {
+        #ago-pwa-boot { display: flex; }
+      }
+      /* iOS home-screen + explicit preview (?pwaSplash=1) */
+      html.ios-standalone #ago-pwa-boot,
+      html.force-pwa-splash #ago-pwa-boot {
+        display: flex;
+      }
+      #ago-pwa-boot .mark {
+        font-size: clamp(2.75rem, 8vw, 4.25rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: ago-boot-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+      }
+      #ago-pwa-boot .ago { color: #201f1d; }
+      #ago-pwa-boot .deliver { color: #b68235; }
+      #ago-pwa-boot .rule {
+        width: 4rem;
+        height: 1px;
+        margin-top: 1.5rem;
+        background: rgba(182, 130, 53, 0.8);
+        transform: scaleX(0);
+        animation: ago-rule 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+      }
+      @keyframes ago-boot-in {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes ago-rule {
+        to { transform: scaleX(1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #ago-pwa-boot .mark,
+        #ago-pwa-boot .rule {
+          animation: none;
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+    <div id="ago-pwa-boot" aria-hidden="true">
+      <div class="mark"><span class="ago">AgO</span><span class="deliver">Deliver</span></div>
+      <div class="rule"></div>
+    </div>
+    <script>
+      (function () {
+        try {
+          if (window.navigator.standalone) {
+            document.documentElement.classList.add("ios-standalone");
+          }
+          var force = /(?:\?|&)pwaSplash=1(?:&|$)/.test(location.search);
+          if (force) {
+            document.documentElement.classList.add("force-pwa-splash");
+          }
+          if (!force && sessionStorage.getItem("ago-pwa-splash-session") === "1") {
+            var el = document.getElementById("ago-pwa-boot");
+            if (el) el.remove();
+          }
+        } catch (e) {}
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
