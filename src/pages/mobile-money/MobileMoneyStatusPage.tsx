@@ -80,7 +80,11 @@ const MobileMoneyStatusPage = () => {
                 </p>
                 <p className="mt-1 text-sm capitalize text-gold-deep">{r.status?.replace("_", " ")}</p>
                 {r.failureReason === "no float" && (
-                  <p className="mt-1 text-sm text-red-700">Failed · no float. We go assign another agent.</p>
+                  <p className={r.status === "failed" ? "mt-1 text-sm text-red-700" : "mt-1 text-sm text-ink/70"}>
+                    {r.status === "failed"
+                      ? "Failed · no float. We go assign another agent."
+                      : "Waiting for an agent with float. We go assign one shortly."}
+                  </p>
                 )}
               </div>
             ))

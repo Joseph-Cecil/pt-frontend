@@ -43,6 +43,7 @@ type CheckoutSessionRequest = {
   totalAmount: number;
   restaurantId: string;
   deliveryAreaId?: string;
+  savedAddressId?: string;
   tipGhs?: number;
   idempotencyKey?: string;
 };

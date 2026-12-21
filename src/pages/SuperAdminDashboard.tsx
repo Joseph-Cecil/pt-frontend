@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/auth/AuthProvider";
 import {
   useAdminAds,
+  useAdminCancelOrder,
   useAdminOverview,
   useAdminShopPayouts,
   useAdminUpdateOrderStatus,
@@ -177,9 +178,46 @@ const BannerStat = ({ label, value }: { label: string; value: string }) => (
   </div>
 );
 
+// Mirrors adminNextStatuses in pt-backend/src/utils/orderStatus.ts.
+const ADMIN_NEXT_STATUSES: Record<string, string[]> = {
+  pending: ["received", "rejected", "seen"],
+  placed: ["received", "rejected", "seen"],
+  received: ["preparing", "seen"],
+  preparing: ["readyForPickup", "seen"],
+  readyForPickup: ["seen"],
+  seen: ["inProgress", "outForDelivery"],
+  inProgress: ["outForDelivery"],
+  outForDelivery: ["paid"],
+  paid: ["delivered"],
+};
+const FINAL_ORDER_STATUSES = ["paid", "delivered", "cancelled", "rejected"];
+
 const OrdersTab = () => {
   const { orders, isLoading } = useGetAllOrders(1, 40);
   const { updateOrderStatus } = useAdminUpdateOrderStatus();
+  const { cancelOrder } = useAdminCancelOrder();
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const changeStatus = async (o: any, status: string) => {
+    const label = `#${String(o._id).slice(-6)}`;
+    if (status === "cancelled" && !window.confirm(`Cancel order ${label}? Once the shop has accepted, only delivery and tip are refunded.`)) {
+      return;
+    }
+    setBusyId(o._id);
+    try {
+      if (status === "cancelled") {
+        const res = await cancelOrder({ orderId: o._id, reason: "Cancelled by admin" });
+        toast.success(`Order ${label} cancelled · refund ₵${Number(res?.quote?.refundGhs ?? 0).toFixed(2)}`);
+      } else {
+        await updateOrderStatus({ orderId: o._id, status });
+        toast.success(`Order ${label} moved to ${status}`);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update order");
+    } finally {
+      setBusyId(null);
+    }
+  };
   return (
     <div>
       <h2 className="font-heading text-xl font-semibold">Orders</h2>
@@ -195,29 +233,31 @@ const OrdersTab = () => {
                 {o.status} · ₵{getOrderGrandTotal(o).toFixed(2)}
               </p>
             </div>
-            <select
-              className="border border-divider bg-white px-2 py-1"
-              value={o.status}
-              onChange={(e) =>
-                void updateOrderStatus({ orderId: o._id, status: e.target.value })
-              }
-            >
-              {[
-                "pending",
-                "placed",
-                "received",
-                "preparing",
-                "readyForPickup",
-                "seen",
-                "outForDelivery",
-                "paid",
-                "delivered",
-              ].map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+            {(() => {
+              const status = o.status || "pending";
+              const next = ADMIN_NEXT_STATUSES[status] ?? [];
+              const canCancel = !FINAL_ORDER_STATUSES.includes(status);
+              if (!next.length && !canCancel) return null;
+              return (
+                <select
+                  aria-label={`Change status of order ${String(o._id).slice(-6)}`}
+                  className="border border-divider bg-white px-2 py-1 disabled:opacity-50"
+                  value=""
+                  disabled={busyId === o._id}
+                  onChange={(e) => void changeStatus(o, e.target.value)}
+                >
+                  <option value="" disabled>
+                    Move to…
+                  </option>
+                  {next.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                  {canCancel && <option value="cancelled">Cancel order</option>}
+                </select>
+              );
+            })()}
           </li>
         ))}
       </ul>
@@ -552,7 +592,9 @@ const MarketingTab = () => {
                         void patchAd({
                           id: c._id,
                           body: { paymentStatus: "paid", status: "running" },
-                        }).then(() => toast.success("Payment confirmed — advert live"))
+                        })
+                          .then(() => toast.success("Payment confirmed — advert live"))
+                          .catch(() => toast.error("Could not confirm payment"))
                       }
                     >
                       Confirm pay
@@ -735,6 +777,12 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
   }, [settings, rates]);
 
   const saveRates = async () => {
+    // The fields start from placeholders; saving before Settings load would
+    // overwrite every live fee with them.
+    if (!settings) {
+      toast.error("Settings are still loading — try again in a moment");
+      return;
+    }
     const d = Number(deliveryPct);
     const m = Number(mmPct);
     const fee = Number(baseFee);
@@ -845,7 +893,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
         </div>
         <button
           type="button"
-          className="mt-4 h-11 border border-gold px-4 font-heading font-semibold text-gold-deep"
+          className="mt-4 h-11 border border-gold px-4 font-heading font-semibold text-gold-deep disabled:opacity-50"
+          disabled={!settings}
           onClick={() => void saveRates()}
         >
           Save payout rates
@@ -932,7 +981,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
         </div>
         <button
           type="button"
-          className="mt-4 h-11 border border-gold px-4 font-heading font-semibold text-gold-deep"
+          className="mt-4 h-11 border border-gold px-4 font-heading font-semibold text-gold-deep disabled:opacity-50"
+          disabled={!settings}
           onClick={() => void saveRates()}
         >
           Save service fees

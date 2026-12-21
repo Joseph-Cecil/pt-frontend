@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Separator } from "./ui/separator";
 import { Badge } from "./ui/badge";
 import { getOrderDeliveryFee, getOrderGrandTotal } from "@/utils/orderTotals";
+import { formatAddress } from "@/lib/utils";
 import { Label } from "./ui/label";
 import {
   Select,
@@ -185,10 +186,7 @@ const OrderItemCard = ({ order }: Props) => {
                   Delivery Address
                 </p>
                 <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  {order.deliveryDetails.houseNumber}, {order.deliveryDetails.areaName}
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {order.deliveryDetails.streetName}
+                  {formatAddress(order.deliveryDetails)}
                 </p>
               </div>
             </div>

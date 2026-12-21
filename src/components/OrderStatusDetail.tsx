@@ -6,6 +6,7 @@ import { Badge } from "./ui/badge";
 import { useState } from "react";
 import { m } from "framer-motion";
 import { getOrderDeliveryFee, getOrderGrandTotal } from "@/utils/orderTotals";
+import { formatAddress } from "@/lib/utils";
 
 type Props = {
     order: Order;
@@ -239,8 +240,7 @@ const OrderStatusDetail = ({ order }: Props) => {
                                 <div className="flex items-start gap-2">
                                     <MapPin className="h-4 w-4 text-gray-500 mt-0.5" />
                                     <p className="text-sm text-black dark:text-white">
-                                        {order.deliveryDetails.streetName}, {order.deliveryDetails.areaName}
-                                        {order.deliveryDetails.houseNumber && `, ${order.deliveryDetails.houseNumber}`}
+                                        {formatAddress(order.deliveryDetails)}
                                     </p>
                                 </div>
                             </div>

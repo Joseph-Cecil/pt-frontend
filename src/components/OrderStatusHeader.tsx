@@ -1,7 +1,7 @@
 import { Order } from "@/types";
 import { ORDER_STATUS } from "@/config/order-status-config";
 import { Clock, MapPin } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatAddress } from "@/lib/utils";
 
 type Props = {
   order: Order;
@@ -83,7 +83,7 @@ const OrderStatusHeader = ({ order }: Props) => {
           <div>
             <div className="font-medium">Delivery address</div>
             <div className="text-ink/65">
-              {order.deliveryDetails.streetName}, {order.deliveryDetails.areaName}
+              {formatAddress(order.deliveryDetails)}
             </div>
           </div>
         </div>

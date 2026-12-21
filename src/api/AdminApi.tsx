@@ -51,14 +51,34 @@ export const useAdminUpdateOrderStatus = () => {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
-      if (!res.ok) throw new Error("Failed to update order status");
-      return res.json();
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(body?.message || "Failed to update order status");
+      return body;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["allOrders"] });
     },
   });
   return { updateOrderStatus, isLoading };
+};
+
+export const useAdminCancelOrder = () => {
+  const queryClient = useQueryClient();
+  const { mutateAsync: cancelOrder, isLoading } = useMutation({
+    mutationFn: async ({ orderId, reason }: { orderId: string; reason: string }) => {
+      const res = await apiFetch(`/api/order/${orderId}/cancel`, {
+        method: "POST",
+        body: JSON.stringify({ reason }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(body?.message || "Failed to cancel order");
+      return body as { quote?: { refundGhs?: number } };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["allOrders"] });
+    },
+  });
+  return { cancelOrder, isLoading };
 };
 
 export const useGetAllShops = () => {

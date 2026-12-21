@@ -4,6 +4,7 @@ import { Minus, Plus, AlertCircle } from "lucide-react";
 import { useCreateCheckoutSession } from "@/api/OrderApi";
 import { useGetRestaurant } from "@/api/RestaurantApi";
 import { useGetMyUser } from "@/api/MyUserApi";
+import { useAddresses } from "@/api/MeApi";
 import { getUserSettings, updateUserSettings } from "@/api/settingsApi";
 import { useAuth } from "@/auth/AuthProvider";
 import { readStoredHomeAreaId, useDeliveryQuote, useGeoAreas } from "@/api/geoApi";
@@ -25,11 +26,20 @@ const CheckoutPage = () => {
   const baseDeliveryFee = useBaseDeliveryFeeGhs();
   useDeliveryConfig(); // hydrate matrix
   const { areas } = useGeoAreas();
+  const { data: places = [] } = useAddresses();
+  const [placeId, setPlaceId] = useState<string>();
+  const place =
+    places.find((p) => p._id === placeId) ??
+    places.find((p) => p.isDefault) ??
+    places[0];
+  const placeAreaId =
+    place?.areaId ||
+    areas.find((a) => a.name.toLowerCase() === place?.areaName.toLowerCase())?._id;
 
-  const deliverToId = readStoredHomeAreaId() || currentUser?.homeAreaId;
+  const deliverToId = placeAreaId || readStoredHomeAreaId() || currentUser?.homeAreaId;
   const deliverToSlug =
     areas.find((a) => a._id === deliverToId)?.slug ||
-    slugFromAreaName(currentUser?.areaName) ||
+    slugFromAreaName(place?.areaName || currentUser?.areaName) ||
     null;
   const shopAreaSlug =
     slugFromAreaName((restaurant as any)?.areaName) ||
@@ -94,12 +104,13 @@ const CheckoutPage = () => {
   const crossArea =
     Boolean(deliverToSlug && shopAreaSlug && deliverToSlug !== shopAreaSlug);
 
+  const address = place ?? currentUser;
   const addressLine = useMemo(() => {
-    if (!currentUser) return "";
-    return [currentUser.houseNumber, currentUser.streetName, currentUser.areaName]
+    if (!address) return "";
+    return [address.houseNumber, address.streetName, address.areaName]
       .filter(Boolean)
       .join(", ");
-  }, [currentUser]);
+  }, [address]);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -108,9 +119,14 @@ const CheckoutPage = () => {
       toast.error("Your basket is empty");
       return;
     }
-    if (!currentUser.name || !currentUser.phoneNumber || !currentUser.areaName) {
-      toast.error("Add your delivery details in Profile first");
-      navigate("/user-profile");
+    if (!currentUser.name || !currentUser.phoneNumber) {
+      toast.error("Add your name in Settings first");
+      navigate("/settings");
+      return;
+    }
+    if (!address?.areaName) {
+      toast.error("Add a delivery place first");
+      navigate("/places");
       return;
     }
     if (payMethod === "card") {
@@ -146,15 +162,16 @@ const CheckoutPage = () => {
         })),
         totalAmount: itemsTotal,
         restaurantId: restaurant._id,
-        deliveryAreaId: readStoredHomeAreaId() || currentUser.homeAreaId,
+        deliveryAreaId: deliverToId,
+        savedAddressId: place?._id,
         tipGhs: tip,
         idempotencyKey: checkoutKeyRef.current,
         deliveryDetails: {
           name: currentUser.name,
           phoneNumber: currentUser.phoneNumber,
-          areaName: currentUser.areaName,
-          streetName: currentUser.streetName,
-          houseNumber: currentUser.houseNumber,
+          areaName: address.areaName,
+          streetName: address.streetName || "",
+          houseNumber: address.houseNumber || "",
           email: currentUser.email || "",
         },
       });
@@ -256,14 +273,26 @@ const CheckoutPage = () => {
 
             <section className="mt-8">
               <h2 className="font-heading text-xl font-semibold">Deliver to</h2>
+              {places.length > 1 && (
+                <select
+                  aria-label="Delivery place"
+                  value={place?._id}
+                  onChange={(e) => setPlaceId(e.target.value)}
+                  className="mt-3 h-11 w-full rounded-[4px] border border-divider bg-white px-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                >
+                  {places.map((p) => (
+                    <option key={p._id} value={p._id}>
+                      {p.label} · {p.areaName}
+                    </option>
+                  ))}
+                </select>
+              )}
               <p className="mt-2 text-sm">{currentUser?.name}</p>
               <p className="text-sm text-ink/70">{addressLine || "No address on file"}</p>
+              {place?.landmark && <p className="text-xs text-ink/55">{place.landmark}</p>}
               <p className="text-sm text-ink/70">{currentUser?.phoneNumber}</p>
-              <Link
-                to="/user-profile"
-                className="mt-2 inline-block text-sm text-gold-deep"
-              >
-                Change address
+              <Link to="/places" className="mt-2 inline-block text-sm text-gold-deep">
+                {places.length ? "Manage places" : "Add a place"}
               </Link>
             </section>
 

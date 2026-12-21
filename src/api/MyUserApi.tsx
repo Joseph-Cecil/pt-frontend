@@ -1,6 +1,6 @@
 import { toast } from "sonner"
 import { useAuth } from "@/auth/AuthProvider";
-import { useMutation, useQuery } from "react-query";
+import { useMutation, useQuery, useQueryClient } from "react-query";
 import { Restaurant, User } from "@/types";
 import apiClient from "@/lib/apiClient";
 
@@ -52,29 +52,25 @@ type UpdateMyUserRequest = {
 };
 
 export const useUpdateMyUser = () => {
-  const { token } = useAuth();
+  const { token, refreshUser } = useAuth();
+  const queryClient = useQueryClient();
 
   const updateMyUserRequest = async (formData: UpdateMyUserRequest) => {
     if (!token) throw new Error("Not authenticated");
     return apiClient.put('/api/my/user', formData, { token });
   };
 
-  const {
-    mutateAsync: updateUser,
-    isLoading,
-    isSuccess,
-    error,
-    reset,
-  } = useMutation(updateMyUserRequest);
-
-  if (isSuccess) {
-    toast.success("User Profile Updated Successfully")
-  }
-
-  if (error) {
-    toast.error(error.toString());
-    reset();
-  }
+  const { mutateAsync: updateUser, isLoading } = useMutation(updateMyUserRequest, {
+    onSuccess: async () => {
+      toast.success("User Profile Updated Successfully");
+      // Checkout and the header read these caches; stale copies would still
+      // show the old name or phone.
+      await Promise.all([queryClient.invalidateQueries("fetchCurrentUser"), refreshUser()]);
+    },
+    onError: (error: unknown) => {
+      toast.error(String(error));
+    },
+  });
 
   return { updateUser, isLoading };
 };

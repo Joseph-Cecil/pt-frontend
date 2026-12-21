@@ -104,7 +104,7 @@ const YouPage = () => {
                 type="button"
                 className="h-10 rounded-[4px] border border-gold px-3 text-sm font-heading font-semibold text-gold-deep"
                 onClick={async () => {
-                  const text = `Use my AGO Deliver code ${code} — we both get ₵10 when your first order lands. https://agodeliver.com`;
+                  const text = `Use my AGO Deliver code ${code} — we both get ₵10 when your first order lands. ${window.location.origin}/login?ref=${encodeURIComponent(code)}`;
                   try {
                     if (navigator.share) await navigator.share({ text });
                     else {

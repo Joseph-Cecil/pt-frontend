@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "react-query";
 import { User } from "../types";
 // Push notifications pull in the Firebase SDK (~63 KB). Load the service on
 // demand so it stays out of the initial bundle instead of blocking first paint.
@@ -24,7 +25,8 @@ type AuthContextType = {
   verifyOtp: (
     whatsappNumber: string,
     code: string,
-    homeAreaId?: string
+    homeAreaId?: string,
+    referralCode?: string
   ) => Promise<{ homeAreaId?: string }>;
   register: (email: string, password: string, extras?: Record<string, any>) => Promise<void>;
   logout: () => void;
@@ -97,6 +99,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Compute isAuthenticated from token
   const isAuthenticated = !!state.token;
+
+  // Cached queries (profile, places, orders) are not keyed by user, so a
+  // previous account's data would show until each query refetched.
+  const queryClient = useQueryClient();
+  const previousUserId = useRef<string | null>(null);
+  const currentUserId = state.user?._id ? String(state.user._id) : null;
+  useEffect(() => {
+    if (previousUserId.current && previousUserId.current !== currentUserId) {
+      void queryClient.resetQueries();
+    }
+    previousUserId.current = currentUserId;
+  }, [currentUserId, queryClient]);
 
   // ============================================
   // Session Management
@@ -339,7 +353,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const verifyOtp = useCallback(async (
     whatsappNumber: string,
     code: string,
-    homeAreaId?: string
+    homeAreaId?: string,
+    referralCode?: string
   ) => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
     try {
@@ -347,6 +362,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         whatsappNumber,
         code,
         homeAreaId,
+        referralCode: referralCode || undefined,
       });
       const sessionOk = await fetchUser();
       if (!sessionOk) {

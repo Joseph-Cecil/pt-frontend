@@ -27,6 +27,10 @@ const pathFromState = (from: unknown): string | null => {
 
 type Step = "number" | "code" | "area";
 
+const REFERRAL_STORAGE_KEY = "ago_referral_code";
+
+const normalizeReferral = (value: string) => value.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 32);
+
 const LoginPage = () => {
   const { sendOtp, verifyOtp, user } = useAuth();
   const navigate = useNavigate();
@@ -44,9 +48,19 @@ const LoginPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [resendIn, setResendIn] = useState(0);
   const [returnTo, setReturnTo] = useState("/");
+  const [referralCode, setReferralCode] = useState(
+    () => localStorage.getItem(REFERRAL_STORAGE_KEY) || ""
+  );
+  const [showReferral, setShowReferral] = useState(() => Boolean(referralCode));
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
+    const ref = normalizeReferral(searchParams.get("ref") || "");
+    if (ref) {
+      localStorage.setItem(REFERRAL_STORAGE_KEY, ref);
+      setReferralCode(ref);
+      setShowReferral(true);
+    }
     const fromQuery =
       searchParams.get("returnTo") || searchParams.get("returnUrl");
     const fromState = pathFromState(
@@ -65,8 +79,10 @@ const LoginPage = () => {
   }, [resendIn]);
 
   const e164Preview = useMemo(() => {
-    const digits = localNumber.replace(/\D/g, "").slice(0, 9);
-    return digits;
+    let digits = localNumber.replace(/\D/g, "");
+    if (digits.startsWith("233") && digits.length > 9) digits = digits.slice(3);
+    if (digits.startsWith("0")) digits = digits.slice(1);
+    return digits.slice(0, 9);
   }, [localNumber]);
 
   const filteredAreas = useMemo(() => {
@@ -111,7 +127,13 @@ const LoginPage = () => {
     setLoading(true);
     setError(null);
     try {
-      const signedIn = await verifyOtp(`0${e164Preview}`, value);
+      const signedIn = await verifyOtp(
+        `0${e164Preview}`,
+        value,
+        undefined,
+        referralCode.length >= 2 ? referralCode : undefined
+      );
+      localStorage.removeItem(REFERRAL_STORAGE_KEY);
       if (signedIn?.homeAreaId) {
         finish(signedIn.homeAreaId);
         return;
@@ -181,6 +203,33 @@ const LoginPage = () => {
               />
             </div>
           </div>
+          {showReferral ? (
+            <div className="space-y-2">
+              <Label htmlFor="referral-code" className="kicker">Referral code (optional)</Label>
+              <Input
+                id="referral-code"
+                autoComplete="off"
+                autoCapitalize="characters"
+                value={referralCode}
+                onChange={(e) => {
+                  const next = normalizeReferral(e.target.value);
+                  setReferralCode(next);
+                  if (next) localStorage.setItem(REFERRAL_STORAGE_KEY, next);
+                  else localStorage.removeItem(REFERRAL_STORAGE_KEY);
+                }}
+                className="font-mono uppercase"
+              />
+              <p className="text-xs text-ink/55">New here? ₵10 for you and ₵10 for your friend on your first delivered order.</p>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="text-sm text-gold-deep underline"
+              onClick={() => setShowReferral(true)}
+            >
+              Have a referral code?
+            </button>
+          )}
           {error && <ErrorNote reduceMotion={!!reduceMotion} message={error} />}
           <Button type="submit" disabled={loading} className="h-11 w-full">
             {loading ? <Spinner label="Sending…" /> : "Send my code on WhatsApp"}

@@ -10,7 +10,7 @@ const ReferralPage = () => {
 
   const code = data?.referralCode;
   const share = code
-    ? `Use my AGO Deliver code ${code} — we both get ₵10 when your first order lands.`
+    ? `Use my AGO Deliver code ${code} — we both get ₵10 when your first order lands. ${window.location.origin}/login?ref=${encodeURIComponent(code)}`
     : "";
 
   return (

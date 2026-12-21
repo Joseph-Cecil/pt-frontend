@@ -48,11 +48,15 @@ const StaffLoginPage = () => {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim() || !password) {
+      setError("Enter your email and password.");
+      return;
+    }
     setLoading(true);
     setError(null);
 
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       navigate(returnTo, { replace: true });
     } catch (e) {
       const err = e as { message?: string; response?: { data?: { message?: string } } };
