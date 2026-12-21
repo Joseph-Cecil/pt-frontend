@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { statusLabel } from "@/lib/statusLabel";
 
-const DONE = ["delivered", "paid", "completed", "collected"];
+const DONE = ["delivered", "paid", "completed", "collected", "approved", "active"];
 const STOPPED = ["cancelled", "canceled", "rejected", "failed", "expired"];
 
 /** Status pill: green when done, black when stopped, yellow while in progress. */

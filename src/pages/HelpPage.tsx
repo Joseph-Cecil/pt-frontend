@@ -1,6 +1,17 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { ChevronRight, ClipboardList, FileText, LifeBuoy, MessageCircle, Receipt, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ServiceShell } from "@/components/service/ServiceUi";
+import { redButtonClass } from "@/lib/formStyles";
+import { cn } from "@/lib/utils";
 
 const SUPPORT_WA = "https://wa.me/233543737012";
+
+const LINKS: { to: string; label: string; icon: LucideIcon }[] = [
+  { to: "/order-status", label: "Track my orders", icon: ClipboardList },
+  { to: "/on-whatsapp", label: "Order on WhatsApp", icon: MessageCircle },
+  { to: "/terms", label: "Terms, in plain words", icon: FileText },
+  { to: "/privacy", label: "Privacy", icon: ShieldCheck },
+];
 
 const HelpPage = () => {
   const [params] = useSearchParams();
@@ -10,35 +21,51 @@ const HelpPage = () => {
     : "Ago help — I need assistance";
 
   return (
-    <div className="mx-auto max-w-xl text-ink">
-        <p className="kicker">Help</p>
-        <h1 className="font-heading text-3xl font-semibold">Talk to a human</h1>
-        <p className="mt-2 text-sm text-ink/70">
-          WhatsApp is fastest. If you have an order open, we attach the code so we no go ask twice.
-        </p>
+    <ServiceShell
+      kicker="Help"
+      title="Talk to a"
+      highlight="human."
+      intro="WhatsApp is fastest. If you have an order open, we attach the code so we no go ask twice."
+      icon={LifeBuoy}
+    >
+      <section className="mt-5 rounded-[22px] border border-ago-line p-5 lg:p-6">
         {orderId && (
-          <p className="mt-4 rounded-[4px] border border-divider bg-white px-3 py-2 font-mono text-sm">
-            Order {orderId}
+          <p className="mb-4 flex items-center gap-2 rounded-2xl bg-ago-sun-tint px-4 py-3 text-[15px]">
+            <Receipt className="size-4 shrink-0 text-ago-sun-deep" aria-hidden />
+            About order <span className="font-mono font-bold">{orderId}</span>
           </p>
         )}
         <a
           href={`${SUPPORT_WA}?text=${encodeURIComponent(text)}`}
-          className="mt-6 flex h-11 items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep no-underline"
+          className={cn(redButtonClass, "gap-2 no-underline hover:text-white")}
         >
-          WhatsApp 0543737012
+          <MessageCircle className="size-5" aria-hidden />
+          WhatsApp 0543 737 012
         </a>
-        <div className="mt-8 space-y-2 text-sm">
-          <Link to="/order-status" className="block text-gold-deep">
-            Track my orders
+        <p className="mt-3 text-center text-sm text-ago-muted">
+          Or call{" "}
+          <a href="tel:0543737012" className="font-bold text-ago-green no-underline hover:text-ago-green-deep">
+            0543 737 012
+          </a>
+        </p>
+      </section>
+
+      <nav aria-label="Help topics" className="mt-5 overflow-hidden rounded-[22px] border border-ago-line">
+        {LINKS.map(({ to, label, icon: Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className="flex items-center gap-3 border-b border-ago-line px-4 py-3 font-bold text-ago-ink no-underline transition-colors last:border-b-0 hover:bg-ago-sand hover:text-ago-ink"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ago-green-tint text-ago-green-deep">
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <span className="flex-1">{label}</span>
+            <ChevronRight className="size-5 text-ago-muted" aria-hidden />
           </Link>
-          <Link to="/terms" className="block text-gold-deep">
-            Terms, in plain words
-          </Link>
-          <Link to="/privacy" className="block text-gold-deep">
-            Privacy
-          </Link>
-        </div>
-    </div>
+        ))}
+      </nav>
+    </ServiceShell>
   );
 };
 

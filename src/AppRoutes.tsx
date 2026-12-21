@@ -438,7 +438,7 @@ const AppRoutes = () => {
         <Route
           path="/rider-onboarding"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <RiderOnboardingPage />
             </PageWrapper>
           }
@@ -560,7 +560,7 @@ const AppRoutes = () => {
       <Route
         path="/on-whatsapp"
         element={
-          <PageWrapper routeType="dashboard">
+          <PageWrapper routeType="dashboard" noPadding contained={false}>
             <OnWhatsAppPage />
           </PageWrapper>
         }
@@ -568,7 +568,7 @@ const AppRoutes = () => {
       <Route
         path="/help"
         element={
-          <PageWrapper routeType="dashboard">
+          <PageWrapper routeType="dashboard" noPadding contained={false}>
             <HelpPage />
           </PageWrapper>
         }
@@ -576,7 +576,7 @@ const AppRoutes = () => {
       <Route
         path="/terms"
         element={
-          <PageWrapper routeType="dashboard">
+          <PageWrapper routeType="dashboard" noPadding contained={false}>
             <TermsPage />
           </PageWrapper>
         }
@@ -584,7 +584,7 @@ const AppRoutes = () => {
       <Route
         path="/privacy"
         element={
-          <PageWrapper routeType="dashboard">
+          <PageWrapper routeType="dashboard" noPadding contained={false}>
             <PrivacyPage />
           </PageWrapper>
         }
@@ -592,7 +592,7 @@ const AppRoutes = () => {
       <Route
         path="/ride-with-us"
         element={
-          <PageWrapper routeType="dashboard">
+          <PageWrapper routeType="dashboard" noPadding contained={false}>
             <RideWithUsPage />
           </PageWrapper>
         }
@@ -605,7 +605,7 @@ const AppRoutes = () => {
       <Route
         path="/404"
         element={
-          <PageWrapper routeType="dashboard">
+          <PageWrapper routeType="dashboard" noPadding contained={false}>
             <NotFoundPage />
           </PageWrapper>
         }
