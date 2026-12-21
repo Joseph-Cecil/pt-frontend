@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, Loader2, MapPin } from "lucide-react";
+import { AlertCircle, Check, Loader2, MapPin, MessageCircle, Search } from "lucide-react";
 import { m, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/auth/AuthProvider";
 import AuthShell from "@/components/auth/AuthShell";
 import { persistHomeAreaId, useGeoAreas } from "@/api/geoApi";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import apiClient from "@/api/apiClient";
 
@@ -32,7 +28,7 @@ const REFERRAL_STORAGE_KEY = "ago_referral_code";
 const normalizeReferral = (value: string) => value.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 32);
 
 const LoginPage = () => {
-  const { sendOtp, verifyOtp, user } = useAuth();
+  const { sendOtp, verifyOtp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const reduceMotion = useReducedMotion();
@@ -172,7 +168,10 @@ const LoginPage = () => {
       footer={
         <>
           Staff?{" "}
-          <Link to="/staff/login" className="text-gold-deep underline">
+          <Link
+            to="/staff/login"
+            className="font-bold text-ago-green no-underline hover:text-ago-green-deep"
+          >
             Sign in with email
           </Link>
         </>
@@ -184,29 +183,33 @@ const LoginPage = () => {
             e.preventDefault();
             void requestCode("whatsapp");
           }}
-          className="space-y-4"
+          className="space-y-5"
         >
-          <div className="space-y-2">
-            <Label className="kicker">WhatsApp number</Label>
-            <div className="flex items-center gap-2.5 rounded-[4px] border border-gold bg-white px-3.5 py-3">
-              <span className="font-heading text-base font-semibold">🇬🇭 +233</span>
-              <span className="h-5 w-px bg-divider" aria-hidden />
+          <div>
+            <label htmlFor="wa-number" className="mb-2 block text-sm font-bold">
+              WhatsApp number
+            </label>
+            <div className="flex h-14 items-center gap-3 rounded-2xl border-2 border-ago-line bg-white px-4 transition-[border-color,box-shadow] focus-within:border-ago-green focus-within:ring-4 focus-within:ring-ago-green-tint">
+              <span className="shrink-0 font-bold tabular-nums">🇬🇭 +233</span>
+              <span className="h-6 w-px bg-ago-line" aria-hidden />
               <input
+                id="wa-number"
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel"
                 placeholder="24 512 8890"
                 value={localNumber}
                 onChange={(e) => setLocalNumber(e.target.value.replace(/[^\d\s]/g, "").slice(0, 11))}
-                className="min-h-0 min-w-0 flex-1 bg-transparent text-base tabular-nums outline-none"
-                aria-label="WhatsApp number"
+                className="min-h-0 min-w-0 flex-1 bg-transparent text-lg tabular-nums outline-none placeholder:text-ago-muted"
               />
             </div>
           </div>
           {showReferral ? (
-            <div className="space-y-2">
-              <Label htmlFor="referral-code" className="kicker">Referral code (optional)</Label>
-              <Input
+            <div className="rounded-2xl bg-ago-sun-tint p-4">
+              <label htmlFor="referral-code" className="mb-2 block text-sm font-bold">
+                Referral code <span className="font-medium text-ago-muted">(optional)</span>
+              </label>
+              <input
                 id="referral-code"
                 autoComplete="off"
                 autoCapitalize="characters"
@@ -217,28 +220,37 @@ const LoginPage = () => {
                   if (next) localStorage.setItem(REFERRAL_STORAGE_KEY, next);
                   else localStorage.removeItem(REFERRAL_STORAGE_KEY);
                 }}
-                className="font-mono uppercase"
+                className="h-12 w-full rounded-xl border border-ago-line bg-white px-3.5 font-mono text-base uppercase tracking-[0.12em] outline-none focus:border-ago-green focus:ring-4 focus:ring-ago-green-tint"
               />
-              <p className="text-xs text-ink/55">New here? ₵10 for you and ₵10 for your friend on your first delivered order.</p>
+              <p className="mt-2 text-[13px] text-ago-ink">
+                New here? <strong>₵10 for you and ₵10 for your friend</strong> on your first delivered order.
+              </p>
             </div>
           ) : (
             <button
               type="button"
-              className="text-sm text-gold-deep underline"
+              className="h-11 text-sm font-bold text-ago-green hover:text-ago-green-deep"
               onClick={() => setShowReferral(true)}
             >
               Have a referral code?
             </button>
           )}
           {error && <ErrorNote reduceMotion={!!reduceMotion} message={error} />}
-          <Button type="submit" disabled={loading} className="h-11 w-full">
-            {loading ? <Spinner label="Sending…" /> : "Send my code on WhatsApp"}
-          </Button>
-          <p className="text-center text-sm text-ink/60">
+          <PrimaryButton type="submit" disabled={loading}>
+            {loading ? (
+              <Spinner label="Sending…" />
+            ) : (
+              <>
+                <MessageCircle className="mr-2 size-5" aria-hidden />
+                Send my code on WhatsApp
+              </>
+            )}
+          </PrimaryButton>
+          <p className="text-center text-sm text-ago-muted">
             or{" "}
             <button
               type="button"
-              className="text-gold-deep underline"
+              className="h-11 font-bold text-ago-green hover:text-ago-green-deep"
               onClick={() => void requestCode("sms")}
               disabled={loading}
             >
@@ -254,13 +266,19 @@ const LoginPage = () => {
             e.preventDefault();
             void submitCode(code);
           }}
-          className="space-y-4"
+          className="space-y-5"
         >
-          <p className="kicker">Then, the six digits</p>
-          <p className="text-sm text-ink/70">
-            We sent a code to +233 {e164Preview} by {channel === "sms" ? "SMS" : "WhatsApp"}.
-          </p>
-          <Input
+          <div>
+            <p className="font-display text-xl font-extrabold tracking-[-0.02em]">
+              Then, the six digits
+            </p>
+            <p className="mt-1 text-[15px] text-ago-muted">
+              We sent a code to{" "}
+              <strong className="tabular-nums text-ago-ink">+233 {e164Preview}</strong> by{" "}
+              {channel === "sms" ? "SMS" : "WhatsApp"}.
+            </p>
+          </div>
+          <input
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
@@ -270,7 +288,7 @@ const LoginPage = () => {
               setCode(next);
               if (next.length === 6) void submitCode(next);
             }}
-            className="h-[52px] text-center font-heading text-2xl tabular-nums tracking-[0.4em]"
+            className="h-16 w-full rounded-2xl border-2 border-ago-line bg-white text-center font-display text-3xl font-extrabold tabular-nums tracking-[0.4em] outline-none focus:border-ago-green focus:ring-4 focus:ring-ago-green-tint"
             aria-label="Six-digit code"
             autoFocus
           />
@@ -279,38 +297,38 @@ const LoginPage = () => {
               <div
                 key={i}
                 className={cn(
-                  "flex h-3 flex-1 rounded-[2px]",
-                  code[i] ? "bg-gold" : "bg-divider"
+                  "h-2 flex-1 rounded-full transition-colors",
+                  code[i] ? "bg-ago-green" : "bg-ago-line"
                 )}
               />
             ))}
           </div>
           {error && <ErrorNote reduceMotion={!!reduceMotion} message={error} />}
-          <Button type="submit" disabled={loading || code.length !== 6} className="h-11 w-full">
+          <PrimaryButton type="submit" disabled={loading || code.length !== 6}>
             {loading ? <Spinner label="Checking…" /> : "Confirm code"}
-          </Button>
-          <p className="text-sm text-ink/60">
+          </PrimaryButton>
+          <p className="flex flex-wrap items-center justify-center gap-x-1 text-sm text-ago-muted">
             {resendIn > 0 ? (
-              <>
+              <span className="flex h-11 items-center">
                 Resend in{" "}
-                <span className="tabular-nums">
+                <span className="ml-1 font-bold tabular-nums text-ago-ink">
                   0:{String(resendIn).padStart(2, "0")}
                 </span>
-              </>
+              </span>
             ) : (
               <button
                 type="button"
-                className="text-gold-deep underline"
+                className="h-11 font-bold text-ago-green hover:text-ago-green-deep"
                 onClick={() => void requestCode(channel)}
                 disabled={loading}
               >
                 Resend code
               </button>
             )}
-            {" · "}
+            <span aria-hidden>·</span>
             <button
               type="button"
-              className="text-gold-deep underline"
+              className="h-11 font-bold text-ago-green hover:text-ago-green-deep"
               onClick={() => {
                 setStep("number");
                 setError(null);
@@ -330,50 +348,81 @@ const LoginPage = () => {
           }}
           className="space-y-4"
         >
-          <p className="kicker">Last thing — where you dey?</p>
-          <Input
-            value={areaQuery}
-            onChange={(e) => setAreaQuery(e.target.value)}
-            placeholder="Type your area or landmark"
-            className="h-11"
-            aria-label="Search area"
-          />
-          <div className="max-h-56 overflow-auto rounded-[4px] border border-divider">
-            {areasLoading && (
-              <p className="px-3 py-3 text-sm text-ink/60">Loading areas…</p>
-            )}
-            {!areasLoading && filteredAreas.length === 0 && (
-              <p className="px-3 py-3 text-sm text-ink/60">No area matches that.</p>
-            )}
-            {filteredAreas.map((area) => (
-              <button
-                key={area._id}
-                type="button"
-                onClick={() => setAreaId(area._id)}
-                className={cn(
-                  "flex w-full items-center gap-2 border-b border-divider px-3 py-3 text-left text-sm last:border-b-0",
-                  areaId === area._id ? "bg-gold/10 text-gold-deep" : "hover:bg-ink/[0.04]"
-                )}
-              >
-                <MapPin className="size-4 shrink-0 text-gold" aria-hidden />
-                {area.name}
-              </button>
-            ))}
-          </div>
-          {error && <ErrorNote reduceMotion={!!reduceMotion} message={error} />}
-          <Button type="submit" disabled={loading || !areaId} className="h-11 w-full">
-            {loading ? <Spinner label="Saving…" /> : "Save my area"}
-          </Button>
-          {user?.homeAreaId ? null : (
-            <p className="text-center text-xs text-ink/50">
+          <div>
+            <p className="font-display text-xl font-extrabold tracking-[-0.02em]">
+              Last thing — where you dey?
+            </p>
+            <p className="mt-1 text-[15px] text-ago-muted">
               We use your area for delivery quotes — no map pin needed.
             </p>
-          )}
+          </div>
+          <div className="flex h-12 items-center gap-2.5 rounded-xl border-2 border-ago-line bg-white px-3.5 focus-within:border-ago-green focus-within:ring-4 focus-within:ring-ago-green-tint">
+            <Search className="size-5 shrink-0 text-ago-muted" aria-hidden />
+            <input
+              value={areaQuery}
+              onChange={(e) => setAreaQuery(e.target.value)}
+              placeholder="Type your area or landmark"
+              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ago-muted"
+              aria-label="Search area"
+            />
+          </div>
+          <div
+            className="max-h-64 overflow-auto rounded-2xl border border-ago-line p-1.5"
+            role="radiogroup"
+            aria-label="Your area"
+          >
+            {areasLoading && (
+              <p className="px-3 py-3 text-sm text-ago-muted">Loading areas…</p>
+            )}
+            {!areasLoading && filteredAreas.length === 0 && (
+              <p className="px-3 py-3 text-sm text-ago-muted">No area matches that.</p>
+            )}
+            {filteredAreas.map((area) => {
+              const on = areaId === area._id;
+              return (
+                <button
+                  key={area._id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setAreaId(area._id)}
+                  className={cn(
+                    "flex h-12 w-full items-center gap-2.5 rounded-xl px-3 text-left text-[15px] transition-colors",
+                    on ? "bg-ago-green-tint font-bold text-ago-green-deep" : "hover:bg-ago-sand"
+                  )}
+                >
+                  <MapPin
+                    className={cn("size-4 shrink-0", on ? "text-ago-green" : "text-ago-muted")}
+                    aria-hidden
+                  />
+                  <span className="flex-1">{area.name}</span>
+                  {on && <Check className="size-4 text-ago-green" aria-hidden />}
+                </button>
+              );
+            })}
+          </div>
+          {error && <ErrorNote reduceMotion={!!reduceMotion} message={error} />}
+          <PrimaryButton type="submit" disabled={loading || !areaId}>
+            {loading ? <Spinner label="Saving…" /> : "Save my area"}
+          </PrimaryButton>
         </form>
       )}
     </AuthShell>
   );
 };
+
+const PrimaryButton = ({
+  className,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
+  <button
+    {...props}
+    className={cn(
+      "flex h-12 w-full items-center justify-center rounded-xl bg-ago-red text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ago-red",
+      className
+    )}
+  />
+);
 
 const Spinner = ({ label }: { label: string }) => (
   <>
@@ -390,14 +439,14 @@ const ErrorNote = ({
   reduceMotion: boolean;
 }) => (
   <m.div
+    role="alert"
     initial={reduceMotion ? false : { opacity: 0, y: 8 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+    className="flex items-start gap-2.5 rounded-2xl bg-ago-red-tint px-4 py-3 text-sm font-bold text-ago-red-deep"
   >
-    <Alert variant="destructive">
-      <AlertCircle className="size-4" aria-hidden />
-      <AlertDescription>{message}</AlertDescription>
-    </Alert>
+    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+    {message}
   </m.div>
 );
 
