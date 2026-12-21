@@ -375,7 +375,7 @@ const AppRoutes = () => {
         <Route
           path="/user-profile"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <UserProfilePage />
             </PageWrapper>
           }
@@ -474,7 +474,7 @@ const AppRoutes = () => {
         <Route
           path="/settings"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <SettingsPage />
             </PageWrapper>
           }
@@ -483,7 +483,7 @@ const AppRoutes = () => {
         <Route
           path="/places"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <PlacesPage />
             </PageWrapper>
           }

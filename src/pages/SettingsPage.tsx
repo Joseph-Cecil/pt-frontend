@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { toast } from "sonner";
+import { Bell, EyeOff, Gauge, MapPin, Megaphone, MessageCircle, MessageSquare } from "lucide-react";
 import { useAuth } from "@/auth/AuthProvider";
 import { useUpdateMyUser } from "@/api/MyUserApi";
 import {
@@ -9,6 +10,17 @@ import {
   UserSettings,
 } from "@/api/settingsApi";
 import apiClient from "@/lib/apiClient";
+import AccountShell from "@/components/account/AccountShell";
+import { ToggleRow } from "@/components/service/ServiceUi";
+import { cardClass, fieldClass, labelClass, redButtonClass } from "@/lib/formStyles";
+import { cn } from "@/lib/utils";
+
+const CHANNELS = [
+  ["whatsappOrderUpdates", "WhatsApp order updates", "Status messages for every order", MessageCircle],
+  ["push", "Push notifications", "Alerts on this phone", Bell],
+  ["whatsappVendorOffers", "WhatsApp vendor offers", "Deals from shops near you", Megaphone],
+  ["sms", "SMS", "Text messages when WhatsApp is off", MessageSquare],
+] as const;
 
 const SettingsPage = () => {
   const { user, token, isAuthenticated } = useAuth();
@@ -70,8 +82,8 @@ const SettingsPage = () => {
       toast.success("Password updated");
       setCurrentPassword("");
       setNewPassword("");
-    } catch (err: any) {
-      toast.error(err?.message || "Could not change password");
+    } catch (err) {
+      toast.error((err as { message?: string })?.message || "Could not change password");
     }
   };
 
@@ -83,124 +95,139 @@ const SettingsPage = () => {
   };
 
   if (loading) {
-    return <div className="bg-paper px-4 py-16 text-center text-ink">Loading…</div>;
+    return (
+      <AccountShell title="Settings">
+        <div className="mt-6 space-y-4 motion-safe:animate-pulse" aria-busy="true">
+          <p className="sr-only">Loading…</p>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-40 rounded-[22px] bg-ago-sand" aria-hidden />
+          ))}
+        </div>
+      </AccountShell>
+    );
   }
 
   return (
-    <div className="mx-auto max-w-xl space-y-8 text-ink">
-        <div>
-          <p className="kicker">Settings</p>
-          <h1 className="font-heading text-3xl font-semibold">How we reach you</h1>
-        </div>
-
-        <section className="space-y-3">
-          <h2 className="font-heading text-xl font-semibold">Account</h2>
-          <label className="block text-sm">
-            Name
-            <input
-              className="mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <label className="block text-sm">
-            Phone
-            <input
-              className="mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-          </label>
+    <AccountShell title="Settings" subtitle="Your details, and how we reach you.">
+      <div className="mt-6 space-y-4">
+        <section className={cardClass}>
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">Account</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className={labelClass}>
+              Name
+              <input
+                className={fieldClass}
+                value={name}
+                autoComplete="name"
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label className={labelClass}>
+              Phone
+              <input
+                className={cn(fieldClass, "tabular-nums")}
+                value={phone}
+                inputMode="tel"
+                autoComplete="tel"
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </label>
+          </div>
           <button
             type="button"
             disabled={savingProfile}
             onClick={() => void saveProfile()}
-            className="flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep"
+            className={cn(redButtonClass, "mt-4")}
           >
-            {savingProfile ? "Saving…" : "Save Changes"}
+            {savingProfile ? "Saving…" : "Save changes"}
           </button>
-          <Link to="/places" className="block text-sm text-gold-deep">
+          <Link
+            to="/places"
+            className="mt-2 flex h-11 items-center justify-center gap-1.5 text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+          >
+            <MapPin className="size-4" aria-hidden />
             Saved places →
           </Link>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="font-heading text-xl font-semibold">How we reach you</h2>
-          {(
-            [
-              ["whatsappOrderUpdates", "WhatsApp order updates"],
-              ["push", "Push notifications"],
-              ["whatsappVendorOffers", "WhatsApp vendor offers"],
-              ["sms", "SMS"],
-            ] as const
-          ).map(([key, label]) => (
-            <label key={key} className="flex items-center justify-between gap-3 text-sm">
-              <span>{label}</span>
-              <input
-                type="checkbox"
+        <section className={cardClass}>
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">How we reach you</h2>
+          <p className="mt-1 text-sm text-ago-muted">Changes save as soon as you switch them.</p>
+          <div className="mt-4 space-y-2">
+            {CHANNELS.map(([key, label, hint, icon]) => (
+              <ToggleRow
+                key={key}
+                icon={icon}
+                title={label}
+                description={hint}
                 checked={Boolean(channels[key])}
-                onChange={(e) =>
+                onChange={(next) =>
                   void patchSettings({
-                    channels: { ...channels, [key]: e.target.checked },
+                    channels: { ...channels, [key]: next },
                   })
                 }
               />
-            </label>
-          ))}
+            ))}
+          </div>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="font-heading text-xl font-semibold">App</h2>
-          <label className="flex items-center justify-between gap-3 text-sm">
-            <span>Data saver</span>
-            <input
-              type="checkbox"
+        <section className={cardClass}>
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">App</h2>
+          <div className="mt-4 space-y-2">
+            <ToggleRow
+              icon={Gauge}
+              title="Data saver"
+              description="Fewer and lighter images on slow networks"
               checked={Boolean(settings?.dataSaver)}
-              onChange={(e) => void patchSettings({ dataSaver: e.target.checked })}
+              onChange={(next) => void patchSettings({ dataSaver: next })}
             />
-          </label>
-          <label className="flex items-center justify-between gap-3 text-sm">
-            <span>Hide wellness orders from my history</span>
-            <input
-              type="checkbox"
+            <ToggleRow
+              icon={EyeOff}
+              title="Hide wellness orders"
+              description="Keep them out of your order history"
               checked={Boolean(settings?.hideWellnessOrders)}
-              onChange={(e) => void patchSettings({ hideWellnessOrders: e.target.checked })}
+              onChange={(next) => void patchSettings({ hideWellnessOrders: next })}
             />
-          </label>
-          <p className="text-xs text-ink/55">Language stays English until we ship translations.</p>
+          </div>
+          <p className="mt-3 text-sm text-ago-muted">Language stays English until we ship translations.</p>
         </section>
 
         {isStaff && (
-          <section className="space-y-3">
-            <h2 className="font-heading text-xl font-semibold">Security</h2>
-            <label className="block text-sm">
-              Current password
-              <input
-                type="password"
-                className="mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </label>
-            <label className="block text-sm">
-              New password
-              <input
-                type="password"
-                className="mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-            </label>
+          <section className={cardClass}>
+            <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">Security</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className={labelClass}>
+                Current password
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  className={fieldClass}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                />
+              </label>
+              <label className={labelClass}>
+                New password
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  className={fieldClass}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </label>
+            </div>
             <button
               type="button"
               onClick={() => void changePassword()}
-              className="flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep"
+              className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-ago-ink text-[15px] font-bold text-white transition-transform hover:bg-ago-green-deep active:scale-[0.97]"
             >
               Change password
             </button>
           </section>
         )}
-    </div>
+      </div>
+    </AccountShell>
   );
 };
 
