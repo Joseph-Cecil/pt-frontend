@@ -465,7 +465,7 @@ const AppRoutes = () => {
         <Route
           path="/notifications"
           element={
-            <PageWrapper routeType="list">
+            <PageWrapper routeType="list" noPadding contained={false}>
               <NotificationsPage />
             </PageWrapper>
           }
@@ -519,7 +519,7 @@ const AppRoutes = () => {
         <Route
           path="/referral"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <ReferralPage />
             </PageWrapper>
           }
@@ -528,7 +528,7 @@ const AppRoutes = () => {
         <Route
           path="/scheduled"
           element={
-            <PageWrapper routeType="list">
+            <PageWrapper routeType="list" noPadding contained={false}>
               <ScheduledOrdersPage />
             </PageWrapper>
           }
@@ -537,7 +537,7 @@ const AppRoutes = () => {
         <Route
           path="/group"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <GroupOrderPage />
             </PageWrapper>
           }
@@ -546,7 +546,7 @@ const AppRoutes = () => {
         <Route
           path="/group/:code"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <GroupOrderPage />
             </PageWrapper>
           }

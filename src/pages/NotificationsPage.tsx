@@ -1,15 +1,19 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Bell, BellOff, Filter, Trash2, Check, CheckCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+    Banknote,
+    Bell,
+    BellOff,
+    Bike,
+    Check,
+    CheckCheck,
+    Flame,
+    HeartPulse,
+    Info,
+    ShoppingBag,
+    Smartphone,
+    Trash2,
+    type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
     getUserNotifications,
@@ -21,11 +25,45 @@ import {
     Notification,
 } from "@/api/notificationApi";
 import { useAuth } from "@/auth/AuthProvider";
-import { m, AnimatePresence } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
+import AccountShell from "@/components/account/AccountShell";
+import { Chip } from "@/components/service/ServiceUi";
+import { cn } from "@/lib/utils";
 
-const cardClass =
-    "overflow-hidden rounded-[4px] border border-divider bg-white shadow-none";
+const TYPE_FILTERS = [
+    ["all", "All types"],
+    ["order", "Orders"],
+    ["delivery", "Delivery"],
+    ["payment", "Payment"],
+    ["mobile_money", "Mobile money"],
+    ["gas", "Gas"],
+    ["wellness", "Wellness"],
+    ["system", "System"],
+] as const;
+
+const TYPE_ART: Record<string, { icon: LucideIcon; cls: string }> = {
+    order: { icon: ShoppingBag, cls: "bg-ago-green-tint text-ago-green-deep" },
+    delivery: { icon: Bike, cls: "bg-ago-sun-tint text-ago-sun-deep" },
+    payment: { icon: Banknote, cls: "bg-ago-green-tint text-ago-green-deep" },
+    mobile_money: { icon: Smartphone, cls: "bg-ago-ink text-ago-sun" },
+    gas: { icon: Flame, cls: "bg-ago-sun-tint text-ago-sun-deep" },
+    wellness: { icon: HeartPulse, cls: "bg-ago-green-tint text-ago-green-deep" },
+};
+
+const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes}m ago`;
+    if (hours < 24) return `${hours}h ago`;
+    if (days < 7) return `${days}d ago`;
+    return date.toLocaleDateString();
+};
 
 const NotificationItem: React.FC<{
     notification: Notification;
@@ -33,87 +71,69 @@ const NotificationItem: React.FC<{
     onMarkUnread: () => void;
     onDelete: () => void;
 }> = ({ notification, onMarkRead, onMarkUnread, onDelete }) => {
-    const getNotificationIcon = (type: string) => {
-        switch (type) {
-            case "order":
-                return "🛍️";
-            case "delivery":
-                return "🚚";
-            case "payment":
-                return "💰";
-            case "mobile_money":
-                return "📱";
-            case "gas":
-                return "⛽";
-            case "wellness":
-                return "💊";
-            default:
-                return "🔔";
-        }
-    };
-
-    const formatTime = (dateString: string) => {
-        const date = new Date(dateString);
-        const now = new Date();
-        const diff = now.getTime() - date.getTime();
-        const minutes = Math.floor(diff / 60000);
-        const hours = Math.floor(diff / 3600000);
-        const days = Math.floor(diff / 86400000);
-
-        if (minutes < 1) return "Just now";
-        if (minutes < 60) return `${minutes}m ago`;
-        if (hours < 24) return `${hours}h ago`;
-        if (days < 7) return `${days}d ago`;
-        return date.toLocaleDateString();
-    };
+    const reduceMotion = useReducedMotion();
+    const art = TYPE_ART[notification.type] || { icon: Info, cls: "bg-ago-sand text-ago-ink" };
+    const Icon = art.icon;
+    const unread = !notification.isRead;
 
     return (
-        <m.div
-            initial={{ opacity: 0, y: 10 }}
+        <m.li
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className={`group relative border-b border-divider p-4 transition-colors last:border-b-0 hover:bg-paper ${
-                !notification.isRead ? "bg-paper/80" : ""
-            }`}
+            exit={reduceMotion ? undefined : { opacity: 0, x: -20 }}
+            className={cn(
+                "flex gap-3 rounded-[22px] border p-4",
+                unread ? "border-ago-green bg-ago-green-tint/40" : "border-ago-line bg-white"
+            )}
         >
-            <div className="flex gap-3">
-                <div className="mt-1 flex-shrink-0 text-2xl">{getNotificationIcon(notification.type)}</div>
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1">
-                            <h3 className="text-sm font-semibold text-ink">
-                                {notification.title}
-                            </h3>
-                            <p className="mt-1 text-sm text-pretty text-ink/70">
-                                {notification.body}
-                            </p>
-                            <p className="mt-2 text-xs text-ink/50">{formatTime(notification.createdAt)}</p>
-                        </div>
-                        {!notification.isRead && (
-                            <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-gold-deep" />
-                        )}
-                    </div>
+            <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-full", art.cls)}>
+                <Icon className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                    <h3 className={cn("text-[15px] leading-snug", unread ? "font-bold" : "font-medium")}>
+                        {notification.title}
+                    </h3>
+                    {unread && (
+                        <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-ago-green">
+                            <span className="sr-only">Unread</span>
+                        </span>
+                    )}
+                </div>
+                <p className="mt-0.5 text-pretty text-sm text-ago-muted">{notification.body}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-1 text-sm">
+                    <span className="mr-2 text-xs text-ago-muted">{formatTime(notification.createdAt)}</span>
+                    {notification.isRead ? (
+                        <button
+                            type="button"
+                            onClick={onMarkUnread}
+                            className="inline-flex h-9 items-center gap-1 rounded-full px-2 font-bold text-ago-green hover:bg-ago-green-tint"
+                        >
+                            <BellOff className="size-3.5" aria-hidden />
+                            Mark unread
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={onMarkRead}
+                            className="inline-flex h-9 items-center gap-1 rounded-full px-2 font-bold text-ago-green hover:bg-ago-green-tint"
+                        >
+                            <Check className="size-3.5" aria-hidden />
+                            Mark read
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={onDelete}
+                        aria-label={`Delete notification: ${notification.title}`}
+                        className="inline-flex h-9 items-center gap-1 rounded-full px-2 font-bold text-ago-muted hover:bg-ago-sand hover:text-ago-ink"
+                    >
+                        <Trash2 className="size-3.5" aria-hidden />
+                        Delete
+                    </button>
                 </div>
             </div>
-
-            <div className="mt-3 flex gap-2 opacity-0 transition-opacity group-hover:opacity-100">
-                {notification.isRead ? (
-                    <Button variant="ghost" size="sm" onClick={onMarkUnread} className="text-xs text-ink/70">
-                        <BellOff className="mr-1 h-3 w-3" />
-                        Mark unread
-                    </Button>
-                ) : (
-                    <Button variant="ghost" size="sm" onClick={onMarkRead} className="text-xs text-ink/70">
-                        <Check className="mr-1 h-3 w-3" />
-                        Mark read
-                    </Button>
-                )}
-                <Button variant="ghost" size="sm" onClick={onDelete} className="text-xs text-red-600">
-                    <Trash2 className="mr-1 h-3 w-3" />
-                    Delete
-                </Button>
-            </div>
-        </m.div>
+        </m.li>
     );
 };
 
@@ -236,167 +256,140 @@ const NotificationsPage: React.FC = () => {
         }
     };
 
-    const renderEmptyState = (icon: React.ReactNode, title: string, subtitle: string) => (
-        <div className="p-12 text-center">
-            {icon}
-            <p className="font-heading text-lg font-semibold text-ink">{title}</p>
-            <p className="mt-2 text-sm text-pretty text-ink/60">{subtitle}</p>
-        </div>
-    );
-
-    const renderLoadingState = () => (
-        <div className="flex flex-col items-center p-12 text-center">
-            <Loader2 className="h-10 w-10 animate-spin text-gold-deep" />
-            <p className="mt-4 text-ink/60">Loading notifications…</p>
-        </div>
-    );
+    const visible = activeTab === "unread" ? notifications.filter((n) => !n.isRead) : notifications;
 
     return (
-        <div className="mx-auto w-full max-w-4xl text-ink">
-            <header className="mb-6">
-                <p className="kicker">Alerts</p>
-                <h1 className="font-heading text-3xl font-semibold text-balance">Notifications</h1>
-                {unreadCount > 0 && (
-                    <p className="mt-2 text-sm text-ink/60">
-                        You have {unreadCount} unread notification{unreadCount !== 1 ? "s" : ""}
-                    </p>
-                )}
-            </header>
-
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <Select value={typeFilter} onValueChange={setTypeFilter}>
-                    <SelectTrigger className="w-[180px] rounded-[4px] border-divider bg-white">
-                        <Filter className="mr-2 h-4 w-4 text-ink/50" />
-                        <SelectValue placeholder="Filter by type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Types</SelectItem>
-                        <SelectItem value="order">Orders</SelectItem>
-                        <SelectItem value="delivery">Delivery</SelectItem>
-                        <SelectItem value="payment">Payment</SelectItem>
-                        <SelectItem value="mobile_money">Mobile Money</SelectItem>
-                        <SelectItem value="gas">Gas</SelectItem>
-                        <SelectItem value="wellness">Wellness</SelectItem>
-                        <SelectItem value="system">System</SelectItem>
-                    </SelectContent>
-                </Select>
-
-                <div className="flex items-center gap-2">
-                    {unreadCount > 0 && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleMarkAllRead}
-                            className="rounded-[4px] border-divider text-ink hover:bg-paper"
-                        >
-                            <CheckCheck className="mr-2 h-4 w-4" />
-                            Mark all read
-                        </Button>
-                    )}
-                    {notifications.length > 0 && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleDeleteAll}
-                            className="rounded-[4px] border-divider text-red-600 hover:bg-paper"
-                        >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete all
-                        </Button>
-                    )}
-                </div>
+        <AccountShell
+            title="Notifications"
+            subtitle={
+                unreadCount > 0
+                    ? `You have ${unreadCount} unread notification${unreadCount !== 1 ? "s" : ""}.`
+                    : "Order updates and news from Ago."
+            }
+        >
+            <div role="tablist" aria-label="Notifications" className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-ago-sand p-1">
+                {(
+                    [
+                        ["all", `All (${notifications.length})`],
+                        ["unread", `Unread (${unreadCount})`],
+                    ] as const
+                ).map(([id, label]) => (
+                    <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === id}
+                        onClick={() => setActiveTab(id)}
+                        className={cn(
+                            "h-11 rounded-full text-[15px] tabular-nums transition-colors",
+                            activeTab === id
+                                ? "bg-white font-bold text-ago-ink shadow-sm"
+                                : "font-medium text-ago-muted hover:text-ago-ink"
+                        )}
+                    >
+                        {label}
+                    </button>
+                ))}
             </div>
 
-            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "all" | "unread")}>
-                <TabsList className="mb-6 grid w-full grid-cols-2 rounded-[4px] border border-divider bg-white p-1 shadow-none">
-                    <TabsTrigger
-                        value="all"
-                        className="rounded-[4px] data-[state=active]:bg-gold-deep data-[state=active]:text-white"
+            <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden">
+                {TYPE_FILTERS.map(([value, label]) => (
+                    <Chip
+                        key={value}
+                        selected={typeFilter === value}
+                        onClick={() => setTypeFilter(value)}
+                        className="h-10 shrink-0 text-sm"
                     >
-                        All ({notifications.length})
-                    </TabsTrigger>
-                    <TabsTrigger
-                        value="unread"
-                        className="rounded-[4px] data-[state=active]:bg-gold-deep data-[state=active]:text-white"
-                    >
-                        Unread ({unreadCount})
-                    </TabsTrigger>
-                </TabsList>
+                        {label}
+                    </Chip>
+                ))}
+            </div>
 
-                <TabsContent value="all" className="mt-0">
-                    <Card className={cardClass}>
-                        {loading && notifications.length === 0 ? (
-                            renderLoadingState()
-                        ) : notifications.length === 0 ? (
-                            renderEmptyState(
-                                <Bell className="mx-auto mb-4 h-16 w-16 text-ink/25" />,
-                                "No notifications",
-                                "You're all caught up! New notifications will appear here."
-                            )
-                        ) : (
-                            <div>
-                                <AnimatePresence>
-                                    {notifications.map((notification) => (
-                                        <NotificationItem
-                                            key={notification._id}
-                                            notification={notification}
-                                            onMarkRead={() => handleMarkRead(notification._id)}
-                                            onMarkUnread={() => handleMarkUnread(notification._id)}
-                                            onDelete={() => handleDelete(notification._id)}
-                                        />
-                                    ))}
-                                </AnimatePresence>
-                                {hasMore && (
-                                    <div className="border-t border-divider p-4 text-center">
-                                        <Button
-                                            variant="ghost"
-                                            onClick={() => {
-                                                setPage((p) => p + 1);
-                                                loadNotifications(false);
-                                            }}
-                                            disabled={loading}
-                                            className="text-ink/70 hover:bg-paper"
-                                        >
-                                            Load more
-                                        </Button>
-                                    </div>
-                                )}
+            {(unreadCount > 0 || notifications.length > 0) && (
+                <div className="mt-3 flex flex-wrap justify-end gap-2">
+                    {unreadCount > 0 && (
+                        <button
+                            type="button"
+                            onClick={handleMarkAllRead}
+                            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ago-sand px-4 text-sm font-bold hover:bg-ago-green-tint"
+                        >
+                            <CheckCheck className="size-4" aria-hidden />
+                            Mark all read
+                        </button>
+                    )}
+                    {notifications.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={handleDeleteAll}
+                            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ago-line px-4 text-sm font-bold text-ago-muted hover:border-ago-ink hover:text-ago-ink"
+                        >
+                            <Trash2 className="size-4" aria-hidden />
+                            Delete all
+                        </button>
+                    )}
+                </div>
+            )}
+
+            <div className="mt-4">
+                {loading && notifications.length === 0 ? (
+                    <div className="space-y-2.5 motion-safe:animate-pulse" aria-busy="true">
+                        <p className="sr-only">Loading notifications…</p>
+                        {[0, 1, 2].map((i) => (
+                            <div key={i} className="h-24 rounded-[22px] bg-ago-sand" aria-hidden />
+                        ))}
+                    </div>
+                ) : visible.length === 0 ? (
+                    <div className="rounded-[22px] bg-ago-sand px-5 py-12 text-center">
+                        <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-ago-sun">
+                            {activeTab === "unread" ? (
+                                <CheckCheck className="size-6" aria-hidden />
+                            ) : (
+                                <Bell className="size-6" aria-hidden />
+                            )}
+                        </span>
+                        <p className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+                            {activeTab === "unread" ? "All caught up!" : "No notifications"}
+                        </p>
+                        <p className="mt-1 text-[15px] text-ago-muted">
+                            {activeTab === "unread"
+                                ? "You have no unread notifications."
+                                : "You're all caught up! New notifications will appear here."}
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        <ul className="space-y-2.5">
+                            <AnimatePresence>
+                                {visible.map((notification) => (
+                                    <NotificationItem
+                                        key={notification._id}
+                                        notification={notification}
+                                        onMarkRead={() => handleMarkRead(notification._id)}
+                                        onMarkUnread={() => handleMarkUnread(notification._id)}
+                                        onDelete={() => handleDelete(notification._id)}
+                                    />
+                                ))}
+                            </AnimatePresence>
+                        </ul>
+                        {activeTab === "all" && hasMore && (
+                            <div className="mt-4 text-center">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setPage((p) => p + 1);
+                                        loadNotifications(false);
+                                    }}
+                                    disabled={loading}
+                                    className="inline-flex h-11 items-center rounded-full bg-ago-sand px-5 text-sm font-bold hover:bg-ago-green-tint disabled:opacity-50"
+                                >
+                                    {loading ? "Loading…" : "Load more"}
+                                </button>
                             </div>
                         )}
-                    </Card>
-                </TabsContent>
-
-                <TabsContent value="unread" className="mt-0">
-                    <Card className={cardClass}>
-                        {loading && notifications.length === 0 ? (
-                            renderLoadingState()
-                        ) : notifications.filter((n) => !n.isRead).length === 0 ? (
-                            renderEmptyState(
-                                <CheckCheck className="mx-auto mb-4 h-16 w-16 text-gold-deep" />,
-                                "All caught up!",
-                                "You have no unread notifications."
-                            )
-                        ) : (
-                            <div>
-                                <AnimatePresence>
-                                    {notifications
-                                        .filter((n) => !n.isRead)
-                                        .map((notification) => (
-                                            <NotificationItem
-                                                key={notification._id}
-                                                notification={notification}
-                                                onMarkRead={() => handleMarkRead(notification._id)}
-                                                onMarkUnread={() => handleMarkUnread(notification._id)}
-                                                onDelete={() => handleDelete(notification._id)}
-                                            />
-                                        ))}
-                                </AnimatePresence>
-                            </div>
-                        )}
-                    </Card>
-                </TabsContent>
-            </Tabs>
-        </div>
+                    </>
+                )}
+            </div>
+        </AccountShell>
     );
 };
 
