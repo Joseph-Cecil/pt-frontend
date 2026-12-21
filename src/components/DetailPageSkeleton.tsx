@@ -1,50 +1,31 @@
-import React from 'react';
-import { AspectRatio } from "@radix-ui/react-aspect-ratio";
-
+/** Loading placeholder shaped like the shop detail page. */
 const DetailPageSkeleton = () => {
   return (
-    <div className="flex flex-col gap-10 animate-pulse">
-      {/* Skeleton for Restaurant Image */}
-      <AspectRatio ratio={16 / 5}>
-        <div className="bg-gray-200 rounded-md h-full w-full"></div>
-      </AspectRatio>
-
-      <div className="grid md:grid-cols-[4fr_2fr] gap-5 md:px-32">
-        <div className="flex flex-col gap-4">
-          {/* Skeleton for Restaurant Info */}
-          <div className="h-6 bg-gray-200 rounded-md w-2/3"></div>
-          <div className="h-6 bg-gray-200 rounded-md w-1/2"></div>
-          
-          {/* Skeleton for Menu Section Title */}
-          <div className="h-6 bg-gray-200 rounded-md w-1/4"></div>
-
-          {/* Skeleton for Menu Items */}
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="flex gap-3 items-center">
-              <div className="h-16 w-16 bg-gray-200 rounded-md"></div>
-              <div className="flex flex-col gap-2 w-full">
-                <div className="h-4 bg-gray-200 rounded-md w-2/3"></div>
-                <div className="h-4 bg-gray-200 rounded-md w-1/3"></div>
-              </div>
-            </div>
+    <div className="w-full flex-1 bg-white">
+      <div
+        className="mx-auto w-full max-w-6xl px-4 pb-12 pt-3 motion-safe:animate-pulse sm:px-6 lg:px-8"
+        aria-hidden
+      >
+        <div className="h-[220px] rounded-[28px] bg-ago-sand sm:h-[300px] lg:h-[340px] lg:rounded-[32px]" />
+        <div className="mt-5 flex gap-2">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-9 w-28 rounded-full bg-ago-sand" />
           ))}
         </div>
-
-        <div>
-          {/* Skeleton for Order Summary */}
-          <div className="bg-gray-200 rounded-md p-4">
-            <div className="h-6 bg-gray-300 rounded-md mb-4 w-1/2"></div>
-            {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="flex gap-3 items-center mb-4">
-                <div className="h-12 w-12 bg-gray-300 rounded-md"></div>
-                <div className="flex flex-col gap-2 w-full">
-                  <div className="h-4 bg-gray-300 rounded-md w-2/3"></div>
-                  <div className="h-4 bg-gray-300 rounded-md w-1/3"></div>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="flex items-center gap-3 rounded-[22px] border border-ago-line p-3">
+                <div className="size-20 shrink-0 rounded-2xl bg-ago-sand" />
+                <div className="flex flex-1 flex-col gap-2">
+                  <div className="h-4 w-3/4 rounded-full bg-ago-sand" />
+                  <div className="h-3.5 w-1/2 rounded-full bg-ago-sand" />
+                  <div className="h-5 w-1/3 rounded-full bg-ago-sand" />
                 </div>
               </div>
             ))}
-            <div className="h-10 bg-gray-300 rounded-md mt-4"></div>
           </div>
+          <div className="hidden h-72 rounded-[22px] bg-ago-sand lg:block" />
         </div>
       </div>
     </div>

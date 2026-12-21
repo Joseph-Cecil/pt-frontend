@@ -4,13 +4,31 @@ import OrderStatusDetail from "@/components/OrderStatusDetail";
 import { getOrderGrandTotal } from "@/utils/orderTotals";
 import OrderStatusHeader from "@/components/OrderStatusHeader";
 import OrderStatusSkeleton from "@/components/OrderStatusSkeleton";
+import StatusPill from "@/components/StatusPill";
+import FallbackImage from "@/components/FallbackImage";
 import { ghanaWaMe } from "@/utils/ghanaPhone";
 import { Order } from "@/types";
-import { Phone, MessageCircle } from "lucide-react";
-import { useMemo } from "react";
-
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1590846406792-0adc7f938f1d?auto=format&fit=crop&w=985&q=80";
+import {
+  ArrowLeft,
+  Banknote,
+  Bike,
+  ChevronRight,
+  ClipboardList,
+  Flame,
+  HeartPulse,
+  LifeBuoy,
+  MessageCircle,
+  Phone,
+  Receipt,
+  Search,
+  Star,
+  Store,
+  Trash2,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { ReactNode, useMemo } from "react";
+import { cn } from "@/lib/utils";
 
 type OtherJob = {
   id: string;
@@ -19,6 +37,62 @@ type OtherJob = {
   status: string;
   createdAt: string;
 };
+
+/** Icon art for non-shop jobs; colours follow the homepage service tiles. */
+const KIND_ART: Record<string, { icon: LucideIcon; cls: string }> = {
+  Gas: { icon: Flame, cls: "bg-ago-green text-white" },
+  Wellness: { icon: HeartPulse, cls: "bg-ago-sun text-ago-ink" },
+  Request: { icon: Bike, cls: "bg-ago-sun text-ago-ink" },
+  MoMo: { icon: Banknote, cls: "bg-ago-ink text-ago-sun" },
+  Bin: { icon: Trash2, cls: "bg-ago-ink text-ago-sun" },
+};
+
+const Page = ({ children, narrow }: { children: ReactNode; narrow?: boolean }) => (
+  <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
+    <div
+      className={cn(
+        "mx-auto w-full px-4 pb-12 pt-3 sm:px-6 lg:px-8",
+        narrow ? "max-w-xl" : "max-w-6xl"
+      )}
+    >
+      {children}
+    </div>
+  </div>
+);
+
+const BackToOrders = () => (
+  <Link
+    to="/order-status"
+    className="mb-3 inline-flex h-11 items-center gap-1.5 text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+  >
+    <ArrowLeft className="size-4" aria-hidden />
+    All orders
+  </Link>
+);
+
+const EmptyCard = ({
+  icon: Icon,
+  title,
+  body,
+  action,
+}: {
+  icon: LucideIcon;
+  title: string;
+  body?: string;
+  action: ReactNode;
+}) => (
+  <div className="rounded-[22px] bg-ago-sand px-5 py-12 text-center">
+    <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-ago-sun">
+      <Icon className="size-7" aria-hidden />
+    </div>
+    <h1 className="font-display text-[28px] font-extrabold tracking-[-0.02em]">{title}</h1>
+    {body && <p className="mx-auto mt-2 max-w-sm text-pretty text-[15px] text-ago-muted">{body}</p>}
+    <div className="mt-6">{action}</div>
+  </div>
+);
+
+const redButton =
+  "inline-flex h-12 items-center rounded-[14px] bg-ago-red px-6 text-[15px] font-bold text-white no-underline transition-transform hover:bg-ago-red-deep hover:text-white active:scale-[0.96]";
 
 const OrderStatusPage = () => {
   const navigate = useNavigate();
@@ -90,91 +164,118 @@ const OrderStatusPage = () => {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-4xl text-ink">
+      <Page>
         <OrderStatusSkeleton />
-      </div>
+      </Page>
     );
   }
 
   if (id && selectedOther && !selectedShop) {
+    const art = KIND_ART[selectedOther.kind] || { icon: ClipboardList, cls: "bg-ago-sun text-ago-ink" };
+    const Icon = art.icon;
     return (
-      <div className="mx-auto max-w-lg text-ink">
-        <p className="kicker">{selectedOther.kind}</p>
-        <h1 className="font-heading text-3xl font-semibold">{selectedOther.title}</h1>
-        <p className="mt-2 capitalize text-ink/70">{selectedOther.status}</p>
-        {selectedOther.kind === "Gas" && selectedOther.status === "delivered" && (
-          <p className="mt-4 rounded-[4px] border border-gold/40 bg-white px-3 py-3 text-sm text-ink/80">
-            Ask the rider for the <strong>plant receipt</strong> before they leave — so you confirm
-            the exact fill amount.
+      <Page narrow>
+        <BackToOrders />
+        <section className="rounded-[28px] bg-ago-green p-5 text-white sm:p-8">
+          <div className="flex items-center gap-4">
+            <span className={cn("flex size-16 shrink-0 items-center justify-center rounded-full", art.cls)}>
+              <Icon className="size-8" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink">
+                {selectedOther.kind}
+              </span>
+              <h1 className="mt-1.5 break-words font-display text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl">
+                {selectedOther.title}
+              </h1>
+            </div>
+          </div>
+          <p className="mt-5 flex items-center gap-2 text-[15px]">
+            Status <StatusPill status={selectedOther.status} className="text-sm" />
+          </p>
+        </section>
+        {selectedOther.kind === "Gas" && (
+          <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-ago-sun-tint px-4 py-3.5 text-[15px]">
+            <Receipt className="mt-0.5 size-5 shrink-0 text-ago-sun-deep" aria-hidden />
+            {selectedOther.status === "delivered" ? (
+              <span>
+                Ask the rider for the <strong>plant receipt</strong> before they leave — so you
+                confirm the exact fill amount.
+              </span>
+            ) : (
+              <span>When the cylinder comes back, ask for the plant receipt.</span>
+            )}
           </p>
         )}
-        {selectedOther.kind === "Gas" && selectedOther.status !== "delivered" && (
-          <p className="mt-4 text-sm text-ink/65">
-            When the cylinder comes back, ask for the plant receipt.
-          </p>
-        )}
-      </div>
+      </Page>
     );
   }
 
   if (id && selectedShop) {
-    return (
-      <ShopOrderTrack
-        order={selectedShop}
-        onImageError={(e) => {
-          e.currentTarget.src = FALLBACK_IMAGE;
-        }}
-      />
-    );
+    return <ShopOrderTrack order={selectedShop} />;
   }
 
   if (id && !selectedShop && !selectedOther) {
     return (
-      <div className="mx-auto max-w-lg text-center text-ink">
-        <h1 className="font-heading text-2xl font-semibold">We no find that order</h1>
-        <Link to="/order-status" className="mt-4 inline-block text-gold-deep">
-          All jobs
-        </Link>
-      </div>
+      <Page narrow>
+        <EmptyCard
+          icon={Search}
+          title="We no find that order"
+          body="It may belong to another account, or the link is old."
+          action={
+            <Link to="/order-status" className={redButton}>
+              See all orders
+            </Link>
+          }
+        />
+      </Page>
     );
   }
 
   if (activeOrders.length === 0 && pastOrders.length === 0 && otherJobs.length === 0) {
     return (
-      <div className="mx-auto max-w-lg text-center text-ink">
-        <h1 className="font-heading text-3xl font-semibold">No jobs yet</h1>
-        <p className="mt-2 text-pretty text-ink/65">
-          Shop the market or send a rider — we go bring am.
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="mt-6 inline-flex h-11 items-center rounded-[4px] border border-gold px-5 font-heading font-semibold text-gold-deep"
-        >
-          Go home
-        </button>
-      </div>
+      <Page narrow>
+        <EmptyCard
+          icon={ClipboardList}
+          title="No orders yet"
+          body="Shop the market or send a rider — we go bring am."
+          action={
+            <button type="button" onClick={() => navigate("/")} className={redButton}>
+              Start an order
+            </button>
+          }
+        />
+      </Page>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl text-ink">
-        <h1 className="font-heading text-3xl font-semibold">Your jobs</h1>
-        <p className="mt-1 text-pretty text-ink/65">
-          Shop orders, gas, wellness, requests, and MoMo in one list.
-        </p>
+    <Page>
+      <h1 className="font-display text-[34px] font-extrabold tracking-[-0.03em] lg:text-5xl">
+        Your orders
+      </h1>
+      <p className="mt-1 text-pretty text-[15px] text-ago-muted lg:text-[17px]">
+        Shop orders, gas, wellness, requests, MoMo and bins in one list.
+      </p>
 
-        <div className="mt-6 divide-y divide-divider border-y border-divider">
+      {activeOrders.length > 0 && (
+        <JobSection title="Active">
           {activeOrders.map((order) => (
             <JobRow
               key={order._id}
               to={`/order-status/${order._id}`}
               kicker="Shop"
               title={order.restaurant?.restaurantName || "Shop order"}
-              status={order.status}
+              status={order.cancellation?.cancelledAt ? "cancelled" : order.status}
               amount={getOrderGrandTotal(order)}
+              image={order.restaurant?.imageUrl}
             />
           ))}
+        </JobSection>
+      )}
+
+      {otherJobs.length > 0 && (
+        <JobSection title="Other services">
           {otherJobs.map((job) => (
             <JobRow
               key={job.id}
@@ -184,6 +285,11 @@ const OrderStatusPage = () => {
               status={job.status}
             />
           ))}
+        </JobSection>
+      )}
+
+      {pastOrders.length > 0 && (
+        <JobSection title="Delivered">
           {pastOrders.map((order) => (
             <JobRow
               key={order._id}
@@ -192,12 +298,21 @@ const OrderStatusPage = () => {
               title={order.restaurant?.restaurantName || "Shop order"}
               status={order.status}
               amount={getOrderGrandTotal(order)}
+              image={order.restaurant?.imageUrl}
             />
           ))}
-        </div>
-    </div>
+        </JobSection>
+      )}
+    </Page>
   );
 };
+
+const JobSection = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="mt-8">
+    <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[26px]">{title}</h2>
+    <div className="mt-3 grid gap-3 lg:grid-cols-2">{children}</div>
+  </section>
+);
 
 const JobRow = ({
   to,
@@ -205,101 +320,120 @@ const JobRow = ({
   title,
   status,
   amount,
+  image,
 }: {
   to: string;
   kicker: string;
   title: string;
   status: string;
   amount?: number;
-}) => (
-  <Link to={to} className="flex items-center justify-between gap-3 py-3.5 no-underline text-ink hover:bg-gold/[0.08]">
-    <div className="min-w-0">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-gold-deep">{kicker}</p>
-      <p className="font-heading text-lg font-semibold leading-tight">{title}</p>
-      <p className="text-xs capitalize text-ink/60">{status}</p>
-    </div>
-    {typeof amount === "number" && (
-      <span className="tabular-nums text-sm">₵{amount.toFixed(2)}</span>
-    )}
-  </Link>
-);
-
-const ShopOrderTrack = ({
-  order,
-  onImageError,
-}: {
-  order: Order;
-  onImageError: (e: React.SyntheticEvent<HTMLImageElement, Event>) => void;
+  image?: string;
 }) => {
+  const art = kicker === "Shop" ? { icon: Store, cls: "bg-ago-green-tint text-ago-green-deep" } : KIND_ART[kicker];
+  const Icon = art?.icon || ClipboardList;
+
+  return (
+    <Link
+      to={to}
+      className="group flex items-center gap-3 rounded-[22px] border border-ago-line bg-white p-3.5 text-ago-ink no-underline transition-colors hover:border-ago-green hover:text-ago-ink"
+    >
+      <div className="size-14 shrink-0 overflow-hidden rounded-2xl">
+        <FallbackImage
+          srcs={[image]}
+          className="size-full object-cover"
+          fallback={
+            <div className={cn("flex size-full items-center justify-center", art?.cls || "bg-ago-sand")}>
+              <Icon className="size-6" aria-hidden />
+            </div>
+          }
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">{kicker}</p>
+        <p className="truncate font-bold leading-snug">{title}</p>
+        <StatusPill status={status} className="mt-1" />
+      </div>
+      {typeof amount === "number" && (
+        <span className="shrink-0 font-display text-lg font-extrabold tabular-nums">
+          ₵{amount.toFixed(2)}
+        </span>
+      )}
+      <ChevronRight
+        className="size-5 shrink-0 text-ago-muted transition-transform group-hover:translate-x-0.5"
+        aria-hidden
+      />
+    </Link>
+  );
+};
+
+const ShopOrderTrack = ({ order }: { order: Order }) => {
   const riderPhone = order.deliveryPersonnel?.phoneNumber as string | undefined;
   const canned = `Ago — order ${String(order._id).slice(-6).toUpperCase()} from ${order.restaurant?.restaurantName || "the shop"}. I dey wait.`;
   const wa = ghanaWaMe(riderPhone, canned);
+  const canCancel =
+    !order.cancellation?.cancelledAt && order.status !== "delivered" && order.status !== "paid";
+  const canRate = order.status === "delivered" && !order.rating;
+
+  const action =
+    "inline-flex h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-bold no-underline transition-transform active:scale-[0.96]";
 
   return (
-    <div className="mx-auto max-w-4xl text-ink">
-        <div className="grid gap-8 lg:grid-cols-2">
-          <div>
-            <OrderStatusHeader order={order} />
-            <div className="mt-4 flex flex-wrap gap-2">
-              {riderPhone && (
-                <a
-                  href={`tel:${riderPhone}`}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-[4px] border border-gold px-3 text-sm text-gold-deep no-underline"
-                >
-                  <Phone className="size-3.5" aria-hidden />
-                  Call rider
-                </a>
-              )}
-              {wa && (
-                <a
-                  href={wa}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-[4px] border border-gold px-3 text-sm text-gold-deep no-underline"
-                >
-                  <MessageCircle className="size-3.5" aria-hidden />
-                  WhatsApp rider
-                </a>
-              )}
-              {!order.cancellation?.cancelledAt &&
-                order.status !== "delivered" &&
-                order.status !== "paid" && (
-                  <Link
-                    to={`/order-status/${order._id}/cancel`}
-                    className="inline-flex h-10 items-center rounded-[4px] border border-divider px-3 text-sm text-ink no-underline"
-                  >
-                    Cancel
-                  </Link>
-                )}
-              {order.status === "delivered" && !order.rating && (
-                <Link
-                  to={`/order-status/${order._id}/rate`}
-                  className="inline-flex h-10 items-center rounded-[4px] border border-gold px-3 text-sm text-gold-deep no-underline"
-                >
-                  Rate
-                </Link>
-              )}
-              <Link
-                to={`/help?orderId=${order._id}`}
-                className="inline-flex h-10 items-center rounded-[4px] border border-divider px-3 text-sm text-ink no-underline"
-              >
-                Help
-              </Link>
-            </div>
-            <div className="mt-6">
-              <OrderStatusDetail order={order} />
-            </div>
-          </div>
-          <div className="plate overflow-hidden">
-            <img
-              src={order.restaurant?.imageUrl || FALLBACK_IMAGE}
-              onError={onImageError}
-              className="h-[220px] w-full object-cover lg:h-full lg:min-h-[280px]"
-              alt={order.restaurant?.restaurantName || "Shop"}
-            />
-          </div>
-        </div>
-    </div>
+    <Page>
+      <BackToOrders />
+      <OrderStatusHeader order={order} />
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {canRate && (
+          <Link
+            to={`/order-status/${order._id}/rate`}
+            className={cn(action, "bg-ago-red text-white hover:bg-ago-red-deep hover:text-white")}
+          >
+            <Star className="size-4" aria-hidden />
+            Rate this order
+          </Link>
+        )}
+        {riderPhone && (
+          <a
+            href={`tel:${riderPhone}`}
+            className={cn(action, "bg-ago-ink text-white hover:bg-ago-green-deep hover:text-white")}
+          >
+            <Phone className="size-4" aria-hidden />
+            Call rider
+          </a>
+        )}
+        {wa && (
+          <a
+            href={wa}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(action, "bg-ago-green text-white hover:bg-ago-green-deep hover:text-white")}
+          >
+            <MessageCircle className="size-4" aria-hidden />
+            WhatsApp rider
+          </a>
+        )}
+        {canCancel && (
+          <Link
+            to={`/order-status/${order._id}/cancel`}
+            className={cn(action, "border border-ago-ink bg-white text-ago-ink hover:bg-ago-sun hover:text-ago-ink")}
+          >
+            <X className="size-4" aria-hidden />
+            Cancel
+          </Link>
+        )}
+        <Link
+          to={`/help?orderId=${order._id}`}
+          className={cn(action, "bg-ago-sand text-ago-ink hover:bg-ago-green-tint hover:text-ago-ink")}
+        >
+          <LifeBuoy className="size-4" aria-hidden />
+          Help
+        </Link>
+      </div>
+
+      <div className="mt-6">
+        <OrderStatusDetail order={order} />
+      </div>
+    </Page>
   );
 };
 

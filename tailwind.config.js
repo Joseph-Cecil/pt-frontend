@@ -20,8 +20,22 @@ export const theme = {
     fontFamily: {
       sans: ["Lora", "ui-serif", "Georgia", "serif"],
       heading: ["Cormorant Garamond", "ui-serif", "Georgia", "serif"],
+      // Colourful redesign
+      display: ["Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
+      friendly: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
     },
     colors: {
+      // Redesign palette: green, yellow, white and black. Red is reserved for
+      // primary action buttons (Find, Sign in, Start selling…).
+      ago: {
+        ink: { DEFAULT: "#1A1714", soft: "#332E29" },
+        muted: "#5E5850",
+        line: "#ECE8E1",
+        sand: "#F4F2EE",
+        green: { DEFAULT: "#0E7C4A", deep: "#0A5C37", soft: "#2E9466", tint: "#E3F4EA" },
+        sun: { DEFAULT: "#FFC93C", soft: "#FFDE85", tint: "#FDE7B0", deep: "#6B4A00" },
+        red: { DEFAULT: "#D7372B", deep: "#B3261E", soft: "#E25F55", tint: "#FBE3E1" },
+      },
       paper: "#f3f2f2",
       surface: "#eae9e9",
       ink: "#201f1d",
@@ -75,6 +89,11 @@ export const theme = {
       classical: "cubic-bezier(0.2, 0, 0, 1)",
     },
     keyframes: {
+      // Redesign: success badge pop-in (used with motion-safe:)
+      "ago-pop": {
+        from: { transform: "scale(0.4)", opacity: "0" },
+        to: { transform: "scale(1)", opacity: "1" },
+      },
       "accordion-down": {
         from: { height: "0" },
         to: { height: "var(--radix-accordion-content-height)" },

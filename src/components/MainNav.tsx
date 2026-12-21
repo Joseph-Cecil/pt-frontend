@@ -3,7 +3,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import { usePWA } from "@/contexts/PWAContext";
-import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Store,
@@ -151,15 +150,14 @@ const MainNav = () => {
             key={link.href}
             to={link.href}
             className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "flex items-center gap-2 relative group",
-              active && "text-gold-deep hover:bg-gold/10 hover:text-gold-deep"
+              "group relative flex h-10 items-center gap-2 rounded-full px-3 font-friendly text-[15px] font-medium text-ago-ink no-underline transition-colors hover:bg-ago-sand hover:text-ago-ink",
+              active && "bg-ago-green-tint font-bold text-ago-green-deep hover:bg-ago-green-tint hover:text-ago-green-deep"
             )}
             aria-current={active ? "page" : undefined}
           >
             <span className={cn(
               "transition-transform group-hover:scale-110",
-              active && "text-gold"
+              active && "text-ago-green"
             )}>
               {link.icon}
             </span>
@@ -169,23 +167,19 @@ const MainNav = () => {
             {link.badge && (
               <Badge 
                 variant="secondary" 
-                className="ml-1 px-1.5 py-0 text-xs"
+                className="ml-1 bg-ago-sun px-1.5 py-0 text-xs text-ago-ink hover:bg-ago-sun"
               >
                 {link.badge}
               </Badge>
             )}
             
-            {/* Active Indicator */}
-            {active && (
-              <span className="absolute bottom-0 left-1/2 h-px w-4/5 -translate-x-1/2 bg-gold" />
-            )}
           </Link>
         );
       })}
 
       {/* Divider */}
       {filteredNavLinks.length > 0 && (
-        <div className="w-px h-6 bg-gray-200 mx-2" />
+        <div className="mx-2 h-6 w-px bg-ago-line" />
       )}
 
       {/* Install App Button */}
@@ -194,7 +188,7 @@ const MainNav = () => {
           variant="outline"
           size="sm"
           onClick={handleInstallClick}
-          className="hidden items-center gap-2 xl:flex"
+          className="hidden h-10 items-center gap-2 rounded-full border-ago-ink px-4 font-friendly font-bold text-ago-ink hover:bg-ago-sun hover:text-ago-ink xl:flex"
         >
           <Download className="h-4 w-4" />
           <span>Install</span>
@@ -208,7 +202,7 @@ const MainNav = () => {
         ) : (
           <Link
             to="/login"
-            className={cn(buttonVariants({ size: "sm" }))}
+            className="inline-flex h-10 items-center rounded-full bg-ago-red px-5 font-friendly text-[15px] font-bold text-white no-underline transition-colors hover:bg-ago-red-deep hover:text-white"
           >
             Sign In
           </Link>

@@ -1,6 +1,7 @@
 import { cuisineList } from "@/config/restaurant-options-config";
 import { Check, ChevronDown, ChevronUp, X } from "lucide-react";
 import { ChangeEvent } from "react";
+import { cn } from "@/lib/utils";
 
 type Props = {
   onChange: (cuisines: string[]) => void;
@@ -28,30 +29,31 @@ const CuisineFilter = ({
   const handleCuisinesReset = () => onChange([]);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 font-friendly text-ago-ink">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h3 className="text-sm font-medium text-gray-900">Cuisines</h3>
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-bold">
+          Categories
+          {selectedCuisines.length > 0 && (
+            <span className="ml-2 rounded-full bg-ago-green-tint px-2 py-0.5 text-xs tabular-nums text-ago-green-deep">
+              {selectedCuisines.length} selected
+            </span>
+          )}
+        </h3>
         {selectedCuisines.length > 0 && (
           <button
+            type="button"
             onClick={handleCuisinesReset}
-            className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
+            className="flex items-center gap-1 text-sm font-bold text-ago-green hover:text-ago-green-deep"
           >
-            <X className="w-3 h-3" />
+            <X className="size-3.5" aria-hidden />
             Clear
           </button>
         )}
       </div>
 
-      {/* Selected count badge */}
-      {selectedCuisines.length > 0 && (
-        <div className="text-xs font-medium text-gold-deep">
-          {selectedCuisines.length} selected
-        </div>
-      )}
-
-      {/* Cuisine options - Compact grid layout */}
-      <div className="grid grid-cols-2 gap-2">
+      {/* Category pills */}
+      <div className="flex flex-wrap gap-2">
         {cuisineList
           .slice(0, isExpanded ? cuisineList.length : 6)
           .map((cuisine) => {
@@ -60,14 +62,12 @@ const CuisineFilter = ({
             return (
               <label
                 key={cuisine}
-                className={`
-                  relative flex items-center justify-center cursor-pointer
-                  text-xs font-medium py-2 px-3 rounded-lg border transition-all
-                  ${isSelected
-                    ? "border-gold text-gold-deep"
-                    : "border-divider text-ink/70 hover:border-gold"
-                  }
-                `}
+                className={cn(
+                  "relative flex h-10 cursor-pointer items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-within:ring-4 focus-within:ring-ago-sun",
+                  isSelected
+                    ? "border-ago-green bg-ago-green font-bold text-white"
+                    : "border-ago-line bg-white text-ago-ink hover:border-ago-green"
+                )}
               >
                 <input
                   type="checkbox"
@@ -76,9 +76,7 @@ const CuisineFilter = ({
                   checked={isSelected}
                   onChange={handleCuisineChange}
                 />
-                {isSelected && (
-                  <Check className="w-3 h-3 mr-1 flex-shrink-0" />
-                )}
+                {isSelected && <Check className="mr-1 size-3.5 shrink-0" aria-hidden />}
                 <span className="truncate">{cuisine}</span>
               </label>
             );
@@ -88,18 +86,19 @@ const CuisineFilter = ({
       {/* Expand/Collapse button */}
       {cuisineList.length > 6 && (
         <button
+          type="button"
           onClick={onExpandedClick}
-          className="w-full flex items-center justify-center gap-1 text-xs text-gray-600 hover:text-gray-900 py-1"
+          className="flex h-11 w-full items-center justify-center gap-1 text-sm font-bold text-ago-green hover:text-ago-green-deep"
         >
           {isExpanded ? (
             <>
               Show less
-              <ChevronUp className="w-3 h-3" />
+              <ChevronUp className="size-4" aria-hidden />
             </>
           ) : (
             <>
               Show all ({cuisineList.length})
-              <ChevronDown className="w-3 h-3" />
+              <ChevronDown className="size-4" aria-hidden />
             </>
           )}
         </button>

@@ -207,11 +207,11 @@ const UsernameMenu = () => {
       <DropdownMenuTrigger asChild>
         <Button aria-label="Account menu" 
           variant="ghost" 
-          className="group flex items-center gap-2 rounded-[4px] px-2 py-2 hover:bg-gold/10 sm:px-3"
+          className="group flex items-center gap-2 rounded-full px-2 py-2 hover:bg-ago-green-tint sm:px-3"
         >
-          <Avatar className="size-8 border border-divider group-hover:border-gold">
+          <Avatar className="size-8 border-2 border-ago-line group-hover:border-ago-green">
             <AvatarImage src={user?.avatar} alt={user?.name} />
-            <AvatarFallback className="bg-gold-100 font-heading text-xs text-gold-deep">
+            <AvatarFallback className="bg-ago-sun font-display text-xs font-extrabold text-ago-ink">
               {getUserInitials()}
             </AvatarFallback>
           </Avatar>
@@ -223,33 +223,33 @@ const UsernameMenu = () => {
               {userRole.replace('_', ' ')}
             </span>
           </div>
-          <Menu aria-hidden="true" className="size-4 text-ink/50 group-hover:text-gold-deep lg:hidden" />
+          <Menu aria-hidden="true" className="size-4 text-ago-muted group-hover:text-ago-green-deep lg:hidden" />
         </Button>
       </DropdownMenuTrigger>
       
       <DropdownMenuContent 
         align="end" 
-        className="w-[320px] sm:w-[360px] p-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-xl"
+        className="w-[320px] sm:w-[360px] p-3 bg-white font-friendly text-ago-ink dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-xl"
       >
         {/* User Info Header */}
         <DropdownMenuLabel className="p-0 mb-3">
-          <div className="flex items-center gap-3 rounded-[4px] border border-divider p-3">
-            <Avatar className="size-12 border border-divider">
+          <div className="flex items-center gap-3 rounded-[4px] border-2 border-ago-line p-3">
+            <Avatar className="size-12 border-2 border-ago-line">
               <AvatarImage src={user?.avatar} alt={user?.name} />
-              <AvatarFallback className="bg-gold-100 font-heading text-gold-deep">
+              <AvatarFallback className="bg-ago-sun font-display font-extrabold text-ago-ink">
                 {getUserInitials()}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="font-bold text-gray-900 dark:text-gray-100 truncate">
+              <p className="truncate font-bold text-white">
                 {user?.name || "Guest User"}
               </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400 truncate">
+              <p className="truncate text-xs text-white/85">
                 {user?.email}
               </p>
-              <Badge 
-                variant="secondary" 
-                className="mt-1.5 text-xs"
+              <Badge
+                variant="secondary"
+                className="mt-1.5 bg-ago-sun text-xs text-ago-ink hover:bg-ago-sun"
               >
                 {userRole.replace('_', ' ').toUpperCase()}
               </Badge>
@@ -273,7 +273,7 @@ const UsernameMenu = () => {
                     className={cn(
                       "flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 cursor-pointer group",
                       item.highlight
-                        ? "bg-gold/10 hover:bg-gold/15"
+                        ? "bg-ago-green-tint hover:bg-ago-green-tint/70"
                         : "hover:bg-gray-50 dark:hover:bg-gray-800"
                     )}
                     onClick={() => setOpen(false)}
@@ -282,8 +282,8 @@ const UsernameMenu = () => {
                       <span className={cn(
                         "transition-colors",
                         item.highlight
-                          ? "text-gold-deep"
-                          : "text-gray-600 dark:text-gray-400 group-hover:text-gold-deep"
+                          ? "text-ago-green-deep"
+                          : "text-gray-600 dark:text-gray-400 group-hover:text-ago-green-deep"
                       )}>
                         {item.icon}
                       </span>
@@ -291,8 +291,8 @@ const UsernameMenu = () => {
                         <span className={cn(
                           "font-medium text-sm",
                           item.highlight
-                            ? "text-gold-deep"
-                            : "text-gray-700 dark:text-gray-200 group-hover:text-gold-deep"
+                            ? "text-ago-green-deep"
+                            : "text-gray-700 dark:text-gray-200 group-hover:text-ago-green-deep"
                         )}>
                           {item.label}
                         </span>
@@ -303,7 +303,7 @@ const UsernameMenu = () => {
                         )}
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gold-deep group-hover:translate-x-1 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-ago-green-deep group-hover:translate-x-1 transition-all" />
                   </Link>
                 </DropdownMenuItem>
               ))}
@@ -321,8 +321,8 @@ const UsernameMenu = () => {
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
                 onClick={() => setOpen(false)}
               >
-                <Store className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-gold-deep transition-colors" />
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-gold-deep">
+                <Store className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-ago-green-deep transition-colors" />
+                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-ago-green-deep">
                   Create/Manage Shop
                 </span>
               </Link>
@@ -345,10 +345,10 @@ const UsernameMenu = () => {
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 cursor-pointer group"
                 onClick={() => setOpen(false)}
               >
-                <span className="text-gray-600 dark:text-gray-400 group-hover:text-gold-deep transition-colors">
+                <span className="text-gray-600 dark:text-gray-400 group-hover:text-ago-green-deep transition-colors">
                   {item.icon}
                 </span>
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-gold-deep">
+                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-ago-green-deep">
                   {item.label}
                 </span>
               </Link>
@@ -367,14 +367,16 @@ const UsernameMenu = () => {
               onClick={() => setOpen(false)}
             >
               <div className="flex items-center gap-3">
-                <Bell className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-gold-deep transition-colors" />
-                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-gold-deep">
+                <Bell className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-ago-green-deep transition-colors" />
+                <span className="font-medium text-sm text-gray-700 dark:text-gray-200 group-hover:text-ago-green-deep">
                   Notifications
                 </span>
               </div>
-              <Badge variant="secondary" className="text-xs tabular-nums">
-                {unread > 0 ? unread : ""}
-              </Badge>
+              {unread > 0 && (
+                <Badge className="bg-ago-green text-xs tabular-nums text-white hover:bg-ago-green">
+                  {unread}
+                </Badge>
+              )}
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
@@ -387,7 +389,7 @@ const UsernameMenu = () => {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleLogout}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-gold px-3 py-3 font-heading font-semibold text-gold-deep hover:bg-gold/10"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-ago-ink px-3 py-3 font-bold text-white hover:bg-ago-green-deep"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>

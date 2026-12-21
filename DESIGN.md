@@ -1,5 +1,7 @@
 # AGO Deliver — design language
 
+> **Being replaced.** The app is moving to the colourful redesign in [`REDESIGN.md`](./REDESIGN.md). Use that for any page you touch; this file only describes pages not yet converted.
+
 Source of truth for the Classical product UI. Prefer this over older cream/orange or indigo comments in CSS.
 
 ## Brand

@@ -30,3 +30,6 @@ src/**/*.js.map
 *.njsproj
 *.sln
 *.sw?
+
+# Original full-size photos (compressed copies live in public/)
+images/

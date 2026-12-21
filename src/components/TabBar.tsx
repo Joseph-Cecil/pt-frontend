@@ -43,7 +43,7 @@ const TabBar = () => {
   return (
     <nav
       aria-label="Customer"
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-divider bg-paper lg:hidden"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-ago-line bg-white font-friendly lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4">
@@ -62,8 +62,8 @@ const TabBar = () => {
                       ? pathname === tab.to
                       : pathname.startsWith(tab.to);
                   return cn(
-                    "flex min-h-11 flex-col items-center justify-center gap-0.5 px-2 py-2 no-underline transition-transform duration-200 ease-classical active:scale-[0.96]",
-                    active ? "text-gold-deep" : "text-ink/55"
+                    "flex min-h-11 flex-col items-center justify-center gap-1 px-2 py-2 no-underline transition-transform duration-200 ease-classical active:scale-[0.96]",
+                    active ? "text-ago-green-deep hover:text-ago-green-deep" : "text-ago-muted hover:text-ago-ink"
                   );
                 }}
               >
@@ -75,12 +75,15 @@ const TabBar = () => {
                       : pathname.startsWith(tab.to);
                   return (
                     <>
-                      <Icon
-                        className={cn("size-5", active ? "text-gold" : "text-current")}
-                        aria-hidden
-                        strokeWidth={active ? 2.25 : 1.75}
-                      />
-                      <span className="text-[10px] uppercase tracking-[0.12em]">
+                      <span
+                        className={cn(
+                          "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200",
+                          active && "bg-ago-green-tint"
+                        )}
+                      >
+                        <Icon className="size-[22px]" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
+                      </span>
+                      <span className={cn("text-xs", active ? "font-bold" : "font-medium")}>
                         {tab.label}
                       </span>
                     </>

@@ -1,6 +1,7 @@
 import { MenuItem } from "@/types";
-import { Plus, Minus } from "lucide-react";
+import { Plus, Minus, ShoppingBasket } from "lucide-react";
 import { cn } from "@/lib/utils";
+import FallbackImage from "@/components/FallbackImage";
 
 type Props = {
   menuItem: MenuItem;
@@ -22,42 +23,57 @@ const MenuItems = ({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 border-b border-divider py-3.5 last:border-b-0",
-        soldOut && "opacity-55"
+        "flex items-center gap-3 rounded-[22px] border bg-white p-3 transition-colors",
+        isInCart ? "border-ago-green bg-ago-green-tint/40" : "border-ago-line",
+        soldOut && "opacity-60"
       )}
     >
-      {menuItem.imageUrl ? (
-        <div className="plate h-[58px] w-[70px] shrink-0 overflow-hidden">
-          <img src={menuItem.imageUrl} alt="" className="size-full object-cover" />
-        </div>
-      ) : null}
+      <div className="size-20 shrink-0 overflow-hidden rounded-2xl sm:size-[88px]">
+        <FallbackImage
+          srcs={[menuItem.imageUrl]}
+          className="size-full object-cover"
+          fallback={
+            <div className="flex size-full items-center justify-center bg-ago-sun-tint text-ago-sun-deep">
+              <ShoppingBasket className="size-8" strokeWidth={1.75} aria-hidden />
+            </div>
+          }
+        />
+      </div>
       <div className="min-w-0 flex-1">
-        <p className="font-heading text-lg font-semibold leading-tight">{menuItem.name}</p>
+        <p className="text-base font-bold leading-snug">{menuItem.name}</p>
         {menuItem.description ? (
-          <p className="text-xs text-ink/65">{menuItem.description}</p>
+          <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ago-muted">
+            {menuItem.description}
+          </p>
         ) : null}
-        <p className="mt-1 text-sm tabular-nums">₵{menuItem.price.toFixed(2)}</p>
+        <p className="mt-1 font-display text-lg font-extrabold tabular-nums">
+          ₵{menuItem.price.toFixed(2)}
+        </p>
       </div>
       {soldOut ? (
-        <span className="text-xs uppercase tracking-wide text-ink/50">Sold out</span>
+        <span className="shrink-0 rounded-full bg-ago-ink px-2.5 py-1 text-xs font-bold text-white">
+          Sold out
+        </span>
       ) : isInCart ? (
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 rounded-full bg-white p-0.5 ring-1 ring-ago-green">
           <button
             type="button"
-            aria-label="Remove one"
+            aria-label={`Remove one ${menuItem.name}`}
             onClick={removeFromCart}
-            className="flex size-[34px] items-center justify-center rounded-[4px] border border-gold"
+            className="flex size-10 items-center justify-center rounded-full text-ago-green-deep transition-transform hover:bg-ago-green-tint active:scale-[0.92]"
           >
-            <Minus className="size-4 text-gold" aria-hidden />
+            <Minus className="size-4" strokeWidth={2.5} aria-hidden />
           </button>
-          <span className="min-w-6 text-center text-sm tabular-nums">{quantity}</span>
+          <span className="min-w-5 text-center font-bold tabular-nums" aria-live="polite">
+            {quantity}
+          </span>
           <button
             type="button"
-            aria-label="Add one more"
+            aria-label={`Add one more ${menuItem.name}`}
             onClick={addToCart}
-            className="flex size-[34px] items-center justify-center rounded-[4px] border border-gold"
+            className="flex size-10 items-center justify-center rounded-full bg-ago-green text-white transition-transform hover:bg-ago-green-deep active:scale-[0.92]"
           >
-            <Plus className="size-4 text-gold" aria-hidden />
+            <Plus className="size-4" strokeWidth={2.5} aria-hidden />
           </button>
         </div>
       ) : (
@@ -65,9 +81,9 @@ const MenuItems = ({
           type="button"
           aria-label={`Add ${menuItem.name}`}
           onClick={addToCart}
-          className="flex size-[34px] items-center justify-center rounded-[4px] border border-gold"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ago-green text-white transition-transform hover:bg-ago-green-deep active:scale-[0.92]"
         >
-          <Plus className="size-4 text-gold" aria-hidden />
+          <Plus className="size-5" strokeWidth={2.5} aria-hidden />
         </button>
       )}
     </div>

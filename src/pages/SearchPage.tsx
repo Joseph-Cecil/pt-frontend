@@ -91,7 +91,7 @@ const SearchPage = () => {
       <SearchResultInfo total={results?.pagination.total || 0} areaName={areaName} />
       {results?.data && results.data.length > 0 ? (
         <>
-          <div className="divide-y divide-divider border-y border-divider">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
             {results.data.map((restaurant) => (
               <SearchResultCard key={restaurant._id} restaurant={restaurant} />
             ))}

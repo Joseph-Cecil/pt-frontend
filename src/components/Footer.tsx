@@ -1,46 +1,75 @@
 // components/Footer.tsx
 
 import { Link } from "react-router-dom";
+import Logo from "./Logo";
+
+const COLUMNS = [
+  {
+    title: "Order",
+    links: [
+      { to: "/search/areaName", label: "Shops" },
+      { to: "/make-request", label: "Send a rider" },
+      { to: "/on-whatsapp", label: "Order on WhatsApp" },
+    ],
+  },
+  {
+    title: "Join us",
+    links: [
+      { to: "/manage-shop", label: "Sell on Ago" },
+      { to: "/ride-with-us", label: "Ride with us" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { to: "/help", label: "Help centre" },
+      { to: "/terms", label: "Terms" },
+      { to: "/privacy", label: "Privacy" },
+    ],
+  },
+];
 
 function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 border-t border-divider bg-paper text-ink">
-      <div className="container mx-auto px-4 py-10">
-        <p className="font-heading text-2xl font-semibold">
-          <span className="text-ink">AgO</span>
-          <span className="text-gold">Deliver</span>
-        </p>
-        <p className="mt-2 text-pretty text-sm text-ink/70">
-          Say Ago. <em>We bring am.</em>
-        </p>
+    <footer className="mt-16 bg-ago-ink font-friendly text-white">
+      <div className="container mx-auto px-4 py-12">
+        <div className="flex flex-wrap justify-between gap-x-16 gap-y-10">
+          <div className="max-w-[22rem]">
+            <Logo tone="dark" className="text-[32px]" />
+            <p className="mt-3 text-pretty text-[15px] leading-relaxed text-white/80">
+              Anything from anyone in Accra. <span className="text-ago-sun">We bring am.</span>
+            </p>
+            <a
+              href="tel:0543737012"
+              className="mt-5 inline-flex h-11 items-center rounded-full bg-ago-sun px-5 text-[15px] font-bold text-ago-ink no-underline transition-transform hover:text-ago-ink active:scale-[0.96]"
+            >
+              Call 0543737012
+            </a>
+          </div>
 
-        <nav
-          aria-label="Footer"
-          className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
-        >
-          <Link to="/manage-shop" className="text-gold-deep no-underline hover:underline">
-            Become a partner
-          </Link>
-          <Link to="/ride-with-us" className="text-gold-deep no-underline hover:underline">
-            Ride with us
-          </Link>
-          <Link to="/help" className="text-gold-deep no-underline hover:underline">
-            Help
-          </Link>
-          <Link to="/terms" className="text-gold-deep no-underline hover:underline">
-            Terms
-          </Link>
-          <Link to="/privacy" className="text-gold-deep no-underline hover:underline">
-            Privacy
-          </Link>
-          <a href="tel:0543737012" className="text-gold-deep no-underline hover:underline">
-            Call 0543737012
-          </a>
-        </nav>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-16 gap-y-8">
+            {COLUMNS.map((col) => (
+              <div key={col.title} className="flex flex-col gap-1">
+                <p className="mb-1 text-xs font-bold uppercase tracking-[0.08em] text-ago-sun">
+                  {col.title}
+                </p>
+                {col.links.map((link) => (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className="py-1 text-[15px] text-white no-underline hover:text-ago-sun"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </div>
 
-        <p className="mt-8 text-xs text-ink/50">
+        <p className="mt-10 border-t border-white/15 pt-6 text-xs text-white/60">
           © {currentYear} AGO Deliver
         </p>
       </div>

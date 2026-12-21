@@ -12,11 +12,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   Plus,
   AlertCircle,
-  Trash2,
-  CheckCircle,
-  Clock,
-  MapPin,
+  ShoppingBasket,
+  Store,
 } from "lucide-react";
+import FallbackImage from "@/components/FallbackImage";
 import { m } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -216,17 +215,19 @@ const DetailPage = () => {
 
   if (restaurant.menuItems.length === 0) {
     return (
-      <div className="bg-paper px-4 py-12 text-ink">
-        <div className="mx-auto max-w-md text-center">
-          <AlertCircle className="mx-auto mb-4 size-12 text-gold" aria-hidden />
-          <h2 className="font-heading text-2xl font-semibold">No menu available</h2>
-          <p className="mt-2 text-pretty text-ink/70">
+      <div className="w-full flex-1 bg-white px-4 py-12 font-friendly text-ago-ink">
+        <div className="mx-auto max-w-md rounded-[22px] bg-ago-sand px-5 py-12 text-center">
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-ago-sun">
+            <Store className="size-7" aria-hidden />
+          </div>
+          <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">No menu yet</h2>
+          <p className="mt-2 text-pretty text-[15px] text-ago-muted">
             This shop hasn’t added any menu items yet.
           </p>
           <button
             type="button"
             onClick={() => navigate("/search/areaName")}
-            className="mt-6 inline-flex h-11 items-center rounded-[4px] border border-gold px-5 font-heading font-semibold text-gold-deep"
+            className="mt-6 inline-flex h-12 items-center rounded-[14px] bg-ago-red px-6 text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.96]"
           >
             Browse other shops
           </button>
@@ -235,40 +236,54 @@ const DetailPage = () => {
     );
   }
 
+  const description =
+    typeof restaurant.description === "string" ? restaurant.description.trim() : "";
+
   const basket = (
-    <div className="rounded-[4px] border border-divider bg-white p-4">
+    <div className="rounded-[22px] border border-ago-line bg-white p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-heading text-xl font-semibold">Basket</h2>
+        <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Your basket</h2>
         {cartItems.length > 0 && (
-          <button type="button" onClick={clearCart} className="text-xs text-gold-deep">
+          <button
+            type="button"
+            onClick={clearCart}
+            className="h-11 px-2 text-sm font-bold text-ago-green hover:text-ago-green-deep"
+          >
             Clear
           </button>
         )}
       </div>
       {cartItems.length === 0 ? (
-        <p className="mt-3 text-sm text-ink/60">Add items with +</p>
+        <div className="mt-4 flex flex-col items-center gap-2 rounded-2xl bg-ago-sand px-4 py-6 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-ago-sun">
+            <ShoppingBasket className="size-6" aria-hidden />
+          </span>
+          <p className="text-sm text-ago-muted">Tap + on anything to add it here.</p>
+        </div>
       ) : (
-        <ul className="mt-3 divide-y divide-divider">
+        <ul className="mt-3 divide-y divide-ago-line">
           {cartItems.map((item) => (
-            <li key={item._id} className="flex justify-between py-2 text-sm">
-              <span>
-                {item.quantity}× {item.name}
+            <li key={item._id} className="flex justify-between gap-3 py-2.5 text-[15px]">
+              <span className="min-w-0">
+                <span className="font-bold tabular-nums">{item.quantity}×</span> {item.name}
               </span>
-              <span className="tabular-nums">₵{(item.price * item.quantity).toFixed(2)}</span>
+              <span className="shrink-0 tabular-nums">₵{(item.price * item.quantity).toFixed(2)}</span>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-3 flex justify-between text-sm tabular-nums">
-        <span>Items</span>
-        <span>₵{itemsTotal.toFixed(2)}</span>
-      </p>
-      <p className="text-xs text-ink/55">Delivery from ₵{deliveryFee} at checkout</p>
+      <div className="mt-4 flex items-baseline justify-between border-t border-ago-line pt-4">
+        <span className="font-bold">Items</span>
+        <span className="font-display text-2xl font-extrabold tabular-nums">
+          ₵{itemsTotal.toFixed(2)}
+        </span>
+      </div>
+      <p className="mt-1 text-[13px] text-ago-muted">Delivery from ₵{deliveryFee}, added at checkout.</p>
       <button
         type="button"
         disabled={cartItems.length === 0}
         onClick={goCheckout}
-        className="mt-4 flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep disabled:opacity-40"
+        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-ago-red text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ago-red"
       >
         Review basket
       </button>
@@ -276,133 +291,196 @@ const DetailPage = () => {
   );
 
   return (
-    <div className="bg-paper pb-28 text-ink lg:pb-10">
-      <div className="mx-auto max-w-6xl px-4 lg:grid lg:grid-cols-[1fr_320px] lg:gap-8 lg:px-8">
-        <div>
-          <div className="plate overflow-hidden">
-            <img
+    <div className="w-full flex-1 bg-white pb-28 font-friendly text-ago-ink lg:pb-12">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-6 lg:px-8">
+        {/* Cover */}
+        <section className="relative isolate flex h-[220px] flex-col justify-end overflow-hidden rounded-[28px] p-5 text-white sm:h-[300px] sm:p-8 lg:h-[340px] lg:rounded-[32px] lg:p-10">
+          <div className="absolute inset-0 -z-10">
+            <FallbackImage
               key={restaurant._id}
-              src={restaurant.imageUrl}
+              srcs={[restaurant.imageUrl]}
               alt={restaurant.restaurantName}
-              decoding="async"
-              className="h-[200px] w-full object-cover sm:h-[260px]"
+              className="size-full object-cover"
+              fallback={
+                <div className="flex size-full items-start justify-end bg-ago-green p-6 text-ago-green-soft">
+                  <Store className="size-24" strokeWidth={1.5} aria-hidden />
+                </div>
+              }
             />
           </div>
-
-          <div className="mt-4">
-            <RestaurantInfo restaurant={restaurant} />
-          </div>
-
-          <div className="mt-3 flex flex-wrap gap-4 text-sm tabular-nums text-ink/80">
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3.5 text-gold" aria-hidden />
-              {restaurant.estimateDeliveryTime || 20} min
-            </span>
-            <span>₵{deliveryFee} delivery</span>
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="size-3.5 text-gold" aria-hidden />
-              {restaurant.areaName}
-            </span>
-          </div>
-
-          {categories.length > 1 && (
-            <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={cn("chip shrink-0", cat !== activeCategory && "chip-muted")}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-4">
-            {visibleMenu.map((menuItem) => {
-              const cartItem = cartItems.find((item) => item._id === menuItem._id);
-              return (
-                <MenuItems
-                  key={menuItem._id}
-                  menuItem={menuItem}
-                  addToCart={() => addToCart(menuItem)}
-                  removeFromCart={cartItem ? () => removeFromCart(cartItem) : undefined}
-                  isInCart={!!cartItem}
-                  quantity={cartItem?.quantity || 0}
-                />
-              );
-            })}
-          </div>
-
-          <div className="mt-8 rounded-[4px] border border-dashed border-gold/50 bg-white p-5">
-            <div className="mb-3 flex items-center gap-2">
-              <Plus className="size-4 text-gold" aria-hidden />
-              <h3 className="font-heading text-lg font-semibold">Add your own item</h3>
-            </div>
-            <p className="mb-4 text-sm text-ink/65">
-              Can’t find it? Name it and estimate a price. The shop confirms before we bring it.
-            </p>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <Input
-                placeholder="Item name (e.g., 2 loaves of bread)"
-                value={customItemName}
-                onChange={(e) => {
-                  setCustomItemName(e.target.value);
-                  setCustomItemError("");
-                }}
-                className={cn(customItemError && "border-red-500")}
-              />
-              <Input
-                placeholder="Estimated price (₵)"
-                value={customItemPrice}
-                onChange={(e) => {
-                  setCustomItemPrice(e.target.value);
-                  setCustomItemError("");
-                }}
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
-                className={cn(customItemError && "border-red-500")}
-              />
-              <button
-                type="button"
-                onClick={addCustomItemToCart}
-                disabled={isAddingCustomItem}
-                className="inline-flex h-11 items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep disabled:opacity-50"
-              >
-                Add to basket
-              </button>
-            </div>
-            {customItemError && (
-              <m.p
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-2 flex items-center gap-1 text-sm text-red-600"
-              >
-                <AlertCircle className="size-4" aria-hidden />
-                {customItemError}
-              </m.p>
+          <span
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-black/0"
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {restaurant.isOpen === true && (
+              <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ago-green-deep">
+                Open now
+              </span>
+            )}
+            {restaurant.isOpen === false && (
+              <span className="rounded-full bg-ago-ink px-2.5 py-1 text-xs font-bold text-white">
+                Closed
+              </span>
+            )}
+            {restaurant.verified && (
+              <span className="rounded-full bg-ago-sun px-2.5 py-1 text-xs font-bold text-ago-ink">
+                Verified
+              </span>
             )}
           </div>
-        </div>
+          <h1 className="mt-2 text-balance font-display text-[32px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
+            {restaurant.restaurantName}
+          </h1>
+          {(restaurant.location || restaurant.areaName) && (
+            <p className="mt-1 text-pretty text-[15px] text-white/90 sm:text-base">
+              {[restaurant.location, restaurant.areaName].filter(Boolean).join(" · ")}
+            </p>
+          )}
+        </section>
 
-        <aside className="mt-8 hidden lg:sticky lg:top-4 lg:mt-0 lg:block lg:h-fit">
-          {basket}
-        </aside>
+        <div className="lg:mt-8 lg:grid lg:grid-cols-[1fr_340px] lg:gap-8">
+          <div className="min-w-0">
+            <div className="mt-5 lg:mt-0">
+              <RestaurantInfo restaurant={restaurant} />
+              {description && (
+                <p className="mt-4 max-w-[40rem] text-pretty text-[15px] leading-relaxed text-ago-muted">
+                  {description}
+                </p>
+              )}
+            </div>
+
+            <h2 className="mt-8 font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[28px]">
+              What they sell
+            </h2>
+
+            {categories.length > 1 && (
+              <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={cat === activeCategory}
+                    onClick={() => setActiveCategory(cat)}
+                    className={cn(
+                      "h-10 shrink-0 rounded-full px-4 text-sm transition-colors",
+                      cat === activeCategory
+                        ? "bg-ago-green font-bold text-white"
+                        : "bg-ago-sand font-medium text-ago-ink hover:bg-ago-green-tint"
+                    )}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {visibleMenu.map((menuItem) => {
+                const cartItem = cartItems.find((item) => item._id === menuItem._id);
+                return (
+                  <MenuItems
+                    key={menuItem._id}
+                    menuItem={menuItem}
+                    addToCart={() => addToCart(menuItem)}
+                    removeFromCart={cartItem ? () => removeFromCart(cartItem) : undefined}
+                    isInCart={!!cartItem}
+                    quantity={cartItem?.quantity || 0}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Add your own item */}
+            <section className="mt-8 rounded-[22px] bg-ago-sun p-5 lg:rounded-[28px] lg:p-8">
+              <span className="text-xs font-bold uppercase tracking-[0.08em] text-ago-sun-deep">
+                Can’t find it?
+              </span>
+              <h3 className="mt-1 font-display text-[22px] font-extrabold leading-[1.1] tracking-[-0.02em] lg:text-[28px]">
+                Add your own item
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed lg:text-[15px]">
+                Name it and estimate a price. The shop confirms before we bring it.
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_auto]">
+                <label className="block">
+                  <span className="sr-only">Item name</span>
+                  <Input
+                    placeholder="Item name (e.g., 2 loaves of bread)"
+                    value={customItemName}
+                    onChange={(e) => {
+                      setCustomItemName(e.target.value);
+                      setCustomItemError("");
+                    }}
+                    aria-invalid={Boolean(customItemError)}
+                    className={cn(
+                      "h-12 rounded-xl border-0 bg-white text-base",
+                      customItemError && "ring-2 ring-ago-red"
+                    )}
+                  />
+                </label>
+                <label className="block">
+                  <span className="sr-only">Estimated price in cedis</span>
+                  <Input
+                    placeholder="Estimated price (₵)"
+                    value={customItemPrice}
+                    onChange={(e) => {
+                      setCustomItemPrice(e.target.value);
+                      setCustomItemError("");
+                    }}
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    aria-invalid={Boolean(customItemError)}
+                    className={cn(
+                      "h-12 rounded-xl border-0 bg-white text-base",
+                      customItemError && "ring-2 ring-ago-red"
+                    )}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={addCustomItemToCart}
+                  disabled={isAddingCustomItem}
+                  className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-ink px-5 text-[15px] font-bold text-white transition-transform hover:bg-ago-green-deep active:scale-[0.96] disabled:opacity-50"
+                >
+                  <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+                  Add to basket
+                </button>
+              </div>
+              {customItemError && (
+                <m.p
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  role="alert"
+                  className="mt-3 flex items-center gap-1.5 text-sm font-bold text-ago-red-deep"
+                >
+                  <AlertCircle className="size-4" aria-hidden />
+                  {customItemError}
+                </m.p>
+              )}
+            </section>
+          </div>
+
+          <aside className="mt-8 hidden lg:sticky lg:top-24 lg:mt-0 lg:block lg:h-fit">
+            {basket}
+          </aside>
+        </div>
       </div>
 
       {totalItems > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 border-t border-divider bg-paper px-4 py-3 lg:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 border-t border-ago-line bg-white px-4 py-3 font-friendly lg:hidden">
           <button
             type="button"
             onClick={goCheckout}
-            className="flex h-11 w-full items-center justify-between rounded-[4px] border border-gold px-4 font-heading font-semibold text-gold-deep"
+            className="flex h-12 w-full items-center justify-between rounded-xl bg-ago-red px-4 text-[15px] font-bold text-white transition-transform active:scale-[0.98]"
           >
-            <span>
-              Basket · {totalItems} item{totalItems === 1 ? "" : "s"}
+            <span className="flex items-center gap-2">
+              <span className="flex size-7 items-center justify-center rounded-full bg-white text-sm tabular-nums text-ago-red-deep">
+                {totalItems}
+              </span>
+              Review basket
             </span>
             <span className="tabular-nums">₵{itemsTotal.toFixed(2)}</span>
           </button>

@@ -224,25 +224,25 @@ const MobileNav = () => {
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="icon" className="relative">
+        <Button variant="ghost" size="icon" className="relative size-11 rounded-full bg-ago-sand text-ago-ink hover:bg-ago-green-tint hover:text-ago-ink">
           <Menu className="h-5 w-5" />
           {isAuthenticated && (
-            <span className="absolute -top-1 -right-1 size-3 rounded-full border-2 border-paper bg-gold" />
+            <span className="absolute right-0.5 top-0.5 size-3 rounded-full border-2 border-white bg-ago-green" />
           )}
           <span className="sr-only">Open navigation menu</span>
         </Button>
       </SheetTrigger>
       
-      <SheetContent side="right" className="w-full sm:w-[400px] flex flex-col p-0">
+      <SheetContent side="right" className="flex w-full flex-col bg-white p-0 font-friendly text-ago-ink sm:w-[400px]">
         {/* Header */}
-        <SheetHeader className="border-b border-divider bg-paper px-6 py-4">
+        <SheetHeader className="border-b border-ago-line bg-white px-6 py-4">
           <div className="flex items-center justify-between">
-            <SheetTitle className="font-heading text-xl font-semibold text-ink">
+            <SheetTitle className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ago-ink">
               Menu
             </SheetTitle>
             <div className="flex items-center gap-2">
               {isAuthenticated && (
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="bg-ago-green-tint text-ago-green-deep hover:bg-ago-green-tint">
                   Signed In
                 </Badge>
               )}
@@ -250,7 +250,7 @@ const MobileNav = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsOpen(false)}
-                className="size-8 hover:bg-gold/10"
+                className="size-11 rounded-full bg-ago-sand hover:bg-ago-green-tint"
               >
                 <X className="h-5 w-5" />
                 <span className="sr-only">Close menu</span>
@@ -264,20 +264,20 @@ const MobileNav = () => {
 
         {/* User Profile Section (Authenticated Only) */}
         {isAuthenticated && user && (
-          <div className="px-6 py-4 bg-white border-b">
-            <div className="flex items-center gap-3 rounded-[4px] border border-divider p-3">
-              <Avatar className="size-14 border border-divider">
+          <div className="border-b border-ago-line bg-white px-6 py-4">
+            <div className="flex items-center gap-3 rounded-2xl bg-ago-green p-3 text-white">
+              <Avatar className="size-14 border-2 border-ago-sun">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="bg-gold-100 font-heading text-lg text-gold-deep">
+                <AvatarFallback className="bg-ago-sun font-display text-lg font-extrabold text-ago-ink">
                   {getUserInitials()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-gray-900 truncate">{user.name}</p>
-                <p className="text-sm text-gray-600 truncate">
+                <p className="truncate font-bold">{user.name}</p>
+                <p className="truncate text-sm text-white/85">
                   {user.email || user.whatsappNumber || user.phoneNumber}
                 </p>
-                <Badge variant="outline" className="mt-1.5 text-xs bg-white">
+                <Badge variant="outline" className="mt-1.5 border-0 bg-ago-sun text-xs text-ago-ink">
                   {user.role?.replace('_', ' ').toUpperCase()}
                 </Badge>
               </div>
@@ -296,48 +296,48 @@ const MobileNav = () => {
                   key={link.to}
                   onClick={() => handleLinkClick(link.to)}
                   className={cn(
-                    "w-full group rounded-[4px] border p-4 transition-colors duration-200",
+                    "group w-full rounded-2xl border p-3.5 transition-colors duration-200 active:scale-[0.98]",
                     active
-                      ? "border-gold bg-gold/10"
-                      : "border-divider bg-transparent hover:bg-ink/[0.04]"
+                      ? "border-ago-green bg-ago-green-tint"
+                      : "border-ago-line bg-white hover:bg-ago-sand"
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className={cn(
-                        "flex size-10 items-center justify-center rounded-[4px]",
-                        active ? "bg-gold/20 text-gold-deep" : "bg-surface text-ink/70"
+                        "flex size-11 items-center justify-center rounded-xl",
+                        active ? "bg-ago-green text-white" : "bg-ago-sun text-ago-ink"
                       )}>
                         <link.icon className={cn(
                           "w-5 h-5",
-                          active && "text-gold-deep"
+                          active && "text-white"
                         )} />
                       </div>
                       <div className="text-left">
                         <p className={cn(
                           "font-semibold transition-colors",
                           active
-                            ? "text-gold-deep"
-                            : "text-ink group-hover:text-gold-deep"
+                            ? "text-ago-green-deep"
+                            : "text-ago-ink group-hover:text-ago-green-deep"
                         )}>
                           {link.label}
                         </p>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-ago-muted">
                           {link.description}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       {link.badge && (
-                        <Badge variant="secondary" className="text-xs">
+                        <Badge variant="secondary" className="bg-ago-ink text-xs text-white hover:bg-ago-ink">
                           {link.badge}
                         </Badge>
                       )}
                       <ChevronRight className={cn(
                         "w-5 h-5 transition-all",
                         active
-                          ? "translate-x-1 text-gold"
-                          : "text-ink/40 group-hover:translate-x-1 group-hover:text-ink/70"
+                          ? "translate-x-1 text-ago-green"
+                          : "text-ago-muted group-hover:translate-x-1 group-hover:text-ago-ink"
                       )} />
                     </div>
                   </div>
@@ -347,21 +347,21 @@ const MobileNav = () => {
           </div>
 
           {/* Additional Actions Section */}
-          <div className="mt-6 pt-6 border-t border-gray-200 space-y-2">
+          <div className="mt-6 space-y-2 border-t border-ago-line pt-6">
             {/* Install App */}
             {!isInstalled && isInstallable && (
               <button
                 onClick={handleInstallClick}
-                className="w-full flex items-center gap-3 p-4 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 rounded-xl border border-blue-200 transition-all group"
+                className="group flex w-full items-center gap-3 rounded-2xl bg-ago-sun p-4 transition-transform active:scale-[0.98]"
               >
-                <div className="w-10 h-10 bg-blue-500 text-white rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div className="flex size-11 items-center justify-center rounded-xl bg-ago-ink text-ago-sun transition-transform group-hover:scale-110">
                   <Download className="h-5 w-5" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="font-semibold text-blue-900">Install App</p>
-                  <p className="text-sm text-blue-700">Get the full experience</p>
+                  <p className="font-bold text-ago-ink">Install App</p>
+                  <p className="text-sm text-ago-sun-deep">Get the full experience</p>
                 </div>
-                <Badge className="bg-blue-600 text-white">New</Badge>
+                <Badge className="bg-ago-ink text-white hover:bg-ago-ink">New</Badge>
               </button>
             )}
 
@@ -388,15 +388,15 @@ const MobileNav = () => {
         </nav>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t bg-gray-50 space-y-3">
+        <div className="space-y-3 border-t border-ago-line bg-ago-sand px-6 py-4">
           {isAuthenticated ? (
             <Button
               onClick={handleLogout}
               variant="outline"
-              className="w-full bg-white hover:bg-red-50 text-gray-700 hover:text-red-600 border-gray-200 hover:border-red-200 font-semibold group"
+              className="group h-12 w-full rounded-xl border-ago-ink bg-white font-bold text-ago-ink hover:bg-ago-ink hover:text-white"
             >
-              <LogOut className="h-5 w-5 mr-2 group-hover:text-red-600 transition-colors" />
-              <span className="group-hover:text-red-600 transition-colors">Sign Out</span>
+              <LogOut className="mr-2 h-5 w-5" />
+              <span>Sign Out</span>
             </Button>
           ) : (
             <div className="space-y-2">
@@ -405,7 +405,7 @@ const MobileNav = () => {
                   setIsOpen(false);
                   navigate('/login');
                 }}
-                className="w-full font-semibold"
+                className="h-12 w-full rounded-xl bg-ago-red font-bold text-white hover:bg-ago-red-deep"
               >
                 Sign In
               </Button>
@@ -415,7 +415,7 @@ const MobileNav = () => {
                   setIsOpen(false);
                   navigate('/login');
                 }}
-                className="w-full font-semibold"
+                className="h-12 w-full rounded-xl border-ago-ink bg-white font-bold text-ago-ink hover:bg-ago-sun hover:text-ago-ink"
               >
                 Create Account
               </Button>
@@ -424,10 +424,10 @@ const MobileNav = () => {
 
           {/* App Status Indicator */}
           {isInstalled && (
-            <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+            <div className="rounded-xl bg-ago-green-tint p-3">
               <div className="flex items-center justify-center gap-2">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                <span className="text-xs font-medium text-green-700">
+                <div className="size-2 rounded-full bg-ago-green motion-safe:animate-pulse" />
+                <span className="text-xs font-bold text-ago-green-deep">
                   PWA Installed
                 </span>
               </div>
@@ -435,8 +435,8 @@ const MobileNav = () => {
           )}
 
           {/* Footer Note */}
-          <p className="pt-2 text-center text-xs text-ink/50">
-            Say Ago. We bring am.
+          <p className="pt-2 text-center text-xs font-medium text-ago-muted">
+            Say Ago! We bring am.
           </p>
         </div>
       </SheetContent>

@@ -1,15 +1,26 @@
 // src/components/Logo.jsx
 import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
 
-const Logo = () => {
+type Props = {
+  /** "light" for white/light backgrounds, "dark" for black or green ones. */
+  tone?: "light" | "dark";
+  className?: string;
+};
+
+const Logo = ({ tone = "light", className }: Props) => {
   return (
     <Link
       to="/"
-      className="inline-flex items-center font-heading text-3xl font-semibold tracking-tight no-underline"
+      className={cn(
+        "inline-flex items-baseline font-display text-[28px] font-extrabold leading-none tracking-[-0.03em] no-underline",
+        tone === "light" ? "text-ago-ink hover:text-ago-ink" : "text-white hover:text-white",
+        className
+      )}
       aria-label="AGO Deliver homepage"
     >
-      <span className="text-ink">AgO</span>
-      <span className="text-gold">Deliver</span>
+      Ago
+      <span className={tone === "light" ? "text-ago-green" : "text-ago-green-soft"}>Deliver</span>
     </Link>
   );
 };

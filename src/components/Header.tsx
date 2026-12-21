@@ -44,8 +44,8 @@ const Header = () => {
   };
 
   const headerClasses = cn(
-    "sticky top-0 z-50 border-b bg-paper/90 backdrop-blur-sm transition-[background-color,border-color] duration-200",
-    isHomepage && !isScrolled ? "border-transparent" : "border-divider"
+    "sticky top-0 z-50 border-b bg-white/95 font-friendly text-ago-ink backdrop-blur-sm transition-[background-color,border-color] duration-200",
+    isHomepage && !isScrolled ? "border-transparent" : "border-ago-line"
   );
 
   return (
@@ -57,11 +57,11 @@ const Header = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -12 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="fixed left-0 right-0 top-0 z-[60] bg-gold-deep px-4 py-2 text-paper"
+            className="fixed left-0 right-0 top-0 z-[60] bg-ago-ink px-4 py-2 font-friendly text-white"
             role="status"
           >
             <div className="container mx-auto flex items-center justify-center gap-2">
-              <WifiOff className="size-4" aria-hidden />
+              <WifiOff className="size-4 text-ago-sun" aria-hidden />
               <span className="text-sm font-medium">
                 You're offline — some features may be limited
               </span>
@@ -77,10 +77,10 @@ const Header = () => {
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="rounded-[4px] p-2 transition-colors duration-150 hover:bg-gold/10"
+                className="flex size-11 items-center justify-center rounded-full bg-ago-sand transition-transform duration-150 hover:bg-ago-green-tint active:scale-[0.96]"
                 aria-label="Go back"
               >
-                <ChevronLeft className="size-6 text-gold" aria-hidden />
+                <ChevronLeft className="size-6 text-ago-ink" aria-hidden />
               </button>
             )}
             <Logo />
@@ -96,7 +96,7 @@ const Header = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleInstallClick}
-                className="hidden items-center gap-2 lg:flex"
+                className="hidden h-10 items-center gap-2 rounded-full border-ago-ink px-4 font-bold text-ago-ink hover:bg-ago-sun hover:text-ago-ink lg:flex"
               >
                 <Download className="size-4" aria-hidden />
                 <span className="hidden xl:inline">Install app</span>

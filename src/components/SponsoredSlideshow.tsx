@@ -53,12 +53,12 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
   if (safeSlides.length === 0) {
     return (
       <div className="mt-6">
-        <div className="mb-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-ink/50">
+        <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">
           <span>Sponsored</span>
           <span>Advertise here</span>
         </div>
-        <div className="plate flex aspect-[16/9] min-h-[200px] items-center justify-center text-sm text-ink/45 sm:min-h-[260px]">
-          Vendor banner
+        <div className="flex min-h-[120px] items-center justify-center rounded-[22px] border-2 border-dashed border-ago-line bg-ago-sand px-4 text-center text-sm font-medium text-ago-muted">
+          Your shop banner could be here
         </div>
       </div>
     );
@@ -68,13 +68,13 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
 
   return (
     <div className="mt-6" role="region" aria-roledescription="carousel" aria-label="Sponsored">
-      <div className="mb-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-ink/50">
+      <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">
         <span>Sponsored</span>
         <span>Advertise here</span>
       </div>
 
-      <Link to={toAppPath(active.href)} className="block no-underline text-ink">
-        <div className="plate relative aspect-[16/9] min-h-[200px] overflow-hidden sm:min-h-[280px] md:min-h-[320px]">
+      <Link to={toAppPath(active.href)} className="block no-underline text-ago-ink">
+        <div className="relative aspect-[16/9] min-h-[200px] overflow-hidden rounded-[22px] bg-ago-sand sm:min-h-[280px] md:min-h-[320px]">
           {safeSlides.map((slide, i) => (
             <img
               key={slide.id}
@@ -89,8 +89,8 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
           ))}
         </div>
         <div className="mt-1.5 flex items-baseline justify-between gap-3">
-          <p className="font-heading text-[17px] font-semibold">{active.headline}</p>
-          <p className="text-xs text-gold-deep">Shop →</p>
+          <p className="font-display text-lg font-extrabold">{active.headline}</p>
+          <p className="text-sm font-bold text-ago-green">Shop →</p>
         </div>
       </Link>
 
@@ -109,7 +109,7 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
               <span
                 className={cn(
                   "block rounded-full transition-[width,background-color] duration-200",
-                  i === index ? "h-1 w-4 bg-gold" : "size-1 bg-ink/30"
+                  i === index ? "h-1.5 w-5 bg-ago-green" : "size-1.5 bg-ago-ink/25"
                 )}
               />
             </button>

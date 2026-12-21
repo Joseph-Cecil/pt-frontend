@@ -1,17 +1,20 @@
 import { useState, Suspense, lazy, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { persistHomeAreaId, readStoredHomeAreaId, useGeoAreas, ALL_AREAS_ID } from "@/api/geoApi";
 import { SearchState } from "@/types";
 import CuisineFilter from "@/components/CuisineFilter";
 import { PageSkeleton } from "@/components/loading";
-import { Filter, X } from "lucide-react";
+import { Bike, SlidersHorizontal, X } from "lucide-react";
 import { useAuth } from "@/auth/AuthProvider";
 import apiClient from "@/lib/apiClient";
 import { cuisineList } from "@/config/restaurant-options-config";
 import { cn } from "@/lib/utils";
 import DeliverToPrompt, { useDeliverToModalOpen } from "@/components/DeliverToPrompt";
 import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
+import SearchBar from "@/components/SearchBar";
+import SearchResultCardSkeleton from "@/components/SearchResultCardSkeleton";
+import FallbackImage from "@/components/FallbackImage";
 
 const SearchControls = lazy(() => import("@/components/search/SearchControls"));
 const SearchResults = lazy(() => import("@/components/search/SearchResults"));
@@ -24,7 +27,6 @@ const SearchAreaPage = () => {
     sortOption: "bestMatch",
   });
 
-  const [isExpanded, setIsExpanded] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const mobileFiltersRef = useFocusTrap<HTMLDivElement>(showMobileFilters, () =>
     setShowMobileFilters(false)
@@ -180,214 +182,249 @@ const SearchAreaPage = () => {
     syncSearchParams({ q: "" });
   };
 
+  const toggleCuisine = (cuisine: string) => {
+    const on = searchState.selectedCuisines.includes(cuisine);
+    setSelectedCuisines(
+      on
+        ? searchState.selectedCuisines.filter((c) => c !== cuisine)
+        : [...searchState.selectedCuisines, cuisine]
+    );
+  };
+
   if (isLoadingAreas) {
     return (
-      <div className="flex min-h-[calc(100vh-120px)] items-center justify-center bg-paper">
+      <div className="flex min-h-[calc(100vh-120px)] w-full flex-1 items-center justify-center bg-white">
         <PageSkeleton showHeader showStats={false} showTabs={false} showTable />
       </div>
     );
   }
 
+  const searchNearName =
+    buyFrom === "same" || buyFrom === "any"
+      ? selectedAreaName
+      : buyFromAreaName || selectedAreaName;
+  const searchPlaceholder = isAllAreas
+    ? "Search shops and items in all areas…"
+    : buyFrom === "any"
+      ? "Search items anywhere we can reach…"
+      : `Search items near ${searchNearName || "you"}…`;
+
+  const [headingLead, headingHighlight] = isAllAreas
+    ? ["Shops in", "all areas"]
+    : buyFrom === "any"
+      ? ["Shops we", "can reach"]
+      : ["Shops in", shopsHeadingName || "your area"];
+
+  const filterCount = searchState.selectedCuisines.length;
+  const riderLink = `/make-request${
+    searchState.searchQuery ? `?q=${encodeURIComponent(searchState.searchQuery)}` : ""
+  }`;
+
   return (
-    <div className="min-h-[calc(100vh-120px)] bg-paper py-6 text-ink">
-      <div className="container mx-auto max-w-7xl px-4">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-balance font-heading text-3xl font-semibold">
-              {isAllAreas
-                ? "Shops in all areas"
-                : buyFrom === "any"
-                  ? "Shops we can reach"
-                  : shopsHeadingName
-                    ? `Shops in ${shopsHeadingName}`
-                    : "Shops"}
-            </h1>
-            <p className="mt-2 text-pretty text-ink/70">
-              {isAllAreas
-                ? `Browsing everywhere${
-                    searchState.searchQuery ? ` · showing “${searchState.searchQuery}”` : ""
-                  }. Pick your area anytime for delivery fees and nearby shops.`
-                : `Delivering to ${selectedAreaName}${
-                    buyFrom === "any"
-                      ? " · buying from anywhere we can reach"
-                      : buyFrom === "same"
-                        ? ""
-                        : ` · buying from ${buyFromAreaName || "another area"}`
-                  }${
-                    searchState.searchQuery
-                      ? ` · showing “${searchState.searchQuery}”`
-                      : ""
-                  }`}
+    <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-3 sm:px-6 lg:px-8">
+        {/* Hero */}
+        <section className="rounded-[28px] bg-ago-green p-5 text-white sm:p-8 lg:rounded-[32px] lg:p-10">
+          <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink sm:text-sm">
+            Shop the market
+          </span>
+          <h1 className="mt-3 text-balance font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
+            {headingLead} <span className="text-ago-sun">{headingHighlight}</span>
+          </h1>
+          <p className="mt-3 max-w-[40rem] text-pretty text-[15px] leading-relaxed sm:text-lg">
+            {isAllAreas
+              ? `Browsing everywhere${
+                  searchState.searchQuery ? ` · showing “${searchState.searchQuery}”` : ""
+                }. Pick your area anytime for delivery fees and nearby shops.`
+              : `Delivering to ${selectedAreaName}${
+                  buyFrom === "any"
+                    ? " · buying from anywhere we can reach"
+                    : buyFrom === "same"
+                      ? ""
+                      : ` · buying from ${buyFromAreaName || "another area"}`
+                }${
+                  searchState.searchQuery
+                    ? ` · showing “${searchState.searchQuery}”`
+                    : ""
+                }`}
+          </p>
+          {!isAllAreas && (
+            <p className="mt-2 text-sm">
+              Same-area delivery{" "}
+              <span className="rounded-md bg-ago-green-deep px-1.5 py-0.5 font-bold tabular-nums text-ago-sun">
+                ₵{sameAreaFee.toFixed(0)}
+              </span>
+              . Other-area fees show on each shop.
             </p>
+          )}
+          <div className="mt-5 max-w-[40rem]">
+            <SearchBar
+              searchQuery={searchState.searchQuery}
+              onSubmit={handleItemSearchSubmit}
+              placeHolder={searchPlaceholder}
+            />
+          </div>
+        </section>
+
+        {/* Where to deliver and buy from */}
+        <div className="mt-6 lg:mt-8">
+          <Suspense fallback={<div className="h-[78px]" />}>
+            <SearchControls
+              selectedArea={selectedArea}
+              onAreaChange={handleAreaSelection}
+              areas={areas}
+              buyFrom={buyFrom}
+              onBuyFromChange={handleBuyFromChange}
+            />
+          </Suspense>
+        </div>
+
+        {/* Category chips */}
+        <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
+          <button
+            type="button"
+            onClick={() => setShowMobileFilters(true)}
+            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-ago-ink px-4 text-sm font-bold text-white transition-transform active:scale-[0.96]"
+          >
+            <SlidersHorizontal className="size-4" aria-hidden />
+            Filters
+            {filterCount > 0 && (
+              <span className="rounded-full bg-ago-sun px-1.5 text-xs tabular-nums text-ago-ink">
+                {filterCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            aria-pressed={filterCount === 0}
+            onClick={() => setSelectedCuisines([])}
+            className={cn(
+              "h-10 shrink-0 rounded-full px-4 text-sm transition-colors",
+              filterCount === 0
+                ? "bg-ago-green font-bold text-white"
+                : "bg-ago-sand font-medium text-ago-ink hover:bg-ago-green-tint"
+            )}
+          >
+            All
+          </button>
+          {cuisineList.slice(0, 12).map((cuisine) => {
+            const on = searchState.selectedCuisines.includes(cuisine);
+            return (
+              <button
+                key={cuisine}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleCuisine(cuisine)}
+                className={cn(
+                  "h-10 shrink-0 rounded-full px-4 text-sm transition-colors",
+                  on
+                    ? "bg-ago-green font-bold text-white"
+                    : "bg-ago-sand font-medium text-ago-ink hover:bg-ago-green-tint"
+                )}
+              >
+                {cuisine}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Results */}
+        <div className="mt-8 lg:mt-10">
+          <Suspense fallback={<SearchResultCardSkeleton />}>
+            <SearchResults
+              searchState={searchState}
+              selectedArea={selectedArea}
+              selectedAreaName={selectedAreaName}
+              shopsAreaName={shopsHeadingName}
+              buyFrom={buyFrom}
+              onClearSearch={handleClearSearch}
+              onAreaChange={handleAreaSelection}
+            />
+          </Suspense>
+        </div>
+
+        {/* Send a rider */}
+        <section className="mt-10 flex items-center gap-4 rounded-[22px] bg-ago-sun p-[18px] lg:mt-14 lg:gap-6 lg:rounded-[28px] lg:p-8">
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-2 lg:gap-3">
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ago-sun-deep">
+              Can’t find it?
+            </span>
+            <h2 className="font-display text-[22px] font-extrabold leading-[1.1] tracking-[-0.02em] lg:text-[32px]">
+              Type am, we go buy am.
+            </h2>
+            <p className="text-sm leading-relaxed lg:text-base">
+              Send a rider to any shop, stall or market in Accra.
+            </p>
+            <Link
+              to={riderLink}
+              className="mt-1 inline-flex h-11 items-center rounded-xl bg-ago-ink px-5 text-sm font-bold text-white no-underline transition-transform hover:bg-ago-green-deep hover:text-white active:scale-[0.96]"
+            >
+              Send a rider
+            </Link>
+          </div>
+          <div className="h-[124px] w-[104px] shrink-0 overflow-hidden rounded-2xl lg:h-[190px] lg:w-[160px]">
+            <FallbackImage
+              srcs={["/home/rider.webp"]}
+              className="size-full object-cover"
+              fallback={
+                <div className="flex size-full items-center justify-center bg-ago-sun-soft">
+                  <Bike className="size-10" strokeWidth={1.75} aria-hidden />
+                </div>
+              }
+            />
+          </div>
+        </section>
+      </div>
+
+      {/* Filters sheet */}
+      {showMobileFilters && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
+          <div
+            ref={mobileFiltersRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filters"
+            tabIndex={-1}
+            className="flex h-full w-full max-w-sm flex-col bg-white font-friendly text-ago-ink shadow-xl sm:rounded-l-3xl"
+          >
+            <div className="flex items-center justify-between border-b border-ago-line px-5 py-4">
+              <h3 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Filters</h3>
+              <button
+                type="button"
+                aria-label="Close filters"
+                onClick={() => setShowMobileFilters(false)}
+                className="flex size-11 items-center justify-center rounded-full bg-ago-sand hover:bg-ago-green-tint"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-5">
+              <CuisineFilter
+                selectedCuisines={searchState.selectedCuisines}
+                onChange={setSelectedCuisines}
+                isExpanded
+                onExpandedClick={() => {}}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3 border-t border-ago-line p-4">
+              <button
+                type="button"
+                onClick={() => setSelectedCuisines([])}
+                className="h-12 rounded-xl border border-ago-ink bg-white font-bold text-ago-ink hover:bg-ago-sun"
+              >
+                Clear all
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters(false)}
+                className="h-12 rounded-xl bg-ago-red font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.96]"
+              >
+                Show shops
+              </button>
+            </div>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
-          <aside className="hidden space-y-6 lg:block">
-            <div className="overflow-hidden rounded-[4px] border border-divider bg-white">
-              <div className="border-b border-divider p-5">
-                <h2 className="flex items-center text-lg font-semibold">
-                  <Filter className="mr-2 size-5 text-gold" aria-hidden />
-                  Filters
-                  {searchState.selectedCuisines.length > 0 && (
-                    <span className="ml-2 rounded-[3px] border border-gold px-2 py-0.5 text-xs tabular-nums text-gold-deep">
-                      {searchState.selectedCuisines.length}
-                    </span>
-                  )}
-                </h2>
-              </div>
-              <div className="max-h-[calc(100vh-280px)] overflow-y-auto p-5">
-                <CuisineFilter
-                  selectedCuisines={searchState.selectedCuisines}
-                  onChange={setSelectedCuisines}
-                  isExpanded={isExpanded}
-                  onExpandedClick={() => setIsExpanded((prev) => !prev)}
-                />
-              </div>
-              {searchState.selectedCuisines.length > 0 && (
-                <div className="border-t border-divider bg-paper p-4">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCuisines([])}
-                    className="flex items-center text-sm font-medium text-gold-deep"
-                  >
-                    <X className="mr-1 size-4" aria-hidden />
-                    Clear all filters
-                  </button>
-                </div>
-              )}
-            </div>
-          </aside>
-
-          <main className="space-y-6">
-            {!isAllAreas && (
-              <p className="text-sm text-ink/70">
-                Delivering to <strong>{selectedAreaName}</strong> · same-area{" "}
-                <span className="tabular-nums text-gold-deep">₵{sameAreaFee.toFixed(0)}</span>
-                . Change <em>Buy from</em> anytime — other-area fees show on each shop.
-              </p>
-            )}
-            <Suspense
-              fallback={
-                <PageSkeleton
-                  showHeader={false}
-                  showStats={false}
-                  showTabs={false}
-                  showTable={false}
-                />
-              }
-            >
-              <SearchControls
-                selectedArea={selectedArea}
-                onAreaChange={handleAreaSelection}
-                areas={areas}
-                buyFrom={buyFrom}
-                onBuyFromChange={handleBuyFromChange}
-                searchQuery={searchState.searchQuery}
-                onSearchSubmit={handleItemSearchSubmit}
-                selectedCuisines={searchState.selectedCuisines}
-                onCuisinesChange={setSelectedCuisines}
-                showMobileFilters={showMobileFilters}
-                onShowMobileFilters={setShowMobileFilters}
-              />
-            </Suspense>
-
-            {selectedArea && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {cuisineList.slice(0, 12).map((cuisine) => {
-                  const on = searchState.selectedCuisines.includes(cuisine);
-                  return (
-                    <button
-                      key={cuisine}
-                      type="button"
-                      onClick={() =>
-                        setSelectedCuisines(
-                          on
-                            ? searchState.selectedCuisines.filter((c) => c !== cuisine)
-                            : [...searchState.selectedCuisines, cuisine]
-                        )
-                      }
-                      className={cn("chip shrink-0", !on && "chip-muted")}
-                    >
-                      {cuisine}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {showMobileFilters && (
-              <div className="fixed inset-0 z-50 flex justify-end bg-stone-950/50 lg:hidden">
-                <div
-                  ref={mobileFiltersRef}
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label="Filters"
-                  tabIndex={-1}
-                  className="flex h-full w-80 flex-col bg-white shadow-xl"
-                >
-                  <div className="flex items-center justify-between border-b border-divider p-4">
-                    <h3 className="text-lg font-semibold">Filters</h3>
-                    <button
-                      type="button"
-                      aria-label="Close filters"
-                      onClick={() => setShowMobileFilters(false)}
-                      className="rounded-[4px] p-2 hover:bg-gold/10"
-                    >
-                      <X className="size-5" aria-hidden />
-                    </button>
-                  </div>
-                  <div className="flex-1 overflow-y-auto p-5">
-                    <CuisineFilter
-                      selectedCuisines={searchState.selectedCuisines}
-                      onChange={setSelectedCuisines}
-                      isExpanded
-                      onExpandedClick={() => {}}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 border-t border-divider p-4">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCuisines([])}
-                      className="rounded-[4px] border border-divider px-4 py-2.5"
-                    >
-                      Clear all
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowMobileFilters(false)}
-                      className="rounded-[4px] border border-gold px-4 py-2.5 font-heading font-semibold text-gold-deep"
-                    >
-                      Apply filters
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <Suspense
-              fallback={
-                <PageSkeleton
-                  showHeader={false}
-                  showStats={false}
-                  showTabs={false}
-                  showTable
-                />
-              }
-            >
-              <SearchResults
-                searchState={searchState}
-                selectedArea={selectedArea}
-                selectedAreaName={selectedAreaName}
-                shopsAreaName={shopsHeadingName}
-                buyFrom={buyFrom}
-                onClearSearch={handleClearSearch}
-                onAreaChange={handleAreaSelection}
-              />
-            </Suspense>
-          </main>
-        </div>
-      </div>
+      )}
 
       <DeliverToPrompt
         open={areaModalOpen}

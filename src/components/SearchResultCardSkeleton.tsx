@@ -1,65 +1,23 @@
-import { AspectRatio } from "./ui/aspect-ratio"; // Assuming you have this utility
+type Props = {
+  count?: number;
+};
 
-const SearchResultCardSkeleton = () => {
-  return (<>
-    <div className="grid lg:grid-cols-[2fr_3fr] gap-5 animate-pulse">
-      {/* Image skeleton */}
-      <AspectRatio ratio={16 / 6}>
-        <div className="bg-gray-300 rounded-md w-full h-full"></div>
-      </AspectRatio>
-
-      {/* Content skeleton */}
-      <div>
-        {/* Title skeleton */}
-        <div className="h-6 bg-gray-300 rounded-md mb-2"></div>
-
-        {/* Cuisines skeleton */}
-        <div className="grid md:grid-cols-2 gap-2">
-          <div className="flex flex-row flex-wrap gap-1">
-            {/* Cuisine dot placeholders */}
-            <div className="h-4 w-12 bg-gray-300 rounded-md"></div>
-            <div className="h-4 w-12 bg-gray-300 rounded-md"></div>
-            <div className="h-4 w-12 bg-gray-300 rounded-md"></div>
-          </div>
-
-          {/* Delivery info skeleton */}
-          <div className="flex gap-2 flex-col">
-            <div className="h-4 w-20 bg-gray-300 rounded-md"></div>
-            <div className="h-4 w-28 bg-gray-300 rounded-md"></div>
-          </div>
+/** Placeholder grid shaped like SearchResultCard while shops load. */
+const SearchResultCardSkeleton = ({ count = 6 }: Props) => {
+  return (
+    <div
+      className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      aria-hidden
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="flex flex-col gap-2 motion-safe:animate-pulse">
+          <div className="h-44 rounded-[18px] bg-ago-sand sm:h-40 lg:rounded-[22px]" />
+          <div className="mt-1 h-5 w-3/4 rounded-full bg-ago-sand" />
+          <div className="h-3.5 w-1/2 rounded-full bg-ago-sand" />
+          <div className="h-3.5 w-2/5 rounded-full bg-ago-sand" />
         </div>
-      </div>
+      ))}
     </div>
-    <br/>
-    <div className="grid lg:grid-cols-[2fr_3fr] gap-5 animate-pulse">
-      {/* Image skeleton */}
-      <AspectRatio ratio={16 / 6}>
-        <div className="bg-gray-300 rounded-md w-full h-full"></div>
-      </AspectRatio>
-
-      {/* Content skeleton */}
-      <div>
-        {/* Title skeleton */}
-        <div className="h-6 bg-gray-300 rounded-md mb-2"></div>
-
-        {/* Cuisines skeleton */}
-        <div className="grid md:grid-cols-2 gap-2">
-          <div className="flex flex-row flex-wrap gap-1">
-            {/* Cuisine dot placeholders */}
-            <div className="h-4 w-12 bg-gray-300 rounded-md"></div>
-            <div className="h-4 w-12 bg-gray-300 rounded-md"></div>
-            <div className="h-4 w-12 bg-gray-300 rounded-md"></div>
-          </div>
-
-          {/* Delivery info skeleton */}
-          <div className="flex gap-2 flex-col">
-            <div className="h-4 w-20 bg-gray-300 rounded-md"></div>
-            <div className="h-4 w-28 bg-gray-300 rounded-md"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    </>
   );
 };
 

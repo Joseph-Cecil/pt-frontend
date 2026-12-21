@@ -2,9 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { useGetShopsByArea } from "@/api/RestaurantApi";
 import type { GeoArea } from "@/api/geoApi";
 import { ALL_AREAS_ID } from "@/api/geoApi";
-import SearchBar, { SearchForm } from "@/components/SearchBar";
 import CustomDropdown from "./CustomDropdown";
-import { MapPin, Store, Filter } from "lucide-react";
+import { MapPin, Store } from "lucide-react";
 
 interface SearchControlsProps {
   selectedArea: string;
@@ -12,24 +11,15 @@ interface SearchControlsProps {
   areas: GeoArea[];
   buyFrom: string;
   onBuyFromChange: (value: string) => void;
-  searchQuery: string;
-  onSearchSubmit: (searchFormData: SearchForm) => void;
-  selectedCuisines: string[];
-  onCuisinesChange: (cuisines: string[]) => void;
-  showMobileFilters: boolean;
-  onShowMobileFilters: (show: boolean) => void;
 }
 
+/** Where to deliver, where to buy from, and a quick jump to one shop. */
 const SearchControls = ({
   selectedArea,
   onAreaChange,
   areas,
   buyFrom,
   onBuyFromChange,
-  searchQuery,
-  onSearchSubmit,
-  selectedCuisines,
-  onShowMobileFilters,
 }: SearchControlsProps) => {
   const navigate = useNavigate();
   const isAll = !selectedArea || selectedArea === ALL_AREAS_ID;
@@ -58,48 +48,29 @@ const SearchControls = ({
   ];
   const shopOptions =
     shops?.map((shop) => ({ value: shop._id, label: shop.restaurantName })) || [];
-  const hasActiveFilters = selectedCuisines.length > 0;
 
   return (
-    <div className="rounded-[4px] border border-divider bg-white p-5 sm:p-6">
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 className="font-heading text-lg font-semibold">Find shops and items</h2>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+      <CustomDropdown
+        value={isAll ? ALL_AREAS_ID : selectedArea}
+        onChange={onAreaChange}
+        options={areaOptions}
+        placeholder="Where should we bring it?"
+        icon={MapPin}
+        label="Deliver to"
+      />
 
-        <button
-          type="button"
-          onClick={() => onShowMobileFilters(true)}
-          className="flex items-center gap-2 rounded-[4px] border border-gold px-3 py-2 text-sm text-gold-deep lg:hidden"
-        >
-          <Filter className="size-4" aria-hidden />
-          Filters
-          {hasActiveFilters && (
-            <span className="tabular-nums">{selectedCuisines.length}</span>
-          )}
-        </button>
-      </div>
+      <CustomDropdown
+        value={buyFrom}
+        onChange={onBuyFromChange}
+        options={buyFromOptions}
+        placeholder="Buy from"
+        disabled={isAll}
+        icon={Store}
+        label="Buy from"
+      />
 
-      <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-        <CustomDropdown
-          value={isAll ? ALL_AREAS_ID : selectedArea}
-          onChange={onAreaChange}
-          options={areaOptions}
-          placeholder="Where should we bring it?"
-          icon={MapPin}
-          label="My area"
-        />
-
-        <CustomDropdown
-          value={buyFrom}
-          onChange={onBuyFromChange}
-          options={buyFromOptions}
-          placeholder="Buy from"
-          disabled={isAll}
-          icon={Store}
-          label="Buy from"
-        />
-      </div>
-
-      <div className="mb-5">
+      <div className="sm:col-span-2 lg:col-span-1">
         <CustomDropdown
           value=""
           onChange={(shopId) => {
@@ -115,21 +86,9 @@ const SearchControls = ({
           }
           disabled={shopOptions.length === 0}
           icon={Store}
-          label="Shop (optional)"
+          label="Jump to a shop"
         />
       </div>
-
-      <SearchBar
-        searchQuery={searchQuery}
-        onSubmit={onSearchSubmit}
-        placeHolder={
-          isAll
-            ? "Search shops and items in all areas…"
-            : buyFrom === "any"
-              ? "Search for items anywhere we can reach..."
-              : `Search for items near ${buyFromArea?.name || "you"}...`
-        }
-      />
     </div>
   );
 };

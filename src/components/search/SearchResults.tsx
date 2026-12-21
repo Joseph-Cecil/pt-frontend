@@ -4,9 +4,8 @@ import { ALL_AREAS_ID } from "@/api/geoApi";
 import SearchResultCard from "@/components/SearchResultCard";
 import SearchResultCardSkeleton from "@/components/SearchResultCardSkeleton";
 import { SearchState } from "@/types";
-import { MapPin, Store, Search } from "lucide-react";
+import { Search, Store } from "lucide-react";
 import { useGeoAreas } from "@/api/geoApi";
-import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 
 interface SearchResultsProps {
   searchState: SearchState;
@@ -17,8 +16,6 @@ interface SearchResultsProps {
   onClearSearch: () => void;
   onAreaChange: (area: string) => void;
 }
-
-const panelClass = "rounded-[4px] border border-divider bg-white p-5";
 
 const SearchResults = ({
   searchState,
@@ -31,7 +28,6 @@ const SearchResults = ({
 }: SearchResultsProps) => {
   const isAll = !selectedArea || selectedArea === ALL_AREAS_ID;
   const { areas } = useGeoAreas();
-  const sameAreaFee = useBaseDeliveryFeeGhs();
   const deliverToSlug = isAll
     ? null
     : areas.find((a) => a._id === selectedArea)?.slug || null;
@@ -57,105 +53,76 @@ const SearchResults = ({
         ? "Shops we can reach"
         : `Shops in ${shopsLabel}`;
 
-  return (
-    <div className="space-y-6">
-      <div className={panelClass}>
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 className="flex items-center gap-2 font-heading text-xl font-semibold">
-              {isSearchingOrFiltering ? (
-                <Search className="size-5 text-gold" aria-hidden />
-              ) : (
-                <MapPin className="size-5 text-gold" aria-hidden />
-              )}
-              {heading}
-            </h3>
-            <p className="mt-1 text-sm text-ink/55">
-              {isSearchingOrFiltering
-                ? `Delivering to ${deliverLabel}${
-                    !isAll &&
-                    buyFrom !== "same" &&
-                    buyFrom !== "any" &&
-                    shopsLabel !== deliverLabel
-                      ? ` · buying from ${shopsLabel}`
-                      : buyFrom === "any" || isAll
-                        ? " · buying from anywhere we can reach"
-                        : ""
-                  }${
-                    searchState.selectedCuisines.length > 0
-                      ? ` · ${searchState.selectedCuisines.length} categories`
-                      : ""
-                  }`
-                : isAll
-                  ? "Pick an area when you’re ready — delivery fees use your neighbourhood"
-                  : `Delivering to ${deliverLabel} · same-area ₵${sameAreaFee.toFixed(0)}${
-                      buyFrom !== "same" ? " · other-area fees shown on each shop" : ""
-                    }`}
-            </p>
-          </div>
-          <span className="rounded-full border border-gold px-3 py-1 text-sm font-medium tabular-nums text-gold-deep">
-            {total} {isSearchingOrFiltering ? "results" : "shops"}
-          </span>
-        </div>
+  const riderLink = `/make-request${
+    searchState.searchQuery ? `?q=${encodeURIComponent(searchState.searchQuery)}` : ""
+  }`;
 
-        {isLoadingResults ? (
-          <SearchResultCardSkeleton />
-        ) : results?.data && results.data.length > 0 ? (
-          <div className="divide-y divide-divider">
-            {results.data.map((restaurant) => (
-              <SearchResultCard
-                key={(restaurant as any)._id}
-                restaurant={restaurant as any}
-                deliverToSlug={deliverToSlug}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="py-12 text-center">
-            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-[4px] border border-gold text-gold">
-              {isSearchingOrFiltering ? (
-                <Search className="size-8" aria-hidden />
-              ) : (
-                <Store className="size-8" aria-hidden />
-              )}
-            </div>
-            <h3 className="font-heading text-lg font-semibold text-ink">
-              {isSearchingOrFiltering ? "We no find that" : "No shops found"}
-            </h3>
-            <p className="mx-auto mt-2 max-w-md text-pretty text-sm text-ink/70">
-              {isSearchingOrFiltering
-                ? `Nothing matched${
-                    searchState.searchQuery ? ` “${searchState.searchQuery}”` : ""
-                  } in ${shopsLabel}. Send a rider — e go buy am for you.`
-                : `We couldn’t find shops for ${shopsLabel}. Try another area or send a rider.`}
-            </p>
-            <div className="mt-6 flex flex-col items-center gap-3">
-              <Link
-                to={`/make-request${
-                  searchState.searchQuery
-                    ? `?q=${encodeURIComponent(searchState.searchQuery)}`
-                    : ""
-                }`}
-                className="inline-flex h-11 items-center rounded-[4px] border border-gold bg-transparent px-5 font-heading font-semibold text-gold-deep no-underline"
-              >
-                Send a rider for it
-              </Link>
-              <button
-                type="button"
-                onClick={
-                  isSearchingOrFiltering
-                    ? onClearSearch
-                    : () => onAreaChange(ALL_AREAS_ID)
-                }
-                className="text-sm text-gold-deep underline"
-              >
-                {isSearchingOrFiltering ? "Clear search" : "Browse all areas"}
-              </button>
-            </div>
-          </div>
+  return (
+    <section className="font-friendly text-ago-ink" aria-busy={isLoadingResults}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 lg:mb-5">
+        <h2 className="min-w-0 font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[28px]">
+          {heading}
+        </h2>
+        {!isLoadingResults && (
+          <span className="rounded-full bg-ago-green-tint px-3 py-1 text-sm font-bold tabular-nums text-ago-green-deep">
+            {total} {isSearchingOrFiltering ? (total === 1 ? "result" : "results") : total === 1 ? "shop" : "shops"}
+          </span>
         )}
       </div>
-    </div>
+
+      {isLoadingResults ? (
+        <SearchResultCardSkeleton />
+      ) : results?.data && results.data.length > 0 ? (
+        <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {results.data.map((restaurant) => (
+            <SearchResultCard
+              key={(restaurant as any)._id}
+              restaurant={restaurant as any}
+              deliverToSlug={deliverToSlug}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-[22px] bg-ago-sand px-5 py-12 text-center lg:rounded-3xl">
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-ago-sun text-ago-ink">
+            {isSearchingOrFiltering ? (
+              <Search className="size-7" aria-hidden />
+            ) : (
+              <Store className="size-7" aria-hidden />
+            )}
+          </div>
+          <h3 className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+            {isSearchingOrFiltering ? "We no find that" : "No shops here yet"}
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-pretty text-[15px] text-ago-muted">
+            {isSearchingOrFiltering
+              ? `Nothing matched${
+                  searchState.searchQuery ? ` “${searchState.searchQuery}”` : ""
+                } in ${shopsLabel}. Send a rider — e go buy am for you.`
+              : `We couldn’t find shops for ${shopsLabel}. Try another area or send a rider.`}
+          </p>
+          <div className="mt-6 flex flex-col items-center gap-2">
+            <Link
+              to={riderLink}
+              className="inline-flex h-12 items-center rounded-[14px] bg-ago-red px-6 text-[15px] font-bold text-white no-underline transition-transform hover:bg-ago-red-deep hover:text-white active:scale-[0.96]"
+            >
+              Send a rider for it
+            </Link>
+            <button
+              type="button"
+              onClick={
+                isSearchingOrFiltering
+                  ? onClearSearch
+                  : () => onAreaChange(ALL_AREAS_ID)
+              }
+              className="h-11 px-3 text-sm font-bold text-ago-green hover:text-ago-green-deep"
+            >
+              {isSearchingOrFiltering ? "Clear search" : "Browse all areas"}
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 };
 
