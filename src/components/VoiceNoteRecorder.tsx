@@ -179,21 +179,24 @@ const VoiceNoteRecorder = ({ value, onChange, className }: Props) => {
 
   if (value && !draftUrl && !recording) {
     return (
-      <div className={cn("rounded-[4px] border border-divider bg-white p-3", className)}>
-        <p className="text-xs uppercase tracking-[0.14em] text-gold-deep">Voice note attached</p>
-        <audio src={value} controls preload="metadata" className="mt-2 w-full" />
-        <div className="mt-2 flex gap-2">
+      <div className={cn("rounded-2xl bg-ago-green-tint p-4", className)}>
+        <p className="flex items-center gap-2 text-sm font-bold text-ago-green-deep">
+          <Check className="size-4" aria-hidden />
+          Voice note attached
+        </p>
+        <audio src={value} controls preload="metadata" className="mt-3 w-full" />
+        <div className="mt-2 flex gap-4">
           <button
             type="button"
             onClick={clearAttached}
-            className="text-sm text-ink/60 underline"
+            className="h-11 text-sm font-bold text-ago-muted hover:text-ago-ink"
           >
             Remove
           </button>
           <button
             type="button"
             onClick={() => void startRecording()}
-            className="text-sm text-gold-deep underline"
+            className="h-11 text-sm font-bold text-ago-green hover:text-ago-green-deep"
           >
             Record again
           </button>
@@ -204,16 +207,16 @@ const VoiceNoteRecorder = ({ value, onChange, className }: Props) => {
 
   if (draftUrl && !recording) {
     return (
-      <div className={cn("rounded-[4px] border border-gold/50 bg-white p-3", className)}>
-        <p className="text-xs uppercase tracking-[0.14em] text-gold-deep">Review your note</p>
-        <p className="mt-1 text-sm text-ink/70">Listen. Send am if e correct, or redo.</p>
-        <audio src={draftUrl} controls preload="metadata" className="mt-2 w-full" autoPlay={false} />
+      <div className={cn("rounded-2xl bg-ago-sun-tint p-4", className)}>
+        <p className="text-sm font-bold">Review your note</p>
+        <p className="mt-0.5 text-sm text-ago-muted">Listen. Send am if e correct, or redo.</p>
+        <audio src={draftUrl} controls preload="metadata" className="mt-3 w-full" autoPlay={false} />
         <div className="mt-3 flex gap-2">
           <button
             type="button"
             disabled={uploading}
             onClick={() => void confirmUpload()}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[4px] border border-gold font-heading text-sm font-semibold text-gold-deep disabled:opacity-50"
+            className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-ago-green text-sm font-bold text-white transition-transform hover:bg-ago-green-deep active:scale-[0.97] disabled:opacity-50"
           >
             {uploading ? (
               <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -226,7 +229,7 @@ const VoiceNoteRecorder = ({ value, onChange, className }: Props) => {
             type="button"
             disabled={uploading}
             onClick={redo}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[4px] border border-divider font-heading text-sm"
+            className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-ago-ink bg-white text-sm font-bold text-ago-ink hover:bg-ago-sun disabled:opacity-50"
           >
             <RotateCcw className="size-4" aria-hidden />
             Redo
@@ -237,32 +240,34 @@ const VoiceNoteRecorder = ({ value, onChange, className }: Props) => {
   }
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+    <div className={cn("flex flex-wrap items-center gap-3", className)}>
       <button
         type="button"
         onClick={recording ? stopRecording : () => void startRecording()}
         className={cn(
-          "inline-flex h-11 items-center gap-2 rounded-[4px] border px-3 font-heading text-sm font-semibold",
+          "inline-flex h-12 items-center gap-2 rounded-full px-5 text-[15px] font-bold transition-transform active:scale-[0.96]",
           recording
-            ? "border-ink bg-ink text-paper"
-            : "border-gold text-gold-deep"
+            ? "bg-ago-red text-white hover:bg-ago-red-deep"
+            : "bg-ago-green text-white hover:bg-ago-green-deep"
         )}
         aria-pressed={recording}
       >
         {recording ? (
-          <Square className="size-4" aria-hidden />
+          <Square className="size-4 fill-current" aria-hidden />
         ) : (
-          <Mic className="size-4" aria-hidden />
+          <Mic className="size-5" aria-hidden />
         )}
-        {recording ? "Stop" : "Voice note"}
+        {recording ? "Stop" : "Record a voice note"}
       </button>
-      {recording && (
-        <span className="tabular-nums text-sm text-ink/70" aria-live="polite">
-          {formatVoiceTime(elapsed)} / {formatVoiceTime(MAX_VOICE_SECONDS)}
+      {recording ? (
+        <span className="flex items-center gap-2 text-sm" aria-live="polite">
+          <span className="size-2.5 rounded-full bg-ago-red motion-safe:animate-pulse" aria-hidden />
+          <span className="font-bold tabular-nums">
+            {formatVoiceTime(elapsed)} / {formatVoiceTime(MAX_VOICE_SECONDS)}
+          </span>
         </span>
-      )}
-      {recording && (
-        <span className="text-xs text-ink/55">Max {MAX_VOICE_SECONDS}s</span>
+      ) : (
+        <span className="text-sm text-ago-muted">Up to {MAX_VOICE_SECONDS} seconds</span>
       )}
     </div>
   );

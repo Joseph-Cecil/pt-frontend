@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
-import { Camera } from "lucide-react";
+import {
+  AlertCircle,
+  Bike,
+  Camera,
+  Check,
+  MapPin,
+  Receipt,
+  Search,
+  ShoppingBasket,
+  Store,
+} from "lucide-react";
 import { useAuth } from "@/auth/AuthProvider";
 import {
   respondStaticQuote,
@@ -10,12 +20,27 @@ import {
 } from "@/api/StaticOrderApi";
 import { apiFetch } from "@/api/apiFetch";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
-import PlateImage from "@/components/ui/PlateImage";
+import FallbackImage from "@/components/FallbackImage";
+import StatusPill from "@/components/StatusPill";
+import { cn } from "@/lib/utils";
 import VoiceNoteRecorder from "@/components/VoiceNoteRecorder";
 import { useDeliveryConfig } from "@/api/DeliveryConfigApi";
 
 const inputClass =
-  "mt-1 h-11 w-full rounded-[4px] border border-divider bg-white px-3 text-ink outline-none focus-visible:ring-2 focus-visible:ring-gold";
+  "mt-2 h-12 w-full rounded-xl border-2 border-ago-line bg-white px-3.5 text-base text-ago-ink outline-none transition-[border-color,box-shadow] placeholder:text-ago-muted focus:border-ago-green focus:ring-4 focus:ring-ago-green-tint";
+const labelClass = "block text-sm font-bold";
+const cardClass = "rounded-[22px] border border-ago-line bg-white p-5 lg:p-6";
+const redButton =
+  "flex h-12 w-full items-center justify-center rounded-xl bg-ago-red text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.97] disabled:opacity-50";
+
+const StepHeading = ({ n, children }: { n: number; children: React.ReactNode }) => (
+  <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.02em]">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ago-ink font-friendly text-sm font-bold text-ago-sun">
+      {n}
+    </span>
+    {children}
+  </h2>
+);
 
 type SubmitResult =
   | { ok: true; trackingId: string; _id: string }
@@ -152,186 +177,286 @@ export default function StaticDelivery() {
   };
 
   return (
-    <div className="bg-paper px-0 py-2 text-ink sm:py-4">
-      <div className="mx-auto max-w-xl">
-        <PlateImage kind="parcel" alt="Send a rider" className="mb-6 h-36 w-full" />
-        <p className="kicker">Send a rider</p>
-        <h1 className="font-heading text-3xl font-semibold text-balance">
-          Type am, we go buy am.
-        </h1>
-        <p className="mt-2 text-pretty text-sm text-ink/70">
-          Type your list or leave a short voice note (max 30 seconds). Rider buys with their own
-          money — you see the receipt before you pay.
-        </p>
+    <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-3 sm:px-6">
+        {/* Hero */}
+        <section className="grid items-center gap-5 rounded-[28px] bg-ago-green p-5 text-white sm:grid-cols-[1fr_auto] sm:p-8">
+          <div>
+            <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink sm:text-sm">
+              Send a rider
+            </span>
+            <h1 className="mt-3 text-balance font-display text-[38px] font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+              Type am, <span className="text-ago-sun">we go buy am.</span>
+            </h1>
+            <p className="mt-3 max-w-md text-pretty text-[15px] leading-relaxed sm:text-base">
+              Type your list or leave a short voice note. The rider buys with their own money —
+              you see the receipt before you pay.
+            </p>
+          </div>
+          <div className="hidden h-44 w-40 overflow-hidden rounded-3xl sm:block">
+            <FallbackImage
+              srcs={["/home/services/rider.webp"]}
+              className="size-full object-cover"
+              fallback={
+                <div className="flex size-full items-center justify-center bg-ago-green-soft">
+                  <Bike className="size-12" strokeWidth={1.5} aria-hidden />
+                </div>
+              }
+            />
+          </div>
+        </section>
 
-        <div className="mt-6 grid grid-cols-2 border-y border-divider">
+        {/* Tabs */}
+        <div
+          role="tablist"
+          aria-label="Send a rider"
+          className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-ago-sand p-1"
+        >
           {(["create", "track"] as const).map((id) => (
             <button
               key={id}
               type="button"
+              role="tab"
+              aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`h-11 font-heading font-semibold ${
-                tab === id ? "border-b-2 border-gold text-gold-deep" : "text-ink/55"
-              }`}
+              className={cn(
+                "h-11 rounded-full text-[15px] transition-colors",
+                tab === id ? "bg-white font-bold text-ago-ink shadow-sm" : "font-medium text-ago-muted hover:text-ago-ink"
+              )}
             >
-              {id === "create" ? "New request" : "Track"}
+              {id === "create" ? "New request" : "Track a request"}
             </button>
           ))}
         </div>
 
         {tab === "create" ? (
-          <form onSubmit={onSubmit} className="mt-6 space-y-4">
-            <label className="block text-sm">
-              What should we buy?
-              <textarea
-                value={list}
-                onChange={(e) => setList(e.target.value)}
-                rows={4}
-                className={`${inputClass} h-auto py-2`}
-                placeholder="2 Milo, 1 bread, small tomatoes… (or use voice)"
-              />
-            </label>
-
-            <div className="space-y-2">
-              <p className="text-sm">Or say it</p>
-              <VoiceNoteRecorder value={voiceNoteUrl} onChange={setVoiceNoteUrl} />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[4px] border border-gold px-3 font-heading text-sm font-semibold text-gold-deep">
-                <Camera className="size-4" aria-hidden />
-                Photo
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => void onPhoto(e.target.files?.[0])}
+          <form onSubmit={onSubmit} className="mt-5 space-y-4">
+            {/* 1. What */}
+            <section className={cardClass}>
+              <StepHeading n={1}>What should we buy?</StepHeading>
+              <label className="mt-4 block">
+                <span className="sr-only">Your shopping list</span>
+                <textarea
+                  value={list}
+                  onChange={(e) => setList(e.target.value)}
+                  rows={4}
+                  className={cn(inputClass, "mt-0 h-auto py-3")}
+                  placeholder="2 Milo, 1 bread, small tomatoes… (or use voice)"
                 />
               </label>
-              {photoUrls.length > 0 && (
-                <span className="self-center text-xs text-ink/60">{photoUrls.length} photo(s)</span>
-              )}
-            </div>
-            <label className="block text-sm">
-              Buy from (optional)
-              <input
-                value={buyFrom}
-                onChange={(e) => setBuyFrom(e.target.value)}
-                className={inputClass}
-                placeholder="Madina market, or any shop"
-              />
-            </label>
-            <label className="block text-sm">
-              Deliver to
-              <input
-                value={deliverTo}
-                onChange={(e) => setDeliverTo(e.target.value)}
-                className={inputClass}
-                required
-              />
-            </label>
-            <label className="block text-sm">
-              Your name
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={inputClass}
-                required
-              />
-            </label>
-            <label className="block text-sm">
-              WhatsApp number
-              <input
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                className={inputClass}
-                inputMode="tel"
-                required
-              />
-            </label>
-            <label className="block text-sm">
-              Note for rider
-              <input
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className={inputClass}
-              />
-            </label>
 
-            <div className="rounded-[4px] border border-divider bg-white p-4 text-sm">
-              <p className="font-heading font-semibold">How the money work</p>
-              <ul className="mt-2 space-y-1 text-ink/75">
-                <li>Shopping fee about ₵{staticShoppingFee.toFixed(2)} — estimate only, until we quote you.</li>
-                <li>Delivery ₵{staticDeliveryFee.toFixed(2)} in North Accra.</li>
-                <li>Goods cost is added when the rider buys. Receipt before you pay.</li>
+              <div className="mt-4">
+                <p className="mb-2 text-sm font-bold">Or say it</p>
+                <VoiceNoteRecorder value={voiceNoteUrl} onChange={setVoiceNoteUrl} />
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {photoUrls.map((url) => (
+                  <div key={url} className="size-14 overflow-hidden rounded-xl">
+                    <FallbackImage
+                      srcs={[url]}
+                      alt="Attached photo"
+                      className="size-full object-cover"
+                      fallback={<div className="size-full bg-ago-sand" />}
+                    />
+                  </div>
+                ))}
+                {photoUrls.length < 5 && (
+                  <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-ago-sand px-4 text-sm font-bold transition-colors focus-within:ring-4 focus-within:ring-ago-sun hover:bg-ago-green-tint">
+                    <Camera className="size-4" aria-hidden />
+                    {photoUrls.length ? "Add another photo" : "Add a photo"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={(e) => void onPhoto(e.target.files?.[0])}
+                    />
+                  </label>
+                )}
+              </div>
+            </section>
+
+            {/* 2. Where */}
+            <section className={cardClass}>
+              <StepHeading n={2}>Where?</StepHeading>
+              <div className="mt-4 space-y-4">
+                <label className={labelClass}>
+                  <span className="flex items-center gap-1.5">
+                    <Store className="size-4 text-ago-green" aria-hidden />
+                    Buy from <span className="font-medium text-ago-muted">(optional)</span>
+                  </span>
+                  <input
+                    value={buyFrom}
+                    onChange={(e) => setBuyFrom(e.target.value)}
+                    className={inputClass}
+                    placeholder="Madina market, or any shop"
+                  />
+                </label>
+                <label className={labelClass}>
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="size-4 text-ago-green" aria-hidden />
+                    Deliver to
+                  </span>
+                  <input
+                    value={deliverTo}
+                    onChange={(e) => setDeliverTo(e.target.value)}
+                    className={inputClass}
+                    placeholder="House number, street, landmark"
+                    required
+                  />
+                </label>
+              </div>
+            </section>
+
+            {/* 3. Who */}
+            <section className={cardClass}>
+              <StepHeading n={3}>Your details</StepHeading>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className={labelClass}>
+                  Your name
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={inputClass}
+                    autoComplete="name"
+                    required
+                  />
+                </label>
+                <label className={labelClass}>
+                  WhatsApp number
+                  <input
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    className={inputClass}
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                  />
+                </label>
+                <label className={cn(labelClass, "sm:col-span-2")}>
+                  Note for rider <span className="font-medium text-ago-muted">(optional)</span>
+                  <input
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className={inputClass}
+                    placeholder="Call when you reach the gate"
+                  />
+                </label>
+              </div>
+            </section>
+
+            {/* Money */}
+            <section className="rounded-[22px] bg-ago-sun p-5 lg:p-6">
+              <h2 className="flex items-center gap-2 font-display text-xl font-extrabold tracking-[-0.02em]">
+                <Receipt className="size-5" aria-hidden />
+                How the money work
+              </h2>
+              <ul className="mt-3 space-y-2 text-[15px]">
+                <li className="flex items-start gap-2.5">
+                  <ShoppingBasket className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  <span>
+                    Shopping fee about <strong className="tabular-nums">₵{staticShoppingFee.toFixed(2)}</strong> — estimate
+                    only, until we quote you.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Bike className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  <span>
+                    Delivery <strong className="tabular-nums">₵{staticDeliveryFee.toFixed(2)}</strong> in North Accra.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Receipt className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  <span>Goods cost is added when the rider buys. Receipt before you pay.</span>
+                </li>
               </ul>
-            </div>
+            </section>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep disabled:opacity-50"
-            >
+            <button type="submit" disabled={submitting} className={redButton}>
               {submitting ? "Sending…" : "Send a rider"}
             </button>
           </form>
         ) : (
-          <div className="mt-6 space-y-4">
-            <label className="block text-sm">
-              Tracking code
-              <input
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                className={inputClass}
-                placeholder="REQ-…"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => void track()}
-              disabled={tracking}
-              className="flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep"
-            >
-              {tracking ? "Looking…" : "Track"}
-            </button>
+          <div className="mt-5 space-y-4">
+            <section className={cardClass}>
+              <label className={labelClass} htmlFor="track-code">
+                Tracking code
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  id="track-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void track();
+                  }}
+                  className={cn(inputClass, "mt-0 font-mono uppercase tracking-[0.08em]")}
+                  placeholder="REQ-…"
+                />
+                <button
+                  type="button"
+                  onClick={() => void track()}
+                  disabled={tracking}
+                  className="flex h-12 shrink-0 items-center gap-1.5 rounded-xl bg-ago-red px-5 text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.96] disabled:opacity-50"
+                >
+                  <Search className="size-4" aria-hidden />
+                  {tracking ? "Looking…" : "Track"}
+                </button>
+              </div>
+            </section>
+
             {tracked && (
-              <div className="rounded-[4px] border border-divider bg-white p-4">
-                <p className="font-mono text-xs text-ink/55">{tracked.trackingId}</p>
-                <p className="mt-1 font-heading text-xl font-semibold capitalize">
-                  {tracked.status}
-                </p>
-                <p className="mt-2 text-sm">{tracked.staticOrder}</p>
+              <section className={cardClass}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-sm font-bold text-ago-muted">{tracked.trackingId}</p>
+                  <StatusPill status={String(tracked.status || "pending")} className="text-sm" />
+                </div>
+                <p className="mt-3 whitespace-pre-line text-[15px]">{tracked.staticOrder}</p>
                 {tracked.voiceNoteUrl && (
-                  <div className="mt-3">
-                    <p className="text-xs uppercase tracking-[0.14em] text-gold-deep">Voice note</p>
+                  <div className="mt-4">
+                    <p className="text-sm font-bold">Voice note</p>
                     <audio
                       src={tracked.voiceNoteUrl}
                       controls
                       preload="metadata"
-                      className="mt-1 w-full"
+                      className="mt-2 w-full"
                     />
                   </div>
                 )}
                 {tracked.quote?.status === "sent" && (
-                  <div className="mt-4 border-t border-divider pt-3">
-                    <p className="text-sm">
-                      Quote ₵{Number(tracked.quote.totalGhs).toFixed(2)} (goods ₵
-                      {Number(tracked.quote.goodsEstimateGhs).toFixed(2)} + shop ₵
-                      {Number(tracked.quote.shoppingFeeGhs).toFixed(2)} + delivery ₵
-                      {Number(tracked.quote.deliveryFeeGhs).toFixed(2)})
+                  <div className="mt-5 rounded-2xl bg-ago-sun-tint p-4">
+                    <p className="text-sm font-bold uppercase tracking-[0.08em] text-ago-sun-deep">
+                      Your quote
                     </p>
-                    <div className="mt-3 flex gap-2">
+                    <p className="mt-1 font-display text-4xl font-extrabold tabular-nums tracking-[-0.02em]">
+                      ₵{Number(tracked.quote.totalGhs).toFixed(2)}
+                    </p>
+                    <dl className="mt-3 space-y-1.5 text-[15px]">
+                      <div className="flex justify-between tabular-nums">
+                        <dt>Goods</dt>
+                        <dd>₵{Number(tracked.quote.goodsEstimateGhs).toFixed(2)}</dd>
+                      </div>
+                      <div className="flex justify-between tabular-nums">
+                        <dt>Shopping</dt>
+                        <dd>₵{Number(tracked.quote.shoppingFeeGhs).toFixed(2)}</dd>
+                      </div>
+                      <div className="flex justify-between tabular-nums">
+                        <dt>Delivery</dt>
+                        <dd>₵{Number(tracked.quote.deliveryFeeGhs).toFixed(2)}</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-4 flex gap-2">
                       <button
                         type="button"
                         onClick={() => void replyQuote(true)}
-                        className="h-11 flex-1 rounded-[4px] border border-gold font-heading font-semibold text-gold-deep"
+                        className="h-12 flex-1 rounded-xl bg-ago-red text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.97]"
                       >
                         Accept
                       </button>
                       <button
                         type="button"
                         onClick={() => void replyQuote(false)}
-                        className="h-11 flex-1 rounded-[4px] border border-divider font-heading"
+                        className="h-12 flex-1 rounded-xl border border-ago-ink bg-white text-[15px] font-bold text-ago-ink hover:bg-ago-sun"
                       >
                         Decline
                       </button>
@@ -339,11 +464,11 @@ export default function StaticDelivery() {
                   </div>
                 )}
                 {tracked.quote?.status && tracked.quote.status !== "sent" && (
-                  <p className="mt-3 text-sm capitalize text-gold-deep">
-                    Quote {tracked.quote.status}
+                  <p className="mt-4 flex items-center gap-2 text-sm">
+                    Quote <StatusPill status={String(tracked.quote.status)} />
                   </p>
                 )}
-              </div>
+              </section>
             )}
           </div>
         )}
@@ -351,7 +476,7 @@ export default function StaticDelivery() {
 
       {submitResult && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           role="presentation"
           onClick={() => setSubmitResult(null)}
         >
@@ -360,23 +485,33 @@ export default function StaticDelivery() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="request-result-title"
-            className="w-full max-w-sm rounded-[4px] border border-divider bg-paper p-5"
+            className="w-full max-w-sm rounded-[28px] bg-white p-6 text-center font-friendly text-ago-ink"
             onClick={(e) => e.stopPropagation()}
           >
             {submitResult.ok === true ? (
               <>
-                <p className="kicker">Request in</p>
-                <h2 id="request-result-title" className="font-heading text-2xl font-semibold">
+                <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-ago-sun text-ago-green-deep motion-safe:animate-[ago-pop_500ms_cubic-bezier(0.2,0,0,1.4)_both]">
+                  <Check className="size-8" strokeWidth={3} aria-hidden />
+                </span>
+                <h2
+                  id="request-result-title"
+                  className="mt-4 font-display text-[30px] font-extrabold tracking-[-0.03em]"
+                >
                   We don hear you.
                 </h2>
-                <p className="mt-2 font-mono text-sm">{submitResult.trackingId}</p>
-                <p className="mt-2 text-sm text-ink/70">
+                <p className="mx-auto mt-3 inline-flex flex-col items-center rounded-2xl border-2 border-dashed border-ago-line px-5 py-2">
+                  <span className="text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">
+                    Tracking code
+                  </span>
+                  <span className="font-mono text-lg font-bold">{submitResult.trackingId}</span>
+                </p>
+                <p className="mt-3 text-[15px] text-ago-muted">
                   Keep this code. We go send a quote before the rider buys. If you left a voice
                   note, the rider can play it when assigned.
                 </p>
                 <button
                   type="button"
-                  className="mt-4 flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep"
+                  className={cn(redButton, "mt-5")}
                   onClick={() => {
                     const id = submitResult.trackingId;
                     setSubmitResult(null);
@@ -387,24 +522,32 @@ export default function StaticDelivery() {
                 >
                   Track it
                 </button>
-                <Link to="/" className="mt-3 block text-center text-sm text-gold-deep">
-                  Home
+                <Link
+                  to="/"
+                  className="mt-1 flex h-11 items-center justify-center text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+                >
+                  Back home
                 </Link>
               </>
             ) : (
               <>
-                <p className="kicker">Not sent</p>
-                <h2 id="request-result-title" className="font-heading text-2xl font-semibold">
-                  Request failed
+                <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-ago-red-tint text-ago-red-deep">
+                  <AlertCircle className="size-8" aria-hidden />
+                </span>
+                <h2
+                  id="request-result-title"
+                  className="mt-4 font-display text-[30px] font-extrabold tracking-[-0.03em]"
+                >
+                  Request not sent
                 </h2>
-                <p className="mt-2 text-sm text-ink/70">{submitResult.message}</p>
-                <p className="mt-2 text-sm text-ink/60">
+                <p className="mt-2 text-[15px] font-bold text-ago-red-deep">{submitResult.message}</p>
+                <p className="mt-2 text-[15px] text-ago-muted">
                   Check your connection and try again. Your voice note is still attached if you
                   saved one.
                 </p>
                 <button
                   type="button"
-                  className="mt-4 flex h-11 w-full items-center justify-center rounded-[4px] border border-gold font-heading font-semibold text-gold-deep"
+                  className={cn(redButton, "mt-5")}
                   onClick={() => setSubmitResult(null)}
                 >
                   Try again

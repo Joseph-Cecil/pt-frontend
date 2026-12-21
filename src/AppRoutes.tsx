@@ -361,7 +361,7 @@ const AppRoutes = () => {
       <Route
         path="/make-request"
         element={
-          <PageWrapper routeType="form">
+          <PageWrapper routeType="form" noPadding contained={false}>
             <StaticDelivery />
           </PageWrapper>
         }
