@@ -94,6 +94,25 @@ export const useGetHandlerAnalytics = (period: string = "week") =>
     queryFn: () => authFetch(`/api/handler/analytics?period=${period}`),
   });
 
+export type HandlerPayRow = {
+  _id: string;
+  weekStart: string;
+  weekEnd: string;
+  ridersCount: number;
+  jobsCount: number;
+  teamPlatformShareGhs: number;
+  sharePct: number;
+  amountDue: number;
+  isPaid: boolean;
+  paidAt: string | null;
+};
+
+export const useMyHandlerPay = () =>
+  useQuery({
+    queryKey: ["handler", "my-pay"],
+    queryFn: () => authFetch("/api/handler/my-pay") as Promise<{ payouts: HandlerPayRow[] }>,
+  });
+
 export const useCreateDeliveryPersonnel = () => {
   const queryClient = useQueryClient();
   return useMutation({

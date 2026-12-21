@@ -7,7 +7,7 @@ import {
   Package,
   BarChart3
 } from "lucide-react";
-import { useGetHandlerAnalytics } from "@/api/HandlerApi";
+import { useGetHandlerAnalytics, useMyHandlerPay } from "@/api/HandlerApi";
 import { useState } from "react";
 import { DataTableSkeleton } from "@/components/loading";
 
@@ -17,6 +17,8 @@ const dashboardCard =
 const AnalyticsOverview = () => {
   const [selectedPeriod, setSelectedPeriod] = useState("week");
   const { data: analytics, isLoading: isLoadingAnalytics } = useGetHandlerAnalytics(selectedPeriod);
+  const { data: payData } = useMyHandlerPay();
+  const payRows = payData?.payouts || [];
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-GH', {
@@ -120,6 +122,56 @@ const AnalyticsOverview = () => {
           </CardContent>
         </Card>
       </div>
+
+      <Card className={dashboardCard}>
+        <CardHeader>
+          <CardTitle className="text-stone-900">My weekly pay</CardTitle>
+          <p className="text-sm text-stone-600">
+            Your share of Ago&apos;s platform share from your team&apos;s jobs, Mon–Sun.
+          </p>
+        </CardHeader>
+        <CardContent>
+          {payRows.length === 0 ? (
+            <p className="text-sm text-ink/50">No pay weeks yet.</p>
+          ) : (
+            <ul className="divide-y divide-divider">
+              {payRows.map((row) => (
+                <li key={row._id} className="flex items-start justify-between gap-3 py-3">
+                  <div>
+                    <p className="font-heading font-semibold">
+                      {new Date(row.weekStart).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                      {" – "}
+                      {new Date(row.weekEnd).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink/50">
+                      {row.jobsCount} jobs · {formatCurrency(row.teamPlatformShareGhs)} team platform share ·{" "}
+                      {Math.round(row.sharePct * 100)}%
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-heading text-lg font-semibold tabular-nums text-ink">
+                      {formatCurrency(row.amountDue)}
+                    </p>
+                    <p
+                      className={
+                        row.isPaid
+                          ? "text-xs uppercase tracking-wide text-emerald-700"
+                          : "text-xs uppercase tracking-wide text-amber-800"
+                      }
+                    >
+                      {row.isPaid ? "Paid" : "Unpaid"}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 };

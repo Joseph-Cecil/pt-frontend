@@ -31,6 +31,8 @@ const PayoutsTab = () => {
   const [deliveryPct, setDeliveryPct] = useState<number>(settings?.deliveryFeePercentage || 50);
   const [defaultDeliveryFee, setDefaultDeliveryFee] = useState<number>(settings?.defaultDeliveryFee || 5);
   const [mmSharePct, setMmSharePct] = useState<number>(settings?.mobileMoneyFeeSharePercentage || 60);
+  const [handlerSharePct, setHandlerSharePct] = useState<number>(settings?.handlerSharePercentage ?? 10);
+  const [binFeePct, setBinFeePct] = useState<number>(settings?.binPlatformFeePercentage ?? 5);
 
   // Update local state when settings load
   useMemo(() => {
@@ -38,6 +40,8 @@ const PayoutsTab = () => {
       setDeliveryPct(settings.deliveryFeePercentage ?? 50);
       setDefaultDeliveryFee(settings.defaultDeliveryFee ?? 5);
       setMmSharePct(settings.mobileMoneyFeeSharePercentage ?? 60);
+      setHandlerSharePct(settings.handlerSharePercentage ?? 10);
+      setBinFeePct(settings.binPlatformFeePercentage ?? 5);
     }
   }, [settings]);
 
@@ -46,6 +50,8 @@ const PayoutsTab = () => {
       deliveryFeePercentage: deliveryPct,
       defaultDeliveryFee,
       mobileMoneyFeeSharePercentage: mmSharePct,
+      handlerSharePercentage: handlerSharePct,
+      binPlatformFeePercentage: binFeePct,
       serviceFeePercentage: settings?.serviceFeePercentage ?? 50,
       defaultServiceFeePercent: settings?.defaultServiceFeePercent ?? 0
     });
@@ -171,6 +177,39 @@ const PayoutsTab = () => {
                     min="0"
                     max="100"
                   />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4 md:col-span-2">
+              <div className="grid gap-4 rounded-lg border border-divider p-4 sm:grid-cols-2">
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <Label className="text-sm">Handler share of team platform share (%)</Label>
+                    <span className="text-xs font-medium text-gold-deep">{handlerSharePct}%</span>
+                  </div>
+                  <Input
+                    type="number"
+                    value={handlerSharePct}
+                    onChange={(e) => setHandlerSharePct(Number(e.target.value))}
+                    min="0"
+                    max="100"
+                  />
+                  <p className="mt-1 text-xs text-ink/50">Paid weekly from Ago’s share of the team’s jobs.</p>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <Label className="text-sm">Bin collector platform fee (%)</Label>
+                    <span className="text-xs font-medium text-gold-deep">{binFeePct}%</span>
+                  </div>
+                  <Input
+                    type="number"
+                    value={binFeePct}
+                    onChange={(e) => setBinFeePct(Number(e.target.value))}
+                    min="0"
+                    max="100"
+                  />
+                  <p className="mt-1 text-xs text-ink/50">Collectors owe Ago this share of bin fees each week.</p>
                 </div>
               </div>
             </div>

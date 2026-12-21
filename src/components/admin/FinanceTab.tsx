@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { useAdminFinance, useTogglePayoutPaid, type FinancePeriod } from "@/api/AdminApi";
+import {
+  useAdminFinance,
+  useChargeShopFeesWeek,
+  useTogglePayoutPaid,
+  type FinancePeriod,
+} from "@/api/AdminApi";
+import LedgerSection from "./LedgerSection";
 
 const PERIODS: { id: FinancePeriod; label: string }[] = [
   { id: "week", label: "Weekly" },
@@ -8,7 +14,10 @@ const PERIODS: { id: FinancePeriod; label: string }[] = [
   { id: "year", label: "Annually" },
 ];
 
-const money = (n: number | undefined | null) => `₵${Number(n || 0).toFixed(2)}`;
+const money = (n: number | undefined | null) => {
+  const v = Number(n || 0);
+  return `${v < 0 ? "−" : ""}₵${Math.abs(v).toFixed(2)}`;
+};
 const pct = (n: number | undefined | null) => `${Math.round(Number(n || 0) * 100)}%`;
 
 const FinanceTab = () => {
@@ -20,7 +29,25 @@ const FinanceTab = () => {
     offset
   );
   const { toggle: togglePaid } = useTogglePayoutPaid();
+  const { charge: chargeShopFees } = useChargeShopFeesWeek();
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [charging, setCharging] = useState(false);
+  const ledgers = data?.ledgers;
+
+  const onChargeShelfWeek = async () => {
+    if (!data?.period?.start) return;
+    const periodStart = new Date(data.period.start);
+    const when = periodStart > new Date() ? new Date() : periodStart;
+    setCharging(true);
+    try {
+      const r = await chargeShopFees(when.toISOString());
+      toast.success(`Charged ${r.shops} shops ₵${r.amountGhs} for that week`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not charge");
+    } finally {
+      setCharging(false);
+    }
+  };
 
   const s = data?.summary;
   const rates = data?.rates;
@@ -51,9 +78,9 @@ const FinanceTab = () => {
         <p className="kicker">Finance</p>
         <h2 className="font-heading text-xl font-semibold">Platform earnings</h2>
         <p className="mt-1 max-w-2xl text-sm text-ink/65">
-          AgoDeliver’s money — delivery and service fees, gas fill and wellness goods, shopping
-          fees, ads, and shelf fees. Shop item sales are pass-through and are not counted as
-          platform income.
+          AgoDeliver’s money — its share of delivery and MoMo fees, shopping fees, ads, and
+          collected shelf and bin fees, minus handler pay. Shop items, gas fill and wellness
+          goods are pass-through and are not counted as platform income.
         </p>
       </div>
 
@@ -136,7 +163,9 @@ const FinanceTab = () => {
             <StatCard
               label="Owner keep (Ago)"
               value={money(s?.ownerKeepGhs)}
-              hint="Platform share of fees + gas/wellness goods + shopping + ads + shelf accrual"
+              hint={`Fee share + shopping + ads + collected shelf/bin fees − handler pay ${money(
+                s?.handlerPayGhs
+              )}`}
               emphasize
             />
             <StatCard
@@ -305,6 +334,54 @@ const FinanceTab = () => {
             </ul>
           </section>
 
+          <LedgerSection
+            kind="handlerPay"
+            kicker="Payroll"
+            title="Pay handlers by week"
+            description={`Each handler earns ${pct(
+              rates?.handlerSharePct
+            )} of Ago’s share from their team’s jobs (delivery and MoMo fee splits plus shopping fees). Goods and tips are excluded.`}
+            weeks={ledgers?.handlerPay?.weeks || []}
+            paidLabel="Paid"
+            emptyText={`No handler team work in this ${period}.`}
+          />
+
+          <LedgerSection
+            kind="shopFee"
+            kicker="Receivable"
+            title="Shop shelf fees"
+            description={`₵${Number(rates?.weeklyShopFeeGhs ?? 0).toFixed(
+              0
+            )} per verified, enabled shop each week. The current week is charged automatically; earlier weeks only when you charge them. Only collected fees count as Ago income.`}
+            weeks={ledgers?.shopFees?.weeks || []}
+            paidLabel="Collected"
+            emptyText={`No shelf fees charged in this ${period}.`}
+            actions={
+              offset !== 0 && period === "week" ? (
+                <button
+                  type="button"
+                  disabled={charging}
+                  className="h-9 shrink-0 border border-gold px-3 font-heading text-xs font-semibold text-gold-deep disabled:opacity-50"
+                  onClick={() => void onChargeShelfWeek()}
+                >
+                  {charging ? "Charging…" : "Charge this week"}
+                </button>
+              ) : undefined
+            }
+          />
+
+          <LedgerSection
+            kind="binFee"
+            kicker="Receivable"
+            title="Bin collector platform fees"
+            description={`Collectors keep what customers pay for bin pickups and owe Ago ${pct(
+              rates?.binPlatformFeePct
+            )} of each week’s total. Only collected fees count as Ago income.`}
+            weeks={ledgers?.binFees?.weeks || []}
+            paidLabel="Collected"
+            emptyText={`No bins collected in this ${period}.`}
+          />
+
           <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
             <h3 className="font-heading text-lg font-semibold">How the split works</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/70">
@@ -317,12 +394,20 @@ const FinanceTab = () => {
               <li>
                 Ago keeps <strong>{pct(rates?.platformDeliveryPct)}</strong> of those delivery
                 fees and <strong>{pct(rates?.platformMmPct)}</strong> of MoMo fees, plus{" "}
-                <strong>100%</strong> of gas fill and wellness goods, static shopping fees, bin
-                fees, paid ads, and weekly shop shelf fees.
+                <strong>100%</strong> of static shopping fees, paid ads, and collected shelf fees.
               </li>
               <li>
-                Change shares under <strong>Payouts</strong>. Use the payroll section above to
-                settle each employee weekly.
+                Bin collectors keep bin fees and pay Ago{" "}
+                <strong>{pct(rates?.binPlatformFeePct)}</strong> weekly. Handlers earn{" "}
+                <strong>{pct(rates?.handlerSharePct)}</strong> of Ago’s share from their team.
+              </li>
+              <li>
+                Gas fill and wellness goods go to the plant / supplier — Ago earns only the
+                delivery fee on those jobs.
+              </li>
+              <li>
+                Change shares and rates under <strong>Payouts</strong>. Use the sections above to
+                settle each week.
               </li>
             </ul>
           </section>
@@ -330,7 +415,8 @@ const FinanceTab = () => {
           <section>
             <h3 className="font-heading text-lg font-semibold">Revenue by line</h3>
             <p className="mt-1 text-sm text-ink/60">
-              Gross = fees charged in period. Platform / rider = split of that gross.
+              Gross = fees charged in period. Riders / collectors and Ago = split of that gross;
+              for shelf and bin fees, Ago shows only what was collected.
             </p>
             <div className="mt-3 overflow-x-auto border border-divider">
               <table className="w-full min-w-[36rem] text-left text-sm">
@@ -339,7 +425,7 @@ const FinanceTab = () => {
                     <th className="px-3 py-2 font-normal">Line</th>
                     <th className="px-3 py-2 font-normal tabular-nums">Jobs</th>
                     <th className="px-3 py-2 font-normal tabular-nums">Gross</th>
-                    <th className="px-3 py-2 font-normal tabular-nums">Riders</th>
+                    <th className="px-3 py-2 font-normal tabular-nums">Riders / collectors</th>
                     <th className="px-3 py-2 font-normal tabular-nums">Ago</th>
                   </tr>
                 </thead>
@@ -375,12 +461,15 @@ const FinanceTab = () => {
                     <td className="px-3 py-3 tabular-nums">
                       {money(
                         (s?.grossServiceFeesGhs || 0) +
-                          (s?.grossGoodsGhs || 0) +
                           (data.lines?.adverts?.grossGhs || 0) +
                           (data.lines?.weeklyShopFees?.grossGhs || 0)
                       )}
                     </td>
-                    <td className="px-3 py-3 tabular-nums">{money(s?.riderEntitlementGhs)}</td>
+                    <td className="px-3 py-3 tabular-nums">
+                      {money(
+                        (s?.riderEntitlementGhs || 0) + (data.lines?.binFees?.riderShareGhs || 0)
+                      )}
+                    </td>
                     <td className="px-3 py-3 tabular-nums text-gold-deep">
                       {money(s?.ownerKeepGhs)}
                     </td>
@@ -394,12 +483,20 @@ const FinanceTab = () => {
             <div className="rounded-[4px] border border-divider bg-white px-4 py-4">
               <h3 className="font-heading text-lg font-semibold">Not Ago income</h3>
               <p className="mt-1 text-sm text-ink/60">
-                Money that passes through but belongs to vendors or customers.
+                Money that passes through but belongs to vendors, suppliers or customers.
               </p>
               <dl className="mt-4 space-y-2 text-sm">
                 <Row
                   label="Shop item sales (vendor)"
                   value={money(data.vendorPassThrough?.shopItemSalesGhs)}
+                />
+                <Row
+                  label="Gas fill (plant)"
+                  value={money(data.vendorPassThrough?.gasGoodsGhs)}
+                />
+                <Row
+                  label="Wellness goods (supplier)"
+                  value={money(data.vendorPassThrough?.wellnessGoodsGhs)}
                 />
                 <Row label="MoMo transfer amounts" value="Excluded" />
                 <Row label="Static goods estimate" value="Excluded" />
@@ -416,7 +513,12 @@ const FinanceTab = () => {
                 <strong className="tabular-nums">{money(s?.riderEntitlementGhs)}</strong>; you’ve
                 marked <strong className="tabular-nums">{money(s?.ridersPaidGhs)}</strong> paid
                 and <strong className="tabular-nums">{money(s?.ridersUnpaidGhs)}</strong> still
-                unpaid. After those rider payments, net balance (incl. accrued shelf fees) is{" "}
+                unpaid. Handler pay is{" "}
+                <strong className="tabular-nums">{money(s?.handlerPayGhs)}</strong> (
+                {money(s?.handlerUnpaidGhs)} unpaid). Still to collect: shelf fees{" "}
+                <strong className="tabular-nums">{money(s?.shelfFeesOutstandingGhs)}</strong>, bin
+                fees <strong className="tabular-nums">{money(s?.binFeesOutstandingGhs)}</strong>.
+                Cash left after rider and handler payments is{" "}
                 <strong className="tabular-nums text-gold-deep">
                   {money(s?.ownerAfterRiderPaymentsGhs)}
                 </strong>

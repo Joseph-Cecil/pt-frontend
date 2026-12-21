@@ -192,6 +192,8 @@ export const useUpdateSettings = () => {
     defaultServiceFeePercent?: number;
     mobileMoneyFeeSharePercentage?: number;
     weeklyShopFeeGhs?: number;
+    binPlatformFeePercentage?: number;
+    handlerSharePercentage?: number;
     gasDeliveryFeeGhs?: number;
     wellnessDeliveryFeeGhs?: number;
     staticDeliveryFeeGhs?: number;
@@ -209,6 +211,7 @@ export const useUpdateSettings = () => {
     const data = await res.json();
     await queryClient.invalidateQueries(["adminSettings"]);
     await queryClient.invalidateQueries(["adminPayouts"]);
+    await queryClient.invalidateQueries(["adminFinance"]);
     await queryClient.invalidateQueries(["adminOverview"]);
     await queryClient.invalidateQueries(["deliveryConfig"]);
     return data;
@@ -312,6 +315,43 @@ export const useAdminFinance = (period: FinancePeriod = "week", offset = 0) =>
     },
     { keepPreviousData: true }
   );
+
+export type LedgerKind = "shopFee" | "binFee" | "handlerPay";
+
+const LEDGER_PATHS: Record<LedgerKind, string> = {
+  shopFee: "shop-fees",
+  binFee: "bin-fees",
+  handlerPay: "handler-payouts",
+};
+
+export const useToggleLedgerPaid = () => {
+  const qc = useQueryClient();
+  const toggle = async (kind: LedgerKind, id: string) => {
+    const res = await apiFetch(
+      `/api/admin-order/${LEDGER_PATHS[kind]}/${id}/toggle-paid`,
+      { method: "PATCH" }
+    );
+    if (!res.ok) throw new Error("Failed to update");
+    await qc.invalidateQueries(["adminFinance"]);
+    return res.json();
+  };
+  return { toggle };
+};
+
+export const useChargeShopFeesWeek = () => {
+  const qc = useQueryClient();
+  const charge = async (weekStart: string) => {
+    const res = await apiFetch("/api/admin-order/shop-fees/charge-week", {
+      method: "POST",
+      body: JSON.stringify({ weekStart }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.message || "Failed to charge shelf fees");
+    await qc.invalidateQueries(["adminFinance"]);
+    return data as { shops: number; amountGhs: number };
+  };
+  return { charge };
+};
 
 export const useAdminShopPayouts = () =>
   useQuery(["adminShopPayouts"], async () => {
