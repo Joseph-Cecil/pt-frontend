@@ -279,7 +279,11 @@ const ShopsTab = () => {
             Save fee
           </button>
         </div>
-        <p className="mt-2 text-xs text-ink/50">Current: ₵{weeklyFee}/week</p>
+        <p className="mt-2 text-xs text-ink/50">
+          Current: ₵{weeklyFee}/week. A change applies to this week’s unpaid charges and every
+          week after; weeks already collected keep their amount. Track payments under Finance →
+          Shop shelf fees.
+        </p>
       </section>
 
       <section>

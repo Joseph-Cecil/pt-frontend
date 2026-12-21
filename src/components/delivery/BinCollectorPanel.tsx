@@ -1,0 +1,194 @@
+import { useMutation, useQuery, useQueryClient } from "react-query";
+import { toast } from "sonner";
+import { apiFetch } from "@/api/apiFetch";
+
+type BinJob = {
+  _id: string;
+  trackingId?: string;
+  customerName?: string;
+  phoneNumber: string;
+  areaName: string;
+  landmark: string;
+  gatePhotoUrl?: string | null;
+  loadType: "bags" | "full_skip";
+  bagCount?: number;
+  preferredWindow?: string;
+  notes?: string;
+  feeGhs: number;
+  status: "assigned" | "enroute" | "collected" | "pending" | "cancelled";
+};
+
+type BinFeeWeek = {
+  _id: string;
+  weekStart: string;
+  weekEnd: string;
+  jobsCount: number;
+  grossCollectedGhs: number;
+  feePct: number;
+  amountDue: number;
+  isPaid: boolean;
+};
+
+const money = (n?: number) => `₵${Number(n || 0).toFixed(2)}`;
+
+const weekLabel = (start: string, end: string) =>
+  `${new Date(start).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(
+    end
+  ).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+
+const getJson = async (path: string) => {
+  const res = await apiFetch(path);
+  if (!res.ok) throw new Error("Failed to load");
+  return res.json();
+};
+
+const BinCollectorPanel = () => {
+  const qc = useQueryClient();
+  const { data: jobsData, isLoading } = useQuery(["binCollectorJobs"], () =>
+    getJson("/api/bin/collector")
+  );
+  const { data: feesData } = useQuery(["binCollectorFees"], () =>
+    getJson("/api/bin/collector/fees")
+  );
+
+  const { mutateAsync: setStatus, isLoading: saving } = useMutation(
+    async ({ id, status }: { id: string; status: "enroute" | "collected" }) => {
+      const res = await apiFetch(`/api/bin/handler/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || "Could not update");
+      return data;
+    },
+    {
+      onSuccess: () => {
+        void qc.invalidateQueries(["binCollectorJobs"]);
+        void qc.invalidateQueries(["binCollectorFees"]);
+      },
+    }
+  );
+
+  const advance = async (job: BinJob) => {
+    const next = job.status === "assigned" ? "enroute" : "collected";
+    try {
+      await setStatus({ id: job._id, status: next });
+      toast.success(next === "enroute" ? "On the way" : `Collected — ${money(job.feeGhs)} is yours`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not update");
+    }
+  };
+
+  const jobs: BinJob[] = jobsData?.requests || [];
+  const fees: BinFeeWeek[] = feesData?.fees || [];
+  const feePct = Number(feesData?.feePct ?? 0.05);
+  const owed = fees.filter((f) => !f.isPaid).reduce((s, f) => s + (Number(f.amountDue) || 0), 0);
+
+  return (
+    <section className="mt-6 space-y-6">
+      <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
+        <p className="kicker">Bin pickups</p>
+        <h2 className="mt-1 font-heading text-xl font-semibold">My bin jobs</h2>
+        <p className="mt-1 text-sm text-ink/65">
+          Collect the fee from the customer — it is yours. Each week you pay Ago{" "}
+          {Math.round(feePct * 100)}% of what you collected to stay on the platform.
+        </p>
+
+        <ul className="mt-4 divide-y divide-divider border-t border-divider">
+          {jobs.map((job) => (
+            <li key={job._id} className="py-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-heading font-semibold">{job.landmark}</p>
+                  <p className="text-sm text-ink/70">
+                    {job.areaName} ·{" "}
+                    {job.loadType === "full_skip"
+                      ? "Full skip"
+                      : `${job.bagCount || 1} bag${(job.bagCount || 1) === 1 ? "" : "s"}`}
+                    {job.preferredWindow ? ` · ${job.preferredWindow.replace("_", " ")}` : ""}
+                  </p>
+                  <p className="mt-1 text-xs text-ink/55">
+                    {job.customerName ? `${job.customerName} · ` : ""}
+                    <a className="text-gold-deep" href={`tel:${job.phoneNumber}`}>
+                      {job.phoneNumber}
+                    </a>
+                    {job.trackingId ? ` · ${job.trackingId}` : ""}
+                  </p>
+                  {job.notes && <p className="mt-1 text-xs text-ink/55">“{job.notes}”</p>}
+                  {job.gatePhotoUrl && (
+                    <a
+                      href={job.gatePhotoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-block text-xs text-gold-deep"
+                    >
+                      View gate photo
+                    </a>
+                  )}
+                </div>
+                <div className="text-right">
+                  <p className="font-heading text-lg font-semibold tabular-nums">{money(job.feeGhs)}</p>
+                  <p className="text-xs uppercase tracking-[0.12em] text-gold-deep">{job.status}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                className="mt-3 h-10 w-full border border-gold font-heading text-sm font-semibold text-gold-deep disabled:opacity-50"
+                onClick={() => void advance(job)}
+              >
+                {job.status === "assigned" ? "I'm on the way" : "Bin collected — fee received"}
+              </button>
+            </li>
+          ))}
+          {!jobs.length && (
+            <li className="py-8 text-center text-sm text-ink/50">
+              {isLoading ? "Loading…" : "No bin jobs assigned right now."}
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
+        <p className="kicker">Platform fee</p>
+        <div className="mt-1 flex items-end justify-between gap-3">
+          <h2 className="font-heading text-xl font-semibold">Owed to Ago</h2>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-gold-deep">{money(owed)}</p>
+        </div>
+        <p className="mt-1 text-sm text-ink/65">
+          Settle with your handler or Ago each week. The current week updates as you collect.
+        </p>
+        <ul className="mt-4 divide-y divide-divider border-t border-divider">
+          {fees.map((f) => (
+            <li key={f._id} className="flex items-start justify-between gap-3 py-3">
+              <div>
+                <p className="font-heading font-semibold">{weekLabel(f.weekStart, f.weekEnd)}</p>
+                <p className="mt-0.5 text-xs text-ink/55">
+                  {f.jobsCount} bins · {money(f.grossCollectedGhs)} collected ·{" "}
+                  {Math.round(Number(f.feePct) * 100)}%
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="font-heading text-lg font-semibold tabular-nums">{money(f.amountDue)}</p>
+                <p
+                  className={
+                    f.isPaid
+                      ? "text-xs uppercase tracking-wide text-emerald-700"
+                      : "text-xs uppercase tracking-wide text-amber-800"
+                  }
+                >
+                  {f.isPaid ? "Paid" : "Unpaid"}
+                </p>
+              </div>
+            </li>
+          ))}
+          {!fees.length && (
+            <li className="py-6 text-center text-sm text-ink/50">No collected bins yet.</li>
+          )}
+        </ul>
+      </div>
+    </section>
+  );
+};
+
+export default BinCollectorPanel;

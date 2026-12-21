@@ -17,10 +17,11 @@ import {
 } from "@/api/DeliveryApi";
 import { StaffTabs } from "@/components/staff/StaffShell";
 import { apiFetch } from "@/api/apiFetch";
+import BinCollectorPanel from "@/components/delivery/BinCollectorPanel";
 
 const DONE = new Set(["delivered", "paid", "cancelled", "rejected"]);
 
-type Tab = "home" | "offers" | "earnings" | "activity";
+type Tab = "home" | "offers" | "earnings" | "activity" | "bins";
 
 const money = (n?: number) =>
   n == null || Number.isNaN(n) ? "—" : `₵${Number(n).toFixed(2)}`;
@@ -523,6 +524,7 @@ const DeliveryDashboard = () => {
             { id: "offers", label: online ? `Offers${offerCount ? ` (${offerCount})` : ""}` : "Offers" },
             { id: "earnings", label: "Earnings" },
             { id: "activity", label: "Activity" },
+            ...(me?.isBinCollector ? [{ id: "bins", label: "Bins" }] : []),
           ]}
           active={tab}
           onChange={(id) => setTab(id as Tab)}
@@ -962,6 +964,8 @@ const DeliveryDashboard = () => {
             </div>
           </section>
         )}
+
+        {tab === "bins" && me?.isBinCollector && <BinCollectorPanel />}
 
         {tab === "activity" && (
           <section className="mt-6">
