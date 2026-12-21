@@ -331,7 +331,7 @@ const AppRoutes = () => {
       <Route
         path="/gas-fill"
         element={
-          <PageWrapper routeType="form">
+          <PageWrapper routeType="form" noPadding contained={false}>
             <GasFillPage />
           </PageWrapper>
         }

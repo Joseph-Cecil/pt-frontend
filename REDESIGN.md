@@ -147,6 +147,14 @@ name `text-[17px] font-bold`, what they sell in `text-ago-muted`, time and fee w
 - **Black** banner: vendor/rider recruitment. Yellow pill kicker, white heading with a yellow phrase, red button, photo on the right.
 - **Green** panel: heroes and key moments.
 
+### Service request pages
+Gas, MoMo, wellness, bins and similar forms use `src/components/service/ServiceUi.tsx`:
+`ServiceShell` (white page + green hero with photo), `Step` (numbered card), `Chip`,
+`OptionCard`, `CostSummary` (yellow breakdown with big total) and `ResultDialog`
+(pop-in success popup with ticket-style code). Field and button class recipes live in
+`src/lib/formStyles.ts` (`fieldClass`, `labelClass`, `cardClass`, `redButtonClass`,
+`outlineButtonClass`). Sign-in screens use `src/components/auth/AuthUi.tsx` instead.
+
 ### Status pills
 Use `<StatusPill status={…} />` (`src/components/StatusPill.tsx`) for any order/job status:
 yellow while in progress, light green when done, black when cancelled/failed. Labels come from
@@ -240,6 +248,8 @@ Photos are the core of this design. Every visual slot should show a real photo w
 | Reference page | `src/pages/Homepage.tsx` |
 | Image with fallback | `src/components/FallbackImage.tsx` |
 | Status pill | `src/components/StatusPill.tsx`, `src/lib/statusLabel.ts` |
+| Service page parts | `src/components/service/ServiceUi.tsx`, `src/lib/formStyles.ts` |
+| Sign-in parts | `src/components/auth/AuthShell.tsx`, `src/components/auth/AuthUi.tsx` |
 | Logo | `src/components/Logo.tsx` |
 | Chrome | `src/components/Header.tsx`, `MainNav.tsx`, `MobileNav.tsx`, `Username.tsx`, `Footer.tsx`, `TabBar.tsx` |
 | Static photos | `public/home/` |

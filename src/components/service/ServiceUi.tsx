@@ -1,0 +1,217 @@
+import type { ReactNode, Ref } from "react";
+import { Check, type LucideIcon } from "lucide-react";
+import FallbackImage from "@/components/FallbackImage";
+import { cn } from "@/lib/utils";
+
+/** Building blocks for the service request pages (gas, MoMo, wellness, bins…). */
+
+type ShellProps = {
+  kicker: string;
+  title: string;
+  /** Second part of the heading, shown in yellow. */
+  highlight?: string;
+  intro?: ReactNode;
+  image?: string;
+  icon: LucideIcon;
+  children: ReactNode;
+};
+
+/** Page wrapper with the green hero used by every service page. */
+export const ServiceShell = ({ kicker, title, highlight, intro, image, icon: Icon, children }: ShellProps) => (
+  <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-3 sm:px-6">
+      <section className="grid items-center gap-5 rounded-[28px] bg-ago-green p-5 text-white sm:grid-cols-[1fr_auto] sm:p-8">
+        <div>
+          <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink sm:text-sm">
+            {kicker}
+          </span>
+          <h1 className="mt-3 text-balance font-display text-[38px] font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+            {title}
+            {highlight && (
+              <>
+                {" "}
+                <span className="text-ago-sun">{highlight}</span>
+              </>
+            )}
+          </h1>
+          {intro && (
+            <p className="mt-3 max-w-md text-pretty text-[15px] leading-relaxed sm:text-base">{intro}</p>
+          )}
+        </div>
+        <div className="hidden h-44 w-40 overflow-hidden rounded-3xl sm:block">
+          <FallbackImage
+            srcs={[image]}
+            className="size-full object-cover"
+            fallback={
+              <div className="flex size-full items-center justify-center bg-ago-green-soft">
+                <Icon className="size-12" strokeWidth={1.5} aria-hidden />
+              </div>
+            }
+          />
+        </div>
+      </section>
+      {children}
+    </div>
+  </div>
+);
+
+/** Numbered form section. */
+export const Step = ({
+  n,
+  title,
+  hint,
+  children,
+  className,
+}: {
+  n: number;
+  title: string;
+  hint?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) => (
+  <section className={cn("rounded-[22px] border border-ago-line bg-white p-5 lg:p-6", className)}>
+    <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.02em]">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ago-ink font-friendly text-sm font-bold text-ago-sun">
+        {n}
+      </span>
+      {title}
+    </h2>
+    {hint && <p className="mt-1.5 text-sm text-ago-muted">{hint}</p>}
+    <div className="mt-4">{children}</div>
+  </section>
+);
+
+/** Round toggle chip: green when selected. */
+export const Chip = ({
+  selected,
+  onClick,
+  children,
+  className,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  className?: string;
+}) => (
+  <button
+    type="button"
+    aria-pressed={selected}
+    onClick={onClick}
+    className={cn(
+      "h-11 rounded-full px-4 text-[15px] tabular-nums transition-colors",
+      selected
+        ? "bg-ago-green font-bold text-white"
+        : "bg-ago-sand font-medium text-ago-ink hover:bg-ago-green-tint",
+      className
+    )}
+  >
+    {children}
+  </button>
+);
+
+/** Bigger selectable card for options that need a second line. */
+export const OptionCard = ({
+  selected,
+  onClick,
+  title,
+  sub,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  title: ReactNode;
+  sub?: ReactNode;
+}) => (
+  <button
+    type="button"
+    aria-pressed={selected}
+    onClick={onClick}
+    className={cn(
+      "relative rounded-2xl border-2 p-3.5 text-left transition-colors active:scale-[0.98]",
+      selected ? "border-ago-green bg-ago-green-tint" : "border-ago-line bg-white hover:border-ago-green"
+    )}
+  >
+    <span className="block font-display text-xl font-extrabold tracking-[-0.02em]">{title}</span>
+    {sub && <span className="mt-0.5 block text-[13px] text-ago-muted">{sub}</span>}
+    {selected && (
+      <span className="absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full bg-ago-green text-white">
+        <Check className="size-3.5" strokeWidth={3} aria-hidden />
+      </span>
+    )}
+  </button>
+);
+
+/** Yellow cost breakdown with a big total. */
+export const CostSummary = ({
+  title = "Your estimate",
+  intro,
+  rows,
+  totalLabel = "Estimate",
+  total,
+}: {
+  title?: string;
+  intro?: ReactNode;
+  rows: [label: ReactNode, value: string][];
+  totalLabel?: string;
+  total: string;
+}) => (
+  <section className="rounded-[22px] bg-ago-sun p-5 lg:p-6">
+    <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">{title}</h2>
+    {intro && <p className="mt-1.5 text-[15px]">{intro}</p>}
+    <dl className="mt-3 space-y-1.5 text-[15px]">
+      {rows.map(([label, value], i) => (
+        <div key={i} className="flex justify-between tabular-nums">
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+      <div className="flex items-baseline justify-between border-t border-ago-ink/15 pt-2.5">
+        <dt className="font-bold">{totalLabel}</dt>
+        <dd className="font-display text-[28px] font-extrabold tabular-nums">{total}</dd>
+      </div>
+    </dl>
+  </section>
+);
+
+/** Success popup after a request is sent. */
+export const ResultDialog = ({
+  dialogRef,
+  onClose,
+  title = "We don hear you.",
+  code,
+  children,
+}: {
+  dialogRef: Ref<HTMLDivElement>;
+  onClose: () => void;
+  title?: string;
+  code?: string;
+  children: ReactNode;
+}) => (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+    role="presentation"
+    onClick={onClose}
+  >
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="service-result-title"
+      className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-[28px] bg-white p-6 text-center font-friendly text-ago-ink"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-ago-sun text-ago-green-deep motion-safe:animate-[ago-pop_500ms_cubic-bezier(0.2,0,0,1.4)_both]">
+        <Check className="size-8" strokeWidth={3} aria-hidden />
+      </span>
+      <h2 id="service-result-title" className="mt-4 font-display text-[30px] font-extrabold tracking-[-0.03em]">
+        {title}
+      </h2>
+      {code && (
+        <p className="mx-auto mt-3 inline-flex flex-col items-center rounded-2xl border-2 border-dashed border-ago-line px-5 py-2">
+          <span className="text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">Tracking code</span>
+          <span className="font-mono text-lg font-bold">{code}</span>
+        </p>
+      )}
+      {children}
+    </div>
+  </div>
+);
