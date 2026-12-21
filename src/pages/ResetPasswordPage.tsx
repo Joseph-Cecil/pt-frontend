@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, KeyRound, Loader2, AlertTriangle } from "lucide-react";
+import { AlertTriangle, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "@/api/apiClient";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import AuthShell from "@/components/auth/AuthShell";
+import { AuthBackLink, AuthButton, AuthIcon, AuthInput } from "@/components/auth/AuthUi";
 
 const schema = z
   .object({
@@ -48,9 +46,10 @@ const ResetPasswordPage = () => {
         description: "Sign in with your new password.",
       });
       navigate("/staff/login");
-    } catch (error: any) {
-      const status = error?.response?.status;
-      const message = error?.response?.data?.message;
+    } catch (error) {
+      const err = error as { response?: { status?: number; data?: { message?: string } } };
+      const status = err?.response?.status;
+      const message = err?.response?.data?.message;
       if (status === 400) {
         setExpired(true);
         return;
@@ -62,31 +61,24 @@ const ResetPasswordPage = () => {
   if (!token || expired) {
     return (
       <AuthShell>
-        <div className="text-center">
-          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
-            <AlertTriangle className="size-7" aria-hidden />
+        <div className="rounded-[22px] bg-ago-sand px-5 py-10 text-center">
+          <div className="flex justify-center">
+            <AuthIcon icon={AlertTriangle} />
           </div>
-          <h1 className="text-2xl font-semibold text-stone-900">
+          <h1 className="font-display text-[30px] font-extrabold tracking-[-0.03em]">
             {token ? "This link has expired" : "Reset link missing"}
           </h1>
-          <p className="mt-3 text-pretty text-stone-600">
+          <p className="mt-3 text-pretty text-[15px] text-ago-muted">
             {token
               ? "Reset links work once and last an hour. Request a new one and we’ll email it straight away."
               : "This page needs a reset link from your email. Request one to continue."}
           </p>
-          <Button
-            onClick={() => navigate("/forgot-password")}
-            className="mt-6 h-11 w-full bg-gold-deep text-white hover:bg-gold-deep"
-          >
+          <AuthButton type="button" onClick={() => navigate("/forgot-password")} className="mt-6">
             Request a new link
-          </Button>
-          <Link
-            to="/staff/login"
-            className="mt-5 inline-flex items-center gap-2 text-sm text-stone-600 hover:text-stone-900"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Back to sign in
-          </Link>
+          </AuthButton>
+          <div className="mt-3">
+            <AuthBackLink />
+          </div>
         </div>
       </AuthShell>
     );
@@ -97,65 +89,34 @@ const ResetPasswordPage = () => {
       title="Choose a new password"
       subtitle="At least 8 characters, including a number."
     >
-      <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-amber-50 text-gold-deep">
-        <KeyRound className="size-6" aria-hidden />
-      </div>
+      <AuthIcon icon={KeyRound} />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-        <div className="space-y-2">
-          <Label htmlFor="password">New password</Label>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            aria-invalid={!!errors.password}
-            className="h-11"
-            {...register("password")}
-          />
-          {errors.password && (
-            <p className="text-sm text-red-600">{errors.password.message}</p>
-          )}
-        </div>
+        <AuthInput
+          id="password"
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register("password")}
+        />
 
-        <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirm new password</Label>
-          <Input
-            id="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            aria-invalid={!!errors.confirmPassword}
-            className="h-11"
-            {...register("confirmPassword")}
-          />
-          {errors.confirmPassword && (
-            <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>
-          )}
-        </div>
+        <AuthInput
+          id="confirmPassword"
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register("confirmPassword")}
+        />
 
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="h-11 w-full bg-gold-deep text-white hover:bg-gold-deep"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
-              Updating…
-            </>
-          ) : (
-            "Update password"
-          )}
-        </Button>
+        <AuthButton type="submit" loading={isSubmitting} loadingLabel="Updating…">
+          Update password
+        </AuthButton>
       </form>
 
-      <div className="mt-6 text-center">
-        <Link
-          to="/staff/login"
-          className="inline-flex items-center gap-2 text-sm text-stone-600 hover:text-stone-900"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          Back to sign in
-        </Link>
+      <div className="mt-4 text-center">
+        <AuthBackLink />
       </div>
     </AuthShell>
   );

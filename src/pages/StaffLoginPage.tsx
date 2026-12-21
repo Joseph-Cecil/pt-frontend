@@ -1,13 +1,8 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { useNavigate, Link, useLocation } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, AlertCircle } from "lucide-react";
-import { m, useReducedMotion } from "framer-motion";
 import AuthShell from "@/components/auth/AuthShell";
+import { AuthButton, AuthError, AuthInput, AuthLink } from "@/components/auth/AuthUi";
 
 const isSafeReturnPath = (value: unknown): value is string =>
   typeof value === "string" && value.startsWith("/") && !value.startsWith("//");
@@ -26,7 +21,6 @@ const StaffLoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const reduceMotion = useReducedMotion();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -73,87 +67,53 @@ const StaffLoginPage = () => {
   return (
     <AuthShell
       title="Ago! Who dey there?"
-      subtitle="Vendors, riders and staff sign in here. Shopping instead? Use your WhatsApp number."
+      subtitle="Vendors, riders and staff sign in here with email."
       footer={
         <>
-          New vendor?{" "}
-          <Link to="/manage-shop" className="text-gold-deep underline">
-            Open your shop
-          </Link>
+          New vendor? <AuthLink to="/manage-shop">Open your shop</AuthLink>
         </>
       }
     >
-      <p className="mb-6 text-sm text-ink/70">
-        Shopping instead?{" "}
-        <Link to="/login" className="text-gold-deep underline">
-          Use your WhatsApp number
-        </Link>
+      <p className="mb-6 rounded-2xl bg-ago-green-tint px-4 py-3 text-[15px] text-ago-green-deep">
+        Shopping instead? <AuthLink to="/login">Use your WhatsApp number</AuthLink>
       </p>
 
       <form onSubmit={submit} className="space-y-5" noValidate>
-        <div className="space-y-2">
-          <Label htmlFor="email" className="kicker">
-            Email
-          </Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-            className="h-11"
-          />
-        </div>
+        <AuthInput
+          id="email"
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+        />
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <Label htmlFor="password" className="kicker">
-              Password
-            </Label>
+        <AuthInput
+          id="password"
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          autoComplete="current-password"
+          aside={
             <Link
               to="/forgot-password"
-              className="text-sm text-gold-deep underline"
+              className="text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
             >
               Forgot it?
             </Link>
-          </div>
-          <Input
-            id="password"
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            className="h-11"
-          />
-        </div>
+          }
+        />
 
-        {error && (
-          <m.div
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-          >
-            <Alert variant="destructive">
-              <AlertCircle className="size-4" aria-hidden />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          </m.div>
-        )}
+        {error && <AuthError message={error} />}
 
-        <Button type="submit" disabled={loading} className="h-11 w-full">
-          {loading ? (
-            <>
-              <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
-              Signing in…
-            </>
-          ) : (
-            "Sign in"
-          )}
-        </Button>
+        <AuthButton type="submit" loading={loading} loadingLabel="Signing in…">
+          Sign in
+        </AuthButton>
       </form>
     </AuthShell>
   );

@@ -1,15 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, Mail, Loader2, CheckCircle2 } from "lucide-react";
+import { Mail, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "@/api/apiClient";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import AuthShell from "@/components/auth/AuthShell";
+import { AuthBackLink, AuthButton, AuthIcon, AuthInput } from "@/components/auth/AuthUi";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -32,8 +29,8 @@ const ForgotPasswordPage = () => {
       await apiClient.post("/api/auth/forgot-password", values);
       setSubmittedEmail(values.email);
       setSent(true);
-    } catch (error: any) {
-      const status = error?.response?.status;
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
       toast.error(
         status === 429
           ? "Too many attempts. Wait a few minutes and try again."
@@ -42,86 +39,57 @@ const ForgotPasswordPage = () => {
     }
   };
 
-  return (
-    <AuthShell
-      title={sent ? undefined : "Forgot your password?"}
-      subtitle={
-        sent
-          ? undefined
-          : "Enter the email on your account and we’ll send a reset link."
-      }
-    >
-      {sent ? (
-        <div className="text-center">
-          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-amber-50 text-gold-deep">
-            <CheckCircle2 className="size-7" aria-hidden />
+  if (sent) {
+    return (
+      <AuthShell>
+        <div className="rounded-[22px] bg-ago-sand px-5 py-10 text-center">
+          <div className="flex justify-center">
+            <AuthIcon icon={MailCheck} tone="green" />
           </div>
-          <h1 className="text-2xl font-semibold text-stone-900">Check your email</h1>
-          <p className="mt-3 text-pretty text-stone-600">
-            If <span className="font-medium text-stone-900">{submittedEmail}</span> is
-            registered, we’ve sent a link to reset your password.
+          <h1 className="font-display text-[30px] font-extrabold tracking-[-0.03em]">
+            Check your email
+          </h1>
+          <p className="mt-3 text-pretty text-[15px]">
+            If <strong>{submittedEmail}</strong> is registered, we’ve sent a link to reset your
+            password.
           </p>
-          <p className="mt-2 text-sm text-stone-500">
+          <p className="mt-2 text-sm text-ago-muted">
             The link works once and expires in an hour. Check spam if you don’t see it.
           </p>
-          <Link
-            to="/staff/login"
-            className="mt-6 inline-flex items-center gap-2 font-medium text-gold-deep hover:text-gold-deep"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Back to sign in
-          </Link>
+          <div className="mt-4">
+            <AuthBackLink />
+          </div>
         </div>
-      ) : (
-        <>
-          <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-amber-50 text-gold-deep">
-            <Mail className="size-6" aria-hidden />
-          </div>
+      </AuthShell>
+    );
+  }
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email address</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                aria-invalid={!!errors.email}
-                className="h-11"
-                {...register("email")}
-              />
-              {errors.email && (
-                <p className="text-sm text-red-600">{errors.email.message}</p>
-              )}
-            </div>
+  return (
+    <AuthShell
+      title="Forgot your password?"
+      subtitle="Enter the email on your account and we’ll send a reset link."
+    >
+      <AuthIcon icon={Mail} />
 
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="h-11 w-full bg-gold-deep text-white hover:bg-gold-deep"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
-                  Sending…
-                </>
-              ) : (
-                "Send reset link"
-              )}
-            </Button>
-          </form>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <AuthInput
+          id="email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email?.message}
+          {...register("email")}
+        />
 
-          <div className="mt-6 text-center">
-            <Link
-              to="/staff/login"
-              className="inline-flex items-center gap-2 text-sm text-stone-600 hover:text-stone-900"
-            >
-              <ArrowLeft className="size-4" aria-hidden />
-              Back to sign in
-            </Link>
-          </div>
-        </>
-      )}
+        <AuthButton type="submit" loading={isSubmitting} loadingLabel="Sending…">
+          Send reset link
+        </AuthButton>
+      </form>
+
+      <div className="mt-4 text-center">
+        <AuthBackLink />
+      </div>
     </AuthShell>
   );
 };

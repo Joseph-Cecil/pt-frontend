@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, Check, Loader2, MapPin, MessageCircle, Search } from "lucide-react";
-import { m, useReducedMotion } from "framer-motion";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Check, MapPin, MessageCircle, Search } from "lucide-react";
 import { useAuth } from "@/auth/AuthProvider";
 import AuthShell from "@/components/auth/AuthShell";
+import { AuthButton, AuthError, AuthLink } from "@/components/auth/AuthUi";
 import { persistHomeAreaId, useGeoAreas } from "@/api/geoApi";
 import { cn } from "@/lib/utils";
 import apiClient from "@/api/apiClient";
@@ -31,7 +31,6 @@ const LoginPage = () => {
   const { sendOtp, verifyOtp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const reduceMotion = useReducedMotion();
   const { areas, isLoading: areasLoading } = useGeoAreas();
 
   const [step, setStep] = useState<Step>("number");
@@ -168,12 +167,7 @@ const LoginPage = () => {
       footer={
         <>
           Staff?{" "}
-          <Link
-            to="/staff/login"
-            className="font-bold text-ago-green no-underline hover:text-ago-green-deep"
-          >
-            Sign in with email
-          </Link>
+          <AuthLink to="/staff/login">Sign in with email</AuthLink>
         </>
       }
     >
@@ -235,17 +229,11 @@ const LoginPage = () => {
               Have a referral code?
             </button>
           )}
-          {error && <ErrorNote reduceMotion={!!reduceMotion} message={error} />}
-          <PrimaryButton type="submit" disabled={loading}>
-            {loading ? (
-              <Spinner label="Sending…" />
-            ) : (
-              <>
-                <MessageCircle className="mr-2 size-5" aria-hidden />
-                Send my code on WhatsApp
-              </>
-            )}
-          </PrimaryButton>
+          {error && <AuthError message={error} />}
+          <AuthButton type="submit" loading={loading} loadingLabel="Sending…">
+            <MessageCircle className="mr-2 size-5" aria-hidden />
+            Send my code on WhatsApp
+          </AuthButton>
           <p className="text-center text-sm text-ago-muted">
             or{" "}
             <button
@@ -303,10 +291,10 @@ const LoginPage = () => {
               />
             ))}
           </div>
-          {error && <ErrorNote reduceMotion={!!reduceMotion} message={error} />}
-          <PrimaryButton type="submit" disabled={loading || code.length !== 6}>
-            {loading ? <Spinner label="Checking…" /> : "Confirm code"}
-          </PrimaryButton>
+          {error && <AuthError message={error} />}
+          <AuthButton type="submit" disabled={code.length !== 6} loading={loading} loadingLabel="Checking…">
+            Confirm code
+          </AuthButton>
           <p className="flex flex-wrap items-center justify-center gap-x-1 text-sm text-ago-muted">
             {resendIn > 0 ? (
               <span className="flex h-11 items-center">
@@ -401,53 +389,14 @@ const LoginPage = () => {
               );
             })}
           </div>
-          {error && <ErrorNote reduceMotion={!!reduceMotion} message={error} />}
-          <PrimaryButton type="submit" disabled={loading || !areaId}>
-            {loading ? <Spinner label="Saving…" /> : "Save my area"}
-          </PrimaryButton>
+          {error && <AuthError message={error} />}
+          <AuthButton type="submit" disabled={!areaId} loading={loading} loadingLabel="Saving…">
+            Save my area
+          </AuthButton>
         </form>
       )}
     </AuthShell>
   );
 };
-
-const PrimaryButton = ({
-  className,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button
-    {...props}
-    className={cn(
-      "flex h-12 w-full items-center justify-center rounded-xl bg-ago-red text-[15px] font-bold text-white transition-transform hover:bg-ago-red-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ago-red",
-      className
-    )}
-  />
-);
-
-const Spinner = ({ label }: { label: string }) => (
-  <>
-    <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
-    {label}
-  </>
-);
-
-const ErrorNote = ({
-  message,
-  reduceMotion,
-}: {
-  message: string;
-  reduceMotion: boolean;
-}) => (
-  <m.div
-    role="alert"
-    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-    className="flex items-start gap-2.5 rounded-2xl bg-ago-red-tint px-4 py-3 text-sm font-bold text-ago-red-deep"
-  >
-    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-    {message}
-  </m.div>
-);
 
 export default LoginPage;
