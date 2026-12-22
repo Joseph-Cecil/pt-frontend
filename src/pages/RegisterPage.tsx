@@ -320,7 +320,7 @@ const RegisterPage = () => {
   // ============================================
 
   return (
-    <div className="flex min-h-screen-safe items-center justify-center bg-ago-sand px-4 py-12 text-ago-ink selection:bg-ago-sun-tint selection:text-ink">
+    <div className="flex min-h-screen-safe items-center justify-center bg-ago-sand px-4 py-12 text-ago-ink selection:bg-ago-sun-tint selection:text-ago-ink">
       <m.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -334,7 +334,7 @@ const RegisterPage = () => {
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
           >
-            <h1 className="mb-2 text-balance text-3xl font-semibold text-ago-ink md:text-4xl">
+            <h1 className="mb-2 text-balance font-display text-[34px] font-extrabold tracking-[-0.03em] text-ago-ink sm:text-[40px]">
               Create your account
             </h1>
             <p className="text-pretty text-ago-muted">
@@ -348,7 +348,7 @@ const RegisterPage = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="rounded-2xl bg-white p-8 shadow-[0_12px_32px_-18px_rgba(234,88,12,0.45)] outline outline-1 outline-ago-sun-tint/80"
+          className="rounded-[28px] bg-white p-6 sm:p-8 shadow-sm ring-1 ring-ago-line"
         >
           {/* Checkout Notice */}
           <AnimatePresence>
@@ -359,9 +359,9 @@ const RegisterPage = () => {
                 exit={{ opacity: 0, height: 0 }}
                 className="mb-6"
               >
-                <Alert className="bg-ago-sun-tint border-ago-sun-tint text-gold-deep dark:bg-ink/20 dark:border-gold-deep">
+                <Alert className="bg-ago-sun-tint border-ago-sun-tint text-ago-green-deep">
                   <div className="flex items-center gap-2">
-                    <ShoppingCart className="h-4 w-4 text-gold-deep dark:text-gold" />
+                    <ShoppingCart className="h-4 w-4 text-ago-green-deep" />
                     <AlertDescription className="text-sm font-medium">
                       Create an account to complete your checkout
                     </AlertDescription>
@@ -378,7 +378,7 @@ const RegisterPage = () => {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
-                className="absolute inset-0 flex items-center justify-center bg-white/90 dark:bg-gray-800/90 rounded-2xl z-10"
+                className="absolute inset-0 flex items-center justify-center bg-white/90 rounded-2xl z-10"
               >
                 <div className="text-center">
                   <m.div
@@ -388,10 +388,10 @@ const RegisterPage = () => {
                   >
                     <CheckCircle2 className="w-20 h-20 text-ago-green mx-auto mb-4" />
                   </m.div>
-                  <p className="text-xl font-bold text-ago-ink dark:text-gray-100">
+                  <p className="text-xl font-bold text-ago-ink">
                     Account Created!
                   </p>
-                  <p className="text-ago-muted dark:text-gray-400">
+                  <p className="text-ago-muted">
                     Redirecting...
                   </p>
                 </div>
@@ -424,7 +424,7 @@ const RegisterPage = () => {
                 <m.p
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="text-sm text-ago-red dark:text-red-400 flex items-center gap-1"
+                  className="text-sm text-ago-red flex items-center gap-1"
                 >
                   <AlertCircle className="w-3 h-3" />
                   {errors.name}
@@ -456,7 +456,7 @@ const RegisterPage = () => {
                 <m.p
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="text-sm text-ago-red dark:text-red-400 flex items-center gap-1"
+                  className="text-sm text-ago-red flex items-center gap-1"
                 >
                   <AlertCircle className="w-3 h-3" />
                   {errors.email}
@@ -488,7 +488,7 @@ const RegisterPage = () => {
                 <button aria-label={showPassword ? 'Hide password' : 'Show password'}
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ago-muted hover:text-ago-ink dark:hover:text-gray-300"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ago-muted hover:text-ago-ink"
                   tabIndex={-1}
                 >
                   {showPassword ? (
@@ -503,7 +503,7 @@ const RegisterPage = () => {
                 <m.p
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="text-sm text-ago-red dark:text-red-400 flex items-center gap-1"
+                  className="text-sm text-ago-red flex items-center gap-1"
                 >
                   <AlertCircle className="w-3 h-3" />
                   {errors.password}
@@ -528,19 +528,19 @@ const RegisterPage = () => {
                       "h-1.5 flex-1 rounded-full transition-all duration-300",
                       passwordStrength === 'medium' ? 'bg-ago-sun' :
                       passwordStrength === 'strong' ? 'bg-ago-green' :
-                      'bg-ago-line dark:bg-gray-700'
+                      'bg-ago-line'
                     )} />
                     <div className={cn(
                       "h-1.5 flex-1 rounded-full transition-all duration-300",
                       passwordStrength === 'strong' ? 'bg-ago-green' :
-                      'bg-ago-line dark:bg-gray-700'
+                      'bg-ago-line'
                     )} />
                   </div>
                   <p className={cn(
                     "text-xs font-medium",
-                    passwordStrength === 'weak' && 'text-ago-red dark:text-red-400',
-                    passwordStrength === 'medium' && 'text-ago-sun-deep dark:text-yellow-400',
-                    passwordStrength === 'strong' && 'text-ago-green dark:text-green-400'
+                    passwordStrength === 'weak' && 'text-ago-red',
+                    passwordStrength === 'medium' && 'text-ago-sun-deep',
+                    passwordStrength === 'strong' && 'text-ago-green'
                   )}>
                     {passwordStrength === 'weak' && '⚠️ Weak password'}
                     {passwordStrength === 'medium' && '👍 Medium strength'}
@@ -551,44 +551,44 @@ const RegisterPage = () => {
             </div>
 
             {/* Terms & Conditions */}
-            <div className="flex items-start gap-3 p-3 bg-ago-sand dark:bg-gray-900/50 rounded-lg">
+            <div className="flex items-start gap-3 p-3 bg-ago-sand rounded-lg">
               <Checkbox
                 id="terms"
                 checked={acceptTerms}
                 onCheckedChange={(checked) => setAcceptTerms(checked as boolean)}
                 className="mt-0.5"
               />
-              <Label htmlFor="terms" className="text-sm text-ago-muted dark:text-gray-400 cursor-pointer">
+              <Label htmlFor="terms" className="text-sm text-ago-muted cursor-pointer">
                 I agree to the{" "}
-                <Link to="/terms" className="text-gold-deep hover:underline dark:text-gold" target="_blank">
+                <Link to="/terms" className="text-ago-green-deep hover:underline" target="_blank">
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link to="/privacy" className="text-gold-deep hover:underline dark:text-gold" target="_blank">
+                <Link to="/privacy" className="text-ago-green-deep hover:underline" target="_blank">
                   Privacy Policy
                 </Link>
               </Label>
             </div>
 
             {/* Benefits */}
-            <div className="bg-gradient-to-br from-ago-sun-tint to-ago-sun-tint dark:from-ink/20 dark:to-gold-deep/20 rounded-lg p-4 space-y-2 border border-ago-sun-tint dark:border-gold-deep">
+            <div className="bg-ago-sun-tint rounded-lg p-4 space-y-2 border border-ago-sun-tint">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-gold-deep dark:text-gold" />
-                <p className="text-sm font-semibold text-ago-ink dark:text-gray-100">
+                <Sparkles className="w-4 h-4 text-ago-green-deep" />
+                <p className="text-sm font-semibold text-ago-ink">
                   Member Benefits
                 </p>
               </div>
-              <ul className="space-y-1.5 text-sm text-ago-muted dark:text-gray-400">
+              <ul className="space-y-1.5 text-sm text-ago-muted">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-ago-green dark:text-green-400 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-ago-green flex-shrink-0" />
                   Fast checkout and order tracking
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-ago-green dark:text-green-400 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-ago-green flex-shrink-0" />
                   Exclusive deals and discounts
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-ago-green dark:text-green-400 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-ago-green flex-shrink-0" />
                   Save and reuse delivery addresses
                 </li>
               </ul>
@@ -615,7 +615,7 @@ const RegisterPage = () => {
               type="submit"
               disabled={loading || !isFormValid}
               className={cn(
-                "h-11 w-full bg-gold-deep font-semibold text-white transition-colors hover:bg-gold-deep",
+                "h-11 w-full rounded-xl bg-ago-red font-bold text-white transition-colors hover:bg-ago-red-deep",
                 (!isFormValid && !loading) && "opacity-50 cursor-not-allowed"
               )}
             >
@@ -645,10 +645,10 @@ const RegisterPage = () => {
           {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-ago-line dark:border-gray-600"></div>
+              <div className="w-full border-t border-ago-line"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white dark:bg-gray-800 text-ago-muted">
+              <span className="px-2 bg-white text-ago-muted">
                 Already have an account?
               </span>
             </div>
@@ -658,7 +658,7 @@ const RegisterPage = () => {
           <div className="text-center">
             <Link
               to={`/login${returnTo !== "/" ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-gold-deep hover:text-gold-deep dark:text-gold dark:hover:text-amber-300 transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-ago-green-deep hover:text-ago-green-deep transition-colors"
             >
               Sign in instead
               <ArrowRight className="w-4 h-4" />
@@ -671,14 +671,14 @@ const RegisterPage = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="text-center text-xs text-ago-muted dark:text-gray-400 mt-6"
+          className="text-center text-xs text-ago-muted mt-6"
         >
           By creating an account, you agree to our{" "}
-          <Link to="/terms" className="underline hover:text-ago-ink dark:hover:text-gray-300">
+          <Link to="/terms" className="underline hover:text-ago-ink">
             Terms of Service
           </Link>{" "}
           and{" "}
-          <Link to="/privacy" className="underline hover:text-ago-ink dark:hover:text-gray-300">
+          <Link to="/privacy" className="underline hover:text-ago-ink">
             Privacy Policy
           </Link>
         </m.p>

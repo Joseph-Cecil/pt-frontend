@@ -37,7 +37,7 @@ const DeliverToPrompt = ({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/50 p-4 sm:items-center"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-ago-ink/60 p-4 font-friendly sm:items-center"
       role="presentation"
       onClick={onDismiss}
     >
@@ -47,22 +47,22 @@ const DeliverToPrompt = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="deliver-to-title"
-        className="w-full max-w-md rounded-[4px] border border-divider bg-paper p-5 shadow-lg"
+        className="w-full max-w-md rounded-[28px] bg-white p-5 text-ago-ink shadow-xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-[4px] border border-gold text-gold-deep">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ago-green text-white">
               <MapPin className="size-4" aria-hidden />
             </div>
             <div>
               <p
                 id="deliver-to-title"
-                className="font-heading text-xl font-semibold leading-tight"
+                className="font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em]"
               >
                 Where should we bring it?
               </p>
-              <p className="mt-1.5 text-sm text-ink/70">
+              <p className="mt-1.5 text-sm text-ago-muted">
                 Pick your area so we show the right delivery price. Same neighbourhood is{" "}
                 <strong className="tabular-nums">₵{sameAreaFeeGhs.toFixed(0)}</strong>. Buying
                 from another area may cost more — you’ll see that on each shop.
@@ -73,7 +73,7 @@ const DeliverToPrompt = ({
             type="button"
             aria-label="Close"
             onClick={onDismiss}
-            className="rounded-[4px] p-1 text-ink/50 hover:bg-gold/10 hover:text-ink"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ago-sand text-ago-ink hover:bg-ago-green-tint"
           >
             <X className="size-5" aria-hidden />
           </button>
@@ -86,8 +86,8 @@ const DeliverToPrompt = ({
               type="button"
               onClick={() => onSelect(a._id)}
               className={cn(
-                "h-11 rounded-[4px] border border-divider px-3 text-left text-sm font-medium",
-                "hover:border-gold hover:bg-gold/10 hover:text-gold-deep"
+                "h-12 rounded-2xl bg-ago-sand px-4 text-left text-[15px] font-bold transition-transform active:scale-[0.97]",
+                "hover:bg-ago-green-tint hover:text-ago-green-deep"
               )}
             >
               {a.name}
@@ -98,7 +98,7 @@ const DeliverToPrompt = ({
         <button
           type="button"
           onClick={onDismiss}
-          className="mt-4 w-full text-center text-sm text-ink/55 underline"
+          className="mt-4 w-full text-center text-sm font-bold text-ago-green hover:text-ago-green-deep"
         >
           Keep browsing all areas for now
         </button>

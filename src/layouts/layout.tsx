@@ -48,13 +48,13 @@ const Layout = ({
   return (
     <div
       className={cn(
-        "flex min-h-screen-safe flex-col bg-paper text-ink",
+        "flex min-h-screen-safe flex-col bg-white font-friendly text-ago-ink",
         showTabBar && "pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0"
       )}
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[4px] focus:border focus:border-gold focus:bg-paper focus:px-3 focus:py-2 focus:text-gold-deep"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-ago-sun focus:px-4 focus:py-2 focus:font-bold focus:text-ago-ink"
       >
         Skip to content
       </a>

@@ -1,7 +1,7 @@
 import { MenuItem } from "@/types";
-import { Plus, Minus, ShoppingBasket } from "lucide-react";
+import { Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import FallbackImage from "@/components/FallbackImage";
+import ShopPhoto from "@/components/ShopPhoto";
 
 type Props = {
   menuItem: MenuItem;
@@ -29,15 +29,7 @@ const MenuItems = ({
       )}
     >
       <div className="size-20 shrink-0 overflow-hidden rounded-2xl sm:size-[88px]">
-        <FallbackImage
-          srcs={[menuItem.imageUrl]}
-          className="size-full object-cover"
-          fallback={
-            <div className="flex size-full items-center justify-center bg-ago-sun-tint text-ago-sun-deep">
-              <ShoppingBasket className="size-8" strokeWidth={1.75} aria-hidden />
-            </div>
-          }
-        />
+        <ShopPhoto src={menuItem.imageUrl} className="size-full object-cover" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-base font-bold leading-snug">{menuItem.name}</p>

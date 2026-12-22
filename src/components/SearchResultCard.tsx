@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Bike, Clock, Store } from "lucide-react";
 import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 import { quoteDeliveryForShop } from "@/utils/deliveryFees";
-import FallbackImage from "@/components/FallbackImage";
+import ShopPhoto from "@/components/ShopPhoto";
 
 type Props = {
   restaurant: Restaurant & { sponsored?: boolean };
@@ -34,14 +34,10 @@ const SearchResultCard = ({ restaurant, deliverToSlug }: Props) => {
       className="group flex min-w-0 flex-col gap-1 text-ago-ink no-underline hover:text-ago-ink"
     >
       <div className="relative h-44 overflow-hidden rounded-[18px] bg-ago-sand sm:h-40 lg:rounded-[22px]">
-        <FallbackImage
-          srcs={[restaurant.imageUrl]}
+        <ShopPhoto
+          src={restaurant.imageUrl}
           className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-          fallback={
-            <div className="flex size-full items-center justify-center bg-ago-green-tint text-ago-green-deep">
-              <Store className="size-10" strokeWidth={1.75} aria-hidden />
-            </div>
-          }
+          icon={Store}
         />
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
           {restaurant.isOpen === true && (

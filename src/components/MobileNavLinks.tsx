@@ -86,7 +86,7 @@ function MobileNavLinks({ onNavigate }: MobileNavLinksProps) {
       icon: ShoppingBag,
       label: "Make An Order",
       description: "Browse and order food",
-      color: "text-gold-deep bg-paper"
+      color: "text-ago-sun-deep bg-ago-sun-tint"
     });
     
     links.push({
@@ -132,7 +132,7 @@ function MobileNavLinks({ onNavigate }: MobileNavLinksProps) {
                   <link.icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-semibold text-ago-ink group-hover:text-gold-deep transition-colors">
+                  <p className="font-semibold text-ago-ink group-hover:text-ago-green-deep transition-colors">
                     {link.label}
                   </p>
                   <p className="text-sm text-ago-muted">{link.description}</p>

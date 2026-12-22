@@ -67,14 +67,14 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
   const active = safeSlides[index % safeSlides.length];
 
   return (
-    <div className="mt-6" role="region" aria-roledescription="carousel" aria-label="Sponsored">
+    <div className="mt-8 lg:mt-14" role="region" aria-roledescription="carousel" aria-label="Sponsored">
       <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">
         <span>Sponsored</span>
         <span>Advertise here</span>
       </div>
 
       <Link to={toAppPath(active.href)} className="block no-underline text-ago-ink">
-        <div className="relative aspect-[16/9] min-h-[200px] overflow-hidden rounded-[22px] bg-ago-sand sm:min-h-[280px] md:min-h-[320px]">
+        <div className="relative aspect-[16/9] min-h-[200px] overflow-hidden rounded-[22px] bg-ago-sand sm:min-h-[260px] lg:aspect-[3/1] lg:min-h-0 lg:rounded-3xl">
           {safeSlides.map((slide, i) => (
             <img
               key={slide.id}

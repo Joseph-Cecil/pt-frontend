@@ -2,6 +2,7 @@ import { Order } from "@/types";
 import { Bike, Check, ChefHat, Clock, Package, Store, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import FallbackImage from "@/components/FallbackImage";
+import { realPhoto } from "@/lib/photos";
 import { statusLabel } from "@/lib/statusLabel";
 
 type Props = {
@@ -40,7 +41,7 @@ const OrderStatusHeader = ({ order }: Props) => {
       <div className="flex items-center gap-3">
         <div className="size-12 shrink-0 overflow-hidden rounded-2xl sm:size-14">
           <FallbackImage
-            srcs={[order.restaurant?.imageUrl]}
+            srcs={[realPhoto(order.restaurant?.imageUrl)]}
             className="size-full object-cover"
             fallback={
               <div className="flex size-full items-center justify-center bg-ago-green-soft">

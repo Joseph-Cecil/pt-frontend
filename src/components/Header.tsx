@@ -71,7 +71,7 @@ const Header = () => {
       </AnimatePresence>
 
       <header className={headerClasses}>
-        <div className="container mx-auto flex items-center justify-between px-4 py-3">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             {!isHomepage && (
               <button

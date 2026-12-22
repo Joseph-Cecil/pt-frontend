@@ -138,6 +138,8 @@
 
   body {
     @apply bg-paper text-ink font-sans;
+    /* Prices (₵) line up in lists and totals on every screen. */
+    font-variant-numeric: tabular-nums;
     font-size: 15px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;

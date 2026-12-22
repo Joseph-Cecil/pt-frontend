@@ -20,7 +20,8 @@ const Logo = ({ tone = "light", className }: Props) => {
       aria-label="AGO Deliver homepage"
     >
       Ago
-      <span className={tone === "light" ? "text-ago-green" : "text-ago-green-soft"}>Deliver</span>
+      {/* On green or black, "Deliver" goes sun yellow; green-on-green disappears. */}
+      <span className={tone === "light" ? "text-ago-green" : "text-ago-sun"}>Deliver</span>
     </Link>
   );
 };

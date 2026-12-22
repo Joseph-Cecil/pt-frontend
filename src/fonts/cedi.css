@@ -1,0 +1,44 @@
+/* The latin subsets of DM Sans and Bricolage Grotesque have no Ghana cedi
+   glyph, so ₵ fell back to a system font and could read like ¢. These faces
+   pull just U+20B5 from the latin-ext files; browsers only download them
+   when a page actually shows a price. */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(@fontsource/dm-sans/files/dm-sans-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+20B5;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(@fontsource/dm-sans/files/dm-sans-latin-ext-500-normal.woff2) format("woff2");
+  unicode-range: U+20B5;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(@fontsource/dm-sans/files/dm-sans-latin-ext-700-normal.woff2) format("woff2");
+  unicode-range: U+20B5;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-ext-600-normal.woff2) format("woff2");
+  unicode-range: U+20B5;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-ext-800-normal.woff2) format("woff2");
+  unicode-range: U+20B5;
+}

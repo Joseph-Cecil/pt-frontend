@@ -64,7 +64,7 @@ const MobileNav = () => {
           icon: ShoppingBag,
           label: "Browse Food",
           description: "Explore available items",
-          color: "text-gold-deep bg-paper",
+          color: "text-ago-sun-deep bg-ago-sun-tint",
         },
       ];
     }
@@ -144,7 +144,7 @@ const MobileNav = () => {
         icon: ShoppingBag,
         label: "Instant Order",
         description: "Browse and order food",
-        color: "text-gold-deep bg-paper",
+        color: "text-ago-sun-deep bg-ago-sun-tint",
       },
       {
         to: "/mobile-money/request",

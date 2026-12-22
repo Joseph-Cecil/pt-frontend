@@ -5,6 +5,7 @@ import "@fontsource/bricolage-grotesque/latin-800.css"
 import "@fontsource/dm-sans/latin-400.css"
 import "@fontsource/dm-sans/latin-500.css"
 import "@fontsource/dm-sans/latin-700.css"
+import "./fonts/cedi.css"
 import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter as Router } from 'react-router-dom'

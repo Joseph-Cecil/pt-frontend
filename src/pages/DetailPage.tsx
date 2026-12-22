@@ -16,6 +16,7 @@ import {
   Store,
 } from "lucide-react";
 import FallbackImage from "@/components/FallbackImage";
+import { realPhoto } from "@/lib/photos";
 import { m } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -298,7 +299,7 @@ const DetailPage = () => {
           <div className="absolute inset-0 -z-10">
             <FallbackImage
               key={restaurant._id}
-              srcs={[restaurant.imageUrl]}
+              srcs={[realPhoto(restaurant.imageUrl)]}
               alt={restaurant.restaurantName}
               className="size-full object-cover"
               fallback={

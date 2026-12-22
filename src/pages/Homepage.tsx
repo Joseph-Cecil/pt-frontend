@@ -29,6 +29,8 @@ import SponsoredSlideshow, { type SponsoredSlide } from "@/components/SponsoredS
 import HomeSearchResults from "@/components/HomeSearchResults";
 import DeliverToPrompt, { useDeliverToModalOpen } from "@/components/DeliverToPrompt";
 import FallbackImage from "@/components/FallbackImage";
+import ShopPhoto, { PhotoPlaceholder } from "@/components/ShopPhoto";
+import { realPhoto } from "@/lib/photos";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   matchStrongServiceIntent,
@@ -175,8 +177,13 @@ function Homepage() {
   };
   const { results: nearbyResults } = useDirectorySearch(nearbyState, deliverTo, buyFromMode);
   const nearby = useMemo(() => (nearbyResults?.data || []) as Restaurant[], [nearbyResults]);
+  // Open shops lead the grid; a stable sort keeps the API's order otherwise.
+  const featuredShops = useMemo(
+    () => [...nearby].sort((a, b) => Number(b.isOpen === true) - Number(a.isOpen === true)).slice(0, 6),
+    [nearby]
+  );
   const shopCount = nearbyResults?.pagination?.total ?? 0;
-  const shopImages = nearby.map((s) => s.imageUrl).filter(Boolean);
+  const shopImages = nearby.map((s) => realPhoto(s.imageUrl)).filter(Boolean);
 
   // Category bubbles come from what nearby vendors actually sell.
   const categories = useMemo(() => {
@@ -184,7 +191,7 @@ function Homepage() {
     for (const shop of nearby) {
       for (const c of shop.cuisines || []) {
         const name = c.trim();
-        if (name && !seen.has(name)) seen.set(name, shop.imageUrl);
+        if (name && !seen.has(name)) seen.set(name, realPhoto(shop.imageUrl));
       }
     }
     return Array.from(seen, ([name, image]) => ({ name, image })).slice(0, 10);
@@ -470,7 +477,7 @@ function Homepage() {
           <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[34px]">
             What you need today?
           </h2>
-          <div className="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:mt-5 lg:grid-cols-6">
+          <div className="mt-3.5 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-5 lg:grid-cols-3 lg:gap-5">
             {SERVICES.map((s) => (
               <Link
                 key={s.id}
@@ -481,7 +488,7 @@ function Homepage() {
                     goShops();
                   }
                 }}
-                className="group relative isolate flex min-h-[188px] flex-col justify-end gap-1 overflow-hidden rounded-[22px] bg-ago-ink-soft p-3.5 text-white no-underline transition-transform hover:-translate-y-0.5 hover:text-white active:scale-[0.97] sm:min-h-[200px] sm:p-4 lg:min-h-[230px] lg:rounded-3xl"
+                className="group relative isolate flex min-h-[188px] flex-col justify-end gap-1 overflow-hidden rounded-[22px] bg-ago-ink-soft p-3.5 text-white no-underline transition-transform hover:-translate-y-0.5 hover:text-white active:scale-[0.97] sm:min-h-[220px] sm:p-5 lg:min-h-[240px] lg:rounded-3xl lg:p-6"
               >
                 <div className="absolute inset-0 -z-10">
                   <FallbackImage
@@ -500,16 +507,16 @@ function Homepage() {
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute left-3 top-3 flex size-9 items-center justify-center rounded-full lg:size-10",
+                    "absolute left-3 top-3 flex size-9 items-center justify-center rounded-full sm:left-4 sm:top-4 lg:size-11",
                     s.badge
                   )}
                 >
                   <s.icon className="size-[18px] lg:size-5" strokeWidth={2.2} />
                 </span>
-                <span className="font-display text-lg font-extrabold leading-tight lg:text-[21px]">
+                <span className="font-display text-lg font-extrabold leading-tight sm:text-xl lg:text-2xl">
                   {s.title}
                 </span>
-                <span className="text-[13px] leading-snug text-white/90 lg:text-sm">
+                <span className="text-[13px] leading-snug text-white/90 sm:text-sm lg:text-[15px]">
                   {s.id === "shop" ? s.desc(shopCount) : s.desc()}
                 </span>
               </Link>
@@ -517,6 +524,98 @@ function Homepage() {
           </div>
         </section>
 
+        {/* Near you */}
+        {nearby.length > 0 && (
+          <section className="mt-8 lg:mt-14">
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[34px]">
+                  {area ? `Near you in ${area.name}` : "Popular in Accra"}
+                </h2>
+                <p className="text-sm text-ago-muted lg:text-[17px]">
+                  Real people, real stalls, right around you.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => goShops()}
+                className="flex h-11 shrink-0 items-center gap-1 text-sm font-bold text-ago-green hover:text-ago-green-deep lg:text-base"
+              >
+                See all <ArrowRight className="size-4" aria-hidden />
+              </button>
+            </div>
+            <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:mt-5 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8">
+              {featuredShops.map((shop) => (
+                <Link
+                  key={shop._id}
+                  to={`/detail/${shop._id}`}
+                  className="group min-w-0 text-ago-ink no-underline hover:text-ago-ink"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-ago-sand sm:aspect-[16/10] sm:rounded-[22px] lg:rounded-3xl">
+                    <ShopPhoto
+                      src={shop.imageUrl}
+                      className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      fallback={<PhotoPlaceholder icon={Store} label={shop.restaurantName} />}
+                    />
+                    {shop.isOpen === true && (
+                      <span className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ago-green-deep shadow-sm">
+                        Open now
+                      </span>
+                    )}
+                    {shop.isOpen === false && (
+                      <span className="absolute left-2 top-2 rounded-full bg-ago-ink px-2.5 py-1 text-xs font-bold text-white">
+                        Closed
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2.5 line-clamp-2 font-display text-base font-extrabold leading-snug tracking-[-0.01em] sm:truncate sm:text-lg lg:text-xl">
+                    {shop.restaurantName}
+                  </p>
+                  {shop.cuisines?.length > 0 && (
+                    <p className="truncate text-[13px] text-ago-muted sm:text-sm lg:text-[15px]">
+                      {shop.cuisines.slice(0, 3).join(" · ")}
+                      {shop.areaName ? ` · ${shop.areaName}` : ""}
+                    </p>
+                  )}
+                  <p className="mt-1 flex items-center gap-1.5 text-[13px] font-medium tabular-nums sm:text-sm lg:text-[15px]">
+                    <Clock className="size-3.5 shrink-0 text-ago-muted sm:size-4" aria-hidden />
+                    {shop.estimateDeliveryTime || 20} min · ₵{deliveryFee.toFixed(0)} delivery
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Categories */}
+        {categories.length > 0 && (
+          <section className="mt-8 lg:mt-14">
+            <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[34px]">
+              Shop by what you need
+            </h2>
+            <div className="-mx-4 mt-3.5 flex gap-3.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:grid lg:grid-cols-10 lg:gap-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+              {categories.map((c, i) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  onClick={() => goShops(c.name)}
+                  className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center text-[13px] font-semibold transition-transform active:scale-[0.96] lg:w-auto lg:text-[15px]"
+                >
+                  <span className="block size-[72px] overflow-hidden rounded-full lg:size-[84px]">
+                    <FallbackImage
+                      srcs={[c.image]}
+                      className="size-full object-cover"
+                      fallback={<IconArt icon={ShoppingBasket} className={TINTS[i % TINTS.length]} />}
+                    />
+                  </span>
+                  <span className="line-clamp-2 w-full">{c.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Sponsored sits below services and shops so an ad never owns the first screen */}
         <SponsoredSlideshow slides={sponsoredSlides} />
 
         {/* Loyalty */}
@@ -562,92 +661,6 @@ function Homepage() {
           </div>
         </section>
 
-        {/* Near you */}
-        {nearby.length > 0 && (
-          <section className="mt-8 lg:mt-14">
-            <div className="flex items-end justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[34px]">
-                  {area ? `Near you in ${area.name}` : "Popular in Accra"}
-                </h2>
-                <p className="text-sm text-ago-muted lg:text-[17px]">
-                  Real people, real stalls, right around you.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => goShops()}
-                className="flex h-11 shrink-0 items-center gap-1 text-sm font-bold text-ago-green hover:text-ago-green-deep lg:text-base"
-              >
-                See all <ArrowRight className="size-4" aria-hidden />
-              </button>
-            </div>
-            <div className="-mx-4 mt-3.5 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:gap-5 lg:px-0 [&::-webkit-scrollbar]:hidden">
-              {nearby.map((shop, i) => (
-                <Link
-                  key={shop._id}
-                  to={`/detail/${shop._id}`}
-                  className="group w-[244px] shrink-0 snap-start text-ago-ink no-underline hover:text-ago-ink lg:w-[270px]"
-                >
-                  <div className="relative h-[156px] overflow-hidden rounded-[18px] lg:h-[190px] lg:rounded-[22px]">
-                    <FallbackImage
-                      srcs={[shop.imageUrl]}
-                      className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      fallback={<IconArt icon={Store} className={TINTS[i % TINTS.length]} />}
-                    />
-                    {shop.isOpen && (
-                      <span className="absolute left-2.5 top-2.5 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ago-green-deep">
-                        Open now
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-2.5 truncate text-[17px] font-bold leading-snug lg:text-[19px]">
-                    {shop.restaurantName}
-                  </p>
-                  {shop.cuisines?.length > 0 && (
-                    <p className="truncate text-[13px] text-ago-muted lg:text-sm">
-                      {shop.cuisines.slice(0, 3).join(" · ")}
-                      {shop.areaName ? ` · ${shop.areaName}` : ""}
-                    </p>
-                  )}
-                  <p className="mt-0.5 flex items-center gap-1 text-[13px] font-medium lg:text-sm">
-                    <Clock className="size-3.5 text-ago-muted" aria-hidden />
-                    {shop.estimateDeliveryTime || 20} min · ₵{deliveryFee} delivery
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Categories */}
-        {categories.length > 0 && (
-          <section className="mt-8 lg:mt-14">
-            <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[34px]">
-              Shop by what you need
-            </h2>
-            <div className="-mx-4 mt-3.5 flex gap-3.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:flex-wrap lg:gap-6 lg:px-0 [&::-webkit-scrollbar]:hidden">
-              {categories.map((c, i) => (
-                <button
-                  key={c.name}
-                  type="button"
-                  onClick={() => goShops(c.name)}
-                  className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center text-[13px] font-semibold transition-transform active:scale-[0.96] lg:w-24 lg:text-[15px]"
-                >
-                  <span className="block size-[72px] overflow-hidden rounded-full lg:size-24">
-                    <FallbackImage
-                      srcs={[c.image]}
-                      className="size-full object-cover"
-                      fallback={<IconArt icon={ShoppingBasket} className={TINTS[i % TINTS.length]} />}
-                    />
-                  </span>
-                  <span className="line-clamp-2 w-full">{c.name}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* Sell with us */}
         <section className="mt-8 grid items-center gap-4 rounded-3xl bg-ago-ink p-5 text-white sm:grid-cols-[1fr_auto] sm:gap-6 lg:mt-14 lg:rounded-[28px] lg:p-8">
           <div className="flex flex-col items-start gap-2.5 lg:gap-3">
@@ -667,7 +680,7 @@ function Homepage() {
               Start selling
             </Link>
           </div>
-          <div className="h-[140px] overflow-hidden rounded-2xl sm:h-[190px] sm:w-[200px] lg:rounded-[20px]">
+          <div className="hidden overflow-hidden rounded-2xl sm:block sm:h-[190px] sm:w-[200px] lg:rounded-[20px]">
             <FallbackImage
               srcs={[HOME_IMG.vendor]}
               className="size-full object-cover"
