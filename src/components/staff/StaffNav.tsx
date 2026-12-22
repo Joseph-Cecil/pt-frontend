@@ -33,6 +33,7 @@ export const StaffBottomNav = ({
               type="button"
               onClick={() => onChange(id)}
               aria-current={on ? "page" : undefined}
+              aria-label={badge ? `${text}, ${badge} new` : text}
               className="flex h-16 w-full flex-col items-center justify-center gap-1 text-[13px] font-bold transition-colors active:bg-ago-sand"
             >
               <span
