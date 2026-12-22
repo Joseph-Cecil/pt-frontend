@@ -15,6 +15,12 @@ import PlateImage from "@/components/ui/PlateImage";
 import { MenuItem, Restaurant } from "@/types";
 import { cn } from "@/lib/utils";
 import { PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
+import { Banknote, ClipboardList, Home, UtensilsCrossed } from "lucide-react";
+import { StaffTabs } from "@/components/staff/StaffShell";
+import { StaffBottomNav, type StaffNavItem } from "@/components/staff/StaffNav";
+import { useConfirm } from "@/components/staff/StaffOverlays";
+import { EmptyState, StaffSkeleton, StaffSwitch, StatusBadge } from "@/components/staff/StaffUi";
+import { STAFF_NAV_PAD, staffBtn, staffCard, staffField, staffHeading, staffInput } from "@/components/staff/staffStyles";
 
 type Tab = "home" | "orders" | "menu";
 
@@ -29,7 +35,11 @@ const ManageRestaurantPage = () => {
   if (!isAuthenticated) return <Navigate to="/login?returnTo=/manage-shop" replace />;
 
   if (isLoading && !restaurant) {
-    return <div className="bg-white px-4 py-16 text-center text-ago-ink">Loading…</div>;
+    return (
+      <div className={cn(PAGE_FRAME, "flex-1 py-6")}>
+        <StaffSkeleton rows={3} />
+      </div>
+    );
   }
 
   if (!restaurant) {
@@ -146,158 +156,218 @@ const VendorHub = ({
     saveMenu(next);
   };
 
+  const { confirm, dialog } = useConfirm();
+  const isOpen = restaurant.isOpen !== false;
+
+  const onToggleOpen = async (next: boolean) => {
+    if (!next) {
+      const ok = await confirm({
+        title: "Close your shop?",
+        body: "Customers stop seeing you in search and can’t order until you open again. Orders already in stay open.",
+        confirmLabel: "Close shop",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    toggleOpen();
+  };
+
+  const navItems: StaffNavItem[] = [
+    { id: "home", label: "Home", icon: Home },
+    { id: "orders", label: "Orders", icon: ClipboardList, badge: actionable.length },
+    { id: "menu", label: "Menu", icon: UtensilsCrossed },
+  ];
+
+  const orderList = (
+    <div className="grid gap-3 lg:grid-cols-2">
+      {actionable.map((o) => (
+        <VendorOrderCard key={o._id} order={o} />
+      ))}
+    </div>
+  );
+
   return (
-    <div className="flex-1 bg-white text-ago-ink">
-      <header className="border-b border-ago-ink bg-ago-ink py-5 text-white">
-        <div className={cn(PAGE_FRAME, "flex items-start justify-between gap-3")}>
-          <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-ago-green">Your shop</p>
-            <h1 className="mt-1 text-balance font-heading text-3xl font-semibold">
-              {restaurant.restaurantName}
-            </h1>
-            <p className="mt-1 text-sm text-white/70">
-              {restaurant.areaName}
-              {!restaurant.verified
-                ? " · awaiting verification"
-                : restaurant.disabled
-                  ? " · deactivated by admin"
-                  : ""}
-            </p>
+    <div className={cn("flex-1 bg-white text-ago-ink", STAFF_NAV_PAD)}>
+      <header className="border-b border-ago-ink bg-ago-ink pb-4 pt-3 text-white sm:py-5">
+        <div className={PAGE_FRAME}>
+          <div className="flex items-center gap-3">
+            {/* Phones: a small thumbnail instead of the big photo. */}
+            <PlateImage
+              src={restaurant.imageUrl}
+              alt=""
+              kind="shop"
+              className="size-12 shrink-0 rounded-xl lg:hidden"
+            />
+            <div className="min-w-0 flex-1">
+              <span className="inline-block rounded-full bg-ago-sun px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.06em] text-ago-ink">
+                Your shop
+              </span>
+              <h1 className="mt-1 truncate font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl">
+                {restaurant.restaurantName}
+              </h1>
+              <p className="text-sm text-ago-line">
+                {restaurant.areaName}
+                {!restaurant.verified ? " · awaiting verification" : restaurant.disabled ? " · deactivated by admin" : ""}
+              </p>
+            </div>
           </div>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={toggleOpen}
-            className={`shrink-0 border px-3 py-2 text-sm font-heading ${
-              restaurant.isOpen !== false
-                ? "border-ago-green text-ago-green"
-                : "border-white/40 text-white/60"
-            }`}
+          <div
+            className={cn(
+              "mt-3 flex items-center justify-between gap-3 rounded-2xl px-4 py-2 transition-colors",
+              isOpen ? "bg-ago-green/25" : "bg-white/10"
+            )}
           >
-            {restaurant.isOpen !== false ? "Shop open" : "Shop closed"}
-          </button>
+            <StatusBadge tone={isOpen ? "on" : "off"} onDark>
+              {isOpen ? "Shop open" : "Shop closed"}
+            </StatusBadge>
+            <StaffSwitch
+              label="Shop open"
+              checked={isOpen}
+              busy={saving}
+              onChange={(next) => void onToggleOpen(next)}
+              onText="Open"
+              offText="Closed"
+              onDark
+              size="lg"
+            />
+          </div>
         </div>
       </header>
 
-      <div className={cn(PAGE_FRAME, "py-6 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-10")}>
-        <aside className={STICKY_ASIDE}>
-          <PlateImage
-            src={restaurant.imageUrl}
-            alt={restaurant.restaurantName}
-            kind="shop"
-            className="mb-6 h-40 w-full lg:h-56"
-          />
+      <div className={cn(PAGE_FRAME, "py-5 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-10 lg:py-6")}>
+        <aside className={cn("hidden lg:block", STICKY_ASIDE)}>
+          <PlateImage src={restaurant.imageUrl} alt={restaurant.restaurantName} kind="shop" className="h-56 w-full rounded-[20px]" />
         </aside>
         <div className="min-w-0">
+          <StaffTabs
+            className="hidden lg:flex"
+            tabs={navItems.map((n) => ({ id: n.id, label: n.badge ? `${n.label} (${n.badge})` : n.label }))}
+            active={tab}
+            onChange={(id) => setTab(id as Tab)}
+          />
 
-        <nav className="flex gap-1 border-b border-ago-line text-sm">
-          {(
-            [
-              ["home", "Home"],
-              ["orders", `Orders (${actionable.length})`],
-              ["menu", "Menu"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={`flex-1 border-b-2 py-3 font-heading ${
-                tab === id ? "border-ago-green text-ago-green-deep" : "border-transparent text-ago-ink/50"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+          {tab === "home" && (
+            <div className="space-y-5 lg:mt-6">
+              {/* New and in-progress orders first: that's the work. */}
+              <section>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className={staffHeading}>
+                    {actionable.length ? `Orders to handle (${actionable.length})` : "Orders to handle"}
+                  </h2>
+                  {actionable.length > 2 && (
+                    <button type="button" onClick={() => setTab("orders")} className="min-h-11 text-sm font-bold text-ago-green-deep">
+                      See all →
+                    </button>
+                  )}
+                </div>
+                <div className="mt-3">
+                  {actionable.length === 0 ? (
+                    <EmptyState>No orders waiting. New ones show up here first.</EmptyState>
+                  ) : (
+                    <div className="grid gap-3 lg:grid-cols-2">
+                      {actionable.slice(0, 2).map((o) => (
+                        <VendorOrderCard key={o._id} order={o} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
 
-        {tab === "home" && (
-          <div className="mt-8">
-            <div className="grid grid-cols-2 gap-4">
-              <Stat label="Item sales" value={`₵${revenue.toFixed(0)}`} />
-              <Stat label="Orders done" value={String(delivered.length)} />
-              <Stat label="Accept rate" value={`${acceptPct}%`} />
-              <Stat label="Avg prep" value={`${prep} min`} />
+              <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <ShopStat label="Item sales" value={`₵${revenue.toFixed(0)}`} />
+                <ShopStat label="Orders done" value={String(delivered.length)} />
+                <ShopStat label="Accept rate" value={`${acceptPct}%`} />
+                <ShopStat label="Avg prep" value={`${prep} min`} />
+              </section>
+              {rejectPct > 10 && (
+                <p className="rounded-2xl bg-ago-sun-tint px-4 py-3 text-[15px] text-ago-ink">
+                  Rejection rate <strong>{rejectPct}%</strong> — above 10% and your shop drops down the list.
+                </p>
+              )}
+              <Link to="/vendor/payouts" className={cn(staffBtn.secondary, "w-full justify-between sm:w-auto")}>
+                <span className="inline-flex items-center gap-2">
+                  <Banknote className="size-5" aria-hidden />
+                  Order payouts
+                </span>
+                <span aria-hidden>→</span>
+              </Link>
+              <BookAdPanel restaurant={restaurant} />
             </div>
-            {rejectPct > 10 && (
-              <p className="mt-4 rounded-[4px] border border-ago-line bg-white px-3 py-2 text-sm">
-                Rejection rate {rejectPct}% — above 10% and your shop drops down the list.
+          )}
+
+          {tab === "orders" && (
+            <section className="lg:mt-6">
+              <h2 className={staffHeading}>Open orders ({actionable.length})</h2>
+              <div className="mt-3">{actionable.length === 0 ? <EmptyState>No open orders right now.</EmptyState> : orderList}</div>
+            </section>
+          )}
+
+          {tab === "menu" && (
+            <section className="lg:mt-6">
+              <h2 className={staffHeading}>Menu</h2>
+              <p className="mt-1 text-[15px] text-ago-muted">
+                Hours {restaurant.openingHours?.open || "06:00"}–{restaurant.openingHours?.close || "20:00"} · switch an item
+                to sold out when you run out.
               </p>
-            )}
-            <Link
-              to="/vendor/payouts"
-              className="mt-6 flex h-11 items-center justify-center border border-ago-green font-heading font-semibold text-ago-green-deep no-underline"
-            >
-              Order payouts
-            </Link>
-            <BookAdPanel restaurant={restaurant} />
-          </div>
-        )}
-
-        {tab === "orders" && (
-          <div className="mt-4">
-            {actionable.length === 0 ? (
-              <p className="py-12 text-center text-sm text-ago-ink/60">No open orders.</p>
-            ) : (
-              actionable.map((o) => <VendorOrderCard key={o._id} order={o} />)
-            )}
-          </div>
-        )}
-
-        {tab === "menu" && (
-          <div className="mt-6">
-            <p className="text-sm text-ago-ink/70">
-              Hours {restaurant.openingHours?.open || "06:00"}–
-              {restaurant.openingHours?.close || "20:00"} · tap sold-out when you run out
-            </p>
-            <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
-              {(restaurant.menuItems || []).map((item) => (
-                <li key={item._id} className="flex items-center gap-3 py-3">
-                  <PlateImage
-                    src={item.imageUrl}
-                    alt={item.name}
-                    kind="food"
-                    className="size-14 shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-heading font-semibold">{item.name}</p>
-                    <input
-                      type="number"
-                      step="0.5"
-                      min="0.5"
-                      className="mt-1 w-28 rounded-[4px] border border-ago-line bg-white px-2 py-1 text-sm tabular-nums"
-                      defaultValue={item.price}
-                      onBlur={(e) => {
-                        const v = Number(e.target.value);
-                        if (v !== item.price) setPrice(item._id, v);
-                      }}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => toggleSoldOut(item._id)}
-                    className={`shrink-0 border px-3 py-2 text-xs font-heading ${
-                      item.soldOut ? "border-ago-ink text-ago-ink" : "border-ago-line text-ago-ink/50"
-                    }`}
-                  >
-                    {item.soldOut ? "Sold out" : "In stock"}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+              {(restaurant.menuItems || []).length === 0 ? (
+                <div className="mt-4">
+                  <EmptyState>No menu items yet.</EmptyState>
+                </div>
+              ) : (
+                <ul className="mt-4 grid gap-3 lg:grid-cols-2">
+                  {(restaurant.menuItems || []).map((item) => (
+                    <li key={item._id} className={cn(staffCard, item.soldOut && "bg-ago-sand")}>
+                      <div className="flex items-start gap-3">
+                        <PlateImage src={item.imageUrl} alt="" kind="food" className="size-16 shrink-0 rounded-xl" />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-base font-bold">{item.name}</p>
+                          {item.soldOut && <StatusBadge tone="off" className="mt-1">Sold out</StatusBadge>}
+                        </div>
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+                        <label className={cn(staffField, "w-32")}>
+                          Price (₵)
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            step="0.5"
+                            min="0.5"
+                            className={cn(staffInput, "tabular-nums")}
+                            defaultValue={item.price}
+                            onBlur={(e) => {
+                              const v = Number(e.target.value);
+                              if (v !== item.price) setPrice(item._id, v);
+                            }}
+                          />
+                        </label>
+                        <StaffSwitch
+                          label={`${item.name} in stock`}
+                          checked={!item.soldOut}
+                          busy={saving}
+                          onChange={() => toggleSoldOut(item._id)}
+                          onText="In stock"
+                          offText="Sold out"
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
       </div>
+
+      <StaffBottomNav label="Shop sections" items={navItems} active={tab} onChange={(id) => setTab(id as Tab)} />
+      {dialog}
     </div>
   );
 };
 
-const Stat = ({ label, value }: { label: string; value: string }) => (
-  <div>
-    <p className="text-xs uppercase tracking-[0.12em] text-ago-ink/50">{label}</p>
-    <p className="mt-1 font-heading text-2xl font-semibold tabular-nums">{value}</p>
+const ShopStat = ({ label, value }: { label: string; value: string }) => (
+  <div className="rounded-[20px] bg-ago-sand px-4 py-3">
+    <p className="text-xs font-bold uppercase tracking-[0.06em] text-ago-muted">{label}</p>
+    <p className="mt-1 font-display text-2xl font-extrabold tabular-nums">{value}</p>
   </div>
 );
 

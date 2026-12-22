@@ -36,7 +36,7 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
 
   return (
     <div 
-      className={`relative rounded-[4px] border p-4 transition-all duration-200
+      className={`relative rounded-[20px] border p-4 transition-all duration-200
         ${isHovered ? 'bg-ago-sand' : 'bg-white'}
         ${isLast ? 'border-dashed border-ago-line' : 'border-ago-line'}`}
       onMouseEnter={() => setIsHovered(true)}
@@ -62,7 +62,7 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
       </div>
       
       {/* Item number badge */}
-      <div className="absolute -top-3 left-3 bg-ago-sand text-ago-ink text-xs font-medium px-2 py-0.5 rounded-[4px]">
+      <div className="absolute -top-3 left-3 bg-ago-sand text-ago-ink text-xs font-medium px-2 py-0.5 rounded-[20px]">
         Item {index + 1}
       </div>
       

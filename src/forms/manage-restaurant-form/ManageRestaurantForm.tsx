@@ -25,7 +25,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const dashboardCard =
-  "rounded-[4px] border border-ago-line bg-white";
+  "rounded-[20px] border border-ago-line bg-white";
 
 const formSchema = z
   .object({
@@ -178,7 +178,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
                 <Card className={`overflow-hidden ${dashboardCard}`}>
                   <CardHeader className="bg-ago-sand border-b border-ago-line">
                     <CardTitle className="flex items-center gap-3 text-ago-ink">
-                      <div className="p-2 bg-ago-sand rounded-[4px]">
+                      <div className="p-2 bg-ago-sand rounded-[20px]">
                         <div className="text-ago-green-deep">
                           {section.icon}
                         </div>
@@ -213,7 +213,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent min-w-[120px]"
+                className="min-w-[120px] inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading ? (
                   <>

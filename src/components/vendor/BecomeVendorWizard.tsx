@@ -10,7 +10,7 @@ const CATEGORIES = ["Chop bar", "Provisions", "Pharmacy", "Other"] as const;
 const MOMO_NETWORKS = ["MTN", "Telecel", "AT"] as const;
 
 const fieldClass =
-  "mt-1 w-full min-w-0 max-w-full rounded-[4px] border border-ago-line bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ago-green";
+  "mt-1 w-full min-w-0 max-w-full rounded-[20px] border border-ago-line bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ago-green";
 
 type Props = {
   onCreated?: () => void;
@@ -94,7 +94,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
       <h1 className="mt-2 font-heading text-3xl font-semibold text-balance">
         Open your shop on Ago
       </h1>
-      <p className="mt-2 text-sm text-ago-ink/70">
+      <p className="mt-2 text-sm text-ago-muted">
         Customers pay for items; Ago sends that money to your MoMo per order. Delivery fees go to
         the rider. Ago’s cut is a <strong className="text-ago-ink">weekly fee</strong> set by admin.
         If it goes unpaid, an admin may deactivate your shop. New shops stay hidden until admin
@@ -106,7 +106,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
           <li
             key={label}
             className={`min-w-0 flex-1 border-b-2 pb-2 text-center ${
-              i === step ? "border-ago-green text-ago-green-deep" : "border-ago-line text-ago-ink/40"
+              i === step ? "border-ago-green text-ago-green-deep" : "border-ago-line text-ago-muted"
             }`}
           >
             <span className="block truncate">{label}</span>
@@ -121,7 +121,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              className="block w-full max-w-full text-sm"
+              className="block w-full max-w-full text-base"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;
@@ -134,7 +134,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
                 <img src={preview} alt="Shop preview" className="max-h-48 w-full object-cover" />
               </div>
             ) : (
-              <div className="plate mt-3 flex h-36 items-center justify-center bg-ago-sand text-sm text-ago-ink/45">
+              <div className="plate mt-3 flex h-36 items-center justify-center bg-ago-sand text-sm text-ago-muted">
                 Drop a shopfront photo
               </div>
             )}
@@ -186,10 +186,10 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
                     key={c}
                     type="button"
                     onClick={() => setCategory(c)}
-                    className={`rounded-[4px] border px-3 py-2 text-sm ${
+                    className={`rounded-xl border px-3 py-2 text-sm ${
                       category === c
                         ? "border-ago-green text-ago-green-deep"
-                        : "border-ago-line text-ago-ink/70"
+                        : "border-ago-line text-ago-muted"
                     }`}
                   >
                     {c}
@@ -237,7 +237,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
                 <button
                   type="button"
                   onClick={addItem}
-                  className="mb-0 h-10 shrink-0 rounded-[4px] border border-ago-green px-4 font-heading text-sm text-ago-green-deep"
+                  className="mb-0 shrink-0 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Add
                 </button>
@@ -255,7 +255,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
             <div className="space-y-3 border-t border-ago-line pt-4">
               <div>
                 <p className="font-heading text-sm font-semibold">MoMo payout</p>
-                <p className="mt-1 text-xs leading-relaxed text-ago-ink/65">
+                <p className="mt-1 text-xs leading-relaxed text-ago-muted">
                   This is <strong>your</strong> mobile money wallet — not for customers to pay you
                   at checkout. Ago sends each order’s item total here (no commission skim). Delivery
                   fees never go into this wallet; they go to the rider. Your weekly platform fee is
@@ -271,10 +271,10 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
                       key={n}
                       type="button"
                       onClick={() => setMomoNetwork(n)}
-                      className={`rounded-[4px] border px-3 py-2 text-sm ${
+                      className={`rounded-xl border px-3 py-2 text-sm ${
                         momoNetwork === n
                           ? "border-ago-green text-ago-green-deep"
-                          : "border-ago-line text-ago-ink/70"
+                          : "border-ago-line text-ago-muted"
                       }`}
                     >
                       {n}
@@ -313,7 +313,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
             <p>
               {menu.length} menu items · Payout {momoNetwork} {momoNumber} ({momoName})
             </p>
-            <p className="rounded-[4px] border border-ago-green/40 bg-white px-3 py-3 text-ago-ink/80">
+            <p className="rounded-[20px] border border-ago-green/40 bg-white px-3 py-3 text-ago-muted">
               You receive <strong>100%</strong> of item sales on your MoMo (per order). Delivery fee
               goes to the rider. Ago charges a <strong>weekly platform fee</strong> set by admin.
               Non-payment is handled by an admin (deactivate / activate) — not automatic. After you
@@ -328,7 +328,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
           <button
             type="button"
             onClick={() => setStep((s) => s - 1)}
-            className="h-11 flex-1 border border-ago-line font-heading"
+            className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-sand px-4 text-sm font-bold text-ago-ink transition-[transform,background-color] hover:bg-ago-green-tint active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Back
           </button>
@@ -338,7 +338,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
             type="button"
             disabled={!canNext}
             onClick={() => setStep((s) => s + 1)}
-            className="h-11 flex-1 border border-ago-green font-heading font-semibold text-ago-green-deep disabled:opacity-40"
+            className="flex-1 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Continue
           </button>
@@ -347,7 +347,7 @@ const BecomeVendorWizard = ({ onCreated }: Props) => {
             type="button"
             disabled={isLoading}
             onClick={submit}
-            className="h-11 flex-1 border border-ago-green font-heading font-semibold text-ago-green-deep disabled:opacity-40"
+            className="flex-1 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? "Submitting…" : "Submit for review"}
           </button>

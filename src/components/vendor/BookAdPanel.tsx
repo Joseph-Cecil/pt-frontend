@@ -102,7 +102,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
     <section className="mt-10 border-t border-ago-line pt-8">
       <p className="kicker">Advertise</p>
       <h2 className="mt-1 font-heading text-2xl font-semibold">Book a shelf</h2>
-      <p className="mt-1 text-sm text-ago-ink/70">
+      <p className="mt-1 text-sm text-ago-muted">
         Rates are fixed. Pay by MoMo, paste the reference — admin confirms before it goes live.
       </p>
 
@@ -156,10 +156,10 @@ const BookAdPanel = ({ restaurant }: Props) => {
                 type="button"
                 disabled={!w.available}
                 onClick={() => setWeekStart(w.weekStart)}
-                className={`w-full min-w-0 rounded-[4px] border px-3 py-2 text-left text-sm tabular-nums disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`w-full min-w-0 rounded-xl border px-3 py-2 text-left text-sm tabular-nums disabled:cursor-not-allowed disabled:opacity-40 ${
                   selected
                     ? "border-ago-green text-ago-green-deep"
-                    : "border-ago-line text-ago-ink/80"
+                    : "border-ago-line text-ago-muted"
                 }`}
               >
                 <span className="block truncate">
@@ -170,7 +170,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
             );
           })}
           {!weeks.length && (
-            <p className="text-xs text-ago-ink/50">No weeks available for this placement.</p>
+            <p className="text-xs text-ago-muted">No weeks available for this placement.</p>
           )}
         </div>
       </label>
@@ -179,7 +179,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
         type="button"
         disabled={busy || !restaurant.verified || Boolean(restaurant.disabled)}
         onClick={() => void book()}
-        className="mt-4 h-11 w-full border border-ago-green font-heading font-semibold text-ago-green-deep disabled:opacity-40"
+        className="mt-4 w-full inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
       >
         Book this week
       </button>
@@ -189,7 +189,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
           <p className="text-sm">Paste MoMo transaction reference</p>
           {!payId && (
             <select
-              className="w-full border border-ago-line px-2 py-2 text-sm"
+              className="w-full border border-ago-line px-2 py-2 text-base"
               value={payId}
               onChange={(e) => setPayId(e.target.value)}
             >
@@ -204,7 +204,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
             </select>
           )}
           <input
-            className="w-full border border-ago-line px-3 py-2 text-sm"
+            className="w-full border border-ago-line px-3 py-2 text-base"
             value={paymentRef}
             onChange={(e) => setPaymentRef(e.target.value)}
             placeholder="e.g. 1234567890"
@@ -225,12 +225,12 @@ const BookAdPanel = ({ restaurant }: Props) => {
           <li key={a._id} className="flex justify-between gap-3 py-3 text-sm">
             <span>
               {a.headline}
-              <span className="block text-xs text-ago-ink/50">
+              <span className="block text-xs text-ago-muted">
                 {a.placement} · {a.paymentStatus}
                 {a.impressions != null ? ` · ${a.impressions} views` : ""}
               </span>
             </span>
-            <span className="tabular-nums text-ago-ink/60">
+            <span className="tabular-nums text-ago-muted">
               {a.priceGhs != null ? `₵${a.priceGhs}` : ""}
             </span>
           </li>

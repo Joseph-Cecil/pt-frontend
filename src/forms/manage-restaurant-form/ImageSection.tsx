@@ -77,7 +77,7 @@ const ImageSection = () => {
             {previewUrl ? "New Image Preview" : existingImageUrl ? "Current Image" : "Image Preview"}
           </h3>
           
-          <div className="border rounded-[4px] overflow-hidden bg-ago-sand">
+          <div className="border rounded-[20px] overflow-hidden bg-ago-sand">
             <AspectRatio ratio={16/9}>
               {previewUrl || existingImageUrl ? (
                 <div className="relative group plate h-full w-full overflow-hidden">
@@ -89,7 +89,7 @@ const ImageSection = () => {
                   {previewUrl && (
                     <button aria-label="Remove image" 
                       onClick={removeImage}
-                      className="absolute top-2 right-2 bg-black/70 text-white p-1 rounded-[4px] opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-2 right-2 bg-black/70 text-white p-1 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
                       type="button"
                     >
                       <X aria-hidden="true" className="h-4 w-4" />
@@ -126,7 +126,7 @@ const ImageSection = () => {
               <FormItem>
                 <FormControl>
                   <div 
-                    className={`border-2 border-dashed rounded-[4px] p-6 text-center transition-colors
+                    className={`border-2 border-dashed rounded-[20px] p-6 text-center transition-colors
                       ${isDragging 
                         ? 'border-ago-green bg-white' 
                         : 'border-ago-line hover:bg-ago-sand'
@@ -171,7 +171,7 @@ const ImageSection = () => {
             )}
           />
           
-          <div className="bg-ago-sand rounded-[4px] p-3 text-sm text-ago-muted">
+          <div className="bg-ago-sand rounded-[20px] p-3 text-sm text-ago-muted">
             <h4 className="font-medium text-ago-ink mb-1">Tips for a great shop image:</h4>
             <ul className="list-disc pl-5 space-y-1 text-xs">
               <li>Use a high-quality, well-lit photo</li>

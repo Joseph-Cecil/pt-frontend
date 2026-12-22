@@ -92,7 +92,7 @@ const MenuSection = () => {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="bg-ago-sand border border-dashed border-ago-line rounded-[4px] p-8 text-center"
+                  className="bg-ago-sand border border-dashed border-ago-line rounded-[20px] p-8 text-center"
                 >
                   <MenuIcon className="h-12 w-12 mx-auto text-ago-muted mb-3" />
                   <h3 className="text-lg font-medium text-ago-ink mb-1">No menu items yet</h3>
@@ -102,7 +102,7 @@ const MenuSection = () => {
                   <Button
                     type="button"
                     onClick={() => append({ name: "", price: "" })}
-                    className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Add Your First Item
@@ -138,7 +138,7 @@ const MenuSection = () => {
             <Button
               type="button"
               onClick={() => append({ name: "", price: "" })}
-              className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Menu Item

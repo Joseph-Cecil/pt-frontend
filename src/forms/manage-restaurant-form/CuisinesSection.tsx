@@ -59,7 +59,7 @@ const CuisinesSection = () => {
           </div>
           
           {field.value.length > 0 && (
-            <div className="mt-4 p-3 bg-white rounded-[4px] border border-ago-line">
+            <div className="mt-4 p-3 bg-white rounded-[20px] border border-ago-line">
               <p className="text-sm text-ago-ink font-medium">
                 Selected Categories: {field.value.length}
               </p>
@@ -67,7 +67,7 @@ const CuisinesSection = () => {
                 {field.value.map((selected: string) => (
                   <span 
                     key={selected}
-                    className="px-2 py-1 bg-ago-sand text-ago-ink text-xs rounded-[4px]"
+                    className="px-2 py-1 bg-ago-sand text-ago-ink text-xs rounded-[20px]"
                   >
                     {selected}
                   </span>

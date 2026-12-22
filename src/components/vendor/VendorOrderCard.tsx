@@ -6,6 +6,9 @@ import {
   useRejectRestaurantOrder,
   useConfirmCustomItemPrices,
 } from "@/api/MyRestaurantApi";
+import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/staff/StaffUi";
+import { staffBtn, staffCard, staffField, staffInput } from "@/components/staff/staffStyles";
 
 type Props = { order: Order };
 
@@ -44,34 +47,39 @@ const VendorOrderCard = ({ order }: Props) => {
   };
 
   return (
-    <article className="border-b border-ago-line py-5 text-ago-ink">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-heading text-xl font-semibold">#{code}</h3>
-        <span className="text-xs uppercase tracking-wide text-ago-green-deep">{channel}</span>
+    <article className={cn(staffCard, incoming && "border-2 border-ago-green")}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-display text-xl font-extrabold tracking-[-0.02em]">#{code}</h3>
+        <div className="flex flex-wrap gap-1.5">
+          <StatusBadge tone={rejected ? "off" : incoming ? "warn" : "on"} className="capitalize">
+            {rejected ? "Rejected" : incoming ? "New" : order.status === "readyForPickup" ? "Ready" : order.status}
+          </StatusBadge>
+          <StatusBadge tone="neutral">{channel}</StatusBadge>
+        </div>
       </div>
-      <p className="mt-1 text-sm text-ago-ink/70">
-        {order.deliveryDetails?.name} · {order.status}
-        {rejected ? ` · rejected` : ""}
+      <p className="mt-1 text-[15px] text-ago-muted">
+        {order.deliveryDetails?.name} · {new Date(order.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
       </p>
-      <ul className="mt-3 space-y-1 text-sm">
+      <ul className="mt-3 space-y-1.5 text-[15px]">
         {(order.cartItems || []).map((i) => (
           <li key={i.menuItemId} className="flex justify-between gap-4">
             <span>
-              {i.quantity}× {i.name}
+              <strong>{i.quantity}×</strong> {i.name}
             </span>
             <span className="tabular-nums">₵{(Number(i.price) * Number(i.quantity)).toFixed(2)}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-right font-heading text-lg tabular-nums">
-        ₵{getOrderGrandTotal(order).toFixed(2)}
+      <p className="mt-3 flex items-baseline justify-between border-t border-ago-line pt-3">
+        <span className="text-sm font-bold text-ago-muted">Total</span>
+        <span className="font-display text-2xl font-extrabold tabular-nums">₵{getOrderGrandTotal(order).toFixed(2)}</span>
       </p>
 
       {awaiting && (
         <button
           type="button"
           disabled={confirming}
-          className="mt-3 w-full border border-ago-green py-2 font-heading text-ago-green-deep"
+          className={cn(staffBtn.outline, "mt-3 w-full")}
           onClick={() =>
             void confirmPrices({
               orderId: order._id,
@@ -82,77 +90,71 @@ const VendorOrderCard = ({ order }: Props) => {
             })
           }
         >
-          Confirm custom prices as listed
+          {confirming ? "Confirming…" : "Confirm custom prices as listed"}
         </button>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 grid gap-2">
         {incoming && (
-          <>
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               disabled={isLoading}
-              className="border border-ago-green px-4 py-2 font-heading text-sm text-ago-green-deep"
-              onClick={() =>
-                void updateRestaurantStatus({ orderId: order._id, status: "received" })
-              }
+              className={cn(staffBtn.primary, "min-h-14 text-base")}
+              onClick={() => void updateRestaurantStatus({ orderId: order._id, status: "received" })}
             >
-              Accept
+              {isLoading ? "Accepting…" : "Accept"}
             </button>
             <button
               type="button"
-              className="border border-ago-line px-4 py-2 font-heading text-sm"
+              aria-expanded={showReject}
+              className={cn(staffBtn.danger, "min-h-14 text-base")}
               onClick={() => setShowReject((v) => !v)}
             >
               Reject
             </button>
-          </>
+          </div>
         )}
         {order.status === "received" && (
           <button
             type="button"
             disabled={isLoading}
-            className="border border-ago-green px-4 py-2 font-heading text-sm text-ago-green-deep"
-            onClick={() =>
-              void updateRestaurantStatus({ orderId: order._id, status: "preparing" })
-            }
+            className={cn(staffBtn.primary, "min-h-14 w-full text-base")}
+            onClick={() => void updateRestaurantStatus({ orderId: order._id, status: "preparing" })}
           >
-            Preparing
+            Start preparing
           </button>
         )}
         {order.status === "preparing" && (
           <button
             type="button"
             disabled={isLoading || awaiting}
-            className="border border-ago-green px-4 py-2 font-heading text-sm text-ago-green-deep"
-            onClick={() =>
-              void updateRestaurantStatus({ orderId: order._id, status: "readyForPickup" })
-            }
+            className={cn(staffBtn.primary, "min-h-14 w-full text-base")}
+            onClick={() => void updateRestaurantStatus({ orderId: order._id, status: "readyForPickup" })}
           >
             Ready for rider
           </button>
         )}
-        <button
-          type="button"
-          className="border border-ago-line px-4 py-2 font-heading text-sm"
-          onClick={printTicket}
-        >
+        <button type="button" className={cn(staffBtn.secondary, "w-full")} onClick={printTicket}>
           Print ticket
         </button>
       </div>
 
       {showReject && incoming && (
-        <div className="mt-3 space-y-2 border border-ago-line bg-white p-3">
-          <input
-            className="w-full border border-ago-line px-3 py-2 text-sm"
-            placeholder="Reason (sold out, closing early…)"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
+        <div className="mt-3 space-y-3 rounded-2xl bg-ago-red-tint p-3">
+          <label className={staffField}>
+            Why are you rejecting it?
+            <input
+              className={staffInput}
+              placeholder="Sold out, closing early…"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
           <button
             type="button"
             disabled={rejecting || reason.trim().length < 2}
-            className="w-full border border-ago-ink py-2 font-heading text-sm"
+            className={cn(staffBtn.dangerSolid, "w-full")}
             onClick={() =>
               void rejectOrder({ orderId: order._id, reason: reason.trim() }).then(() => {
                 setShowReject(false);
@@ -160,7 +162,7 @@ const VendorOrderCard = ({ order }: Props) => {
               })
             }
           >
-            Confirm reject
+            {rejecting ? "Rejecting…" : "Confirm reject"}
           </button>
         </div>
       )}
