@@ -20,6 +20,7 @@ import { realPhoto } from "@/lib/photos";
 import { m } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
 
 export type CartItem = {
   price: number;
@@ -293,7 +294,7 @@ const DetailPage = () => {
 
   return (
     <div className="w-full flex-1 bg-white pb-28 font-friendly text-ago-ink lg:pb-12">
-      <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-6 lg:px-8">
+      <div className={cn(PAGE_FRAME, "pt-3")}>
         {/* Cover */}
         <section className="relative isolate flex h-[220px] flex-col justify-end overflow-hidden rounded-[28px] p-5 text-white sm:h-[300px] sm:p-8 lg:h-[340px] lg:rounded-[32px] lg:p-10">
           <div className="absolute inset-0 -z-10">
@@ -376,7 +377,7 @@ const DetailPage = () => {
               </div>
             )}
 
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {visibleMenu.map((menuItem) => {
                 const cartItem = cartItems.find((item) => item._id === menuItem._id);
                 return (

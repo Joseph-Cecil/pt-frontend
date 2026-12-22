@@ -272,7 +272,7 @@ const WellnessPage = () => {
 
         <div className="mt-4">
           {loading ? (
-            <div className="grid gap-3 motion-safe:animate-pulse sm:grid-cols-2" aria-busy="true">
+            <div className="grid gap-3 motion-safe:animate-pulse sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
               <p className="sr-only">Loading…</p>
               {Array.from({ length: 4 }, (_, i) => (
                 <div key={i} className="h-[112px] rounded-[22px] bg-ago-sand" aria-hidden />
@@ -283,7 +283,7 @@ const WellnessPage = () => {
               Nothing in this shelf yet.
             </p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((p) => {
                 const qty = cart[p.id] || 0;
                 return (

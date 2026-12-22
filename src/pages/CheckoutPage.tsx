@@ -27,6 +27,7 @@ import { quoteDeliveryForShop, slugFromAreaName } from "@/utils/deliveryFees";
 import { CartItem } from "@/pages/DetailPage";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
 
 const DASH_PRESETS = [0, 5, 10] as const;
 
@@ -226,7 +227,7 @@ const CheckoutPage = () => {
       <div className="w-full flex-1 bg-white" aria-busy="true">
         <p className="sr-only">Loading basket…</p>
         <div
-          className="mx-auto w-full max-w-6xl px-4 pb-12 pt-3 motion-safe:animate-pulse sm:px-6 lg:px-8"
+          className={cn(PAGE_FRAME, "pb-12 pt-3 motion-safe:animate-pulse")}
           aria-hidden
         >
           <div className="h-32 rounded-[28px] bg-ago-sand" />
@@ -252,7 +253,7 @@ const CheckoutPage = () => {
 
   return (
     <div className="w-full flex-1 bg-white pb-32 font-friendly text-ago-ink lg:pb-12">
-      <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-6 lg:px-8">
+      <div className={cn(PAGE_FRAME, "pt-3")}>
         {/* Header */}
         <section className="flex items-center gap-4 rounded-[28px] bg-ago-green p-5 text-white sm:p-6 lg:rounded-[32px] lg:p-8">
           <div className="size-16 shrink-0 overflow-hidden rounded-2xl sm:size-20">

@@ -3,6 +3,8 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/AuthProvider";
 import { revealSection } from "@/lib/scroll";
+import { cn } from "@/lib/utils";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
 import {
   useAdminAds,
   useAdminCancelOrder,
@@ -109,8 +111,8 @@ const SuperAdminDashboard = () => {
 
   return (
     <div className="flex-1 bg-white text-ago-ink">
-      <header className="border-b border-ago-ink bg-ago-ink px-4 py-6 text-white">
-        <div className="mx-auto max-w-5xl">
+      <header className="border-b border-ago-ink bg-ago-ink py-6 text-white">
+        <div className={PAGE_FRAME}>
           <p className="text-[11px] uppercase tracking-[0.16em] text-ago-green">Admin</p>
           <h1 className="mt-1 text-balance font-heading text-3xl font-semibold">Ago ledger</h1>
           <p className="mt-1 text-sm text-white/70">
@@ -139,7 +141,7 @@ const SuperAdminDashboard = () => {
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 py-4">
+      <div className={cn(PAGE_FRAME, "py-4")}>
         <nav ref={tabsRef} className="flex gap-1 overflow-x-auto border-b border-ago-line text-sm">
           {TABS.map((t) => (
             <button

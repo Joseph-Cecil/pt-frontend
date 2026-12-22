@@ -5,6 +5,7 @@ import { AlertCircle, ArrowLeft, Bike, Store } from "lucide-react";
 import { apiFetch } from "@/api/apiFetch";
 import { useAuth } from "@/auth/AuthProvider";
 import { cn } from "@/lib/utils";
+import { NARROW_COLUMN, NARROW_GRID, PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 
 type Quote = {
   refundGhs: number;
@@ -70,7 +71,7 @@ const CancelOrderPage = () => {
 
   return (
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-      <div className="mx-auto w-full max-w-xl px-4 pb-12 pt-3 sm:px-6">
+      <div className={cn(PAGE_FRAME, "pb-12 pt-3")}>
         <Link
           to={orderLink}
           className="mb-3 inline-flex h-11 items-center gap-1.5 text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
@@ -79,12 +80,17 @@ const CancelOrderPage = () => {
           Back to order
         </Link>
 
-        <h1 className="font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl">
-          Before you cancel
-        </h1>
-        <p className="mt-2 text-pretty text-[15px] text-ago-muted">
-          The refund below is what the server will honour — not a guess on your phone.
-        </p>
+        <div className={NARROW_GRID}>
+        <div className={cn("lg:pt-6", STICKY_ASIDE)}>
+          <h1 className="font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+            Before you cancel
+          </h1>
+          <p className="mt-2 max-w-md text-pretty text-[15px] text-ago-muted lg:text-lg">
+            The refund below is what the server will honour — not a guess on your phone.
+          </p>
+        </div>
+
+        <div className={NARROW_COLUMN}>
 
         {loading ? (
           <div className="mt-6 space-y-4 motion-safe:animate-pulse" aria-busy="true">
@@ -196,6 +202,8 @@ const CancelOrderPage = () => {
             </div>
           </div>
         )}
+        </div>
+        </div>
       </div>
     </div>
   );

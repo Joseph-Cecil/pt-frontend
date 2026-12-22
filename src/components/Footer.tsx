@@ -2,6 +2,8 @@
 
 import { Link } from "react-router-dom";
 import Logo from "./Logo";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
+import { cn } from "@/lib/utils";
 
 const COLUMNS = [
   {
@@ -34,7 +36,7 @@ function Footer() {
 
   return (
     <footer className="mt-16 bg-ago-ink font-friendly text-white">
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className={cn(PAGE_FRAME, "py-12")}>
         <div className="flex flex-wrap justify-between gap-x-16 gap-y-10">
           <div className="max-w-[22rem]">
             <Logo tone="dark" className="text-[32px]" />

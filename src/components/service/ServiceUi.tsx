@@ -1,7 +1,8 @@
 import type { ReactNode, Ref } from "react";
-import { Check, type LucideIcon } from "lucide-react";
+import { Bike, Check, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import FallbackImage from "@/components/FallbackImage";
 import { cn } from "@/lib/utils";
+import { CONTENT_GRID, PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 
 /** Building blocks for the service request pages (gas, MoMo, wellness, bins…). */
 
@@ -13,19 +14,62 @@ type ShellProps = {
   intro?: ReactNode;
   image?: string;
   icon: LucideIcon;
+  /** Sticky side column on lg+ (e.g. the live cost summary). Defaults to the help card. */
+  aside?: ReactNode;
   children: ReactNode;
 };
 
+const HELP_POINTS = [
+  { icon: Bike, label: "We bring am to your gate" },
+  { icon: MessageCircle, label: "Every update on WhatsApp" },
+  { icon: Phone, label: "A real person on the line" },
+];
+
+/** Default side card for service pages: what to expect and how to reach us. */
+export const ServiceHelpCard = () => (
+  <section className="rounded-[22px] bg-ago-sand p-5 lg:p-6">
+    <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">Need a hand?</h2>
+    <ul className="mt-3 space-y-2.5 text-[15px]">
+      {HELP_POINTS.map(({ icon: Icon, label }) => (
+        <li key={label} className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ago-green-tint text-ago-green-deep">
+            <Icon className="size-4" aria-hidden />
+          </span>
+          {label}
+        </li>
+      ))}
+    </ul>
+    <a
+      href="https://wa.me/233543737012"
+      target="_blank"
+      rel="noreferrer"
+      className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ago-green text-[15px] font-bold text-white no-underline transition-transform hover:bg-ago-green-deep hover:text-white active:scale-[0.97]"
+    >
+      <MessageCircle className="size-4" aria-hidden />
+      Chat with us
+    </a>
+  </section>
+);
+
 /** Page wrapper with the green hero used by every service page. */
-export const ServiceShell = ({ kicker, title, highlight, intro, image, icon: Icon, children }: ShellProps) => (
+export const ServiceShell = ({
+  kicker,
+  title,
+  highlight,
+  intro,
+  image,
+  icon: Icon,
+  aside,
+  children,
+}: ShellProps) => (
   <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-    <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-3 sm:px-6">
-      <section className="grid items-center gap-5 rounded-[28px] bg-ago-green p-5 text-white sm:grid-cols-[1fr_auto] sm:p-8">
+    <div className={cn(PAGE_FRAME, "pb-12 pt-3")}>
+      <section className="grid items-center gap-5 rounded-[28px] bg-ago-green p-5 text-white sm:grid-cols-[1fr_auto] sm:p-8 lg:rounded-[32px] lg:p-10">
         <div>
           <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink sm:text-sm">
             {kicker}
           </span>
-          <h1 className="mt-3 text-balance font-display text-[38px] font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+          <h1 className="mt-3 text-balance font-display text-[38px] font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
             {title}
             {highlight && (
               <>
@@ -35,10 +79,10 @@ export const ServiceShell = ({ kicker, title, highlight, intro, image, icon: Ico
             )}
           </h1>
           {intro && (
-            <p className="mt-3 max-w-md text-pretty text-[15px] leading-relaxed sm:text-base">{intro}</p>
+            <p className="mt-3 max-w-xl text-pretty text-[15px] leading-relaxed sm:text-base lg:text-lg">{intro}</p>
           )}
         </div>
-        <div className="hidden h-44 w-40 overflow-hidden rounded-3xl sm:block">
+        <div className="hidden h-44 w-40 overflow-hidden rounded-3xl sm:block lg:h-52 lg:w-48">
           <FallbackImage
             srcs={[image]}
             className="size-full object-cover"
@@ -50,7 +94,10 @@ export const ServiceShell = ({ kicker, title, highlight, intro, image, icon: Ico
           />
         </div>
       </section>
-      {children}
+      <div className={cn(CONTENT_GRID, "lg:mt-2")}>
+        <div className="min-w-0">{children}</div>
+        <aside className={cn("hidden lg:mt-5 lg:block", STICKY_ASIDE)}>{aside ?? <ServiceHelpCard />}</aside>
+      </div>
     </div>
   </div>
 );

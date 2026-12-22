@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { ReactNode, useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { NARROW_COLUMN, PAGE_FRAME } from "@/components/layout/PageContainer";
 
 type OtherJob = {
   id: string;
@@ -49,13 +50,9 @@ const KIND_ART: Record<string, { icon: LucideIcon; cls: string }> = {
 
 const Page = ({ children, narrow }: { children: ReactNode; narrow?: boolean }) => (
   <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-    <div
-      className={cn(
-        "mx-auto w-full px-4 pb-12 pt-3 sm:px-6 lg:px-8",
-        narrow ? "max-w-xl" : "max-w-6xl"
-      )}
-    >
-      {children}
+    <div className={cn(PAGE_FRAME, "pb-12 pt-3")}>
+      {/* Empty states and single-job views read best as one centred card. */}
+      {narrow ? <div className={cn(NARROW_COLUMN, "mx-auto")}>{children}</div> : children}
     </div>
   </div>
 );

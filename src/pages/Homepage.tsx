@@ -37,6 +37,7 @@ import {
   type ServiceIntent,
 } from "@/lib/homeSearchIntent";
 import type { Restaurant } from "@/types";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
 
 /**
  * Optional photos live in /public/home. Drop a file with the matching name in
@@ -170,8 +171,9 @@ function Homepage() {
   const { results: nearbyResults } = useDirectorySearch(nearbyState, deliverTo, buyFromMode);
   const nearby = useMemo(() => (nearbyResults?.data || []) as Restaurant[], [nearbyResults]);
   // Open shops lead the grid; a stable sort keeps the API's order otherwise.
+  // Eight so xl's four columns fill two rows; smaller screens show six.
   const featuredShops = useMemo(
-    () => [...nearby].sort((a, b) => Number(b.isOpen === true) - Number(a.isOpen === true)).slice(0, 6),
+    () => [...nearby].sort((a, b) => Number(b.isOpen === true) - Number(a.isOpen === true)).slice(0, 8),
     [nearby]
   );
   const shopCount = nearbyResults?.pagination?.total ?? 0;
@@ -316,7 +318,7 @@ function Homepage() {
 
   return (
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-3 sm:px-6 lg:px-8">
+      <div className={cn(PAGE_FRAME, "pb-12 pt-3")}>
         {/* Deliver to */}
         <div className="relative">
           <button
@@ -564,7 +566,7 @@ function Homepage() {
                 See all <ArrowRight className="size-4" aria-hidden />
               </button>
             </div>
-            <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:mt-5 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8">
+            <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:mt-5 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8 xl:grid-cols-4 [&>*:nth-child(n+7)]:hidden xl:[&>*:nth-child(n+7)]:block">
               {featuredShops.map((shop) => (
                 <Link
                   key={shop._id}

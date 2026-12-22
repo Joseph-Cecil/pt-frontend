@@ -53,7 +53,10 @@ const ScrollToTop = () => {
     const target = (): number | null => {
       if (hashId) {
         const el = document.getElementById(hashId);
-        return el ? el.getBoundingClientRect().top + window.scrollY : null;
+        if (!el) return null;
+        // Respect scroll-margin-top so anchors clear the sticky header.
+        const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+        return el.getBoundingClientRect().top + window.scrollY - margin;
       }
       return savedY ?? 0;
     };

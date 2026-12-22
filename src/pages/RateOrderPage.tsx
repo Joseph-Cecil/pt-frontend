@@ -5,6 +5,7 @@ import { ArrowLeft, Bike, Star, Store, type LucideIcon } from "lucide-react";
 import { useRateOrder } from "@/api/OrderApi";
 import { useAuth } from "@/auth/AuthProvider";
 import { cn } from "@/lib/utils";
+import { NARROW_COLUMN, NARROW_GRID, PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 
 const SCORE_WORDS = ["", "Bad", "Not good", "Okay", "Good", "Excellent"];
 
@@ -84,7 +85,7 @@ const RateOrderPage = () => {
 
   return (
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-      <div className="mx-auto w-full max-w-xl px-4 pb-12 pt-3 sm:px-6">
+      <div className={cn(PAGE_FRAME, "pb-12 pt-3")}>
         <Link
           to={orderId ? `/order-status/${orderId}` : "/order-status"}
           className="mb-3 inline-flex h-11 items-center gap-1.5 text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
@@ -93,7 +94,8 @@ const RateOrderPage = () => {
           Back to order
         </Link>
 
-        <section className="rounded-[28px] bg-ago-green p-5 text-white sm:p-8">
+        <div className={NARROW_GRID}>
+        <section className={cn("rounded-[28px] bg-ago-green p-5 text-white sm:p-8 lg:rounded-[32px] lg:p-10", STICKY_ASIDE)}>
           <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink">
             Rate your order
           </span>
@@ -105,7 +107,7 @@ const RateOrderPage = () => {
           </p>
         </section>
 
-        <form onSubmit={submit} className="mt-5 space-y-4">
+        <form onSubmit={submit} className={cn(NARROW_COLUMN, "mt-5 space-y-4 lg:mt-0")}>
           <StarRow label="Shop" icon={Store} value={score} onChange={setScore} />
           <StarRow label="Rider" icon={Bike} value={riderScore} onChange={setRiderScore} />
           <label className="block rounded-[22px] border border-ago-line p-5">
@@ -129,6 +131,7 @@ const RateOrderPage = () => {
             {isLoading ? "Saving…" : "Send rating"}
           </button>
         </form>
+        </div>
       </div>
     </div>
   );

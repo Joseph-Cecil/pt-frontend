@@ -15,6 +15,7 @@ import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 import SearchBar from "@/components/SearchBar";
 import SearchResultCardSkeleton from "@/components/SearchResultCardSkeleton";
 import FallbackImage from "@/components/FallbackImage";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
 
 const SearchControls = lazy(() => import("@/components/search/SearchControls"));
 const SearchResults = lazy(() => import("@/components/search/SearchResults"));
@@ -222,7 +223,7 @@ const SearchAreaPage = () => {
 
   return (
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-3 sm:px-6 lg:px-8">
+      <div className={cn(PAGE_FRAME, "pb-12 pt-3")}>
         {/* Hero */}
         <section className="rounded-[28px] bg-ago-green p-5 text-white sm:p-8 lg:rounded-[32px] lg:p-10">
           <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink sm:text-sm">

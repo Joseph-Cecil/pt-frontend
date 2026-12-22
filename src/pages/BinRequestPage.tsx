@@ -119,8 +119,20 @@ const BinRequestPage = () => {
     }
   };
 
+  // Inline on phones; sticky beside the form on lg+.
+  const costSummary = (
+    <CostSummary
+      title="What it costs"
+      intro="Pay the collector on arrival, plus their price for taking the bin."
+      rows={[]}
+      totalLabel="Booking fee"
+      total={feeLabel}
+    />
+  );
+
   return (
     <ServiceShell
+      aside={costSummary}
       kicker="Bin collection"
       title="Call the"
       highlight="collector."
@@ -241,13 +253,7 @@ const BinRequestPage = () => {
           </div>
         </Step>
 
-        <CostSummary
-          title="What it costs"
-          intro="Pay the collector on arrival, plus their price for taking the bin."
-          rows={[]}
-          totalLabel="Booking fee"
-          total={feeLabel}
-        />
+        <div className="lg:hidden">{costSummary}</div>
 
         <button type="submit" disabled={loading} className={redButtonClass}>
           {loading ? "Sending…" : "Book collection"}

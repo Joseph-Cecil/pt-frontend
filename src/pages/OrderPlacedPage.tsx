@@ -1,6 +1,8 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Bike, Check, MessageCircle, Store, type LucideIcon } from "lucide-react";
 import FallbackImage from "@/components/FallbackImage";
+import { cn } from "@/lib/utils";
+import { NARROW_COLUMN, NARROW_GRID, PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 
 const NEXT_STEPS: { icon: LucideIcon; title: string; body: string }[] = [
   { icon: Store, title: "The shop accepts", body: "They check your items and start preparing." },
@@ -15,9 +17,9 @@ const OrderPlacedPage = () => {
 
   return (
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-      <div className="mx-auto w-full max-w-xl px-4 pb-12 pt-3 sm:px-6">
+      <div className={cn(PAGE_FRAME, NARROW_GRID, "pb-12 pt-3")}>
         {/* Celebration */}
-        <section className="relative overflow-hidden rounded-[28px] bg-ago-green px-5 pb-6 pt-8 text-center text-white sm:px-8 sm:pt-10 lg:rounded-[32px]">
+        <section className={cn("relative overflow-hidden rounded-[28px] bg-ago-green px-5 pb-6 pt-8 text-center text-white sm:px-8 sm:pt-10 lg:rounded-[32px] lg:pb-10", STICKY_ASIDE)}>
           <span className="mx-auto flex size-20 items-center justify-center rounded-full bg-ago-sun text-ago-green-deep ring-8 ring-ago-green-soft motion-safe:animate-[ago-pop_500ms_cubic-bezier(0.2,0,0,1.4)_both]">
             <Check className="size-10" strokeWidth={3} aria-hidden />
           </span>
@@ -52,8 +54,9 @@ const OrderPlacedPage = () => {
           </div>
         </section>
 
+        <div className={cn(NARROW_COLUMN, "mt-6 lg:mt-0")}>
         {/* What happens next */}
-        <section className="mt-6 rounded-[22px] border border-ago-line p-5 lg:p-6">
+        <section className="rounded-[22px] border border-ago-line p-5 lg:p-6">
           <h2 className="font-display text-xl font-extrabold tracking-[-0.02em] lg:text-[22px]">
             What happens next
           </h2>
@@ -98,6 +101,7 @@ const OrderPlacedPage = () => {
           >
             Back home
           </Link>
+        </div>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { revealSection } from "@/lib/scroll";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
 
 type Stat = { label: string; value: React.ReactNode; hint?: string };
 
@@ -9,7 +10,6 @@ type StaffShellProps = {
   subtitle?: string;
   actions?: React.ReactNode;
   stats?: Stat[];
-  maxWidthClassName?: string;
   children: React.ReactNode;
   className?: string;
 };
@@ -24,14 +24,13 @@ const StaffShell = ({
   subtitle,
   actions,
   stats,
-  maxWidthClassName = "max-w-3xl",
   children,
   className,
 }: StaffShellProps) => {
   return (
     <div className={cn("flex-1 bg-white font-friendly text-ago-ink", className)}>
-      <header className="bg-ago-ink px-4 pb-5 pt-4 text-white">
-        <div className={cn("mx-auto", maxWidthClassName)}>
+      <header className="bg-ago-ink pb-5 pt-4 text-white">
+        <div className={PAGE_FRAME}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <span className="inline-block rounded-full bg-ago-sun px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.06em] text-ago-ink">
@@ -70,7 +69,7 @@ const StaffShell = ({
           ) : null}
         </div>
       </header>
-      <div className={cn("mx-auto px-4 py-6", maxWidthClassName)}>{children}</div>
+      <div className={cn(PAGE_FRAME, "py-6")}>{children}</div>
     </div>
   );
 };
@@ -86,7 +85,7 @@ export const StaffTabs = ({
 }) => (
   <nav
     role="tablist"
-    className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 font-friendly text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 font-friendly text-sm [scrollbar-width:none] lg:max-w-2xl [&::-webkit-scrollbar]:hidden"
   >
     {tabs.map((t) => (
       <button

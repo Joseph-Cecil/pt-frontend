@@ -13,6 +13,8 @@ import VendorOrderCard from "@/components/vendor/VendorOrderCard";
 import BookAdPanel from "@/components/vendor/BookAdPanel";
 import PlateImage from "@/components/ui/PlateImage";
 import { MenuItem, Restaurant } from "@/types";
+import { cn } from "@/lib/utils";
+import { PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 
 type Tab = "home" | "orders" | "menu";
 
@@ -146,8 +148,8 @@ const VendorHub = ({
 
   return (
     <div className="flex-1 bg-white text-ago-ink">
-      <header className="border-b border-ago-ink bg-ago-ink px-4 py-5 text-white">
-        <div className="mx-auto flex max-w-xl items-start justify-between gap-3">
+      <header className="border-b border-ago-ink bg-ago-ink py-5 text-white">
+        <div className={cn(PAGE_FRAME, "flex items-start justify-between gap-3")}>
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-[0.16em] text-ago-green">Your shop</p>
             <h1 className="mt-1 text-balance font-heading text-3xl font-semibold">
@@ -177,13 +179,16 @@ const VendorHub = ({
         </div>
       </header>
 
-      <div className="mx-auto max-w-xl px-4 py-6">
-        <PlateImage
-          src={restaurant.imageUrl}
-          alt={restaurant.restaurantName}
-          kind="shop"
-          className="mb-6 h-40 w-full"
-        />
+      <div className={cn(PAGE_FRAME, "py-6 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-10")}>
+        <aside className={STICKY_ASIDE}>
+          <PlateImage
+            src={restaurant.imageUrl}
+            alt={restaurant.restaurantName}
+            kind="shop"
+            className="mb-6 h-40 w-full lg:h-56"
+          />
+        </aside>
+        <div className="min-w-0">
 
         <nav className="flex gap-1 border-b border-ago-line text-sm">
           {(
@@ -283,6 +288,7 @@ const VendorHub = ({
             </ul>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

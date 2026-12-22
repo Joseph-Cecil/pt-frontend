@@ -23,6 +23,8 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import FallbackImage from "@/components/FallbackImage";
 import StatusPill from "@/components/StatusPill";
 import { cn } from "@/lib/utils";
+import { CONTENT_GRID, PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
+import { ServiceHelpCard } from "@/components/service/ServiceUi";
 import VoiceNoteRecorder from "@/components/VoiceNoteRecorder";
 import { useDeliveryConfig } from "@/api/DeliveryConfigApi";
 
@@ -178,9 +180,9 @@ export default function StaticDelivery() {
 
   return (
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-      <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-3 sm:px-6">
+      <div className={cn(PAGE_FRAME, "pb-12 pt-3")}>
         {/* Hero */}
-        <section className="grid items-center gap-5 rounded-[28px] bg-ago-green p-5 text-white sm:grid-cols-[1fr_auto] sm:p-8">
+        <section className="grid items-center gap-5 rounded-[28px] bg-ago-green p-5 text-white sm:grid-cols-[1fr_auto] sm:p-8 lg:rounded-[32px] lg:p-10">
           <div>
             <span className="inline-block rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink sm:text-sm">
               Send a rider
@@ -206,6 +208,8 @@ export default function StaticDelivery() {
           </div>
         </section>
 
+        <div className={cn(CONTENT_GRID, "lg:mt-2")}>
+          <div className="min-w-0">
         {/* Tabs */}
         <div
           role="tablist"
@@ -472,6 +476,11 @@ export default function StaticDelivery() {
             )}
           </div>
         )}
+          </div>
+          <aside className={cn("hidden lg:mt-5 lg:block", STICKY_ASIDE)}>
+            <ServiceHelpCard />
+          </aside>
+        </div>
       </div>
 
       {submitResult && (

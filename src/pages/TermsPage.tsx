@@ -35,7 +35,7 @@ const SECTIONS: { icon: LucideIcon; title: string; body: ReactNode }[] = [
 ];
 
 const TermsPage = () => (
-  <AccountShell title="Terms, in plain words" backTo="/help" backLabel="Help">
+  <AccountShell title="Terms, in plain words" backTo="/help" backLabel="Help" aside="contents">
     <div className="mt-6 space-y-3">
       {SECTIONS.map(({ icon: Icon, title, body }) => (
         <section key={title} className="flex items-start gap-3 rounded-[22px] border border-ago-line p-5">

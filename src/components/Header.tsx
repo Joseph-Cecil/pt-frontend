@@ -10,6 +10,7 @@ import { ChevronLeft, Download, WifiOff } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ const Header = () => {
             className="fixed left-0 right-0 top-0 z-[60] bg-ago-ink px-4 py-2 font-friendly text-white"
             role="status"
           >
-            <div className="container mx-auto flex items-center justify-center gap-2">
+            <div className={cn(PAGE_FRAME, "flex items-center justify-center gap-2")}>
               <WifiOff className="size-4 text-ago-sun" aria-hidden />
               <span className="text-sm font-medium">
                 You're offline — some features may be limited
@@ -71,7 +72,7 @@ const Header = () => {
       </AnimatePresence>
 
       <header className={headerClasses}>
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <div className={cn(PAGE_FRAME, "flex items-center justify-between gap-4 py-3")}>
           <div className="flex items-center gap-3">
             {!isHomepage && (
               <button

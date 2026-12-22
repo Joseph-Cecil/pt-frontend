@@ -12,7 +12,6 @@ const VendorPayoutsPage = () => {
       role="Vendor"
       title="Order payouts"
       subtitle="Full item totals sent to your MoMo. No commission skim — Ago’s fee is the weekly platform charge. Delivery fees are not on this statement."
-      maxWidthClassName="max-w-xl"
       actions={
         <Link to="/manage-shop" className="border border-ago-green px-3 py-2 text-sm font-heading text-ago-green no-underline">
           ← Shop
@@ -36,7 +35,7 @@ const VendorPayoutsPage = () => {
 
       {isLoading && <p className="text-sm text-ago-ink/60">Loading…</p>}
 
-      <ul className="divide-y divide-ago-line border-t border-ago-line">
+      <ul className="divide-y divide-ago-line border-t border-ago-line lg:grid lg:grid-cols-2 lg:gap-x-10 lg:divide-y-0 lg:[&>li]:border-b lg:[&>li]:border-ago-line">
         {(data?.payouts || []).map((p) => (
           <li key={p._id} className="py-5">
             <div className="flex justify-between gap-3">

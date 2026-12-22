@@ -13,33 +13,18 @@ import { isStaffDashboardPath } from "@/lib/chrome";
 type Props = {
   children: React.ReactNode;
   showHero?: boolean;
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
-  noPadding?: boolean;
-  contained?: boolean;
   className?: string;
   showPWAPrompt?: boolean;
 };
 
 const Layout = ({
   children,
-  maxWidth = 'xl',
-  noPadding = false,
-  contained = true,
   className = '',
   showPWAPrompt = true,
 }: Props) => {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   const showTabBar = !isStaffDashboardPath(location.pathname);
-
-  const maxWidthClasses = {
-    sm: 'max-w-screen-sm',
-    md: 'max-w-screen-md',
-    lg: 'max-w-screen-lg',
-    xl: 'max-w-screen-xl',
-    '2xl': 'max-w-screen-2xl',
-    full: 'max-w-full',
-  };
 
   return (
     <div
@@ -71,14 +56,8 @@ const Layout = ({
               duration: reduceMotion ? 0 : 0.3,
               ease: [0.2, 0, 0, 1],
             }}
-            className={cn(
-              "flex flex-1 flex-col",
-              contained && "container mx-auto",
-              contained && maxWidthClasses[maxWidth],
-              contained && !noPadding && "px-4 py-8 md:px-6 md:py-12",
-              !contained && "w-full",
-              className
-            )}
+            // Pages own their width and spacing via PageContainer.
+            className={cn("flex w-full flex-1 flex-col", className)}
           >
             {children}
           </m.div>

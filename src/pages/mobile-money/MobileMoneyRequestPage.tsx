@@ -82,8 +82,20 @@ const MobileMoneyRequestPage = () => {
 
   const phoneLooksWrong = phoneNumber !== "" && !/^0\d{9}$/.test(phoneNumber);
 
+  // Inline on phones; sticky beside the form on lg+.
+  const costSummary = (
+    <CostSummary
+      title="What it costs"
+      rows={[
+        [type === "withdraw" ? "Cash out" : "Cash in", `₵${Number(amount || 0).toFixed(2)}`],
+        ["Agent fee", `₵${fee.toFixed(2)}`],
+      ]}
+    />
+  );
+
   return (
     <ServiceShell
+      aside={costSummary}
       kicker="MoMo to your door"
       title={type === "withdraw" ? "Cash out" : "Agent go"}
       highlight={type === "withdraw" ? "at your door." : "collect the cash."}
@@ -151,13 +163,7 @@ const MobileMoneyRequestPage = () => {
           </label>
         </Step>
 
-        <CostSummary
-          title="What it costs"
-          rows={[
-            [type === "withdraw" ? "Cash out" : "Cash in", `₵${Number(amount || 0).toFixed(2)}`],
-            ["Agent fee", `₵${fee.toFixed(2)}`],
-          ]}
-        />
+        <div className="lg:hidden">{costSummary}</div>
 
         <Step n={4} title="Your details">
           <div className="grid gap-4 sm:grid-cols-2">

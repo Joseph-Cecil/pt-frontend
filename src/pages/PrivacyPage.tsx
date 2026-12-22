@@ -3,7 +3,7 @@ import { Database, Receipt } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 
 const PrivacyPage = () => (
-  <AccountShell title="Privacy, briefly" backTo="/help" backLabel="Help">
+  <AccountShell title="Privacy, briefly" backTo="/help" backLabel="Help" aside="contents">
     <div className="mt-6 space-y-3">
       <section className="flex items-start gap-3 rounded-[22px] border border-ago-line p-5">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ago-green-tint text-ago-green-deep">

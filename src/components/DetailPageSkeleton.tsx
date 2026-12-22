@@ -1,9 +1,12 @@
+import { cn } from "@/lib/utils";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
+
 /** Loading placeholder shaped like the shop detail page. */
 const DetailPageSkeleton = () => {
   return (
     <div className="w-full flex-1 bg-white">
       <div
-        className="mx-auto w-full max-w-6xl px-4 pb-12 pt-3 motion-safe:animate-pulse sm:px-6 lg:px-8"
+        className={cn(PAGE_FRAME, "pb-12 pt-3 motion-safe:animate-pulse")}
         aria-hidden
       >
         <div className="h-[220px] rounded-[28px] bg-ago-sand sm:h-[300px] lg:h-[340px] lg:rounded-[32px]" />

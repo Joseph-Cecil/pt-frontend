@@ -110,8 +110,27 @@ const GasFillPage = () => {
 
   const tooLow = fillAmount !== "" && fillGhs < MIN_FILL;
 
+  // Inline on phones; sticky beside the form on lg+.
+  const costSummary = (
+    <CostSummary
+      intro={
+        <>
+          Rider collects your empty, fills{" "}
+          <strong className="tabular-nums">₵{fillGhs > 0 ? fillGhs.toFixed(0) : "—"}</strong> at
+          the plant, and brings it back.
+        </>
+      }
+      rows={[
+        ["Gas fill", `₵${Math.max(0, fillGhs).toFixed(2)}`],
+        ["Delivery", `₵${deliveryFee.toFixed(2)}`],
+      ]}
+      total={`₵${estimate.toFixed(2)}`}
+    />
+  );
+
   return (
     <ServiceShell
+      aside={costSummary}
       kicker="Gas refill"
       title="Fill your"
       highlight="empty."
@@ -181,20 +200,7 @@ const GasFillPage = () => {
           </div>
         </Step>
 
-        <CostSummary
-          intro={
-            <>
-              Rider collects your empty, fills{" "}
-              <strong className="tabular-nums">₵{fillGhs > 0 ? fillGhs.toFixed(0) : "—"}</strong> at
-              the plant, and brings it back.
-            </>
-          }
-          rows={[
-            ["Gas fill", `₵${Math.max(0, fillGhs).toFixed(2)}`],
-            ["Delivery", `₵${deliveryFee.toFixed(2)}`],
-          ]}
-          total={`₵${estimate.toFixed(2)}`}
-        />
+        <div className="lg:hidden">{costSummary}</div>
 
         <Step n={4} title="Where and how to reach you">
           <div className="space-y-4">

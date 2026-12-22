@@ -188,8 +188,6 @@ interface PageWrapperProps {
   showHero?: boolean;
   routeType?: 'dashboard' | 'search' | 'detail' | 'form' | 'list';
   withLayout?: boolean;
-  noPadding?: boolean;
-  contained?: boolean;
 }
 
 const PageWrapper = ({
@@ -197,8 +195,6 @@ const PageWrapper = ({
   showHero = false,
   routeType = 'dashboard',
   withLayout = true,
-  noPadding = false,
-  contained = true,
 }: PageWrapperProps) => {
   if (!withLayout) {
     // For login/register pages without layout
@@ -211,7 +207,7 @@ const PageWrapper = ({
 
   // ✅ Layout stays visible, only content loads
   return (
-    <Layout showHero={showHero} noPadding={noPadding} contained={contained}>
+    <Layout showHero={showHero}>
       <LazyRoute routeType={routeType}>
         {children}
       </LazyRoute>
@@ -237,7 +233,7 @@ const AppRoutes = () => {
       <Route
         path="/"
         element={
-          <PageWrapper showHero noPadding contained={false}>
+          <PageWrapper showHero>
             <Homepage />
           </PageWrapper>
         }
@@ -288,7 +284,7 @@ const AppRoutes = () => {
       <Route
         path="/search/areaName"
         element={
-          <PageWrapper routeType="search" noPadding contained={false}>
+          <PageWrapper routeType="search">
             <SearchAreaPage />
           </PageWrapper>
         }
@@ -297,7 +293,7 @@ const AppRoutes = () => {
       <Route
         path="/search/:areaName"
         element={
-          <PageWrapper routeType="search" noPadding contained={false}>
+          <PageWrapper routeType="search">
             <SearchPage />
           </PageWrapper>
         }
@@ -306,7 +302,7 @@ const AppRoutes = () => {
       <Route
         path="/detail/:restaurantId"
         element={
-          <PageWrapper routeType="detail" noPadding contained={false}>
+          <PageWrapper routeType="detail">
             <DetailPage />
           </PageWrapper>
         }
@@ -316,7 +312,7 @@ const AppRoutes = () => {
       <Route
         path="/mobile-money/request"
         element={
-          <PageWrapper routeType="form" noPadding contained={false}>
+          <PageWrapper routeType="form">
             <MobileMoneyRequestPage />
           </PageWrapper>
         }
@@ -325,7 +321,7 @@ const AppRoutes = () => {
       <Route
         path="/mobile-money/status"
         element={
-          <PageWrapper routeType="list" noPadding contained={false}>
+          <PageWrapper routeType="list">
             <MobileMoneyStatusPage />
           </PageWrapper>
         }
@@ -335,7 +331,7 @@ const AppRoutes = () => {
       <Route
         path="/gas-fill"
         element={
-          <PageWrapper routeType="form" noPadding contained={false}>
+          <PageWrapper routeType="form">
             <GasFillPage />
           </PageWrapper>
         }
@@ -345,7 +341,7 @@ const AppRoutes = () => {
       <Route
         path="/wellness"
         element={
-          <PageWrapper routeType="list" noPadding contained={false}>
+          <PageWrapper routeType="list">
             <WellnessPage />
           </PageWrapper>
         }
@@ -355,7 +351,7 @@ const AppRoutes = () => {
       <Route
         path="/bin"
         element={
-          <PageWrapper routeType="form" noPadding contained={false}>
+          <PageWrapper routeType="form">
             <BinRequestPage />
           </PageWrapper>
         }
@@ -365,7 +361,7 @@ const AppRoutes = () => {
       <Route
         path="/make-request"
         element={
-          <PageWrapper routeType="form" noPadding contained={false}>
+          <PageWrapper routeType="form">
             <StaticDelivery />
           </PageWrapper>
         }
@@ -379,7 +375,7 @@ const AppRoutes = () => {
         <Route
           path="/user-profile"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <UserProfilePage />
             </PageWrapper>
           }
@@ -388,7 +384,7 @@ const AppRoutes = () => {
         <Route
           path="/checkout/:restaurantId"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <CheckoutPage />
             </PageWrapper>
           }
@@ -397,7 +393,7 @@ const AppRoutes = () => {
         <Route
           path="/order-status"
           element={
-            <PageWrapper routeType="list" noPadding contained={false}>
+            <PageWrapper routeType="list">
               <OrderStatusPage />
             </PageWrapper>
           }
@@ -406,7 +402,7 @@ const AppRoutes = () => {
         <Route
           path="/order-status/:id"
           element={
-            <PageWrapper routeType="list" noPadding contained={false}>
+            <PageWrapper routeType="list">
               <OrderStatusPage />
             </PageWrapper>
           }
@@ -415,7 +411,7 @@ const AppRoutes = () => {
         <Route
           path="/manage-shop"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <ManageRestaurantPage />
             </PageWrapper>
           }
@@ -424,7 +420,7 @@ const AppRoutes = () => {
         <Route
           path="/vendor/payouts"
           element={
-            <PageWrapper routeType="list" noPadding contained={false}>
+            <PageWrapper routeType="list">
               <VendorPayoutsPage />
             </PageWrapper>
           }
@@ -433,7 +429,7 @@ const AppRoutes = () => {
         <Route
           path="/delivery-dashboard"
           element={
-            <PageWrapper routeType="dashboard" noPadding contained={false}>
+            <PageWrapper routeType="dashboard">
               <DeliveryDashboard />
             </PageWrapper>
           }
@@ -442,7 +438,7 @@ const AppRoutes = () => {
         <Route
           path="/rider-onboarding"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <RiderOnboardingPage />
             </PageWrapper>
           }
@@ -451,7 +447,7 @@ const AppRoutes = () => {
         <Route
           path="/super-admin"
           element={
-            <PageWrapper routeType="dashboard" noPadding contained={false}>
+            <PageWrapper routeType="dashboard">
               <SuperAdminDashboard />
             </PageWrapper>
           }
@@ -460,7 +456,7 @@ const AppRoutes = () => {
         <Route
           path="/handler-dashboard"
           element={
-            <PageWrapper routeType="dashboard" noPadding contained={false}>
+            <PageWrapper routeType="dashboard">
               <HandlerDashboard />
             </PageWrapper>
           }
@@ -469,7 +465,7 @@ const AppRoutes = () => {
         <Route
           path="/notifications"
           element={
-            <PageWrapper routeType="list" noPadding contained={false}>
+            <PageWrapper routeType="list">
               <NotificationsPage />
             </PageWrapper>
           }
@@ -478,7 +474,7 @@ const AppRoutes = () => {
         <Route
           path="/settings"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <SettingsPage />
             </PageWrapper>
           }
@@ -487,7 +483,7 @@ const AppRoutes = () => {
         <Route
           path="/places"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <PlacesPage />
             </PageWrapper>
           }
@@ -496,7 +492,7 @@ const AppRoutes = () => {
         <Route
           path="/order-placed/:orderId?"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <OrderPlacedPage />
             </PageWrapper>
           }
@@ -505,7 +501,7 @@ const AppRoutes = () => {
         <Route
           path="/order-status/:orderId/cancel"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <CancelOrderPage />
             </PageWrapper>
           }
@@ -514,7 +510,7 @@ const AppRoutes = () => {
         <Route
           path="/order-status/:orderId/rate"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <RateOrderPage />
             </PageWrapper>
           }
@@ -523,7 +519,7 @@ const AppRoutes = () => {
         <Route
           path="/referral"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <ReferralPage />
             </PageWrapper>
           }
@@ -532,7 +528,7 @@ const AppRoutes = () => {
         <Route
           path="/scheduled"
           element={
-            <PageWrapper routeType="list" noPadding contained={false}>
+            <PageWrapper routeType="list">
               <ScheduledOrdersPage />
             </PageWrapper>
           }
@@ -541,7 +537,7 @@ const AppRoutes = () => {
         <Route
           path="/group"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <GroupOrderPage />
             </PageWrapper>
           }
@@ -550,7 +546,7 @@ const AppRoutes = () => {
         <Route
           path="/group/:code"
           element={
-            <PageWrapper routeType="form" noPadding contained={false}>
+            <PageWrapper routeType="form">
               <GroupOrderPage />
             </PageWrapper>
           }
@@ -564,7 +560,7 @@ const AppRoutes = () => {
       <Route
         path="/on-whatsapp"
         element={
-          <PageWrapper routeType="dashboard" noPadding contained={false}>
+          <PageWrapper routeType="dashboard">
             <OnWhatsAppPage />
           </PageWrapper>
         }
@@ -572,7 +568,7 @@ const AppRoutes = () => {
       <Route
         path="/help"
         element={
-          <PageWrapper routeType="dashboard" noPadding contained={false}>
+          <PageWrapper routeType="dashboard">
             <HelpPage />
           </PageWrapper>
         }
@@ -580,7 +576,7 @@ const AppRoutes = () => {
       <Route
         path="/terms"
         element={
-          <PageWrapper routeType="dashboard" noPadding contained={false}>
+          <PageWrapper routeType="dashboard">
             <TermsPage />
           </PageWrapper>
         }
@@ -588,7 +584,7 @@ const AppRoutes = () => {
       <Route
         path="/privacy"
         element={
-          <PageWrapper routeType="dashboard" noPadding contained={false}>
+          <PageWrapper routeType="dashboard">
             <PrivacyPage />
           </PageWrapper>
         }
@@ -596,7 +592,7 @@ const AppRoutes = () => {
       <Route
         path="/ride-with-us"
         element={
-          <PageWrapper routeType="dashboard" noPadding contained={false}>
+          <PageWrapper routeType="dashboard">
             <RideWithUsPage />
           </PageWrapper>
         }
@@ -609,7 +605,7 @@ const AppRoutes = () => {
       <Route
         path="/404"
         element={
-          <PageWrapper routeType="dashboard" noPadding contained={false}>
+          <PageWrapper routeType="dashboard">
             <NotFoundPage />
           </PageWrapper>
         }

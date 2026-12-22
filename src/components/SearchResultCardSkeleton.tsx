@@ -6,7 +6,7 @@ type Props = {
 const SearchResultCardSkeleton = ({ count = 6 }: Props) => {
   return (
     <div
-      className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
       aria-hidden
     >
       {Array.from({ length: count }, (_, i) => (

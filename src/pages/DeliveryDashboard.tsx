@@ -18,6 +18,8 @@ import {
 import { StaffTabs } from "@/components/staff/StaffShell";
 import { apiFetch } from "@/api/apiFetch";
 import BinCollectorPanel from "@/components/delivery/BinCollectorPanel";
+import { cn } from "@/lib/utils";
+import { PAGE_FRAME } from "@/components/layout/PageContainer";
 
 const DONE = new Set(["delivered", "paid", "cancelled", "rejected"]);
 
@@ -441,7 +443,7 @@ const DeliveryDashboard = () => {
   return (
     <div className="flex-1 bg-white text-ago-ink">
       {/* Rider app header — earnings-first like Uber/Yango */}
-      <header className="relative overflow-hidden border-b border-ago-ink bg-ago-ink px-4 pb-6 pt-5 text-white">
+      <header className="relative overflow-hidden border-b border-ago-ink bg-ago-ink pb-6 pt-5 text-white">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
@@ -449,7 +451,7 @@ const DeliveryDashboard = () => {
               "radial-gradient(ellipse 80% 60% at 100% 0%, rgba(201,162,39,0.35), transparent 55%)",
           }}
         />
-        <div className="relative mx-auto max-w-xl">
+        <div className={cn(PAGE_FRAME, "relative")}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[11px] uppercase tracking-[0.16em] text-ago-green">Rider</p>
@@ -517,7 +519,7 @@ const DeliveryDashboard = () => {
         </div>
       </header>
 
-      <div ref={panelRef} className="mx-auto max-w-xl scroll-mt-4 px-4 pb-10">
+      <div ref={panelRef} className={cn(PAGE_FRAME, "scroll-mt-4 pb-10 pt-5")}>
         <StaffTabs
           tabs={[
             { id: "home", label: "Home" },
@@ -540,7 +542,7 @@ const DeliveryDashboard = () => {
         )}
 
         {tab === "home" && (
-          <div className="mt-6 space-y-6">
+          <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:items-start">
             {!online && (
               <div className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
                 <p className="font-heading text-lg font-semibold">Go online to get offers</p>
@@ -652,7 +654,7 @@ const DeliveryDashboard = () => {
               <>
                 <p className="kicker">Nearby offers</p>
                 <h2 className="mt-1 font-heading text-xl font-semibold">Claim a job</h2>
-                <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
+                <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line lg:grid lg:grid-cols-2 lg:gap-x-10 lg:divide-y-0 lg:[&>li]:border-b lg:[&>li]:border-ago-line">
                   {(available?.shop || []).map((o: any) => {
                     const items = (o.cartItems || [])
                       .map((c: any) => `${c.quantity}× ${c.name}`)
@@ -797,7 +799,7 @@ const DeliveryDashboard = () => {
         )}
 
         {tab === "earnings" && (
-          <section className="mt-6 space-y-6">
+          <section className="mt-6 grid gap-6 lg:grid-cols-2 lg:items-start">
             <div className="rounded-[4px] border border-ago-line bg-white px-4 py-5">
               <p className="kicker">Today</p>
               <p className="mt-2 font-heading text-4xl font-semibold tabular-nums">
@@ -851,7 +853,7 @@ const DeliveryDashboard = () => {
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-ago-ink/50">
+            <p className="text-xs leading-relaxed text-ago-ink/50 lg:col-span-2">
               Earnings are your share of delivery / service fees plus tips. Item totals go to the
               shop — you collect them for the customer, but they are not your pay.
             </p>
@@ -971,7 +973,7 @@ const DeliveryDashboard = () => {
           <section className="mt-6">
             <p className="kicker">Activity</p>
             <h2 className="mt-1 font-heading text-xl font-semibold">All my jobs</h2>
-            <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
+            <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line lg:grid lg:grid-cols-2 lg:gap-x-10 lg:divide-y-0 lg:[&>li]:border-b lg:[&>li]:border-ago-line">
               {jobs.slice(0, 25).map((j) => (
                 <li key={`${j.kind}-${j.id}`} className="py-4">
                   <div className="flex justify-between gap-2">

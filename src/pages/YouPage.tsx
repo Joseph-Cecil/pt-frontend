@@ -1,17 +1,10 @@
 import { Link, Navigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
-  Bell,
-  Bike,
-  CalendarClock,
   ChevronRight,
   Gift,
-  LifeBuoy,
-  MapPin,
-  Settings,
   Share2,
   Store,
-  type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/auth/AuthProvider";
 import { useGetMyUser } from "@/api/MyUserApi";
@@ -21,15 +14,10 @@ import { getOrderGrandTotal } from "@/utils/orderTotals";
 import { LOYALTY_EVERY_N } from "@/utils/loyalty";
 import FallbackImage from "@/components/FallbackImage";
 import { cn } from "@/lib/utils";
+import { ACCOUNT_MENU } from "@/components/account/accountMenu";
+import { AccountNav } from "@/components/account/AccountShell";
+import { PAGE_FRAME, SIDEBAR_GRID, STICKY_ASIDE } from "@/components/layout/PageContainer";
 
-const MENU: { to: string; label: string; hint: string; icon: LucideIcon }[] = [
-  { to: "/places", label: "Places", hint: "Where we find you", icon: MapPin },
-  { to: "/settings", label: "Settings", hint: "Name, phone, how we reach you", icon: Settings },
-  { to: "/notifications", label: "Notifications", hint: "Order updates and news", icon: Bell },
-  { to: "/scheduled", label: "Standing orders", hint: "Orders that repeat", icon: CalendarClock },
-  { to: "/help", label: "Help", hint: "Talk to us", icon: LifeBuoy },
-  { to: "/ride-with-us", label: "Ride with us", hint: "Earn as an Ago rider", icon: Bike },
-];
 
 const initials = (name?: string) =>
   (name || "A")
@@ -59,7 +47,7 @@ const YouPage = () => {
     return (
       <div className="w-full flex-1 bg-white" aria-busy="true">
         <p className="sr-only">Loading…</p>
-        <div className="mx-auto max-w-2xl space-y-4 px-4 pt-3 motion-safe:animate-pulse sm:px-6" aria-hidden>
+        <div className={cn(PAGE_FRAME, "space-y-4 pt-3 motion-safe:animate-pulse")} aria-hidden>
           <div className="h-36 rounded-[28px] bg-ago-sand" />
           <div className="h-32 rounded-[22px] bg-ago-sand" />
           <div className="h-48 rounded-[22px] bg-ago-sand" />
@@ -83,7 +71,11 @@ const YouPage = () => {
 
   return (
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
-      <div className="mx-auto w-full max-w-2xl space-y-5 px-4 pb-12 pt-3 sm:px-6">
+      <div className={cn(PAGE_FRAME, SIDEBAR_GRID, "pb-12 pt-3")}>
+        <aside className={cn("hidden lg:block", STICKY_ASIDE)}>
+          <AccountNav />
+        </aside>
+        <div className="min-w-0 max-w-3xl space-y-5">
         {/* Profile */}
         <section className="flex items-center gap-4 rounded-[28px] bg-ago-green p-5 text-white sm:p-7">
           <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-ago-sun font-display text-2xl font-extrabold text-ago-ink sm:size-20 sm:text-3xl">
@@ -216,8 +208,9 @@ const YouPage = () => {
         </section>
 
         {/* Menu */}
-        <nav aria-label="Your account" className="overflow-hidden rounded-[22px] border border-ago-line">
-          {MENU.map(({ to, label, hint, icon: Icon }) => (
+        {/* On lg+ the same menu sits in the side column. */}
+        <nav aria-label="Your account" className="overflow-hidden rounded-[22px] border border-ago-line lg:hidden">
+          {ACCOUNT_MENU.map(({ to, label, hint, icon: Icon }) => (
             <Link
               key={to}
               to={to}
@@ -234,6 +227,7 @@ const YouPage = () => {
             </Link>
           ))}
         </nav>
+        </div>
       </div>
     </div>
   );
