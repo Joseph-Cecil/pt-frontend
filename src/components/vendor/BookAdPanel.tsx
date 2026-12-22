@@ -107,13 +107,13 @@ const BookAdPanel = ({ restaurant }: Props) => {
       </p>
 
       {!restaurant.verified && (
-        <p className="mt-3 border border-ago-line bg-white px-3 py-2 text-sm">
+        <p className="mt-3 rounded-2xl bg-ago-sand px-4 py-3 text-[15px]">
           Your shop is awaiting admin verification. You can browse rates; booking unlocks after
           verify.
         </p>
       )}
       {restaurant.verified && restaurant.disabled && (
-        <p className="mt-3 border border-ago-line bg-white px-3 py-2 text-sm">
+        <p className="mt-3 rounded-2xl bg-ago-sand px-4 py-3 text-[15px]">
           Shop is deactivated by admin. Adverts stay locked until they activate you again.
         </p>
       )}
@@ -124,7 +124,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
             key={p.id}
             type="button"
             onClick={() => setPlacement(p.id)}
-            className={`border px-3 py-2 text-sm font-heading ${
+            className={`min-h-11 rounded-xl border-2 px-4 text-[15px] font-bold ${
               placement === p.id ? "border-ago-green text-ago-green-deep" : "border-ago-line"
             }`}
           >
@@ -137,7 +137,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
       <label className="mt-4 block text-sm">
         Headline
         <input
-          className="mt-1 w-full border border-ago-line bg-white px-3 py-2"
+          className="mt-1 h-12 w-full rounded-xl border border-ago-line bg-white px-3.5 text-base"
           value={headline}
           onChange={(e) => setHeadline(e.target.value)}
           placeholder="Waakye ready from 6am"
@@ -156,7 +156,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
                 type="button"
                 disabled={!w.available}
                 onClick={() => setWeekStart(w.weekStart)}
-                className={`w-full min-w-0 rounded-xl border px-3 py-2 text-left text-sm tabular-nums disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`min-h-12 w-full min-w-0 rounded-xl border-2 px-3.5 text-left text-[15px] tabular-nums disabled:cursor-not-allowed disabled:opacity-40 ${
                   selected
                     ? "border-ago-green text-ago-green-deep"
                     : "border-ago-line text-ago-muted"
@@ -189,7 +189,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
           <p className="text-sm">Paste MoMo transaction reference</p>
           {!payId && (
             <select
-              className="w-full border border-ago-line px-2 py-2 text-base"
+              className="h-12 w-full rounded-xl border border-ago-line bg-white px-3.5 text-base"
               value={payId}
               onChange={(e) => setPayId(e.target.value)}
             >
@@ -204,7 +204,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
             </select>
           )}
           <input
-            className="w-full border border-ago-line px-3 py-2 text-base"
+            className="h-12 w-full rounded-xl border border-ago-line bg-white px-3.5 text-base"
             value={paymentRef}
             onChange={(e) => setPaymentRef(e.target.value)}
             placeholder="e.g. 1234567890"
@@ -213,7 +213,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
             type="button"
             disabled={busy}
             onClick={() => void confirmPay()}
-            className="w-full border border-ago-ink py-2 font-heading text-sm"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Confirm payment
           </button>

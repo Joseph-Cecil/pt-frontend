@@ -444,6 +444,7 @@ const ShopsTab = () => {
         <ResponsiveTable
           className="mt-3"
           caption="Shops"
+          pageSize={5}
           rows={shops || []}
           rowKey={(shop: any) => shop._id}
           columns={[
