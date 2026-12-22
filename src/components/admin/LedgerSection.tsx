@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useToggleLedgerPaid, type LedgerKind } from "@/api/AdminApi";
+import ResponsiveTable from "@/components/staff/ResponsiveTable";
+import { StatusBadge } from "@/components/staff/StaffUi";
+import { staffBtn } from "@/components/staff/staffStyles";
+import { ChevronDown } from "lucide-react";
 
 export type LedgerRow = {
   id: string;
@@ -33,6 +37,7 @@ const LedgerSection = ({
   paidLabel,
   emptyText,
   actions,
+  defaultOpen = false,
 }: {
   kind: LedgerKind;
   kicker: string;
@@ -43,10 +48,13 @@ const LedgerSection = ({
   paidLabel: string;
   emptyText: string;
   actions?: ReactNode;
+  /** Ledgers start collapsed so long Finance pages lead with the summary. */
+  defaultOpen?: boolean;
 }) => {
   const { toggle } = useToggleLedgerPaid();
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [openWeek, setOpenWeek] = useState<string | null>(null);
+  const unpaidTotal = weeks.reduce((sum, w) => sum + (w.unpaidGhs || 0), 0);
 
   const onToggle = async (row: LedgerRow) => {
     setTogglingId(row.id);
@@ -61,17 +69,26 @@ const LedgerSection = ({
   };
 
   return (
-    <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="kicker">{kicker}</p>
-          <h3 className="font-heading text-lg font-semibold">{title}</h3>
-          <p className="mt-1 max-w-2xl text-sm text-ago-ink/65">{description}</p>
-        </div>
+    <details open={defaultOpen} className="group rounded-[20px] border border-ago-line bg-white">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <span className="kicker block">{kicker}</span>
+          <span className="block font-display text-lg font-extrabold tracking-[-0.02em] text-ago-ink">{title}</span>
+          <span className="block text-sm tabular-nums text-ago-muted">
+            {weeks.length
+              ? `${weeks.length} week${weeks.length === 1 ? "" : "s"} · ${money(unpaidTotal)} unpaid`
+              : "Nothing this period"}
+          </span>
+        </span>
+        <ChevronDown className="size-5 shrink-0 text-ago-muted transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="border-t border-ago-line px-4 pb-4 pt-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <p className="max-w-2xl text-sm text-ago-muted">{description}</p>
         {actions}
       </div>
 
-      {!weeks.length && <p className="mt-4 text-sm text-ago-ink/50">{emptyText}</p>}
+      {!weeks.length && <p className="mt-4 text-[15px] text-ago-muted">{emptyText}</p>}
 
       <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
         {weeks.map((week, index) => {
@@ -86,7 +103,7 @@ const LedgerSection = ({
               >
                 <div>
                   <p className="font-heading font-semibold">{week.label}</p>
-                  <p className="mt-0.5 text-xs text-ago-ink/55">
+                  <p className="mt-0.5 text-xs text-ago-muted">
                     {week.rows.length} row{week.rows.length === 1 ? "" : "s"} · unpaid{" "}
                     {money(week.unpaidGhs)}
                   </p>
@@ -95,57 +112,57 @@ const LedgerSection = ({
                   <p className="font-heading text-lg font-semibold tabular-nums text-ago-green-deep">
                     {money(week.totalGhs)}
                   </p>
-                  <p className="text-xs text-ago-ink/50">
+                  <p className="text-xs text-ago-muted">
                     {money(week.paidGhs)} {paidLabel.toLowerCase()}
                   </p>
                 </div>
               </button>
 
               {isOpen && (
-                <div className="mt-3 overflow-x-auto border border-ago-line">
-                  <table className="w-full min-w-[32rem] text-left text-sm">
-                    <tbody className="divide-y divide-ago-line">
-                      {week.rows.map((row) => (
-                        <tr key={row.id}>
-                          <td className="px-3 py-3">
-                            <p className="font-medium">{row.name}</p>
-                            {row.detail && <p className="mt-0.5 text-xs text-ago-ink/50">{row.detail}</p>}
-                          </td>
-                          <td className="px-3 py-3 font-heading font-semibold tabular-nums">
-                            {money(row.amountGhs)}
-                          </td>
-                          <td className="px-3 py-3">
-                            <span
-                              className={
-                                row.isPaid
-                                  ? "text-xs uppercase tracking-wide text-ago-green-deep"
-                                  : "text-xs uppercase tracking-wide text-ago-sun-deep"
-                              }
-                            >
-                              {row.isPaid ? paidLabel : "Unpaid"}
-                            </span>
-                          </td>
-                          <td className="px-3 py-3 text-right">
-                            <button
-                              type="button"
-                              disabled={togglingId === row.id}
-                              className="h-8 border border-ago-green px-2 font-heading text-xs font-semibold text-ago-green-deep disabled:opacity-50"
-                              onClick={() => void onToggle(row)}
-                            >
-                              {togglingId === row.id ? "…" : row.isPaid ? "Undo" : `Mark ${paidLabel.toLowerCase()}`}
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <ResponsiveTable
+                  className="mt-3"
+                  caption={week.label}
+                  rows={week.rows}
+                  rowKey={(row) => String(row.id)}
+                  columns={[
+                    {
+                      key: "name",
+                      header: "Name",
+                      primary: true,
+                      cell: (row) => (
+                        <>
+                          <span className="block">{row.name}</span>
+                          {row.detail && <span className="block text-[13px] font-normal text-ago-muted">{row.detail}</span>}
+                        </>
+                      ),
+                    },
+                    { key: "amount", header: "Amount", align: "right", amount: true, cell: (row) => money(row.amountGhs) },
+                    {
+                      key: "status",
+                      header: "Status",
+                      cell: (row) => (
+                        <StatusBadge tone={row.isPaid ? "on" : "warn"}>{row.isPaid ? paidLabel : "Unpaid"}</StatusBadge>
+                      ),
+                    },
+                  ]}
+                  actions={(row) => (
+                    <button
+                      type="button"
+                      disabled={togglingId === row.id}
+                      className={row.isPaid ? staffBtn.secondary : staffBtn.primary}
+                      onClick={() => void onToggle(row)}
+                    >
+                      {togglingId === row.id ? "Saving…" : row.isPaid ? "Undo" : `Mark ${paidLabel.toLowerCase()}`}
+                    </button>
+                  )}
+                />
               )}
             </li>
           );
         })}
       </ul>
-    </section>
+      </div>
+    </details>
   );
 };
 

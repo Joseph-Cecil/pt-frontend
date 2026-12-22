@@ -1,7 +1,6 @@
 import { useState, ChangeEvent, FormEvent } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,11 +13,15 @@ import {
 } from "@/api/BannerApi";
 import { toast } from "sonner";
 import { Image, Trash2, Loader2, Globe, Layers, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Disclosure, StaffSkeleton, StaffSwitch, StatusBadge } from "@/components/staff/StaffUi";
+import { useConfirm } from "@/components/staff/StaffOverlays";
+import { staffBtn } from "@/components/staff/staffStyles";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const dashboardCard =
-  "rounded-[4px] border border-ago-line bg-white";
+  "rounded-[20px] border border-ago-line bg-white";
 
 const BannerManager = () => {
   const { data, isLoading } = useAdminBannerConfig();
@@ -137,10 +140,14 @@ const BannerManager = () => {
     );
   };
 
-  const handleDelete = (advert: Advert) => {
-    if (!confirm(`Delete "${advert.title || 'this advert'}"?`)) {
-      return;
-    }
+  const handleDelete = async (advert: Advert) => {
+    const ok = await confirmDialog({
+      title: "Delete this slide?",
+      body: `“${advert.title || "Untitled slide"}” comes off the homepage carousel. This can’t be undone.`,
+      confirmLabel: "Delete slide",
+      danger: true,
+    });
+    if (!ok) return;
 
     deleteAdvert.mutate(advert._id, {
       onSuccess: () => {
@@ -155,6 +162,8 @@ const BannerManager = () => {
   const isBannerEnabled = data?.isBannerEnabled ?? false;
   const adverts = data?.adverts || [];
 
+  const { confirm: confirmDialog, dialog } = useConfirm();
+
   return (
     <div className="space-y-6">
       {/* Banner Toggle */}
@@ -164,27 +173,21 @@ const BannerManager = () => {
             <CardTitle className="text-ago-ink">Homepage banner</CardTitle>
             <CardDescription className="text-ago-muted">Control the global advert banner visibility.</CardDescription>
           </div>
-          <div className="flex items-center gap-3">
-            <Label htmlFor="banner-toggle" className="text-sm text-ago-muted">
-              {isBannerEnabled ? "Enabled" : "Disabled"}
-            </Label>
-            <Switch
-              id="banner-toggle"
-              checked={isBannerEnabled}
-              disabled={toggleBanner.isLoading || isLoading}
-              onCheckedChange={handleToggle}
-            />
-          </div>
+          <StaffSwitch
+            label="Homepage banner"
+            checked={isBannerEnabled}
+            disabled={isLoading}
+            busy={toggleBanner.isLoading}
+            onChange={handleToggle}
+            onText="Banner on"
+            offText="Banner off"
+          />
         </CardHeader>
       </Card>
 
       {/* Create Advert Form */}
-      <Card className={dashboardCard}>
-        <CardHeader>
-          <CardTitle className="text-ago-ink">Upload new slide</CardTitle>
-          <CardDescription className="text-ago-muted">Add creative assets for the carousel.</CardDescription>
-        </CardHeader>
-        <CardContent>
+      <Disclosure summary="Upload a new slide">
+        <p className="mb-3 text-sm text-ago-muted">Add creative assets for the carousel.</p>
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -196,7 +199,7 @@ const BannerManager = () => {
                   onChange={handleInputChange}
                   placeholder="Summer delivery deals"
                   maxLength={120}
-                  className="border-ago-line"
+                  className="h-12 text-base border-ago-line"
                 />
               </div>
               <div className="space-y-2">
@@ -208,7 +211,7 @@ const BannerManager = () => {
                   value={formState.redirectLink}
                   onChange={handleInputChange}
                   placeholder="https://example.com/promo"
-                  className="border-ago-line"
+                  className="h-12 text-base border-ago-line"
                 />
               </div>
             </div>
@@ -223,16 +226,17 @@ const BannerManager = () => {
                   value={formState.order}
                   onChange={handleInputChange}
                   min={0}
-                  className="border-ago-line"
+                  className="h-12 text-base border-ago-line"
                 />
               </div>
-              <div className="flex items-center gap-3 pt-8">
-                <Switch
-                  id="isActive"
+              <div className="md:pt-6">
+                <StaffSwitch
+                  label="Show this slide"
                   checked={formState.isActive}
-                  onCheckedChange={handleActiveChange}
+                  onChange={handleActiveChange}
+                  onText="Showing on homepage"
+                  offText="Hidden"
                 />
-                <Label htmlFor="isActive">Active</Label>
               </div>
             </div>
 
@@ -244,7 +248,7 @@ const BannerManager = () => {
                 accept="image/*" 
                 onChange={handleImageChange}
                 disabled={createAdvert.isLoading}
-                className="border-ago-line"
+                className="h-12 text-base border-ago-line"
               />
               <p className="text-xs text-ago-muted">
                 Recommended: 1920x1080px (16:9 ratio) • Max 5MB • JPG, PNG, WebP
@@ -252,13 +256,13 @@ const BannerManager = () => {
             </div>
 
             {preview && imageFile && (
-              <div className="rounded-[4px] border border-dashed border-ago-line p-4 bg-ago-sand relative">
+              <div className="rounded-[20px] border border-dashed border-ago-line p-4 bg-ago-sand relative">
                 <Button aria-label="Remove selected image"
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={clearImage}
-                  className="absolute top-2 right-2 h-8 w-8 p-0"
+                  className="min-h-12 absolute top-2 right-2 h-8 w-8 p-0"
                   disabled={createAdvert.isLoading}
                 >
                   <X aria-hidden="true" className="h-4 w-4" />
@@ -288,22 +292,21 @@ const BannerManager = () => {
                 variant="outline"
                 onClick={resetForm}
                 disabled={createAdvert.isLoading}
-                className="border-ago-line"
+                className="min-h-12 border-ago-line"
               >
                 Reset
               </Button>
               <Button
                 type="submit"
                 disabled={createAdvert.isLoading || !imageFile}
-                className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
+                className="min-h-12 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {createAdvert.isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Publish Slide
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+      </Disclosure>
 
       {/* Live Slides List */}
       <Card className={dashboardCard}>
@@ -311,19 +314,16 @@ const BannerManager = () => {
           <CardTitle className="flex items-center justify-between text-ago-ink">
             <span>Live slides</span>
             {adverts.length > 0 && (
-              <Badge variant="secondary">{adverts.length} total</Badge>
+              <span className="text-sm font-bold text-ago-muted">{adverts.length} total</span>
             )}
           </CardTitle>
           <CardDescription className="text-ago-muted">Manage what customers see on the homepage.</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="py-10 text-center text-ago-muted">
-              <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin text-ago-green-deep opacity-70" />
-              <p>Loading slides...</p>
-            </div>
+            <StaffSkeleton rows={2} />
           ) : adverts.length === 0 ? (
-            <div className="py-10 text-center text-ago-muted rounded-[4px] border border-dashed border-ago-line bg-ago-sand">
+            <div className="py-10 text-center text-ago-muted rounded-[20px] border border-dashed border-ago-line bg-ago-sand">
               <Image className="w-12 h-12 mx-auto mb-3 text-ago-green/40" />
               <p className="font-medium text-ago-ink">No slides yet</p>
               <p className="text-sm">Upload one to get started.</p>
@@ -331,7 +331,7 @@ const BannerManager = () => {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {adverts.map(ad => (
-                <div key={ad._id} className="border border-ago-line rounded-[4px] overflow-hidden bg-white">
+                <div key={ad._id} className="border border-ago-line rounded-[20px] overflow-hidden bg-white">
                   <div className="relative">
                     <div className="plate w-full overflow-hidden">
                       <img
@@ -341,20 +341,17 @@ const BannerManager = () => {
                         loading="lazy"
                       />
                     </div>
-                    <Badge
-                      variant={ad.isActive ? "default" : "secondary"}
-                      className="absolute top-3 left-3"
-                    >
+                    <StatusBadge tone={ad.isActive ? "on" : "off"} className="absolute left-3 top-3 shadow-sm">
                       {ad.isActive ? "Active" : "Hidden"}
-                    </Badge>
+                    </StatusBadge>
                   </div>
                   <div className="p-4 space-y-3">
                     <div>
                       <p className="font-semibold text-ago-ink">
                         {ad.title || "Untitled slide"}
                       </p>
-                      <p className="text-xs text-ago-muted flex items-center gap-1 mt-1">
-                        <Layers className="w-3 h-3" /> Order {ad.order}
+                      <p className="mt-1 flex items-center gap-1 text-[13px] text-ago-muted">
+                        <Layers className="size-3.5" aria-hidden /> Order {ad.order}
                       </p>
                     </div>
                     {ad.redirectLink && (
@@ -362,26 +359,21 @@ const BannerManager = () => {
                         href={ad.redirectLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-ago-green-deep hover:text-ago-green-deep flex items-center gap-1 hover:underline"
+                        className="flex min-h-11 items-center gap-1 text-sm font-bold text-ago-green-deep hover:underline"
                       >
                         <Globe className="w-3 h-3" /> 
                         <span className="truncate">{ad.redirectLink}</span>
                       </a>
                     )}
-                    <div className="flex justify-end pt-2">
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDelete(ad)}
-                        disabled={deleteAdvert.isLoading}
-                      >
-                        {deleteAdvert.isLoading ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <Trash2 className="w-4 h-4" />
-                        )}
-                      </Button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleDelete(ad)}
+                      disabled={deleteAdvert.isLoading}
+                      className={cn(staffBtn.danger, "w-full sm:w-auto")}
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                      {deleteAdvert.isLoading ? "Deleting…" : "Delete slide"}
+                    </button>
                   </div>
                 </div>
               ))}
@@ -389,6 +381,7 @@ const BannerManager = () => {
           )}
         </CardContent>
       </Card>
+      {dialog}
     </div>
   );
 };

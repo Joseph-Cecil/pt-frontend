@@ -5,6 +5,12 @@ import { useAuth } from "@/auth/AuthProvider";
 import { revealSection } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 import { PAGE_FRAME } from "@/components/layout/PageContainer";
+import { ChevronDown } from "lucide-react";
+import { Disclosure, StatStrip, StatusBadge, StaffSkeleton, EmptyState, useShowMore } from "@/components/staff/StaffUi";
+import ResponsiveTable from "@/components/staff/ResponsiveTable";
+import { staffBtn, staffField, staffHeading, staffInput } from "@/components/staff/staffStyles";
+import { ScrollTabs } from "@/components/staff/StaffNav";
+import { BottomSheet, useConfirm } from "@/components/staff/StaffOverlays";
 import {
   useAdminAds,
   useAdminCancelOrder,
@@ -78,6 +84,17 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "handlers", label: "Handlers" },
 ];
 
+/** Phone grouping of the 13 sections, so the switcher reads like a menu. */
+const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
+  { label: "Operations", tabs: ["orders", "static", "services", "bins"] },
+  { label: "Catalogue", tabs: ["shops", "products", "marketing"] },
+  { label: "Money", tabs: ["finance", "payouts", "momo"] },
+  { label: "Team", tabs: ["handlers", "whatsapp"] },
+  { label: "Insights", tabs: ["analytics"] },
+];
+
+const tabLabel = (id: Tab) => TABS.find((t) => t.id === id)?.label ?? id;
+
 const SuperAdminDashboard = () => {
   const { user, isAuthenticated } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -97,6 +114,9 @@ const SuperAdminDashboard = () => {
   }, [searchParams]);
 
   const tabsRef = useRef<HTMLElement>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const currentGroup = TAB_GROUPS.find((g) => g.tabs.includes(tab)) ?? TAB_GROUPS[0];
+  const currentTab = TABS.find((t) => t.id === tab) ?? TABS[0];
 
   const selectTab = (id: Tab) => {
     setTab(id);
@@ -112,51 +132,103 @@ const SuperAdminDashboard = () => {
 
   return (
     <div className="flex-1 bg-white text-ago-ink">
-      <header className="border-b border-ago-ink bg-ago-ink py-6 text-white">
+      <header className="border-b border-ago-ink bg-ago-ink pb-4 pt-3 text-white sm:py-6">
         <div className={PAGE_FRAME}>
-          <p className="text-[11px] uppercase tracking-[0.16em] text-ago-green">Admin</p>
-          <h1 className="mt-1 text-balance font-heading text-3xl font-semibold">Ago ledger</h1>
-          <p className="mt-1 text-sm text-white/70">
+          <span className="inline-block rounded-full bg-ago-sun px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.06em] text-ago-ink">
+            Admin
+          </span>
+          <h1 className="mt-1.5 text-balance font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl">
+            Ago ledger
+          </h1>
+          <p className="mt-0.5 text-sm text-ago-line">
             Week of{" "}
             {overview?.weekStart
               ? new Date(overview.weekStart).toLocaleDateString()
               : "—"}
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-4 sm:grid-cols-3 lg:grid-cols-6">
-            <BannerStat label="Collected" value={`₵${(banner?.collectedGhs ?? 0).toFixed(0)}`} />
-            <BannerStat label="Pending" value={String(banner?.pending ?? 0)} />
-            <BannerStat label="Delivered" value={String(banner?.delivered ?? 0)} />
-            <BannerStat
-              label="Delivery earn"
-              value={`₵${(banner?.deliveryEarningsGhs ?? 0).toFixed(0)}`}
-            />
-            <BannerStat
-              label="Weekly shop fee"
-              value={`₵${(overview?.rates?.weeklyShopFeeGhs ?? 50).toFixed(0)}`}
-            />
-            <BannerStat
-              label="Adverts"
-              value={`₵${(banner?.advertRevenueGhs ?? 0).toFixed(0)}`}
-            />
-          </div>
+          <StatStrip
+            stats={[
+              { label: "Collected", value: `₵${(banner?.collectedGhs ?? 0).toFixed(0)}` },
+              { label: "Pending", value: String(banner?.pending ?? 0) },
+              { label: "Delivered", value: String(banner?.delivered ?? 0) },
+              { label: "Delivery earn", value: `₵${(banner?.deliveryEarningsGhs ?? 0).toFixed(0)}` },
+              { label: "Weekly shop fee", value: `₵${(overview?.rates?.weeklyShopFeeGhs ?? 50).toFixed(0)}` },
+              { label: "Adverts", value: `₵${(banner?.advertRevenueGhs ?? 0).toFixed(0)}` },
+            ]}
+          />
         </div>
       </header>
 
       <div className={cn(PAGE_FRAME, "py-4")}>
-        <nav ref={tabsRef} className="flex gap-1 overflow-x-auto border-b border-ago-line text-sm">
-          {TABS.map((t) => (
+        <nav ref={tabsRef} aria-label="Admin sections">
+          {/* Phones: name the current section; all 13 live in a sheet. */}
+          <div className="lg:hidden">
             <button
-              key={t.id}
               type="button"
-              onClick={() => selectTab(t.id)}
-              className={`shrink-0 border-b-2 px-3 py-3 font-heading ${
-                tab === t.id ? "border-ago-green text-ago-green-deep" : "border-transparent text-ago-ink/50"
-              }`}
+              onClick={() => setPickerOpen(true)}
+              aria-haspopup="dialog"
+              className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[20px] border-2 border-ago-ink bg-white px-4 text-left active:scale-[0.99]"
             >
-              {t.label}
+              <span className="min-w-0">
+                <span className="block text-xs font-bold uppercase tracking-[0.06em] text-ago-muted">
+                  {currentGroup.label}
+                </span>
+                <span className="block truncate font-display text-lg font-extrabold">{currentTab.label}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-sm font-bold text-ago-green-deep">
+                All sections
+                <ChevronDown className="size-4" aria-hidden />
+              </span>
             </button>
-          ))}
+            {currentGroup.tabs.length > 1 && (
+              <ScrollTabs
+                className="mt-3"
+                variant="pill"
+                label={currentGroup.label}
+                tabs={currentGroup.tabs.map((id) => ({ id, label: tabLabel(id) }))}
+                active={tab}
+                onChange={(id) => selectTab(id as Tab)}
+              />
+            )}
+          </div>
+          {/* Desktop: every section in one row; the active one stays in view. */}
+          <ScrollTabs
+            className="hidden lg:block"
+            label="Admin sections"
+            tabs={TABS}
+            active={tab}
+            onChange={(id) => selectTab(id as Tab)}
+          />
         </nav>
+
+        <BottomSheet open={pickerOpen} onClose={() => setPickerOpen(false)} title="Admin sections">
+          <div className="space-y-4">
+            {TAB_GROUPS.map((group) => (
+              <section key={group.label}>
+                <h3 className="text-xs font-bold uppercase tracking-[0.06em] text-ago-muted">{group.label}</h3>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {group.tabs.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setPickerOpen(false);
+                        selectTab(id);
+                      }}
+                      aria-current={id === tab ? "page" : undefined}
+                      className={cn(
+                        "min-h-12 rounded-xl px-3 text-left text-[15px] font-bold transition-colors",
+                        id === tab ? "bg-ago-green text-white" : "bg-ago-sand text-ago-ink hover:bg-ago-green-tint"
+                      )}
+                    >
+                      {tabLabel(id)}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </BottomSheet>
 
         <div className="py-6">
           {tab === "orders" && <OrdersTab />}
@@ -177,13 +249,6 @@ const SuperAdminDashboard = () => {
     </div>
   );
 };
-
-const BannerStat = ({ label, value }: { label: string; value: string }) => (
-  <div>
-    <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">{label}</p>
-    <p className="mt-1 font-heading text-xl font-semibold tabular-nums">{value}</p>
-  </div>
-);
 
 // Mirrors adminNextStatuses in pt-backend/src/utils/orderStatus.ts.
 const ADMIN_NEXT_STATUSES: Record<string, string[]> = {
@@ -228,7 +293,7 @@ const OrdersTab = () => {
   return (
     <div>
       <h2 className="font-heading text-xl font-semibold">Orders</h2>
-      {isLoading && <p className="mt-4 text-sm text-ago-ink/50">Loading…</p>}
+      {isLoading && <p className="mt-4 text-sm text-ago-muted">Loading…</p>}
       <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
         {(orders || []).map((o: any) => (
           <li key={o._id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
@@ -236,7 +301,7 @@ const OrdersTab = () => {
               <p className="font-heading font-semibold">
                 #{String(o._id).slice(-6)} · {o.restaurant?.restaurantName || "Shop"}
               </p>
-              <p className="text-xs text-ago-ink/60">
+              <p className="text-xs text-ago-muted">
                 {o.status} · ₵{getOrderGrandTotal(o).toFixed(2)}
               </p>
             </div>
@@ -248,7 +313,7 @@ const OrdersTab = () => {
               return (
                 <select
                   aria-label={`Change status of order ${String(o._id).slice(-6)}`}
-                  className="border border-ago-line bg-white px-2 py-1 disabled:opacity-50"
+                  className="h-11 rounded-xl border border-ago-line bg-white px-3 text-base disabled:opacity-50"
                   value=""
                   disabled={busyId === o._id}
                   onChange={(e) => void changeStatus(o, e.target.value)}
@@ -276,6 +341,7 @@ const ShopsTab = () => {
   const { shops, isLoading } = useGetAllShops();
   const { verifyShop } = useVerifyShop();
   const { disableShop } = useDisableShop();
+  const { confirm, dialog } = useConfirm();
   const { data: settings } = useGetSettings();
   const { update: updateSettings } = useUpdateSettings();
   const weeklyFee = Number(settings?.weeklyShopFeeGhs ?? 50);
@@ -294,10 +360,10 @@ const ShopsTab = () => {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
+      <section className="rounded-[20px] border border-ago-line bg-white px-4 py-4">
         <p className="kicker">Revenue</p>
         <h2 className="font-heading text-xl font-semibold">Weekly shop fee</h2>
-        <p className="mt-1 text-sm text-ago-ink/70">
+        <p className="mt-1 text-sm text-ago-muted">
           Shops keep 100% of item sales (paid to their MoMo per order). Ago charges this weekly
           fee. Deactivate / activate is always manual — use it when a shop has not paid.
         </p>
@@ -308,14 +374,14 @@ const ShopsTab = () => {
               type="number"
               min={0}
               step={1}
-              className="mt-1 w-full rounded-[4px] border border-ago-line bg-white px-3 py-2 text-sm"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line bg-white px-3.5 text-base"
               value={feeDraft}
               onChange={(e) => setFeeDraft(e.target.value)}
             />
           </label>
           <button
             type="button"
-            className="h-10 border border-ago-green px-4 font-heading text-sm text-ago-green-deep"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => {
               const n = Number(feeDraft);
               if (!Number.isFinite(n) || n < 0) {
@@ -330,7 +396,7 @@ const ShopsTab = () => {
             Save fee
           </button>
         </div>
-        <p className="mt-2 text-xs text-ago-ink/50">
+        <p className="mt-2 text-xs text-ago-muted">
           Current: ₵{weeklyFee}/week. A change applies to this week’s unpaid charges and every
           week after; weeks already collected keep their amount. Track payments under Finance →
           Shop shelf fees.
@@ -340,7 +406,7 @@ const ShopsTab = () => {
       <section>
         <p className="kicker">New shops</p>
         <h2 className="font-heading text-xl font-semibold">Awaiting verify</h2>
-        <p className="mt-1 text-sm text-ago-ink/70">
+        <p className="mt-1 text-sm text-ago-muted">
           Verify only for first-time review. Activate / deactivate is a separate admin action
           (e.g. weekly fee) — never automatic.
         </p>
@@ -349,11 +415,11 @@ const ShopsTab = () => {
             <li key={s._id} className="flex items-center justify-between gap-3 py-3">
               <div>
                 <p className="font-heading font-semibold">{s.restaurantName}</p>
-                <p className="text-xs text-ago-ink/60">{s.areaName}</p>
+                <p className="text-xs text-ago-muted">{s.areaName}</p>
               </div>
               <button
                 type="button"
-                className="border border-ago-green px-3 py-1.5 font-heading text-sm text-ago-green-deep"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() =>
                   void verifyShop({ restaurantId: s._id, verified: true }).then(() =>
                     toast.success("Verified")
@@ -365,59 +431,82 @@ const ShopsTab = () => {
             </li>
           ))}
           {!pending.length && !isLoading && (
-            <li className="py-6 text-sm text-ago-ink/50">No shops waiting.</li>
+            <li className="py-6 text-sm text-ago-muted">No shops waiting.</li>
           )}
         </ul>
       </section>
       <section>
         <h2 className="font-heading text-lg font-semibold">All shops</h2>
-        <p className="mt-1 text-sm text-ago-ink/70">
+        <p className="mt-1 text-sm text-ago-muted">
           Use Activate / Deactivate yourself when a weekly fee is unpaid or paid — the system
           does not flip this automatically.
         </p>
-        <ul className="mt-3 divide-y divide-ago-line border-t border-ago-line">
-          {(shops || []).slice(0, 40).map((s: any) => (
-            <li key={s._id} className="flex items-center justify-between gap-3 py-3 text-sm">
-              <div>
-                <p className="font-heading font-semibold">{s.restaurantName}</p>
-                <p className="text-xs text-ago-ink/60">
-                  {s.verified ? "verified" : "unverified"}
-                  {" · "}
-                  {s.disabled ? "deactivated" : "activated"}
-                </p>
-              </div>
-              <div className="flex shrink-0 gap-2">
-                {s.verified && (
-                  <button
-                    type="button"
-                    className="text-xs text-ago-green-deep"
-                    onClick={() =>
-                      void disableShop({ restaurantId: s._id, disabled: !s.disabled }).then(() =>
-                        toast.success(s.disabled ? "Shop activated" : "Shop deactivated")
-                      )
-                    }
-                  >
-                    {s.disabled ? "Activate" : "Deactivate"}
-                  </button>
-                )}
-                {s.verified && (
-                  <button
-                    type="button"
-                    className="text-xs text-ago-ink/50"
-                    onClick={() =>
-                      void verifyShop({ restaurantId: s._id, verified: false }).then(() =>
-                        toast.success("Unverified")
-                      )
-                    }
-                  >
-                    Unverify
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <ResponsiveTable
+          className="mt-3"
+          caption="Shops"
+          rows={shops || []}
+          rowKey={(shop: any) => shop._id}
+          columns={[
+            { key: "name", header: "Shop", primary: true, cell: (shop: any) => shop.restaurantName },
+            {
+              key: "state",
+              header: "State",
+              cell: (shop: any) => (
+                <span className="inline-flex flex-wrap justify-end gap-1.5">
+                  <StatusBadge tone={shop.verified ? "on" : "off"}>{shop.verified ? "Verified" : "Unverified"}</StatusBadge>
+                  <StatusBadge tone={shop.disabled ? "warn" : "on"}>{shop.disabled ? "Deactivated" : "Active"}</StatusBadge>
+                </span>
+              ),
+            },
+          ]}
+          actions={(shop: any) =>
+            shop.verified ? (
+              <>
+                <button
+                  type="button"
+                  className={shop.disabled ? staffBtn.primary : staffBtn.danger}
+                  onClick={async () => {
+                    if (
+                      !shop.disabled &&
+                      !(await confirm({
+                        title: `Deactivate ${shop.restaurantName}?`,
+                        body: "The shop disappears from search until you activate it again.",
+                        confirmLabel: "Deactivate shop",
+                        danger: true,
+                      }))
+                    )
+                      return;
+                    void disableShop({ restaurantId: shop._id, disabled: !shop.disabled }).then(() =>
+                      toast.success(shop.disabled ? "Shop activated" : "Shop deactivated")
+                    );
+                  }}
+                >
+                  {shop.disabled ? "Activate" : "Deactivate"}
+                </button>
+                <button
+                  type="button"
+                  className={staffBtn.danger}
+                  onClick={async () => {
+                    if (
+                      !(await confirm({
+                        title: `Unverify ${shop.restaurantName}?`,
+                        body: "It goes back to the pending list and stops showing to customers.",
+                        confirmLabel: "Unverify shop",
+                        danger: true,
+                      }))
+                    )
+                      return;
+                    void verifyShop({ restaurantId: shop._id, verified: false }).then(() => toast.success("Unverified"));
+                  }}
+                >
+                  Unverify
+                </button>
+              </>
+            ) : null
+          }
+        />
       </section>
+      {dialog}
     </div>
   );
 };
@@ -429,7 +518,7 @@ const StaticTab = () => {
     <div>
       <p className="kicker">Screen 33</p>
       <h2 className="font-heading text-xl font-semibold">Static quote tool</h2>
-      <p className="mt-1 text-sm text-ago-ink/65">
+      <p className="mt-1 text-sm text-ago-muted">
         Review what the customer wants, where to buy, and where to deliver — then quote goods +
         shopping + delivery fees.
       </p>
@@ -441,45 +530,45 @@ const StaticTab = () => {
               <p className="font-heading font-semibold">
                 {o.trackingId || `…${String(o._id).slice(-6)}`}
               </p>
-              <span className="text-xs uppercase tracking-wide text-ago-ink/55">{o.status}</span>
+              <span className="text-xs uppercase tracking-wide text-ago-muted">{o.status}</span>
             </div>
 
             <dl className="space-y-2 text-sm">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-ago-ink/50">Order / shopping list</dt>
+                <dt className="text-xs uppercase tracking-wide text-ago-muted">Order / shopping list</dt>
                 <dd className="mt-0.5 whitespace-pre-wrap text-ago-ink">
                   {o.staticOrder?.trim() || "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-ago-ink/50">Buy from</dt>
+                <dt className="text-xs uppercase tracking-wide text-ago-muted">Buy from</dt>
                 <dd className="mt-0.5 text-ago-ink">{o.location?.trim() || "Anywhere / not specified"}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-ago-ink/50">Deliver to</dt>
+                <dt className="text-xs uppercase tracking-wide text-ago-muted">Deliver to</dt>
                 <dd className="mt-0.5 text-ago-ink">{o.deliveryLocation?.trim() || "—"}</dd>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-ago-ink/70">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-ago-muted">
                 <span>
-                  <span className="text-ago-ink/45">Customer · </span>
+                  <span className="text-ago-muted">Customer · </span>
                   {o.name || "—"}
                 </span>
                 <span>
-                  <span className="text-ago-ink/45">Phone · </span>
+                  <span className="text-ago-muted">Phone · </span>
                   {o.phoneNumber || "—"}
                 </span>
               </div>
               {o.additionalInfo?.trim() && (
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-ago-ink/50">Notes</dt>
-                  <dd className="mt-0.5 text-ago-ink/80">{o.additionalInfo}</dd>
+                  <dt className="text-xs uppercase tracking-wide text-ago-muted">Notes</dt>
+                  <dd className="mt-0.5 text-ago-muted">{o.additionalInfo}</dd>
                 </div>
               )}
             </dl>
 
             {o.voiceNoteUrl && (
               <div>
-                <p className="mb-1 text-xs uppercase tracking-wide text-ago-ink/50">Voice note</p>
+                <p className="mb-1 text-xs uppercase tracking-wide text-ago-muted">Voice note</p>
                 <audio src={o.voiceNoteUrl} controls preload="metadata" className="w-full max-w-md" />
               </div>
             )}
@@ -490,7 +579,7 @@ const StaticTab = () => {
                     <img
                       src={url}
                       alt="Order photo"
-                      className="size-16 rounded-[4px] object-cover"
+                      className="size-16 rounded-[20px] object-cover"
                     />
                   </a>
                 ))}
@@ -501,7 +590,7 @@ const StaticTab = () => {
           </li>
         ))}
         {!isLoading && !list.length && (
-          <li className="py-8 text-sm text-ago-ink/50">No static orders yet.</li>
+          <li className="py-8 text-sm text-ago-muted">No static orders yet.</li>
         )}
       </ul>
     </div>
@@ -540,7 +629,7 @@ const ProductsTab = () => {
 
 const QaCard = ({ title, count }: { title: string; count?: number }) => (
   <div className="border border-ago-line bg-white px-3 py-3">
-    <p className="text-xs uppercase tracking-wide text-ago-ink/50">{title}</p>
+    <p className="text-xs uppercase tracking-wide text-ago-muted">{title}</p>
     <p className="mt-1 font-heading text-2xl tabular-nums">{count ?? "—"}</p>
   </div>
 );
@@ -554,7 +643,7 @@ const MarketingTab = () => {
       <section>
         <p className="kicker">Screen 36</p>
         <h2 className="font-heading text-xl font-semibold">House banners</h2>
-        <p className="mt-1 text-sm text-ago-ink/70">
+        <p className="mt-1 text-sm text-ago-muted">
           Create and manage homepage carousel adverts (admin-owned, not shop-booked shelves).
         </p>
         <div className="mt-4">
@@ -564,12 +653,12 @@ const MarketingTab = () => {
 
       <section>
         <h2 className="font-heading text-xl font-semibold">Paid shelf campaigns</h2>
-        <p className="mt-1 text-sm text-ago-ink/70">
+        <p className="mt-1 text-sm text-ago-muted">
           Confirm MoMo payments, pause running shelves. Home banner switch below.
         </p>
         <button
           type="button"
-          className="mt-4 border border-ago-green px-3 py-2 font-heading text-sm text-ago-green-deep"
+          className="mt-4 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() =>
             void patchAd({
               id: "home-banner",
@@ -584,7 +673,7 @@ const MarketingTab = () => {
             <li key={c._id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div className="min-w-0">
                 <p className="font-heading font-semibold">{c.headline}</p>
-                <p className="text-xs text-ago-ink/60">
+                <p className="text-xs text-ago-muted">
                   {c.placement} · {c.paymentStatus} · {c.status} · ₵{c.priceGhs}
                   {c.paymentRef ? ` · ref ${c.paymentRef}` : ""}
                 </p>
@@ -594,7 +683,7 @@ const MarketingTab = () => {
                   c.paymentRef && (
                     <button
                       type="button"
-                      className="text-xs text-ago-green-deep"
+                      className="inline-flex min-h-11 items-center text-sm font-bold text-ago-green-deep underline-offset-2 hover:underline"
                       onClick={() =>
                         void patchAd({
                           id: c._id,
@@ -610,7 +699,7 @@ const MarketingTab = () => {
                 {c.paymentStatus === "paid" && c.status !== "paused" && (
                   <button
                     type="button"
-                    className="text-xs text-ago-green-deep"
+                    className="inline-flex min-h-11 items-center text-sm font-bold text-ago-green-deep underline-offset-2 hover:underline"
                     onClick={() => void patchAd({ id: c._id, body: { status: "paused" } })}
                   >
                     Pause
@@ -619,7 +708,7 @@ const MarketingTab = () => {
                 {c.paymentStatus === "paid" && c.status === "paused" && (
                   <button
                     type="button"
-                    className="text-xs text-ago-green-deep"
+                    className="inline-flex min-h-11 items-center text-sm font-bold text-ago-green-deep underline-offset-2 hover:underline"
                     onClick={() => void patchAd({ id: c._id, body: { status: "running" } })}
                   >
                     Resume
@@ -640,23 +729,23 @@ const AnalyticsTab = ({ overview }: { overview: any }) => {
     <div>
       <p className="kicker">Screen 37</p>
       <h2 className="font-heading text-xl font-semibold">Analytics</h2>
-      <p className="mt-1 text-sm text-ago-ink/70">Paid/delivered week · by line, area, hour.</p>
+      <p className="mt-1 text-sm text-ago-muted">Paid/delivered week · by line, area, hour.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div className="border border-ago-line bg-white p-4">
-          <p className="text-xs uppercase text-ago-ink/50">Shop line</p>
+          <p className="text-xs uppercase text-ago-muted">Shop line</p>
           <p className="mt-2 font-heading text-2xl tabular-nums">
             {a?.byLine?.shop?.orders ?? 0} orders
           </p>
-          <p className="text-sm text-ago-ink/60">
+          <p className="text-sm text-ago-muted">
             Weekly fee model · item sales ₵{(a?.byLine?.shop?.itemSalesGhs ?? 0).toFixed(0)}
           </p>
         </div>
         <div className="border border-ago-line bg-white p-4">
-          <p className="text-xs uppercase text-ago-ink/50">Adverts</p>
+          <p className="text-xs uppercase text-ago-muted">Adverts</p>
           <p className="mt-2 font-heading text-2xl tabular-nums">
             ₵{(a?.byLine?.adverts?.revenueGhs ?? 0).toFixed(0)}
           </p>
-          <p className="text-sm text-ago-ink/60">{a?.byLine?.adverts?.campaigns ?? 0} campaigns</p>
+          <p className="text-sm text-ago-muted">{a?.byLine?.adverts?.campaigns ?? 0} campaigns</p>
         </div>
       </div>
       <h3 className="mt-8 font-heading text-lg font-semibold">By area</h3>
@@ -690,16 +779,16 @@ const MomoTab = () => {
   const list = Array.isArray(requests) ? requests : [];
   return (
     <div className="space-y-8">
-      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
+      <section className="rounded-[20px] border border-ago-line bg-white px-4 py-4">
         <p className="kicker">What this tab is</p>
         <h2 className="mt-1 font-heading text-xl font-semibold">MoMo float (cash for agents)</h2>
-        <p className="mt-2 text-sm leading-relaxed text-ago-ink/70">
+        <p className="mt-2 text-sm leading-relaxed text-ago-muted">
           This is <strong>not</strong> rider weekly pay. When customers ask Ago to do a MoMo
           deposit/withdrawal, the rider (agent) needs cash or MoMo balance on hand.{" "}
           <strong>Top up</strong> adds float so they can complete those runs. Low balance is
           highlighted in red.
         </p>
-        <p className="mt-2 text-sm text-ago-ink/70">
+        <p className="mt-2 text-sm text-ago-muted">
           Rider <em>earnings</em> percentages (how much of the MoMo <em>fee</em> the rider keeps)
           are edited under the <strong>Payouts</strong> tab — not here.
         </p>
@@ -707,7 +796,7 @@ const MomoTab = () => {
       <AgentFloatPanel />
       <section>
         <h2 className="font-heading text-xl font-semibold">Recent MoMo runs</h2>
-        <p className="mt-1 text-sm text-ago-ink/60">Customer MoMo requests riders have handled.</p>
+        <p className="mt-1 text-sm text-ago-muted">Customer MoMo requests riders have handled.</p>
         <ul className="mt-3 divide-y divide-ago-line border-t border-ago-line text-sm">
           {list.slice(0, 25).map((r: any) => (
             <li key={r._id} className="flex justify-between py-3">
@@ -721,7 +810,7 @@ const MomoTab = () => {
             </li>
           ))}
           {!list.length && (
-            <li className="py-6 text-ago-ink/50">No MoMo runs yet.</li>
+            <li className="py-6 text-ago-muted">No MoMo runs yet.</li>
           )}
         </ul>
       </section>
@@ -836,11 +925,93 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
   };
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
-        <p className="kicker">How rider pay is calculated</p>
-        <h2 className="mt-1 font-heading text-xl font-semibold">Payout formula</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-ago-ink/75">
+    <div className="space-y-6">
+      <section>
+        <p className="kicker">This week</p>
+        <h2 className="font-heading text-xl font-semibold">Monday payouts</h2>
+        <p className="mt-1 text-sm text-ago-muted">
+          Live rates: rider {deliveryPct}% of delivery · MoMo fee {mmPct}% · shop keep 100% ·
+          weekly shop fee ₵{rates?.weeklyShopFeeGhs ?? 50} · base ₵{baseFee}
+        </p>
+        <button
+          type="button"
+          disabled={isLoading}
+          className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] sm:w-auto font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={() =>
+            void approveMonday().then((r: any) =>
+              toast.success(`Marked ${r.ridersMarked} riders, ${r.shopsMarked} shops`)
+            )
+          }
+        >
+          Approve all unpaid this week
+        </button>
+      </section>
+
+      <section>
+        <h3 className={staffHeading}>Riders</h3>
+        <ResponsiveTable
+          className="mt-3"
+          caption="Rider payouts this week"
+          pageSize={6}
+          rows={riders}
+          rowKey={(p: any) => p._id}
+          empty="No rider payouts this week."
+          columns={[
+            { key: "rider", header: "Rider", primary: true, cell: (p: any) => (p.deliveryPersonnel as any)?.name || "Rider" },
+            { key: "due", header: "Due", align: "right", amount: true, cell: (p: any) => `₵${Number(p.amountDue || 0).toFixed(2)}` },
+            {
+              key: "status",
+              header: "Status",
+              cell: (p: any) => <StatusBadge tone={p.isPaid ? "on" : "warn"}>{p.isPaid ? "Paid" : "Unpaid"}</StatusBadge>,
+            },
+          ]}
+          actions={(p: any) => (
+            <button
+              type="button"
+              className={p.isPaid ? staffBtn.secondary : staffBtn.primary}
+              onClick={() => void toggleRider(p._id)}
+            >
+              {p.isPaid ? "Undo paid" : "Mark paid"}
+            </button>
+          )}
+        />
+      </section>
+
+      <section>
+        <h3 className={staffHeading}>Shops (item totals to send)</h3>
+        <ResponsiveTable
+          className="mt-3"
+          caption="Shop payouts this week"
+          pageSize={6}
+          rows={shops}
+          rowKey={(p: any) => p._id}
+          empty="No shop payouts this week."
+          columns={[
+            { key: "shop", header: "Shop", primary: true, cell: (p: any) => (p.restaurant as any)?.restaurantName || "Shop" },
+            { key: "orders", header: "Orders", align: "right", cell: (p: any) => p.ordersCount ?? 0 },
+            { key: "due", header: "Due", align: "right", amount: true, cell: (p: any) => `₵${Number(p.amountDue || 0).toFixed(2)}` },
+            {
+              key: "status",
+              header: "Status",
+              cell: (p: any) => <StatusBadge tone={p.isPaid ? "on" : "warn"}>{p.isPaid ? "Paid" : "Unpaid"}</StatusBadge>,
+            },
+          ]}
+          actions={(p: any) => (
+            <button
+              type="button"
+              className={p.isPaid ? staffBtn.secondary : staffBtn.primary}
+              onClick={() => void toggleShop({ payoutId: p._id })}
+            >
+              {p.isPaid ? "Undo paid" : "Mark paid"}
+            </button>
+          )}
+        />
+      </section>
+
+      <div className="space-y-3">
+        <h3 className={staffHeading}>Rates and fees</h3>
+      <Disclosure summary="How rider pay is calculated">
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-ago-muted">
           <li>
             <strong>Shop / send-a-rider / gas / wellness:</strong> rider gets{" "}
             <strong>{deliveryPct}%</strong> of the delivery fee. Tips are{" "}
@@ -856,11 +1027,10 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             the weekly platform fee (Shops tab).
           </li>
         </ul>
-      </section>
+      </Disclosure>
 
-      <section className="rounded-[4px] border border-ago-green/40 bg-white px-4 py-4">
-        <h3 className="font-heading text-lg font-semibold">Change percentages</h3>
-        <p className="mt-1 text-sm text-ago-ink/65">
+      <Disclosure summary="Change percentages">
+        <p className="mt-1 text-sm text-ago-muted">
           These update Mongo Settings and feed Monday rider payouts, rider “Today’s earnings”,
           and the customer-facing delivery fee on shop lists / checkout (same-area).
         </p>
@@ -871,7 +1041,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
               type="number"
               min={0}
               max={100}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={deliveryPct}
               onChange={(e) => setDeliveryPct(e.target.value)}
             />
@@ -882,7 +1053,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
               type="number"
               min={0}
               max={100}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={mmPct}
               onChange={(e) => setMmPct(e.target.value)}
             />
@@ -892,7 +1064,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             <input
               type="number"
               min={0}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={baseFee}
               onChange={(e) => setBaseFee(e.target.value)}
             />
@@ -900,17 +1073,16 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
         </div>
         <button
           type="button"
-          className="mt-4 h-11 border border-ago-green px-4 font-heading font-semibold text-ago-green-deep disabled:opacity-50"
+          className="mt-4 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!settings}
           onClick={() => void saveRates()}
         >
           Save payout rates
         </button>
-      </section>
+      </Disclosure>
 
-      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
-        <h3 className="font-heading text-lg font-semibold">Service delivery & MoMo fees</h3>
-        <p className="mt-1 text-sm text-ago-ink/65">
+      <Disclosure summary="Service delivery & MoMo fees">
+        <p className="mt-1 text-sm text-ago-muted">
           Customer-facing fees for gas fill, wellness, send-a-rider (static), and the MoMo service
           fee charged on cash-out runs (percent of amount, with floor and cap).
         </p>
@@ -920,7 +1092,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             <input
               type="number"
               min={0}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={gasFee}
               onChange={(e) => setGasFee(e.target.value)}
             />
@@ -930,7 +1103,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             <input
               type="number"
               min={0}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={wellnessFee}
               onChange={(e) => setWellnessFee(e.target.value)}
             />
@@ -940,7 +1114,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             <input
               type="number"
               min={0}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={staticFee}
               onChange={(e) => setStaticFee(e.target.value)}
             />
@@ -950,7 +1125,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             <input
               type="number"
               min={0}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={staticShopFee}
               onChange={(e) => setStaticShopFee(e.target.value)}
             />
@@ -960,7 +1136,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             <input
               type="number"
               min={0}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={momoPct}
               onChange={(e) => setMomoPct(e.target.value)}
             />
@@ -970,7 +1147,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             <input
               type="number"
               min={0}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={momoFloor}
               onChange={(e) => setMomoFloor(e.target.value)}
             />
@@ -980,7 +1158,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
             <input
               type="number"
               min={0}
-              className="mt-1 w-full rounded-[4px] border border-ago-line px-3 py-2 tabular-nums"
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
               value={momoCap}
               onChange={(e) => setMomoCap(e.target.value)}
             />
@@ -988,84 +1167,36 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
         </div>
         <button
           type="button"
-          className="mt-4 h-11 border border-ago-green px-4 font-heading font-semibold text-ago-green-deep disabled:opacity-50"
+          className="mt-4 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!settings}
           onClick={() => void saveRates()}
         >
           Save service fees
         </button>
-      </section>
+      </Disclosure>
 
-      <CrossAreaFeesPanel />
+      <Disclosure summary="Cross-area delivery fees">
+        <CrossAreaFeesPanel />
+      </Disclosure>
 
-      <section>
-        <p className="kicker">Screen 39</p>
-        <h2 className="font-heading text-xl font-semibold">Monday payouts</h2>
-        <p className="mt-1 text-sm text-ago-ink/70">
-          Live rates: rider {deliveryPct}% of delivery · MoMo fee {mmPct}% · shop keep 100% ·
-          weekly shop fee ₵{rates?.weeklyShopFeeGhs ?? 50} · base ₵{baseFee}
-        </p>
-        <button
-          type="button"
-          disabled={isLoading}
-          className="mt-4 h-11 border border-ago-green px-4 font-heading font-semibold text-ago-green-deep"
-          onClick={() =>
-            void approveMonday().then((r: any) =>
-              toast.success(`Marked ${r.ridersMarked} riders, ${r.shopsMarked} shops`)
-            )
-          }
-        >
-          Approve all unpaid this week
-        </button>
-      </section>
-
-      <section>
-        <h3 className="font-heading text-lg font-semibold">Riders</h3>
-        <ul className="mt-2 divide-y divide-ago-line border-t border-ago-line text-sm">
-          {riders.map((p: any) => (
-            <li key={p._id} className="flex items-center justify-between py-3">
-              <span>
-                {(p.deliveryPersonnel as any)?.name || "Rider"} · ₵
-                {Number(p.amountDue || 0).toFixed(2)}
-              </span>
-              <button
-                type="button"
-                className="text-xs text-ago-green-deep"
-                onClick={() => void toggleRider(p._id)}
-              >
-                {p.isPaid ? "Paid" : "Mark paid"}
-              </button>
-            </li>
-          ))}
-          {!riders.length && <li className="py-6 text-ago-ink/50">No rider payouts this week.</li>}
-        </ul>
-      </section>
-
-      <section>
-        <h3 className="font-heading text-lg font-semibold">Shops (item totals to send)</h3>
-        <ul className="mt-2 divide-y divide-ago-line border-t border-ago-line text-sm">
-          {shops.map((p: any) => (
-            <li key={p._id} className="flex items-center justify-between py-3">
-              <span>
-                {(p.restaurant as any)?.restaurantName || "Shop"} · ₵
-                {Number(p.amountDue || 0).toFixed(2)}
-                <span className="text-ago-ink/50"> ({p.ordersCount ?? 0} orders)</span>
-              </span>
-              <button
-                type="button"
-                className="text-xs text-ago-green-deep"
-                onClick={() => void toggleShop({ payoutId: p._id })}
-              >
-                {p.isPaid ? "Paid" : "Mark paid"}
-              </button>
-            </li>
-          ))}
-          {!shops.length && <li className="py-6 text-ago-ink/50">No shop payouts this week.</li>}
-        </ul>
-      </section>
+      </div>
     </div>
   );
 };
+
+const HANDLER_FIELDS: {
+  key: "name" | "email" | "phoneNumber" | "areaName" | "password";
+  label: string;
+  type: string;
+  inputMode?: "email" | "tel" | "text";
+  autoComplete?: string;
+}[] = [
+  { key: "name", label: "Full name", type: "text", autoComplete: "name" },
+  { key: "email", label: "Email (staff login)", type: "email", inputMode: "email", autoComplete: "email" },
+  { key: "phoneNumber", label: "Phone / WhatsApp", type: "tel", inputMode: "tel", autoComplete: "tel" },
+  { key: "areaName", label: "Area", type: "text" },
+  { key: "password", label: "Password", type: "password", autoComplete: "new-password" },
+];
 
 const HandlersTab = () => {
   const { data: handlers } = useGetAllHandlers();
@@ -1102,14 +1233,14 @@ const HandlersTab = () => {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-heading text-xl font-semibold">Handler rollup</h2>
-            <p className="mt-1 text-sm text-ago-ink/60">
+            <p className="mt-1 text-sm text-ago-muted">
               Today&apos;s remittance ({money?.dateKey || "—"}) + this week&apos;s rider pay under
               each handler. Variances stay visible until you clear them.
             </p>
           </div>
           <button
             type="button"
-            className="h-9 border border-ago-line px-3 text-sm"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-sand px-4 text-sm font-bold text-ago-ink transition-[transform,background-color] hover:bg-ago-green-tint active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
             disabled={isFetching}
             onClick={() => void refetchMoney()}
           >
@@ -1118,25 +1249,25 @@ const HandlersTab = () => {
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 border border-ago-line p-3 text-sm sm:grid-cols-4">
           <div>
-            <p className="text-ago-ink/50">Expected remit</p>
+            <p className="text-ago-muted">Expected remit</p>
             <p className="font-heading text-lg tabular-nums">
               ₵{Number(summary?.expectedRemitGhs || 0).toFixed(2)}
             </p>
           </div>
           <div>
-            <p className="text-ago-ink/50">Declared</p>
+            <p className="text-ago-muted">Declared</p>
             <p className="font-heading text-lg tabular-nums">
               ₵{Number(summary?.declaredRemitGhs || 0).toFixed(2)}
             </p>
           </div>
           <div>
-            <p className="text-ago-ink/50">Open variances</p>
+            <p className="text-ago-muted">Open variances</p>
             <p className="font-heading text-lg tabular-nums text-ago-red-deep">
               {summary?.openVariances ?? 0}
             </p>
           </div>
           <div>
-            <p className="text-ago-ink/50">Week rider due</p>
+            <p className="text-ago-muted">Week rider due</p>
             <p className="font-heading text-lg tabular-nums">
               ₵{Number(summary?.weekDueGhs || 0).toFixed(2)}
             </p>
@@ -1151,13 +1282,13 @@ const HandlersTab = () => {
               <li key={h._id} className="px-4 py-3 text-sm">
                 <button
                   type="button"
-                  className="flex w-full flex-wrap items-baseline justify-between gap-2 text-left"
+                  className="flex min-h-11 w-full flex-wrap items-baseline justify-between gap-2 text-left"
                   onClick={() => setOpenHandler(open ? null : h._id)}
                 >
                   <span className="font-heading font-semibold">
                     {h.name} · {h.areaName || "—"}
                   </span>
-                  <span className="tabular-nums text-ago-ink/60">
+                  <span className="tabular-nums text-ago-muted">
                     {row.riderCount} riders · remit ₵
                     {Number(row.expectedRemitGhs || 0).toFixed(2)} · week ₵
                     {Number(row.weekDueGhs || 0).toFixed(2)}
@@ -1179,7 +1310,7 @@ const HandlersTab = () => {
                         >
                           <div>
                             <p className="font-heading font-semibold">{riderName}</p>
-                            <p className="text-xs tabular-nums text-ago-ink/60">
+                            <p className="text-xs tabular-nums text-ago-muted">
                               {String(r.status).replace(/_/g, " ")} · expected ₵
                               {Number(r.expectedRemitGhs || 0).toFixed(2)} · declared{" "}
                               {r.declaredRemitGhs == null
@@ -1200,7 +1331,7 @@ const HandlersTab = () => {
                             ) && (
                               <button
                                 type="button"
-                                className="border border-ago-green px-2 py-1 text-xs text-ago-green-deep"
+                                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                                 onClick={() =>
                                   void clearRemit(r._id).then(() => refetchMoney())
                                 }
@@ -1212,7 +1343,7 @@ const HandlersTab = () => {
                       );
                     })}
                     {!row.remittances?.length && (
-                      <p className="text-ago-ink/50">No remittances today for this team.</p>
+                      <p className="text-ago-muted">No remittances today for this team.</p>
                     )}
                   </div>
                 )}
@@ -1220,7 +1351,7 @@ const HandlersTab = () => {
             );
           })}
           {!moneyRows.length && (
-            <li className="px-4 py-6 text-ago-ink/50">No handlers yet.</li>
+            <li className="px-4 py-6 text-ago-muted">No handlers yet.</li>
           )}
         </ul>
       </section>
@@ -1233,13 +1364,13 @@ const HandlersTab = () => {
             <li key={a._id} className="flex flex-wrap items-center gap-2 py-3">
               <div className="min-w-0 flex-1">
                 <p className="font-heading font-semibold">{a.name}</p>
-                <p className="text-xs text-ago-ink/60">
+                <p className="text-xs text-ago-muted">
                   {a.onboardingStatus} · {a.zone || a.areaName}
                 </p>
               </div>
               <button
                 type="button"
-                className="border border-ago-green px-2 py-1 text-xs text-ago-green-deep"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() =>
                   void patchStatus({ userId: a._id, onboardingStatus: "approved" })
                 }
@@ -1248,7 +1379,7 @@ const HandlersTab = () => {
               </button>
               <button
                 type="button"
-                className="border border-ago-line px-2 py-1 text-xs"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-sand px-4 text-sm font-bold text-ago-ink transition-[transform,background-color] hover:bg-ago-green-tint active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() =>
                   void patchStatus({ userId: a._id, onboardingStatus: "active" })
                 }
@@ -1258,7 +1389,7 @@ const HandlersTab = () => {
             </li>
           ))}
           {!apps?.applications?.length && (
-            <li className="py-6 text-ago-ink/50">No applications in review.</li>
+            <li className="py-6 text-ago-muted">No applications in review.</li>
           )}
         </ul>
       </section>
@@ -1270,10 +1401,10 @@ const HandlersTab = () => {
             <li key={r._id} className="flex flex-wrap items-center gap-2 py-3">
               <div className="min-w-0 flex-1">
                 <p className="font-heading font-semibold">{r.name}</p>
-                <p className="text-xs text-ago-ink/60">{r.phoneNumber || r.areaName}</p>
+                <p className="text-xs text-ago-muted">{r.phoneNumber || r.areaName}</p>
               </div>
               <select
-                className="border border-ago-line px-2 py-1"
+                className="h-11 rounded-xl border border-ago-line bg-white px-3 text-base"
                 value={linkPick[r._id] || ""}
                 onChange={(e) =>
                   setLinkPick((p) => ({ ...p, [r._id]: e.target.value }))
@@ -1288,7 +1419,7 @@ const HandlersTab = () => {
               </select>
               <button
                 type="button"
-                className="border border-ago-green px-2 py-1 text-xs text-ago-green-deep"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!linkPick[r._id]}
                 onClick={() =>
                   void assignToHandler({
@@ -1305,7 +1436,7 @@ const HandlersTab = () => {
             </li>
           ))}
           {!unassigned?.length && (
-            <li className="py-6 text-ago-ink/50">All riders have a handler.</li>
+            <li className="py-6 text-ago-muted">All riders have a handler.</li>
           )}
         </ul>
       </section>
@@ -1319,21 +1450,24 @@ const HandlersTab = () => {
             </li>
           ))}
         </ul>
-        <div className="mt-4 space-y-2 border border-ago-line bg-white p-3">
-          <p className="font-heading text-sm font-semibold">Create handler</p>
-          {(["name", "email", "phoneNumber", "areaName", "password"] as const).map((k) => (
-            <input
-              key={k}
-              type={k === "password" ? "password" : "text"}
-              placeholder={k}
-              className="w-full border border-ago-line px-3 py-2 text-sm"
-              value={form[k]}
-              onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))}
-            />
+        <div className="mt-4 space-y-3 rounded-[20px] border border-ago-line bg-white p-4">
+          <p className={staffHeading}>Create handler</p>
+          {HANDLER_FIELDS.map(({ key, label, type, inputMode, autoComplete }) => (
+            <label key={key} className={staffField}>
+              {label}
+              <input
+                type={type}
+                inputMode={inputMode}
+                autoComplete={autoComplete}
+                className={staffInput}
+                value={form[key]}
+                onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+              />
+            </label>
           ))}
           <button
             type="button"
-            className="w-full border border-ago-green py-2 font-heading text-ago-green-deep"
+            className="w-full inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() =>
               void createHandler(form).then(() => {
                 toast.success("Handler created");

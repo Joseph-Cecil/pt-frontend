@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAgentFloats, useTopUpAgentFloat } from "@/api/AdminApi";
+import ResponsiveTable from "@/components/staff/ResponsiveTable";
+import { EmptyState, StaffSkeleton } from "@/components/staff/StaffUi";
+import { staffBtn, staffField, staffInput } from "@/components/staff/staffStyles";
+import { cn } from "@/lib/utils";
 
 const AgentFloatPanel = () => {
   const { data, isLoading } = useAgentFloats();
@@ -25,57 +29,50 @@ const AgentFloatPanel = () => {
       <p className="kicker">MoMo float</p>
       <h3 className="mt-1 font-heading text-xl font-semibold">Agent balances</h3>
       {isLoading ? (
-        <p className="mt-3 text-sm text-ago-ink/50">Loading floats…</p>
+        <StaffSkeleton className="mt-3" rows={2} />
       ) : floats.length === 0 ? (
-        <p className="mt-3 text-sm text-ago-ink/50">No delivery agents yet.</p>
+        <EmptyState>No delivery agents yet. Riders appear here once they sign up.</EmptyState>
       ) : (
-        <div className="mt-4 overflow-x-auto border-t border-ago-line">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-ago-line text-left text-ago-ink/50">
-                <th className="py-2 pr-3 font-heading font-medium">Agent</th>
-                <th className="py-2 pr-3 font-heading font-medium">Area</th>
-                <th className="py-2 pr-3 font-heading font-medium">Balance</th>
-                <th className="py-2 font-heading font-medium">Top up</th>
-              </tr>
-            </thead>
-            <tbody>
-              {floats.map((row: any) => (
-                <tr key={row.agent._id} className="border-b border-ago-line last:border-0">
-                  <td className="py-2 pr-3 font-heading">{row.agent.name}</td>
-                  <td className="py-2 pr-3">{row.agent.areaName || "—"}</td>
-                  <td
-                    className={`py-2 pr-3 tabular-nums ${
-                      row.low ? "text-ago-red-deep" : "text-ago-ink"
-                    }`}
-                  >
-                    ₵{Number(row.balanceGhs).toFixed(2)}
-                    {row.low ? " · low" : ""}
-                  </td>
-                  <td className="py-2">
-                    <div className="flex gap-1">
-                      <input
-                        className="h-8 w-24 rounded-[4px] border border-ago-line bg-white px-2 tabular-nums"
-                        placeholder="₵"
-                        value={amounts[row.agent._id] || ""}
-                        onChange={(e) =>
-                          setAmounts((prev) => ({ ...prev, [row.agent._id]: e.target.value }))
-                        }
-                      />
-                      <button
-                        type="button"
-                        className="h-8 border border-ago-green px-2 font-heading text-ago-green-deep"
-                        onClick={() => void submit(row.agent._id)}
-                      >
-                        Add
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable
+          className="mt-4"
+          caption="Agent float balances"
+          rows={floats}
+          rowKey={(row: any) => row.agent._id}
+          columns={[
+            { key: "agent", header: "Agent", primary: true, cell: (row: any) => row.agent.name },
+            { key: "area", header: "Area", cell: (row: any) => row.agent.areaName || "—" },
+            {
+              key: "balance",
+              header: "Balance",
+              align: "right",
+              amount: true,
+              cell: (row: any) => (
+                <span className={row.low ? "text-ago-red-deep" : undefined}>
+                  ₵{Number(row.balanceGhs).toFixed(2)}
+                  {row.low ? <span className="ml-1.5 align-middle text-xs font-bold uppercase">Low</span> : null}
+                </span>
+              ),
+            },
+          ]}
+          actions={(row: any) => (
+            <div className="flex items-end gap-2 md:w-64">
+              <label className={cn(staffField, "flex-1 text-left")}>
+                <span className="md:sr-only">Top up (₵)</span>
+                <input
+                  className={cn(staffInput, "tabular-nums md:h-11")}
+                  inputMode="decimal"
+                  aria-label={`Top up amount for ${row.agent.name}`}
+                  placeholder="0.00"
+                  value={amounts[row.agent._id] || ""}
+                  onChange={(e) => setAmounts((prev) => ({ ...prev, [row.agent._id]: e.target.value }))}
+                />
+              </label>
+              <button type="button" className={cn(staffBtn.primary, "md:min-h-11")} onClick={() => void submit(row.agent._id)}>
+                Add
+              </button>
+            </div>
+          )}
+        />
       )}
     </section>
   );

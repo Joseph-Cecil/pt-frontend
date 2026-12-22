@@ -51,7 +51,7 @@ const StaticOrderQuoteCell = ({ order }: { order: any }) => {
   const quoted = order.quote?.status === "sent" || order.quote?.status === "accepted";
 
   return (
-    <div className="space-y-3 rounded-[4px] border border-ago-line bg-white p-3 text-sm">
+    <div className="space-y-3 rounded-[20px] border border-ago-line bg-white p-3 text-sm">
       {order.quote?.status && (
         <p className="text-xs capitalize text-ago-green-deep">
           Quote {order.quote.status}
@@ -62,58 +62,58 @@ const StaticOrderQuoteCell = ({ order }: { order: any }) => {
       )}
 
       <label className="block">
-        <span className="text-xs uppercase tracking-wide text-ago-ink/55">
+        <span className="text-sm font-bold text-ago-ink">
           Goods estimate (₵)
         </span>
         <input
           type="number"
           min={0}
           inputMode="decimal"
-          className="mt-1 h-10 w-full rounded-[4px] border border-ago-line px-3 tabular-nums"
+          className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
           placeholder="e.g. 40"
           value={goods}
           onChange={(e) => setGoods(e.target.value)}
         />
-        <span className="mt-0.5 block text-xs text-ago-ink/50">
+        <span className="mt-0.5 block text-xs text-ago-muted">
           What you expect the items to cost at the shop
         </span>
       </label>
 
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
-          <span className="text-xs uppercase tracking-wide text-ago-ink/55">
+          <span className="text-sm font-bold text-ago-ink">
             Shopping fee (₵)
           </span>
           <input
             type="number"
             min={0}
             inputMode="decimal"
-            className="mt-1 h-10 w-full rounded-[4px] border border-ago-line px-3 tabular-nums"
+            className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
             value={shopping}
             onChange={(e) => setShopping(e.target.value)}
           />
-          <span className="mt-0.5 block text-xs text-ago-ink/50">Rider shopping fee</span>
+          <span className="mt-0.5 block text-xs text-ago-muted">Rider shopping fee</span>
         </label>
         <label className="block">
-          <span className="text-xs uppercase tracking-wide text-ago-ink/55">
+          <span className="text-sm font-bold text-ago-ink">
             Delivery fee (₵)
           </span>
           <input
             type="number"
             min={0}
             inputMode="decimal"
-            className="mt-1 h-10 w-full rounded-[4px] border border-ago-line px-3 tabular-nums"
+            className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
             value={delivery}
             onChange={(e) => setDelivery(e.target.value)}
           />
-          <span className="mt-0.5 block text-xs text-ago-ink/50">Drop-off fee</span>
+          <span className="mt-0.5 block text-xs text-ago-muted">Drop-off fee</span>
         </label>
       </div>
 
       {total != null && (
-        <p className="text-sm tabular-nums text-ago-ink/80">
+        <p className="text-sm tabular-nums text-ago-muted">
           Customer total ≈ <strong>₵{total.toFixed(2)}</strong>
-          <span className="text-ago-ink/50"> (goods + shopping + delivery)</span>
+          <span className="text-ago-muted"> (goods + shopping + delivery)</span>
         </p>
       )}
 
@@ -121,7 +121,7 @@ const StaticOrderQuoteCell = ({ order }: { order: any }) => {
         type="button"
         disabled={isLoading}
         onClick={() => void send()}
-        className="h-10 w-full rounded-[4px] border border-ago-green font-heading font-semibold text-ago-green-deep disabled:opacity-50"
+        className="w-full inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isLoading ? "Sending…" : quoted ? "Update quote" : "Send quote"}
       </button>

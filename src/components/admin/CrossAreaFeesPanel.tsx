@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useGetSettings, useUpdateSettings } from "@/api/AdminApi";
 import { crossAreaFeeKey } from "@/utils/deliveryFees";
+import ResponsiveTable from "@/components/staff/ResponsiveTable";
+import { StaffSkeleton } from "@/components/staff/StaffUi";
+import { staffField, staffInput } from "@/components/staff/staffStyles";
+import { cn } from "@/lib/utils";
 
 type AreaRef = { slug: string; name: string };
 
@@ -66,59 +70,62 @@ const CrossAreaFeesPanel = () => {
 
   if (!areas.length) {
     return (
-      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
+      <section className="rounded-[20px] border border-ago-line bg-white px-4 py-4">
         <h3 className="font-heading text-lg font-semibold">Cross-area delivery fees</h3>
-        <p className="mt-1 text-sm text-ago-ink/60">Loading launch areas…</p>
+        <StaffSkeleton className="mt-3" rows={2} />
       </section>
     );
   }
 
   return (
-    <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
+    <section className="rounded-[20px] border border-ago-line bg-white px-4 py-4">
       <h3 className="font-heading text-lg font-semibold">Cross-area delivery fees</h3>
-      <p className="mt-1 text-sm text-ago-ink/65">
+      <p className="mt-1 text-sm text-ago-muted">
         Same-area deliveries use the <strong>default delivery fee</strong> above. Set what to
         charge when the shop is in one neighbourhood and the customer is in another (buy from →
         deliver to).
       </p>
 
-      <div className="mt-4 overflow-x-auto border border-ago-line">
-        <table className="w-full min-w-[28rem] text-left text-sm">
-          <thead className="border-b border-ago-line bg-white/80 text-xs uppercase tracking-wide text-ago-ink/50">
-            <tr>
-              <th className="px-3 py-2 font-normal">Buy from (shop)</th>
-              <th className="px-3 py-2 font-normal">Deliver to</th>
-              <th className="px-3 py-2 font-normal tabular-nums">Fee ₵</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-ago-line">
-            {pairs.map(({ key, from, to }) => (
-              <tr key={key}>
-                <td className="px-3 py-2">{from.name}</td>
-                <td className="px-3 py-2">{to.name}</td>
-                <td className="px-3 py-2">
-                  <input
-                    type="number"
-                    min={1}
-                    max={30}
-                    step={1}
-                    className="h-9 w-24 rounded-[4px] border border-ago-line px-2 tabular-nums"
-                    value={draft[key] ?? ""}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, [key]: e.target.value }))
-                    }
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ResponsiveTable
+        className="mt-4"
+        caption="Cross-area delivery fees"
+        rows={pairs}
+        rowKey={(pair) => pair.key}
+        pageSize={12}
+        columns={[
+          {
+            key: "route",
+            header: "Buy from → deliver to",
+            primary: true,
+            cell: ({ from, to }) => (
+              <>
+                {from.name} <span className="text-ago-muted">→</span> {to.name}
+              </>
+            ),
+          },
+        ]}
+        actions={({ key, from, to }) => (
+          <label className={cn(staffField, "text-left md:w-36")}>
+            <span className="md:sr-only">Fee (₵)</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={30}
+              step={1}
+              aria-label={`Fee from ${from.name} to ${to.name}`}
+              className={cn(staffInput, "tabular-nums md:h-11")}
+              value={draft[key] ?? ""}
+              onChange={(e) => setDraft((prev) => ({ ...prev, [key]: e.target.value }))}
+            />
+          </label>
+        )}
+      />
 
       <button
         type="button"
         disabled={saving}
-        className="mt-4 h-11 border border-ago-green px-4 font-heading font-semibold text-ago-green-deep disabled:opacity-50"
+        className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-ago-green px-5 text-[15px] sm:w-auto font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
         onClick={() => void save()}
       >
         {saving ? "Saving…" : "Save cross-area fees"}

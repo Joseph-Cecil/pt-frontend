@@ -6,6 +6,9 @@ import {
 } from "@/components/ui/select";
 import { Flame, HeartPulse, Loader2, Package, RefreshCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import ResponsiveTable from "@/components/staff/ResponsiveTable";
+import { StaffSkeleton, StatusBadge } from "@/components/staff/StaffUi";
+import { staffBtn, staffField, staffInput } from "@/components/staff/staffStyles";
 
 type ServiceType = "gas" | "wellness";
 
@@ -104,7 +107,7 @@ const ServiceOrderManager = () => {
             )}
             {type === "gas" ? "Gas orders" : "Wellness orders"}
           </h3>
-          <p className="mt-1 text-sm text-ago-ink/50">
+          <p className="mt-1 text-sm text-ago-muted">
             {pendingCount > 0
               ? `${pendingCount} order${pendingCount === 1 ? "" : "s"} waiting to be actioned`
               : "Nothing waiting"}
@@ -113,7 +116,7 @@ const ServiceOrderManager = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           <Select value={type} onValueChange={(v) => setType(v as ServiceType)}>
-            <SelectTrigger className="h-8 w-36 rounded-[4px] border-ago-line bg-white">
+            <SelectTrigger className="h-11 w-36 rounded-xl border-ago-line bg-white text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -123,7 +126,7 @@ const ServiceOrderManager = () => {
           </Select>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-8 w-40 rounded-[4px] border-ago-line bg-white">
+            <SelectTrigger className="h-11 w-40 rounded-xl border-ago-line bg-white text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -140,7 +143,7 @@ const ServiceOrderManager = () => {
             type="button"
             onClick={load}
             aria-label="Refresh orders"
-            className="inline-flex size-8 items-center justify-center border border-ago-green text-ago-green-deep"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ago-green px-4 text-sm font-bold text-white transition-[transform,background-color] hover:bg-ago-green-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw className={`size-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
@@ -148,113 +151,116 @@ const ServiceOrderManager = () => {
       </div>
 
       {isLoading ? (
-        <p className="mt-4 flex items-center text-sm text-ago-ink/50">
-          <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> Loading orders…
-        </p>
+        <StaffSkeleton className="mt-4" />
       ) : orders.length === 0 ? (
         <div className="mt-6 border-t border-ago-line py-10 text-center">
-          <Package className="mx-auto mb-3 size-10 text-ago-ink/20" aria-hidden />
+          <Package className="mx-auto mb-3 size-10 text-ago-muted" aria-hidden />
           <p className="font-heading font-medium text-ago-ink">No {type} orders here</p>
-          <p className="mt-1 text-sm text-ago-ink/50">
+          <p className="mt-1 text-sm text-ago-muted">
             {statusFilter === "all"
               ? "Orders will appear as customers place them."
               : `Nothing with status "${statusFilter}".`}
           </p>
         </div>
       ) : (
-        <div className="mt-4 overflow-x-auto border-t border-ago-line">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-ago-line text-left text-ago-ink/50">
-                <th className="py-2 pr-3 font-heading font-medium">Tracking</th>
-                <th className="py-2 pr-3 font-heading font-medium">Placed</th>
-                <th className="py-2 pr-3 font-heading font-medium">Contact</th>
-                <th className="py-2 pr-3 font-heading font-medium">Deliver to</th>
-                <th className="py-2 pr-3 text-right font-heading font-medium">Total</th>
-                <th className="py-2 pr-3 font-heading font-medium">Status</th>
-                <th className="py-2 font-heading font-medium">Move to</th>
-                {type === "wellness" && (
-                  <th className="py-2 font-heading font-medium">Contents</th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order._id} className="align-top border-b border-ago-line last:border-0">
-                  <td className="py-2 pr-3 font-mono text-xs text-ago-ink">{order.trackingId}</td>
-                  <td className="py-2 pr-3 whitespace-nowrap tabular-nums text-ago-ink/60">
+        <ResponsiveTable
+          className="mt-4"
+          caption={`${type} orders`}
+          rows={orders}
+          rowKey={(order: any) => order._id}
+          columns={[
+            {
+              key: "tracking",
+              header: "Tracking",
+              primary: true,
+              cell: (order: any) => (
+                <>
+                  <span className="block font-mono">{order.trackingId}</span>
+                  <span className="block text-[13px] font-normal tabular-nums text-ago-muted">
                     {new Date(order.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="py-2 pr-3 text-ago-ink">{order.phoneNumber}</td>
-                  <td className="max-w-[16rem] py-2 pr-3 text-ago-ink">{order.deliveryAddress}</td>
-                  <td className="py-2 pr-3 text-right font-heading font-semibold tabular-nums text-ago-ink">
-                    {money(order.totalAmount)}
-                  </td>
-                  <td className="py-2 pr-3 font-heading capitalize text-ago-ink">{order.status}</td>
-                  <td className="py-2 pr-3">
-                    <Select
-                      value={order.status}
-                      disabled={updatingId === order._id}
-                      onValueChange={(v) => updateStatus(order._id, v)}
-                    >
-                      <SelectTrigger className="h-8 w-36 rounded-[4px] border-ago-line bg-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {STATUSES[type].map((s) => (
-                          <SelectItem key={s} value={s}>
-                            {s}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </td>
-                  {type === "wellness" && (
-                    <td className="py-2">
-                      {revealed[order._id] ? (
-                        <p className="max-w-[14rem] text-xs text-ago-ink/80">
+                  </span>
+                </>
+              ),
+            },
+            { key: "contact", header: "Contact", cell: (order: any) => order.phoneNumber },
+            { key: "address", header: "Deliver to", className: "max-w-[16rem]", cell: (order: any) => order.deliveryAddress },
+            { key: "total", header: "Total", align: "right", amount: true, cell: (order: any) => money(order.totalAmount) },
+            {
+              key: "status",
+              header: "Status",
+              cell: (order: any) => <StatusBadge tone="neutral" className="capitalize">{order.status}</StatusBadge>,
+            },
+            ...(type === "wellness"
+              ? [
+                  {
+                    key: "contents",
+                    header: "Contents",
+                    cell: (order: any) =>
+                      revealed[order._id] ? (
+                        <span className="block max-w-[14rem] text-[13px] text-ago-muted">
                           {(revealed[order._id].items || [])
                             .map((i: any) => `${i.quantity}× ${i.productName}`)
                             .join(", ") || "No SKUs"}
-                          {revealed[order._id].customRequest
-                            ? ` · ${revealed[order._id].customRequest}`
-                            : ""}
-                        </p>
-                      ) : revealId === order._id ? (
-                        <div className="space-y-1">
-                          <Input
-                            placeholder="Reason (audit)"
-                            value={revealReason}
-                            onChange={(e) => setRevealReason(e.target.value)}
-                            className="h-8 w-40 rounded-[4px] border-ago-line bg-white"
-                          />
-                          <button
-                            type="button"
-                            className="h-8 border border-ago-green px-2 font-heading text-ago-green-deep"
-                            onClick={() => void revealContents(order._id)}
-                          >
-                            Reveal
-                          </button>
-                        </div>
+                          {revealed[order._id].customRequest ? ` · ${revealed[order._id].customRequest}` : ""}
+                        </span>
                       ) : (
-                        <button
-                          type="button"
-                          className="h-8 border border-ago-green px-2 font-heading text-ago-green-deep"
-                          onClick={() => {
-                            setRevealId(order._id);
-                            setRevealReason("");
-                          }}
-                        >
-                          Reveal…
-                        </button>
-                      )}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                        <span className="text-[13px] text-ago-muted">Hidden</span>
+                      ),
+                  },
+                ]
+              : []),
+          ]}
+          actions={(order: any) => (
+            <>
+              <label className="flex flex-col gap-1.5 text-left text-sm font-bold text-ago-ink md:w-40">
+                <span className="md:sr-only">Move to</span>
+                <Select
+                  value={order.status}
+                  disabled={updatingId === order._id}
+                  onValueChange={(v) => updateStatus(order._id, v)}
+                >
+                  <SelectTrigger className="h-12 w-full rounded-xl border-ago-line bg-white text-base md:h-11">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUSES[type].map((st) => (
+                      <SelectItem key={st} value={st}>
+                        {st}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </label>
+              {type === "wellness" && !revealed[order._id] &&
+                (revealId === order._id ? (
+                  <div className="grid gap-2 text-left md:w-56">
+                    <label className={staffField}>
+                      Reason (saved to the audit log)
+                      <Input
+                        value={revealReason}
+                        onChange={(e) => setRevealReason(e.target.value)}
+                        className={staffInput}
+                      />
+                    </label>
+                    <button type="button" className={staffBtn.primary} onClick={() => void revealContents(order._id)}>
+                      Reveal contents
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className={staffBtn.secondary}
+                    onClick={() => {
+                      setRevealId(order._id);
+                      setRevealReason("");
+                    }}
+                  >
+                    Reveal contents…
+                  </button>
+                ))}
+            </>
+          )}
+        />
       )}
     </section>
   );
