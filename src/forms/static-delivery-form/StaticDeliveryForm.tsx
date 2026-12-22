@@ -872,7 +872,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
               aria-modal="true"
               aria-label={mobileSearchType === 'area' ? 'Select area' : 'Select shop'}
               tabIndex={-1}
-              className="mt-auto bg-white rounded-t-2xl p-4 pt-6 pb-8 max-h-[85vh] overflow-auto"
+              className="mt-auto bg-white rounded-t-2xl p-4 pt-6 pb-8 max-h-[85dvh] overflow-auto"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold">
@@ -914,7 +914,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
               </div>
               
               {/* Search Results */}
-              <div className="space-y-1 max-h-[60vh] overflow-auto rounded-xl border border-ago-line">
+              <div className="space-y-1 max-h-[60dvh] overflow-auto rounded-xl border border-ago-line">
                 {mobileSearchType === 'area' ? (
                   filteredAreas.length > 0 ? (
                     filteredAreas.map((area, idx) => (

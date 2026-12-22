@@ -61,7 +61,7 @@ const RouteSkeleton = ({ routeType = 'dashboard' }: RouteSkeletonProps) => {
   const config = getSkeletonConfig();
 
   return (
-    <div className="min-h-screen-safe bg-ago-sand">
+    <div className="min-h-[60dvh] flex-1 bg-ago-sand">
       <PageSkeleton {...config} />
     </div>
   );

@@ -169,6 +169,7 @@ const LazyRoute = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.2 }}
+            className="flex flex-1 flex-col"
           >
             {children}
           </m.div>
@@ -296,7 +297,7 @@ const AppRoutes = () => {
       <Route
         path="/search/:areaName"
         element={
-          <PageWrapper routeType="search">
+          <PageWrapper routeType="search" noPadding contained={false}>
             <SearchPage />
           </PageWrapper>
         }
@@ -414,7 +415,7 @@ const AppRoutes = () => {
         <Route
           path="/manage-shop"
           element={
-            <PageWrapper routeType="form">
+            <PageWrapper routeType="form" noPadding contained={false}>
               <ManageRestaurantPage />
             </PageWrapper>
           }
@@ -423,7 +424,7 @@ const AppRoutes = () => {
         <Route
           path="/vendor/payouts"
           element={
-            <PageWrapper routeType="list">
+            <PageWrapper routeType="list" noPadding contained={false}>
               <VendorPayoutsPage />
             </PageWrapper>
           }
@@ -432,7 +433,7 @@ const AppRoutes = () => {
         <Route
           path="/delivery-dashboard"
           element={
-            <PageWrapper routeType="dashboard">
+            <PageWrapper routeType="dashboard" noPadding contained={false}>
               <DeliveryDashboard />
             </PageWrapper>
           }
@@ -450,7 +451,7 @@ const AppRoutes = () => {
         <Route
           path="/super-admin"
           element={
-            <PageWrapper routeType="dashboard">
+            <PageWrapper routeType="dashboard" noPadding contained={false}>
               <SuperAdminDashboard />
             </PageWrapper>
           }
@@ -459,7 +460,7 @@ const AppRoutes = () => {
         <Route
           path="/handler-dashboard"
           element={
-            <PageWrapper routeType="dashboard">
+            <PageWrapper routeType="dashboard" noPadding contained={false}>
               <HandlerDashboard />
             </PageWrapper>
           }

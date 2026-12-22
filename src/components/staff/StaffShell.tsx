@@ -29,7 +29,7 @@ const StaffShell = ({
   className,
 }: StaffShellProps) => {
   return (
-    <div className={cn("min-h-screen-safe bg-white font-friendly text-ago-ink", className)}>
+    <div className={cn("flex-1 bg-white font-friendly text-ago-ink", className)}>
       <header className="bg-ago-ink px-4 pb-5 pt-4 text-white">
         <div className={cn("mx-auto", maxWidthClassName)}>
           <div className="flex items-start justify-between gap-3">

@@ -78,7 +78,7 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
 }) => {
   if (isReloading) {
     return (
-      <div className="fixed bottom-4 right-4 bg-ago-ink text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
+      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 lg:bottom-4 bg-ago-ink text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
         <div className="flex items-center gap-3">
           <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
           <p className="font-semibold">Applying update...</p>
@@ -92,7 +92,7 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
   }
 
   return (
-    <div className="fixed bottom-4 right-4 bg-ago-green-deep text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
+    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 lg:bottom-4 bg-ago-green-deep text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
       <p className="font-semibold mb-2">New version available!</p>
       <p className="text-sm mb-3">Update to get the latest features and improvements.</p>
       <div className="flex gap-2">

@@ -439,7 +439,7 @@ const DeliveryDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen-safe bg-white text-ago-ink">
+    <div className="flex-1 bg-white text-ago-ink">
       {/* Rider app header — earnings-first like Uber/Yango */}
       <header className="relative overflow-hidden border-b border-ago-ink bg-ago-ink px-4 pb-6 pt-5 text-white">
         <div

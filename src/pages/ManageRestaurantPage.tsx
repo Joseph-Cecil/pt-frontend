@@ -145,7 +145,7 @@ const VendorHub = ({
   };
 
   return (
-    <div className="min-h-screen-safe bg-white text-ago-ink">
+    <div className="flex-1 bg-white text-ago-ink">
       <header className="border-b border-ago-ink bg-ago-ink px-4 py-5 text-white">
         <div className="mx-auto flex max-w-xl items-start justify-between gap-3">
           <div className="min-w-0">

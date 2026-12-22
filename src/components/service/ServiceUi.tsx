@@ -198,7 +198,7 @@ export const ResultDialog = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="service-result-title"
-      className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-[28px] bg-white p-6 text-center font-friendly text-ago-ink"
+      className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-[28px] bg-white p-6 text-center font-friendly text-ago-ink"
       onClick={(e) => e.stopPropagation()}
     >
       <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-ago-sun text-ago-green-deep motion-safe:animate-[ago-pop_500ms_cubic-bezier(0.2,0,0,1.4)_both]">

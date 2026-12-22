@@ -76,7 +76,7 @@ const CheckoutButton = ({ onCheckout, disabled, isLoading }: Props) => {
         </Button>
       </DialogTrigger>
       <DialogContent 
-        className="max-w-[425px] md:max-w-[700px] bg-ago-sand overflow-y-auto max-h-[90vh]"
+        className="max-w-[425px] md:max-w-[700px] bg-ago-sand overflow-y-auto max-h-[90dvh]"
         aria-describedby="checkout-dialog"
       >
         <DialogHeader>

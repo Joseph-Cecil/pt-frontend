@@ -193,7 +193,7 @@ const SearchAreaPage = () => {
 
   if (isLoadingAreas) {
     return (
-      <div className="flex min-h-[calc(100vh-120px)] w-full flex-1 items-center justify-center bg-white">
+      <div className="flex w-full flex-1 items-center justify-center bg-white py-12">
         <PageSkeleton showHeader showStats={false} showTabs={false} showTable />
       </div>
     );

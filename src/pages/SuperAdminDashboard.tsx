@@ -108,7 +108,7 @@ const SuperAdminDashboard = () => {
   if (user?.role !== "superadmin") return <Navigate to="/" replace />;
 
   return (
-    <div className="min-h-screen-safe bg-white text-ago-ink">
+    <div className="flex-1 bg-white text-ago-ink">
       <header className="border-b border-ago-ink bg-ago-ink px-4 py-6 text-white">
         <div className="mx-auto max-w-5xl">
           <p className="text-[11px] uppercase tracking-[0.16em] text-ago-green">Admin</p>

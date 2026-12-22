@@ -471,7 +471,7 @@ const WellnessPage = () => {
           <form
             ref={checkoutRef}
             onSubmit={submit}
-            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white p-5 font-friendly text-ago-ink sm:rounded-[28px] sm:p-6"
+            className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white p-5 font-friendly text-ago-ink sm:rounded-[28px] sm:p-6"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Deliver quietly</h2>

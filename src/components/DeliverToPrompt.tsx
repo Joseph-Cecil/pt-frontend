@@ -47,7 +47,7 @@ const DeliverToPrompt = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="deliver-to-title"
-        className="w-full max-w-md rounded-[28px] bg-white p-5 text-ago-ink shadow-xl sm:p-6"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] bg-white p-5 text-ago-ink shadow-xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -79,7 +79,7 @@ const DeliverToPrompt = ({
           </button>
         </div>
 
-        <div className="mt-4 grid max-h-[40vh] grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+        <div className="mt-4 grid max-h-[40dvh] grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
           {areas.map((a) => (
             <button
               key={a._id}

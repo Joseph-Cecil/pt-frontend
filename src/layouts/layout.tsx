@@ -91,7 +91,11 @@ const Layout = ({
 
       {showTabBar && <TabBar />}
 
-      {showPWAPrompt && <PWAInstallPrompt />}
+      {showPWAPrompt && (
+        <PWAInstallPrompt
+          className={cn(showTabBar && "max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]")}
+        />
+      )}
     </div>
   );
 };
