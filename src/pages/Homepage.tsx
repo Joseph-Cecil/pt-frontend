@@ -11,7 +11,6 @@ import {
   MapPin,
   MessageCircle,
   Search,
-  ShoppingBasket,
   Store,
   Trash2,
   X,
@@ -44,10 +43,16 @@ import type { Restaurant } from "@/types";
  * and it shows up; until then each spot falls back to coloured icon art.
  */
 const HOME_IMG = {
-  hero: ["/home/hero-1.webp", "/home/hero-2.webp", "/home/hero-3.webp"],
   rider: "/home/rider.webp",
   vendor: "/home/vendor.webp",
 } as const;
+
+/**
+ * Hero collage backups when shops have no photos of their own: general Accra
+ * market, MoMo and rider shots. No plated dishes, so nothing misrepresents a
+ * vendor's food.
+ */
+const HERO_GENERIC = ["/home/hero-3.webp", "/home/services/momo.webp", "/home/rider.webp"];
 
 type Service = {
   id: string;
@@ -118,19 +123,6 @@ const SERVICES: Service[] = [
   },
 ];
 
-/** Rotating tints for vendor and category art when there is no photo. */
-const TINTS = [
-  "bg-ago-sun-tint text-ago-sun-deep",
-  "bg-ago-green-tint text-ago-green-deep",
-  "bg-ago-ink text-ago-sun",
-];
-
-const HERO_FALLBACK = [
-  { icon: ShoppingBasket, cls: "bg-ago-green-soft text-white" },
-  { icon: Bike, cls: "bg-ago-sun text-ago-ink" },
-  { icon: Flame, cls: "bg-ago-ink text-ago-sun" },
-];
-
 const IconArt = ({ icon: Icon, className, iconClass }: { icon: LucideIcon; className?: string; iconClass?: string }) => (
   <div className={cn("flex size-full items-center justify-center", className)}>
     <Icon className={cn("size-1/2 max-h-16 max-w-16", iconClass)} strokeWidth={1.75} aria-hidden />
@@ -183,7 +175,18 @@ function Homepage() {
     [nearby]
   );
   const shopCount = nearbyResults?.pagination?.total ?? 0;
-  const shopImages = nearby.map((s) => realPhoto(s.imageUrl)).filter(Boolean);
+  const shopImages = nearby.map((s) => realPhoto(s.imageUrl)).filter((u): u is string => Boolean(u));
+  // Vendors' own photos first, then generic scenes. Any that fail to load drop
+  // out so the hero never shows an empty tile.
+  const [failedHero, setFailedHero] = useState<string[]>([]);
+  const heroPhotos = useMemo(
+    () =>
+      Array.from(new Set([...shopImages, ...HERO_GENERIC]))
+        .filter((src) => !failedHero.includes(src))
+        .slice(0, 3),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shopImages.join("|"), failedHero]
+  );
 
   // Category bubbles come from what nearby vendors actually sell.
   const categories = useMemo(() => {
@@ -364,7 +367,12 @@ function Homepage() {
         </div>
 
         {/* Hero */}
-        <section className="mt-3 grid items-center gap-6 rounded-[28px] bg-ago-green p-5 text-white sm:p-8 lg:grid-cols-2 lg:gap-10 lg:rounded-[32px] lg:p-12">
+        <section
+          className={cn(
+            "mt-3 grid items-center gap-6 rounded-[28px] bg-ago-green p-5 text-white sm:p-8 lg:gap-10 lg:rounded-[32px] lg:p-12",
+            heroPhotos.length > 0 && "lg:grid-cols-2"
+          )}
+        >
           <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
             <span className="self-start rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink sm:text-sm">
               Akwaaba · Accra
@@ -453,23 +461,35 @@ function Homepage() {
             </Link>
           </div>
 
-          <div className="grid h-[190px] grid-cols-1 gap-3.5 sm:h-[260px] lg:h-[414px] lg:grid-cols-2 lg:grid-rows-2">
-            {HERO_FALLBACK.map((art, i) => (
-              <div
-                key={i}
-                className={cn(
-                  "overflow-hidden rounded-[18px] lg:rounded-3xl",
-                  i === 0 ? "lg:row-span-2" : "hidden lg:block"
-                )}
-              >
-                <FallbackImage
-                  srcs={[HOME_IMG.hero[i], shopImages[i]]}
-                  className="size-full object-cover"
-                  fallback={<IconArt icon={art.icon} className={art.cls} />}
-                />
-              </div>
-            ))}
-          </div>
+          {heroPhotos.length > 0 && (
+            <div
+              className={cn(
+                "grid h-[190px] grid-cols-1 gap-3.5 sm:h-[260px] lg:h-[414px]",
+                heroPhotos.length === 2 && "lg:grid-cols-2",
+                heroPhotos.length === 3 && "lg:grid-cols-2 lg:grid-rows-2"
+              )}
+            >
+              {heroPhotos.map((src, i) => (
+                <div
+                  key={src}
+                  className={cn(
+                    "overflow-hidden rounded-[18px] bg-ago-green-deep lg:rounded-3xl",
+                    // Phones show one photo; desktop shows the collage.
+                    i > 0 && "hidden lg:block",
+                    i === 0 && heroPhotos.length === 3 && "lg:row-span-2"
+                  )}
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    decoding="async"
+                    className="size-full object-cover"
+                    onError={() => setFailedHero((f) => (f.includes(src) ? f : [...f, src]))}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Services */}
@@ -555,7 +575,13 @@ function Homepage() {
                     <ShopPhoto
                       src={shop.imageUrl}
                       className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      fallback={<PhotoPlaceholder icon={Store} label={shop.restaurantName} />}
+                      fallback={
+                        <PhotoPlaceholder
+                          icon={Store}
+                          hints={[shop.category, ...(shop.cuisines || []), shop.restaurantName]}
+                          label={shop.restaurantName}
+                        />
+                      }
                     />
                     {shop.isOpen === true && (
                       <span className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ago-green-deep shadow-sm">
@@ -594,7 +620,7 @@ function Homepage() {
               Shop by what you need
             </h2>
             <div className="-mx-4 mt-3.5 flex gap-3.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:grid lg:grid-cols-10 lg:gap-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
-              {categories.map((c, i) => (
+              {categories.map((c) => (
                 <button
                   key={c.name}
                   type="button"
@@ -605,7 +631,7 @@ function Homepage() {
                     <FallbackImage
                       srcs={[c.image]}
                       className="size-full object-cover"
-                      fallback={<IconArt icon={ShoppingBasket} className={TINTS[i % TINTS.length]} />}
+                      fallback={<PhotoPlaceholder hints={[c.name]} className="p-0" iconClass="size-1/2" />}
                     />
                   </span>
                   <span className="line-clamp-2 w-full">{c.name}</span>

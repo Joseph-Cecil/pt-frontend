@@ -29,7 +29,11 @@ const MenuItems = ({
       )}
     >
       <div className="size-20 shrink-0 overflow-hidden rounded-2xl sm:size-[88px]">
-        <ShopPhoto src={menuItem.imageUrl} className="size-full object-cover" />
+        <ShopPhoto
+          src={menuItem.imageUrl}
+          hints={[menuItem.category, menuItem.name]}
+          className="size-full object-cover"
+        />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-base font-bold leading-snug">{menuItem.name}</p>

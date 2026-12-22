@@ -31,9 +31,12 @@ const toAppPath = (href: string) => {
 
 const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
   const reduceMotion = useReducedMotion();
+  // Slides whose image fails (dead URL, offline) drop out instead of leaving a
+  // broken-image box; if every one fails we show the "advertise here" tile.
+  const [failed, setFailed] = useState<string[]>([]);
   const safeSlides = useMemo(
-    () => slides.filter((s) => s.imageUrl),
-    [slides]
+    () => slides.filter((s) => s.imageUrl && !failed.includes(s.imageUrl)),
+    [slides, failed]
   );
   const slideKey = useMemo(() => safeSlides.map((s) => s.id).join("|"), [safeSlides]);
   const [index, setIndex] = useState(0);
@@ -52,7 +55,7 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
 
   if (safeSlides.length === 0) {
     return (
-      <div className="mt-6">
+      <div className="mt-8 lg:mt-14">
         <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">
           <span>Sponsored</span>
           <span>Advertise here</span>
@@ -81,6 +84,9 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
               src={slide.imageUrl}
               alt=""
               decoding={i === index ? "sync" : "async"}
+              onError={() =>
+                setFailed((f) => (f.includes(slide.imageUrl) ? f : [...f, slide.imageUrl]))
+              }
               className={cn(
                 "absolute inset-0 size-full object-cover transition-opacity duration-500",
                 i === index ? "opacity-100" : "opacity-0"

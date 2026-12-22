@@ -38,6 +38,7 @@ const SearchResultCard = ({ restaurant, deliverToSlug }: Props) => {
           src={restaurant.imageUrl}
           className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           icon={Store}
+          hints={[restaurant.category, ...(restaurant.cuisines || []), restaurant.restaurantName]}
         />
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
           {restaurant.isOpen === true && (
