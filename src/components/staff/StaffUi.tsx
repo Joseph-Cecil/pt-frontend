@@ -120,7 +120,7 @@ export const StaffSwitch = ({
 /** Reference stat style (Handler): dark tile, readable label, big yellow number. */
 export const StatTile = ({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) => (
   <div className="min-w-0 rounded-2xl bg-white/10 px-3 py-2.5">
-    <p className="truncate text-xs font-bold uppercase tracking-[0.06em] text-ago-line">{label}</p>
+    <p className="line-clamp-2 text-xs font-bold uppercase leading-tight tracking-[0.06em] text-ago-line">{label}</p>
     <p className="mt-0.5 truncate font-display text-2xl font-extrabold tabular-nums text-ago-sun sm:text-[28px]">
       {value}
     </p>
