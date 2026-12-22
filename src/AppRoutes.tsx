@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Suspense, lazy, useEffect } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import Layout from "./layouts/layout";
+import ScrollToTop from "./components/ScrollToTop";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import { RouteSkeleton, ErrorBoundary } from "./components/loading";
 
@@ -225,6 +226,8 @@ const AppRoutes = () => {
   usePageTracking();
 
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       {/* ============================================ */}
       {/* PUBLIC ROUTES */}
@@ -613,6 +616,7 @@ const AppRoutes = () => {
 
       <Route path="*" element={<Navigate to="/404" replace />} />
     </Routes>
+    </>
   );
 };
 

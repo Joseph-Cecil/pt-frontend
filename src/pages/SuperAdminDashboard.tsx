@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/AuthProvider";
+import { revealSection } from "@/lib/scroll";
 import {
   useAdminAds,
   useAdminCancelOrder,
@@ -92,8 +93,11 @@ const SuperAdminDashboard = () => {
     }
   }, [searchParams, tab]);
 
+  const tabsRef = useRef<HTMLElement>(null);
+
   const selectTab = (id: Tab) => {
     setTab(id);
+    revealSection(tabsRef.current);
     const next = new URLSearchParams(searchParams);
     if (id === "orders") next.delete("tab");
     else next.set("tab", id);
@@ -136,7 +140,7 @@ const SuperAdminDashboard = () => {
       </header>
 
       <div className="mx-auto max-w-5xl px-4 py-4">
-        <nav className="flex gap-1 overflow-x-auto border-b border-ago-line text-sm">
+        <nav ref={tabsRef} className="flex gap-1 overflow-x-auto border-b border-ago-line text-sm">
           {TABS.map((t) => (
             <button
               key={t.id}

@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import TabBar from "@/components/TabBar";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
-import React, { useEffect } from "react";
+import React from "react";
 import { useLocation } from "react-router-dom";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -31,10 +31,6 @@ const Layout = ({
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   const showTabBar = !isStaffDashboardPath(location.pathname);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  }, [location.pathname]);
 
   const maxWidthClasses = {
     sm: 'max-w-screen-sm',

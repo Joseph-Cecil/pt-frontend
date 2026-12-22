@@ -139,7 +139,8 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overscroll-behavior-y: none;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden would make body a scroll container. */
+    overflow-x: clip;
   }
 
   h1,
@@ -178,11 +179,14 @@
   }
 }
 
+/* Min-height only. A fixed height here (with overflow-x on body) turned BODY
+   into the scroll container: window.scrollY stayed 0, route changes kept the
+   old offset, and mobile browsers never collapsed their address bar. */
 html,
 body,
 #root {
-  height: 100dvh;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 :root {

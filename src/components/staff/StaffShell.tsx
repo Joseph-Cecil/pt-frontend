@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { revealSection } from "@/lib/scroll";
 
 type Stat = { label: string; value: React.ReactNode; hint?: string };
 
@@ -93,7 +94,10 @@ export const StaffTabs = ({
         type="button"
         role="tab"
         aria-selected={active === t.id}
-        onClick={() => onChange(t.id)}
+        onClick={(e) => {
+          onChange(t.id);
+          revealSection(e.currentTarget.closest("nav"));
+        }}
         className={cn(
           "h-10 shrink-0 rounded-full px-4 transition-colors sm:flex-1",
           active === t.id
