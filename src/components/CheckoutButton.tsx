@@ -45,7 +45,7 @@ const CheckoutButton = ({ onCheckout, disabled, isLoading }: Props) => {
     return (
       <Button 
         onClick={onLogin} 
-        className="bg-paper0 hover:bg-gold-deep text-white w-full mt-6"
+        className="hover:bg-ago-green-deep text-white w-full mt-6"
       >
         Log in to check out
       </Button>
@@ -70,7 +70,7 @@ const CheckoutButton = ({ onCheckout, disabled, isLoading }: Props) => {
       <DialogTrigger asChild>
         <Button 
           disabled={disabled} 
-          className="bg-paper0 hover:bg-gold-deep text-white w-full mt-6"
+          className="hover:bg-ago-green-deep text-white w-full mt-6"
         >
           Go to Checkout
         </Button>

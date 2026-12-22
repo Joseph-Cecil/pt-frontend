@@ -61,8 +61,8 @@ const ImageSection = () => {
   return (
     <div className="space-y-6">
       <div className="border-b pb-4 mb-2">
-        <h2 className="text-xl font-semibold text-ago-ink dark:text-gray-200 flex items-center gap-2">
-          <Image className="h-5 w-5 text-gold" />
+        <h2 className="text-xl font-semibold text-ago-ink flex items-center gap-2">
+          <Image className="h-5 w-5 text-ago-green" />
           Shop Image
         </h2>
         <FormDescription className="text-sm text-ago-muted mt-1">
@@ -73,11 +73,11 @@ const ImageSection = () => {
       <div className="grid gap-8 sm:grid-cols-2">
         {/* Current Image Preview */}
         <div className="space-y-3">
-          <h3 className="text-sm font-medium text-ago-ink dark:text-gray-300">
+          <h3 className="text-sm font-medium text-ago-ink">
             {previewUrl ? "New Image Preview" : existingImageUrl ? "Current Image" : "Image Preview"}
           </h3>
           
-          <div className="border rounded-[4px] overflow-hidden bg-ago-sand dark:bg-gray-800/50">
+          <div className="border rounded-[4px] overflow-hidden bg-ago-sand">
             <AspectRatio ratio={16/9}>
               {previewUrl || existingImageUrl ? (
                 <div className="relative group plate h-full w-full overflow-hidden">
@@ -97,7 +97,7 @@ const ImageSection = () => {
                   )}
                 </div>
               ) : (
-                <div className="h-full w-full flex items-center justify-center bg-ago-sand dark:bg-gray-800 text-ago-muted">
+                <div className="h-full w-full flex items-center justify-center bg-ago-sand text-ago-muted">
                   <div className="text-center">
                     <Image className="h-12 w-12 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">No image selected</p>
@@ -108,7 +108,7 @@ const ImageSection = () => {
           </div>
           
           {existingImageUrl && !previewUrl && (
-            <p className="text-xs text-ago-sun-deep dark:text-amber-400 flex items-center gap-1.5">
+            <p className="text-xs text-ago-sun-deep flex items-center gap-1.5">
               <RefreshCw className="h-3 w-3" />
               Uploading a new image will replace the current one
             </p>
@@ -117,7 +117,7 @@ const ImageSection = () => {
 
         {/* Upload Area */}
         <div className="space-y-3">
-          <h3 className="text-sm font-medium text-ago-ink dark:text-gray-300">Upload Image</h3>
+          <h3 className="text-sm font-medium text-ago-ink">Upload Image</h3>
           
           <FormField
             control={control}
@@ -128,15 +128,15 @@ const ImageSection = () => {
                   <div 
                     className={`border-2 border-dashed rounded-[4px] p-6 text-center transition-colors
                       ${isDragging 
-                        ? 'border-gold bg-paper dark:border-gold dark:bg-gold/10' 
-                        : 'border-ago-line dark:border-gray-700 hover:bg-ago-sand dark:hover:bg-gray-800/50'
+                        ? 'border-ago-green bg-white' 
+                        : 'border-ago-line hover:bg-ago-sand'
                       }`}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={(e) => handleDrop(e, field)}
                   >
                     <Upload className="h-10 w-10 mx-auto mb-2 text-ago-muted" />
-                    <p className="text-sm text-ago-muted dark:text-gray-400 mb-2">
+                    <p className="text-sm text-ago-muted mb-2">
                       Drag and drop your image here, or
                     </p>
                     <div className="relative">
@@ -161,7 +161,7 @@ const ImageSection = () => {
                         }
                       />
                     </div>
-                    <p className="mt-2 text-xs text-ago-muted dark:text-gray-500">
+                    <p className="mt-2 text-xs text-ago-muted">
                       JPG, JPEG or PNG. Max 5MB.
                     </p>
                   </div>
@@ -171,8 +171,8 @@ const ImageSection = () => {
             )}
           />
           
-          <div className="bg-ago-sand dark:bg-gray-800/30 rounded-[4px] p-3 text-sm text-ago-muted dark:text-gray-400">
-            <h4 className="font-medium text-ago-ink dark:text-gray-300 mb-1">Tips for a great shop image:</h4>
+          <div className="bg-ago-sand rounded-[4px] p-3 text-sm text-ago-muted">
+            <h4 className="font-medium text-ago-ink mb-1">Tips for a great shop image:</h4>
             <ul className="list-disc pl-5 space-y-1 text-xs">
               <li>Use a high-quality, well-lit photo</li>
               <li>Show your most popular or signature items</li>

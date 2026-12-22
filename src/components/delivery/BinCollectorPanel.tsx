@@ -127,36 +127,36 @@ const BinCollectorPanel = () => {
 
   return (
     <section className="mt-6 space-y-6">
-      <div className="rounded-[4px] border border-gold/40 bg-white px-4 py-5">
+      <div className="rounded-[4px] border border-ago-green/40 bg-white px-4 py-5">
         <p className="kicker">Open requests</p>
         <h2 className="mt-1 font-heading text-xl font-semibold">
           Available bin pickups ({openJobs.length})
         </h2>
-        <p className="mt-1 text-sm text-ink/65">
+        <p className="mt-1 text-sm text-ago-ink/65">
           Open requests stay here until a bin collector claims them. Claim a pickup to move it to
           your jobs below.
         </p>
 
-        <ul className="mt-4 divide-y divide-divider border-t border-divider">
+        <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
           {openJobs.map((job) => (
             <li key={job._id} className="py-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-heading font-semibold">{job.landmark}</p>
-                  <p className="text-sm text-ink/70">{jobMeta(job)}</p>
-                  {job.notes && <p className="mt-1 text-xs text-ink/55">“{job.notes}”</p>}
+                  <p className="text-sm text-ago-ink/70">{jobMeta(job)}</p>
+                  {job.notes && <p className="mt-1 text-xs text-ago-ink/55">“{job.notes}”</p>}
                 </div>
                 <div className="text-right">
                   <p className="font-heading text-lg font-semibold tabular-nums">
                     {money(myShare(job.feeGhs))}
                   </p>
-                  <p className="text-xs text-ink/55">+ your gate price</p>
+                  <p className="text-xs text-ago-ink/55">+ your gate price</p>
                 </div>
               </div>
               <button
                 type="button"
                 disabled={claiming}
-                className="mt-3 h-10 w-full border border-gold font-heading text-sm font-semibold text-gold-deep disabled:opacity-50"
+                className="mt-3 h-10 w-full border border-ago-green font-heading text-sm font-semibold text-ago-green-deep disabled:opacity-50"
                 onClick={() =>
                   void claimJob(job._id)
                     .then(() => toast.success("Bin job claimed — it's now in My bin jobs"))
@@ -168,43 +168,43 @@ const BinCollectorPanel = () => {
             </li>
           ))}
           {!openJobs.length && (
-            <li className="py-6 text-center text-sm text-ink/50">
+            <li className="py-6 text-center text-sm text-ago-ink/50">
               {loadingOpen ? "Checking for open requests…" : "No open bin requests right now."}
             </li>
           )}
         </ul>
       </div>
 
-      <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
+      <div className="rounded-[4px] border border-ago-line bg-white px-4 py-5">
         <p className="kicker">Bin pickups</p>
         <h2 className="mt-1 font-heading text-xl font-semibold">My bin jobs</h2>
-        <p className="mt-1 text-sm text-ink/65">
+        <p className="mt-1 text-sm text-ago-ink/65">
           Collect the booking fee from the customer, plus your own price for taking the bin —
           that gate price is all yours. You keep {Math.round((1 - feePct) * 100)}% of the booking
           fee and pay Ago {Math.round(feePct * 100)}% each week.
         </p>
 
-        <ul className="mt-4 divide-y divide-divider border-t border-divider">
+        <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
           {jobs.map((job) => (
             <li key={job._id} className="py-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-heading font-semibold">{job.landmark}</p>
-                  <p className="text-sm text-ink/70">{jobMeta(job)}</p>
-                  <p className="mt-1 text-xs text-ink/55">
+                  <p className="text-sm text-ago-ink/70">{jobMeta(job)}</p>
+                  <p className="mt-1 text-xs text-ago-ink/55">
                     {job.customerName ? `${job.customerName} · ` : ""}
-                    <a className="text-gold-deep" href={`tel:${job.phoneNumber}`}>
+                    <a className="text-ago-green-deep" href={`tel:${job.phoneNumber}`}>
                       {job.phoneNumber}
                     </a>
                     {job.trackingId ? ` · ${job.trackingId}` : ""}
                   </p>
-                  {job.notes && <p className="mt-1 text-xs text-ink/55">“{job.notes}”</p>}
+                  {job.notes && <p className="mt-1 text-xs text-ago-ink/55">“{job.notes}”</p>}
                   {job.gatePhotoUrl && (
                     <a
                       href={job.gatePhotoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-block text-xs text-gold-deep"
+                      className="mt-1 inline-block text-xs text-ago-green-deep"
                     >
                       View gate photo
                     </a>
@@ -212,14 +212,14 @@ const BinCollectorPanel = () => {
                 </div>
                 <div className="text-right">
                   <p className="font-heading text-lg font-semibold tabular-nums">{money(job.feeGhs)}</p>
-                  <p className="text-xs text-ink/55">booking fee</p>
-                  <p className="text-xs uppercase tracking-[0.12em] text-gold-deep">{job.status}</p>
+                  <p className="text-xs text-ago-ink/55">booking fee</p>
+                  <p className="text-xs uppercase tracking-[0.12em] text-ago-green-deep">{job.status}</p>
                 </div>
               </div>
               <button
                 type="button"
                 disabled={saving}
-                className="mt-3 h-10 w-full border border-gold font-heading text-sm font-semibold text-gold-deep disabled:opacity-50"
+                className="mt-3 h-10 w-full border border-ago-green font-heading text-sm font-semibold text-ago-green-deep disabled:opacity-50"
                 onClick={() => void advance(job)}
               >
                 {job.status === "assigned" ? "I'm on the way" : "Bin collected — booking fee received"}
@@ -227,28 +227,28 @@ const BinCollectorPanel = () => {
             </li>
           ))}
           {!jobs.length && (
-            <li className="py-8 text-center text-sm text-ink/50">
+            <li className="py-8 text-center text-sm text-ago-ink/50">
               {isLoading ? "Loading…" : "No bin jobs assigned right now."}
             </li>
           )}
         </ul>
       </div>
 
-      <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
+      <div className="rounded-[4px] border border-ago-line bg-white px-4 py-5">
         <p className="kicker">Platform fee</p>
         <div className="mt-1 flex items-end justify-between gap-3">
           <h2 className="font-heading text-xl font-semibold">Owed to Ago</h2>
-          <p className="font-heading text-2xl font-semibold tabular-nums text-gold-deep">{money(owed)}</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ago-green-deep">{money(owed)}</p>
         </div>
-        <p className="mt-1 text-sm text-ink/65">
+        <p className="mt-1 text-sm text-ago-ink/65">
           Settle with your handler or Ago each week. The current week updates as you collect.
         </p>
-        <ul className="mt-4 divide-y divide-divider border-t border-divider">
+        <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
           {fees.map((f) => (
             <li key={f._id} className="flex items-start justify-between gap-3 py-3">
               <div>
                 <p className="font-heading font-semibold">{weekLabel(f.weekStart, f.weekEnd)}</p>
-                <p className="mt-0.5 text-xs text-ink/55">
+                <p className="mt-0.5 text-xs text-ago-ink/55">
                   {f.jobsCount} bins · {money(f.grossCollectedGhs)} booking fees ·{" "}
                   {Math.round(Number(f.feePct) * 100)}%
                 </p>
@@ -268,7 +268,7 @@ const BinCollectorPanel = () => {
             </li>
           ))}
           {!fees.length && (
-            <li className="py-6 text-center text-sm text-ink/50">No collected bins yet.</li>
+            <li className="py-6 text-center text-sm text-ago-ink/50">No collected bins yet.</li>
           )}
         </ul>
       </div>

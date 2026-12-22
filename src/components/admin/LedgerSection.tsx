@@ -61,19 +61,19 @@ const LedgerSection = ({
   };
 
   return (
-    <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
+    <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="kicker">{kicker}</p>
           <h3 className="font-heading text-lg font-semibold">{title}</h3>
-          <p className="mt-1 max-w-2xl text-sm text-ink/65">{description}</p>
+          <p className="mt-1 max-w-2xl text-sm text-ago-ink/65">{description}</p>
         </div>
         {actions}
       </div>
 
-      {!weeks.length && <p className="mt-4 text-sm text-ink/50">{emptyText}</p>}
+      {!weeks.length && <p className="mt-4 text-sm text-ago-ink/50">{emptyText}</p>}
 
-      <ul className="mt-4 divide-y divide-divider border-t border-divider">
+      <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
         {weeks.map((week, index) => {
           const key = String(week.weekStart);
           const isOpen = openWeek === key || (openWeek === null && index === 0);
@@ -86,30 +86,30 @@ const LedgerSection = ({
               >
                 <div>
                   <p className="font-heading font-semibold">{week.label}</p>
-                  <p className="mt-0.5 text-xs text-ink/55">
+                  <p className="mt-0.5 text-xs text-ago-ink/55">
                     {week.rows.length} row{week.rows.length === 1 ? "" : "s"} · unpaid{" "}
                     {money(week.unpaidGhs)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-heading text-lg font-semibold tabular-nums text-gold-deep">
+                  <p className="font-heading text-lg font-semibold tabular-nums text-ago-green-deep">
                     {money(week.totalGhs)}
                   </p>
-                  <p className="text-xs text-ink/50">
+                  <p className="text-xs text-ago-ink/50">
                     {money(week.paidGhs)} {paidLabel.toLowerCase()}
                   </p>
                 </div>
               </button>
 
               {isOpen && (
-                <div className="mt-3 overflow-x-auto border border-divider">
+                <div className="mt-3 overflow-x-auto border border-ago-line">
                   <table className="w-full min-w-[32rem] text-left text-sm">
-                    <tbody className="divide-y divide-divider">
+                    <tbody className="divide-y divide-ago-line">
                       {week.rows.map((row) => (
                         <tr key={row.id}>
                           <td className="px-3 py-3">
                             <p className="font-medium">{row.name}</p>
-                            {row.detail && <p className="mt-0.5 text-xs text-ink/50">{row.detail}</p>}
+                            {row.detail && <p className="mt-0.5 text-xs text-ago-ink/50">{row.detail}</p>}
                           </td>
                           <td className="px-3 py-3 font-heading font-semibold tabular-nums">
                             {money(row.amountGhs)}
@@ -129,7 +129,7 @@ const LedgerSection = ({
                             <button
                               type="button"
                               disabled={togglingId === row.id}
-                              className="h-8 border border-gold px-2 font-heading text-xs font-semibold text-gold-deep disabled:opacity-50"
+                              className="h-8 border border-ago-green px-2 font-heading text-xs font-semibold text-ago-green-deep disabled:opacity-50"
                               onClick={() => void onToggle(row)}
                             >
                               {togglingId === row.id ? "…" : row.isPaid ? "Undo" : `Mark ${paidLabel.toLowerCase()}`}

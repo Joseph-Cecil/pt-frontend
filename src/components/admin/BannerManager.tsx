@@ -18,7 +18,7 @@ import { Image, Trash2, Loader2, Globe, Layers, X } from "lucide-react";
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const dashboardCard =
-  "rounded-[4px] border border-divider bg-white";
+  "rounded-[4px] border border-ago-line bg-white";
 
 const BannerManager = () => {
   const { data, isLoading } = useAdminBannerConfig();
@@ -196,7 +196,7 @@ const BannerManager = () => {
                   onChange={handleInputChange}
                   placeholder="Summer delivery deals"
                   maxLength={120}
-                  className="border-divider"
+                  className="border-ago-line"
                 />
               </div>
               <div className="space-y-2">
@@ -208,7 +208,7 @@ const BannerManager = () => {
                   value={formState.redirectLink}
                   onChange={handleInputChange}
                   placeholder="https://example.com/promo"
-                  className="border-divider"
+                  className="border-ago-line"
                 />
               </div>
             </div>
@@ -223,7 +223,7 @@ const BannerManager = () => {
                   value={formState.order}
                   onChange={handleInputChange}
                   min={0}
-                  className="border-divider"
+                  className="border-ago-line"
                 />
               </div>
               <div className="flex items-center gap-3 pt-8">
@@ -244,7 +244,7 @@ const BannerManager = () => {
                 accept="image/*" 
                 onChange={handleImageChange}
                 disabled={createAdvert.isLoading}
-                className="border-divider"
+                className="border-ago-line"
               />
               <p className="text-xs text-ago-muted">
                 Recommended: 1920x1080px (16:9 ratio) • Max 5MB • JPG, PNG, WebP
@@ -252,7 +252,7 @@ const BannerManager = () => {
             </div>
 
             {preview && imageFile && (
-              <div className="rounded-[4px] border border-dashed border-divider p-4 bg-surface relative">
+              <div className="rounded-[4px] border border-dashed border-ago-line p-4 bg-ago-sand relative">
                 <Button aria-label="Remove selected image"
                   type="button"
                   variant="ghost"
@@ -288,14 +288,14 @@ const BannerManager = () => {
                 variant="outline"
                 onClick={resetForm}
                 disabled={createAdvert.isLoading}
-                className="border-divider"
+                className="border-ago-line"
               >
                 Reset
               </Button>
               <Button
                 type="submit"
                 disabled={createAdvert.isLoading || !imageFile}
-                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+                className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
               >
                 {createAdvert.isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Publish Slide
@@ -319,19 +319,19 @@ const BannerManager = () => {
         <CardContent>
           {isLoading ? (
             <div className="py-10 text-center text-ago-muted">
-              <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin text-gold-deep opacity-70" />
+              <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin text-ago-green-deep opacity-70" />
               <p>Loading slides...</p>
             </div>
           ) : adverts.length === 0 ? (
-            <div className="py-10 text-center text-ago-muted rounded-[4px] border border-dashed border-divider bg-surface">
-              <Image className="w-12 h-12 mx-auto mb-3 text-gold/40" />
+            <div className="py-10 text-center text-ago-muted rounded-[4px] border border-dashed border-ago-line bg-ago-sand">
+              <Image className="w-12 h-12 mx-auto mb-3 text-ago-green/40" />
               <p className="font-medium text-ago-ink">No slides yet</p>
               <p className="text-sm">Upload one to get started.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {adverts.map(ad => (
-                <div key={ad._id} className="border border-divider rounded-[4px] overflow-hidden bg-white">
+                <div key={ad._id} className="border border-ago-line rounded-[4px] overflow-hidden bg-white">
                   <div className="relative">
                     <div className="plate w-full overflow-hidden">
                       <img
@@ -362,7 +362,7 @@ const BannerManager = () => {
                         href={ad.redirectLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-gold-deep hover:text-gold-deep flex items-center gap-1 hover:underline"
+                        className="text-xs text-ago-green-deep hover:text-ago-green-deep flex items-center gap-1 hover:underline"
                       >
                         <Globe className="w-3 h-3" /> 
                         <span className="truncate">{ad.redirectLink}</span>

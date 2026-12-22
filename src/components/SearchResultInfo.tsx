@@ -10,7 +10,7 @@ const SearchResultInfo = ({total, areaName}: Props) => {
     <div className="text-xl font-bold flex flex-col gap-3 justify-between lg:items-center lg:flex-row">
         <span>
             {total} Shops Found in {areaName}
-            <Link to="/search/areaName" className="ml-1 text-sm font-semibold text-gold-deep underline">Change location</Link>
+            <Link to="/search/areaName" className="ml-1 text-sm font-semibold text-ago-green-deep underline">Change location</Link>
         </span>
        
     </div>

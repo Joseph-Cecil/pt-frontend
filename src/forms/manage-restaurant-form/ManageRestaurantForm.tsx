@@ -25,7 +25,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const dashboardCard =
-  "rounded-[4px] border border-divider bg-white";
+  "rounded-[4px] border border-ago-line bg-white";
 
 const formSchema = z
   .object({
@@ -176,10 +176,10 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
                 transition={{ delay: index * 0.1 }}
               >
                 <Card className={`overflow-hidden ${dashboardCard}`}>
-                  <CardHeader className="bg-ago-sand border-b border-divider">
+                  <CardHeader className="bg-ago-sand border-b border-ago-line">
                     <CardTitle className="flex items-center gap-3 text-ago-ink">
-                      <div className="p-2 bg-surface rounded-[4px]">
-                        <div className="text-gold-deep">
+                      <div className="p-2 bg-ago-sand rounded-[4px]">
+                        <div className="text-ago-green-deep">
                           {section.icon}
                         </div>
                       </div>
@@ -204,7 +204,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
               <Button
                 type="button"
                 variant="outline"
-                className="border-divider text-ago-ink hover:bg-paper"
+                className="border-ago-line text-ago-ink hover:bg-white"
                 onClick={() => form.reset()}
                 disabled={isLoading}
               >
@@ -213,7 +213,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent min-w-[120px]"
+                className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent min-w-[120px]"
               >
                 {isLoading ? (
                   <>

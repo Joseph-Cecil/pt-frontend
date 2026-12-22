@@ -44,7 +44,7 @@ const AppDownloadSection = () => {
   const platformInfo = getInstallInstructions();
 
   return (
-    <section className="overflow-hidden bg-gradient-to-b from-white to-paper px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <section className="overflow-hidden bg-gradient-to-b from-white to-white px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <m.div
           className="order-2 text-center lg:order-1 lg:text-left"
@@ -85,8 +85,8 @@ const AppDownloadSection = () => {
                   key={item.label}
                   className="flex items-center gap-2 rounded-xl bg-white p-3 shadow-[0_8px_20px_-16px_rgba(182, 130, 53,0.4)]"
                 >
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-paper">
-                    <item.icon className="size-4 text-gold-deep" aria-hidden />
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white">
+                    <item.icon className="size-4 text-ago-green-deep" aria-hidden />
                   </div>
                   <span className="text-sm font-medium text-ago-ink">{item.label}</span>
                 </div>
@@ -103,7 +103,7 @@ const AppDownloadSection = () => {
                 transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
                 className="mb-8"
               >
-                <div className="rounded-2xl border border-divider bg-white p-5">
+                <div className="rounded-2xl border border-ago-line bg-white p-5">
                   <div className="mb-4 flex items-start justify-between gap-3">
                     <h4 className="font-semibold text-ago-ink">
                       How to install on {platformInfo.platform}
@@ -121,7 +121,7 @@ const AppDownloadSection = () => {
                   <ol className="space-y-3">
                     {platformInfo.steps.map((step, index) => (
                       <li key={step} className="flex gap-3">
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-deep text-sm font-semibold tabular-nums text-white">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ago-green-deep text-sm font-semibold tabular-nums text-white">
                           {index + 1}
                         </span>
                         <span className="pt-0.5 text-pretty text-ago-ink">{step}</span>
@@ -132,7 +132,7 @@ const AppDownloadSection = () => {
                   {isInstallable && (
                     <Button
                       size="sm"
-                      className="mt-4 w-full bg-gold-deep text-white hover:bg-gold-deep"
+                      className="mt-4 w-full bg-ago-green-deep text-white hover:bg-ago-green-deep"
                       onClick={install}
                     >
                       <Download className="mr-2 size-4" aria-hidden />
@@ -149,7 +149,7 @@ const AppDownloadSection = () => {
               <>
                 <Button
                   size="lg"
-                  className="w-full bg-gold-deep text-white hover:bg-gold-deep sm:w-auto"
+                  className="w-full bg-ago-green-deep text-white hover:bg-ago-green-deep sm:w-auto"
                   onClick={handleInstallClick}
                 >
                   <Download className="mr-2 size-5" aria-hidden />
@@ -163,7 +163,7 @@ const AppDownloadSection = () => {
                   <Button
                     size="lg"
                     variant="outline"
-                    className="w-full border-2 border-gold text-gold-deep hover:bg-paper sm:w-auto"
+                    className="w-full border-2 border-ago-green text-ago-green-deep hover:bg-white sm:w-auto"
                     onClick={() => setShowInstructions(true)}
                   >
                     <Info className="mr-2 size-4" aria-hidden />
@@ -206,14 +206,14 @@ const AppDownloadSection = () => {
               alt="AGO Deliver app on a smartphone"
               className="relative z-10 w-full max-w-[280px] rounded-2xl shadow-2xl outline outline-1 outline-black/10 md:max-w-sm"
             />
-            <div className="absolute -right-6 -top-6 z-20 rounded-2xl bg-surface p-4 shadow-xl">
-              <Download className="size-8 text-gold-deep" aria-hidden />
+            <div className="absolute -right-6 -top-6 z-20 rounded-2xl bg-ago-sand p-4 shadow-xl">
+              <Download className="size-8 text-ago-green-deep" aria-hidden />
             </div>
             <div className="absolute -bottom-6 -left-6 z-20 rounded-2xl bg-ago-green-tint p-4 shadow-xl">
               <Check className="size-8 text-ago-green" aria-hidden />
             </div>
             <div
-              className="absolute inset-0 -z-10 scale-150 rounded-full bg-gold/20 blur-3xl"
+              className="absolute inset-0 -z-10 scale-150 rounded-full bg-ago-green/20 blur-3xl"
               aria-hidden
             />
           </div>

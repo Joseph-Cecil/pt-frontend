@@ -81,7 +81,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
           <Card className="bg-gradient-to-br from-white to-ago-sand shadow-2xl border-2 border-ago-line overflow-hidden">
             <CardContent className="p-0">
               {/* Header with gradient */}
-              <div className="bg-gradient-to-r from-ink to-ink p-4 text-white">
+              <div className="bg-gradient-to-r from-ago-ink to-ago-ink p-4 text-white">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
@@ -123,25 +123,25 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                   <div className="grid grid-cols-1 gap-2">
                     <div className="flex items-center gap-3 text-sm text-ago-ink">
                       <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
-                        <Wifi className="w-4 h-4 text-gold-deep" />
+                        <Wifi className="w-4 h-4 text-ago-green-deep" />
                       </div>
                       <span className="font-medium">Works offline – no internet needed</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-ago-ink">
                       <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
-                        <Bell className="w-4 h-4 text-gold-deep" />
+                        <Bell className="w-4 h-4 text-ago-green-deep" />
                       </div>
                       <span className="font-medium">Get instant order notifications</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-ago-ink">
                       <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
-                        <Smartphone className="w-4 h-4 text-gold-deep" />
+                        <Smartphone className="w-4 h-4 text-ago-green-deep" />
                       </div>
                       <span className="font-medium">Quick access from home screen</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-ago-ink">
                       <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
-                        <Zap className="w-4 h-4 text-gold-deep" />
+                        <Zap className="w-4 h-4 text-ago-green-deep" />
                       </div>
                       <span className="font-medium">Faster loading & smoother experience</span>
                     </div>
@@ -167,7 +167,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                         <ol className="space-y-1.5">
                           {platformInfo.steps.map((step, index) => (
                             <li key={index} className="flex items-start gap-2 text-xs text-ago-ink">
-                              <span className="flex-shrink-0 w-5 h-5 bg-ago-line rounded-full flex items-center justify-center text-gold-deep font-bold text-xs">
+                              <span className="flex-shrink-0 w-5 h-5 bg-ago-line rounded-full flex items-center justify-center text-ago-green-deep font-bold text-xs">
                                 {index + 1}
                               </span>
                               <span className="pt-0.5">{step}</span>
@@ -184,7 +184,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                   <div className="space-y-2">
                     <Button
                       onClick={handleInstallClick}
-                      className="w-full bg-gold-deep hover:bg-gold-deep text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 group"
+                      className="w-full bg-ago-green-deep hover:bg-ago-green-deep text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 group"
                     >
                       <Download className="w-4 h-4 mr-2 group-hover:animate-bounce" />
                       {platformInfo.buttonText}
@@ -211,7 +211,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
                     {isInstallable && (
                       <Button
                         onClick={handleInstallClick}
-                        className="w-full bg-gold-deep hover:bg-gold-deep text-white font-semibold"
+                        className="w-full bg-ago-green-deep hover:bg-ago-green-deep text-white font-semibold"
                       >
                         <Download className="w-4 h-4 mr-2" />
                         Try One-Click Install

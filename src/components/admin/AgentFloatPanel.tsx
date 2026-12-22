@@ -25,14 +25,14 @@ const AgentFloatPanel = () => {
       <p className="kicker">MoMo float</p>
       <h3 className="mt-1 font-heading text-xl font-semibold">Agent balances</h3>
       {isLoading ? (
-        <p className="mt-3 text-sm text-ink/50">Loading floats…</p>
+        <p className="mt-3 text-sm text-ago-ink/50">Loading floats…</p>
       ) : floats.length === 0 ? (
-        <p className="mt-3 text-sm text-ink/50">No delivery agents yet.</p>
+        <p className="mt-3 text-sm text-ago-ink/50">No delivery agents yet.</p>
       ) : (
-        <div className="mt-4 overflow-x-auto border-t border-divider">
+        <div className="mt-4 overflow-x-auto border-t border-ago-line">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-divider text-left text-ink/50">
+              <tr className="border-b border-ago-line text-left text-ago-ink/50">
                 <th className="py-2 pr-3 font-heading font-medium">Agent</th>
                 <th className="py-2 pr-3 font-heading font-medium">Area</th>
                 <th className="py-2 pr-3 font-heading font-medium">Balance</th>
@@ -41,12 +41,12 @@ const AgentFloatPanel = () => {
             </thead>
             <tbody>
               {floats.map((row: any) => (
-                <tr key={row.agent._id} className="border-b border-divider last:border-0">
+                <tr key={row.agent._id} className="border-b border-ago-line last:border-0">
                   <td className="py-2 pr-3 font-heading">{row.agent.name}</td>
                   <td className="py-2 pr-3">{row.agent.areaName || "—"}</td>
                   <td
                     className={`py-2 pr-3 tabular-nums ${
-                      row.low ? "text-ago-red-deep" : "text-ink"
+                      row.low ? "text-ago-red-deep" : "text-ago-ink"
                     }`}
                   >
                     ₵{Number(row.balanceGhs).toFixed(2)}
@@ -55,7 +55,7 @@ const AgentFloatPanel = () => {
                   <td className="py-2">
                     <div className="flex gap-1">
                       <input
-                        className="h-8 w-24 rounded-[4px] border border-divider bg-white px-2 tabular-nums"
+                        className="h-8 w-24 rounded-[4px] border border-ago-line bg-white px-2 tabular-nums"
                         placeholder="₵"
                         value={amounts[row.agent._id] || ""}
                         onChange={(e) =>
@@ -64,7 +64,7 @@ const AgentFloatPanel = () => {
                       />
                       <button
                         type="button"
-                        className="h-8 border border-gold px-2 font-heading text-gold-deep"
+                        className="h-8 border border-ago-green px-2 font-heading text-ago-green-deep"
                         onClick={() => void submit(row.agent._id)}
                       >
                         Add

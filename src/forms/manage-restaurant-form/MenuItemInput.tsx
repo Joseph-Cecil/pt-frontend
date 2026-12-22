@@ -37,8 +37,8 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
   return (
     <div 
       className={`relative rounded-[4px] border p-4 transition-all duration-200
-        ${isHovered ? 'bg-ago-sand dark:bg-gray-800/40' : 'bg-white dark:bg-gray-800/20'}
-        ${isLast ? 'border-dashed border-ago-line dark:border-gray-700' : 'border-ago-line dark:border-gray-700'}`}
+        ${isHovered ? 'bg-ago-sand' : 'bg-white'}
+        ${isLast ? 'border-dashed border-ago-line' : 'border-ago-line'}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -62,7 +62,7 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
       </div>
       
       {/* Item number badge */}
-      <div className="absolute -top-3 left-3 bg-surface dark:bg-gold/20 text-ink dark:text-gold text-xs font-medium px-2 py-0.5 rounded-[4px]">
+      <div className="absolute -top-3 left-3 bg-ago-sand text-ago-ink text-xs font-medium px-2 py-0.5 rounded-[4px]">
         Item {index + 1}
       </div>
       
@@ -75,14 +75,14 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
             name={`menuItems.${index}.name`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-ago-ink dark:text-gray-300">
+                <FormLabel className="text-ago-ink">
                   Item Name
                 </FormLabel>
                 <FormControl>
                   <Input
                     {...field}
                     placeholder="e.g., Jollof Rice, Fried Chicken"
-                    className="bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700"
+                    className="bg-white border-ago-line"
                   />
                 </FormControl>
                 <FormMessage />
@@ -98,7 +98,7 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
             name={`menuItems.${index}.price`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-ago-ink dark:text-gray-300">
+                <FormLabel className="text-ago-ink">
                   Price (₵)
                 </FormLabel>
                 <FormControl>
@@ -112,7 +112,7 @@ const MenuItemInput = ({ index, removeMenuItem, isLast }: Props) => {
                       step="0.01"
                       min="0"
                       placeholder="15.00"
-                      className="pl-9 bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700"
+                      className="pl-9 bg-white border-ago-line"
                     />
                   </div>
                 </FormControl>

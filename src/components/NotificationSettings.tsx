@@ -69,7 +69,7 @@ const NotificationSettings: React.FC = () => {
       <Card className={cardClass}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-ago-ink">
-            <BellOff className="h-5 w-5 text-gold-deep" />
+            <BellOff className="h-5 w-5 text-ago-green-deep" />
             Push Notifications Not Supported
           </CardTitle>
           <CardDescription className="text-pretty text-ago-muted">
@@ -78,7 +78,7 @@ const NotificationSettings: React.FC = () => {
         </CardHeader>
         <CardContent>
           <Alert className="border-ago-line bg-ago-sand">
-            <AlertCircle className="h-4 w-4 text-gold-deep" />
+            <AlertCircle className="h-4 w-4 text-ago-green-deep" />
             <AlertDescription className="text-ago-muted">
               Please use a modern browser like Chrome, Firefox, or Safari to enable push notifications.
             </AlertDescription>
@@ -92,7 +92,7 @@ const NotificationSettings: React.FC = () => {
     <Card className={cardClass}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-ago-ink">
-          <Bell className="h-5 w-5 text-gold-deep" />
+          <Bell className="h-5 w-5 text-ago-green-deep" />
           Push Notifications
         </CardTitle>
         <CardDescription className="text-pretty text-ago-muted">
@@ -133,7 +133,7 @@ const NotificationSettings: React.FC = () => {
 
         {permission === 'denied' && (
           <Alert className="border-ago-line bg-ago-sand">
-            <AlertCircle className="h-4 w-4 text-gold-deep" />
+            <AlertCircle className="h-4 w-4 text-ago-green-deep" />
             <AlertDescription className="text-ago-muted">
               Notification permission was denied. Please enable notifications in your browser settings.
             </AlertDescription>
@@ -142,7 +142,7 @@ const NotificationSettings: React.FC = () => {
 
         {permission === 'default' && !isSubscribed && (
           <Alert className="border-ago-line bg-ago-sand">
-            <AlertCircle className="h-4 w-4 text-gold-deep" />
+            <AlertCircle className="h-4 w-4 text-ago-green-deep" />
             <AlertDescription className="text-ago-muted">
               Click the toggle above to request notification permission.
             </AlertDescription>

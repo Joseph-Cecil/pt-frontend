@@ -77,7 +77,7 @@ const FinanceTab = () => {
       <div>
         <p className="kicker">Finance</p>
         <h2 className="font-heading text-xl font-semibold">Platform earnings</h2>
-        <p className="mt-1 max-w-2xl text-sm text-ink/65">
+        <p className="mt-1 max-w-2xl text-sm text-ago-ink/65">
           AgoDeliver’s money — its share of delivery and MoMo fees, shopping fees, ads, and
           collected shelf and bin fees, minus handler pay. Shop items, gas fill and wellness
           goods are pass-through and are not counted as platform income.
@@ -85,7 +85,7 @@ const FinanceTab = () => {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-1 border border-divider p-0.5">
+        <div className="flex gap-1 border border-ago-line p-0.5">
           {PERIODS.map((p) => (
             <button
               key={p.id}
@@ -97,8 +97,8 @@ const FinanceTab = () => {
               }}
               className={`h-9 px-3 font-heading text-sm ${
                 period === p.id
-                  ? "border border-gold bg-white text-gold-deep"
-                  : "text-ink/55"
+                  ? "border border-ago-green bg-white text-ago-green-deep"
+                  : "text-ago-ink/55"
               }`}
             >
               {p.label}
@@ -108,7 +108,7 @@ const FinanceTab = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="h-9 border border-divider px-3 text-sm"
+            className="h-9 border border-ago-line px-3 text-sm"
             onClick={() => {
               setOffset((o) => o - 1);
               setOpenWeek(null);
@@ -122,7 +122,7 @@ const FinanceTab = () => {
           <button
             type="button"
             disabled={offset >= 0}
-            className="h-9 border border-divider px-3 text-sm disabled:opacity-40"
+            className="h-9 border border-ago-line px-3 text-sm disabled:opacity-40"
             onClick={() => {
               setOffset((o) => Math.min(0, o + 1));
               setOpenWeek(null);
@@ -133,7 +133,7 @@ const FinanceTab = () => {
           {offset !== 0 && (
             <button
               type="button"
-              className="h-9 border border-gold px-3 text-sm text-gold-deep"
+              className="h-9 border border-ago-green px-3 text-sm text-ago-green-deep"
               onClick={() => {
                 setOffset(0);
                 setOpenWeek(null);
@@ -146,7 +146,7 @@ const FinanceTab = () => {
       </div>
 
       {(isLoading || isFetching) && (
-        <p className="text-sm text-ink/55">Loading finance…</p>
+        <p className="text-sm text-ago-ink/55">Loading finance…</p>
       )}
       {isError && (
         <p className="text-sm text-ago-red-deep">
@@ -186,21 +186,21 @@ const FinanceTab = () => {
           </section>
 
           {/* Pay employees by week — primary owner action */}
-          <section className="rounded-[4px] border border-gold/40 bg-white px-4 py-4">
+          <section className="rounded-[4px] border border-ago-green/40 bg-white px-4 py-4">
             <p className="kicker">Payroll</p>
             <h3 className="font-heading text-lg font-semibold">Pay employees by week</h3>
-            <p className="mt-1 text-sm text-ink/65">
+            <p className="mt-1 text-sm text-ago-ink/65">
               Each Mon–Sun week lists what every rider earned and whether you’ve paid them.
               Open a week to see the breakdown, then mark paid when you settle.
             </p>
 
             {!payrollWeeks.length && (
-              <p className="mt-4 text-sm text-ink/50">
+              <p className="mt-4 text-sm text-ago-ink/50">
                 No rider work in this {period}. Try another week or period.
               </p>
             )}
 
-            <ul className="mt-4 divide-y divide-divider border-t border-divider">
+            <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
               {payrollWeeks.map((week: any, index: number) => {
                 const key = String(week.weekStart);
                 const isOpen = openWeek === key || (openWeek === null && index === 0);
@@ -215,29 +215,29 @@ const FinanceTab = () => {
                     >
                       <div>
                         <p className="font-heading font-semibold">{week.label}</p>
-                        <p className="mt-0.5 text-xs text-ink/55">
+                        <p className="mt-0.5 text-xs text-ago-ink/55">
                           {week.employeeCount} employee
                           {week.employeeCount === 1 ? "" : "s"} · unpaid{" "}
                           {money(week.totalUnpaidGhs)}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-heading text-lg font-semibold tabular-nums text-gold-deep">
+                        <p className="font-heading text-lg font-semibold tabular-nums text-ago-green-deep">
                           {money(week.totalOwedGhs)}
                         </p>
-                        <p className="text-xs text-ink/50">
+                        <p className="text-xs text-ago-ink/50">
                           {money(week.totalPaidGhs)} paid
                         </p>
                       </div>
                     </button>
 
                     {isOpen && (
-                      <div className="mt-3 overflow-x-auto border border-divider">
+                      <div className="mt-3 overflow-x-auto border border-ago-line">
                         {week.employees.length === 0 ? (
-                          <p className="px-3 py-4 text-sm text-ink/50">No earnings this week.</p>
+                          <p className="px-3 py-4 text-sm text-ago-ink/50">No earnings this week.</p>
                         ) : (
                           <table className="w-full min-w-[32rem] text-left text-sm">
-                            <thead className="border-b border-divider bg-paper/80 text-xs uppercase tracking-wide text-ink/50">
+                            <thead className="border-b border-ago-line bg-white/80 text-xs uppercase tracking-wide text-ago-ink/50">
                               <tr>
                                 <th className="px-3 py-2 font-normal">Employee</th>
                                 <th className="px-3 py-2 font-normal">Jobs</th>
@@ -246,7 +246,7 @@ const FinanceTab = () => {
                                 <th className="px-3 py-2 font-normal" />
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-divider">
+                            <tbody className="divide-y divide-ago-line">
                               {week.employees.map((emp: any) => {
                                 const jobs =
                                   (emp.breakdown?.shopOrders?.count || 0) +
@@ -259,9 +259,9 @@ const FinanceTab = () => {
                                     <td className="px-3 py-3">
                                       <p className="font-medium">{emp.name}</p>
                                       {emp.phone && (
-                                        <p className="text-xs text-ink/50">{emp.phone}</p>
+                                        <p className="text-xs text-ago-ink/50">{emp.phone}</p>
                                       )}
-                                      <p className="mt-1 text-xs text-ink/45">
+                                      <p className="mt-1 text-xs text-ago-ink/45">
                                         Shop {money(emp.breakdown?.shopOrders?.earnings)}
                                         {(emp.breakdown?.tipsInShopEarningsGhs || 0) > 0
                                           ? ` (tips ${money(emp.breakdown.tipsInShopEarningsGhs)})`
@@ -291,7 +291,7 @@ const FinanceTab = () => {
                                       <button
                                         type="button"
                                         disabled={togglingId === emp.payoutId}
-                                        className="h-8 border border-gold px-2 font-heading text-xs font-semibold text-gold-deep disabled:opacity-50"
+                                        className="h-8 border border-ago-green px-2 font-heading text-xs font-semibold text-ago-green-deep disabled:opacity-50"
                                         onClick={() =>
                                           void onTogglePaid(
                                             emp.payoutId,
@@ -311,7 +311,7 @@ const FinanceTab = () => {
                                 );
                               })}
                             </tbody>
-                            <tfoot className="border-t border-ink/15 bg-paper/60">
+                            <tfoot className="border-t border-ago-ink/15 bg-white/60">
                               <tr>
                                 <td className="px-3 py-2 font-heading font-semibold" colSpan={2}>
                                   Week total
@@ -319,7 +319,7 @@ const FinanceTab = () => {
                                 <td className="px-3 py-2 font-heading font-semibold tabular-nums">
                                   {money(week.totalOwedGhs)}
                                 </td>
-                                <td className="px-3 py-2 text-xs text-ink/55" colSpan={2}>
+                                <td className="px-3 py-2 text-xs text-ago-ink/55" colSpan={2}>
                                   {money(week.totalUnpaidGhs)} still to pay
                                 </td>
                               </tr>
@@ -361,7 +361,7 @@ const FinanceTab = () => {
                 <button
                   type="button"
                   disabled={charging}
-                  className="h-9 shrink-0 border border-gold px-3 font-heading text-xs font-semibold text-gold-deep disabled:opacity-50"
+                  className="h-9 shrink-0 border border-ago-green px-3 font-heading text-xs font-semibold text-ago-green-deep disabled:opacity-50"
                   onClick={() => void onChargeShelfWeek()}
                 >
                   {charging ? "Charging…" : "Charge this week"}
@@ -382,9 +382,9 @@ const FinanceTab = () => {
             emptyText={`No bins collected in this ${period}.`}
           />
 
-          <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
+          <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
             <h3 className="font-heading text-lg font-semibold">How the split works</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/70">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ago-ink/70">
               <li>
                 Riders get <strong>{pct(rates?.deliverySharePct)}</strong> of delivery fees
                 (shop / static / gas / wellness) and{" "}
@@ -414,13 +414,13 @@ const FinanceTab = () => {
 
           <section>
             <h3 className="font-heading text-lg font-semibold">Revenue by line</h3>
-            <p className="mt-1 text-sm text-ink/60">
+            <p className="mt-1 text-sm text-ago-ink/60">
               Gross = fees charged in period. Riders / collectors and Ago = split of that gross;
               for shelf and bin fees, Ago shows only what was collected.
             </p>
-            <div className="mt-3 overflow-x-auto border border-divider">
+            <div className="mt-3 overflow-x-auto border border-ago-line">
               <table className="w-full min-w-[36rem] text-left text-sm">
-                <thead className="border-b border-divider bg-white text-xs uppercase tracking-wide text-ink/50">
+                <thead className="border-b border-ago-line bg-white text-xs uppercase tracking-wide text-ago-ink/50">
                   <tr>
                     <th className="px-3 py-2 font-normal">Line</th>
                     <th className="px-3 py-2 font-normal tabular-nums">Jobs</th>
@@ -429,16 +429,16 @@ const FinanceTab = () => {
                     <th className="px-3 py-2 font-normal tabular-nums">Ago</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-divider">
+                <tbody className="divide-y divide-ago-line">
                   {lines.map((line: any) => (
-                    <tr key={line.label} className="bg-paper/40">
+                    <tr key={line.label} className="bg-white/40">
                       <td className="px-3 py-3">
                         <p className="font-medium">{line.label}</p>
                         {line.note && (
-                          <p className="mt-0.5 text-xs text-ink/50">{line.note}</p>
+                          <p className="mt-0.5 text-xs text-ago-ink/50">{line.note}</p>
                         )}
                         {line.tipsGhs != null && line.tipsGhs > 0 && (
-                          <p className="mt-0.5 text-xs text-ink/55">
+                          <p className="mt-0.5 text-xs text-ago-ink/55">
                             Tips (100% rider): {money(line.tipsGhs)}
                           </p>
                         )}
@@ -446,13 +446,13 @@ const FinanceTab = () => {
                       <td className="px-3 py-3 tabular-nums">{line.count}</td>
                       <td className="px-3 py-3 tabular-nums">{money(line.grossGhs)}</td>
                       <td className="px-3 py-3 tabular-nums">{money(line.riderShareGhs)}</td>
-                      <td className="px-3 py-3 font-medium tabular-nums text-gold-deep">
+                      <td className="px-3 py-3 font-medium tabular-nums text-ago-green-deep">
                         {money(line.platformShareGhs)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="border-t border-ink/20 bg-white font-heading">
+                <tfoot className="border-t border-ago-ink/20 bg-white font-heading">
                   <tr>
                     <td className="px-3 py-3">Totals (activity)</td>
                     <td className="px-3 py-3 tabular-nums">
@@ -470,7 +470,7 @@ const FinanceTab = () => {
                         (s?.riderEntitlementGhs || 0) + (data.lines?.binFees?.riderShareGhs || 0)
                       )}
                     </td>
-                    <td className="px-3 py-3 tabular-nums text-gold-deep">
+                    <td className="px-3 py-3 tabular-nums text-ago-green-deep">
                       {money(s?.ownerKeepGhs)}
                     </td>
                   </tr>
@@ -480,9 +480,9 @@ const FinanceTab = () => {
           </section>
 
           <section className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-[4px] border border-divider bg-white px-4 py-4">
+            <div className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
               <h3 className="font-heading text-lg font-semibold">Not Ago income</h3>
-              <p className="mt-1 text-sm text-ink/60">
+              <p className="mt-1 text-sm text-ago-ink/60">
                 Money that passes through but belongs to vendors, suppliers or customers.
               </p>
               <dl className="mt-4 space-y-2 text-sm">
@@ -501,14 +501,14 @@ const FinanceTab = () => {
                 <Row label="MoMo transfer amounts" value="Excluded" />
                 <Row label="Static goods estimate" value="Excluded" />
               </dl>
-              <p className="mt-3 text-xs text-ink/50">{data.vendorPassThrough?.note}</p>
+              <p className="mt-3 text-xs text-ago-ink/50">{data.vendorPassThrough?.note}</p>
             </div>
 
-            <div className="rounded-[4px] border border-gold/40 bg-white px-4 py-4">
+            <div className="rounded-[4px] border border-ago-green/40 bg-white px-4 py-4">
               <h3 className="font-heading text-lg font-semibold">Owner snapshot</h3>
-              <p className="mt-2 text-sm text-ink/70">
+              <p className="mt-2 text-sm text-ago-ink/70">
                 For this {period} (<strong>{data.period.label}</strong>), the system generated{" "}
-                <strong className="tabular-nums text-gold-deep">{money(s?.ownerKeepGhs)}</strong>{" "}
+                <strong className="tabular-nums text-ago-green-deep">{money(s?.ownerKeepGhs)}</strong>{" "}
                 for Ago. Riders earned{" "}
                 <strong className="tabular-nums">{money(s?.riderEntitlementGhs)}</strong>; you’ve
                 marked <strong className="tabular-nums">{money(s?.ridersPaidGhs)}</strong> paid
@@ -519,12 +519,12 @@ const FinanceTab = () => {
                 <strong className="tabular-nums">{money(s?.shelfFeesOutstandingGhs)}</strong>, bin
                 fees <strong className="tabular-nums">{money(s?.binFeesOutstandingGhs)}</strong>.
                 Cash left after rider and handler payments is{" "}
-                <strong className="tabular-nums text-gold-deep">
+                <strong className="tabular-nums text-ago-green-deep">
                   {money(s?.ownerAfterRiderPaymentsGhs)}
                 </strong>
                 .
               </p>
-              <p className="mt-2 text-xs text-ink/50">{s?.ownerKeepNote}</p>
+              <p className="mt-2 text-xs text-ago-ink/50">{s?.ownerKeepNote}</p>
             </div>
           </section>
         </>
@@ -546,24 +546,24 @@ const StatCard = ({
 }) => (
   <div
     className={`rounded-[4px] border px-4 py-3 ${
-      emphasize ? "border-gold/50 bg-white" : "border-divider bg-white"
+      emphasize ? "border-ago-green/50 bg-white" : "border-ago-line bg-white"
     }`}
   >
-    <p className="text-[11px] uppercase tracking-[0.12em] text-ink/45">{label}</p>
+    <p className="text-[11px] uppercase tracking-[0.12em] text-ago-ink/45">{label}</p>
     <p
       className={`mt-1 font-heading text-2xl font-semibold tabular-nums ${
-        emphasize ? "text-gold-deep" : ""
+        emphasize ? "text-ago-green-deep" : ""
       }`}
     >
       {value}
     </p>
-    {hint && <p className="mt-1 text-xs text-ink/50">{hint}</p>}
+    {hint && <p className="mt-1 text-xs text-ago-ink/50">{hint}</p>}
   </div>
 );
 
 const Row = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex items-baseline justify-between gap-3 border-b border-divider/70 py-1.5">
-    <dt className="text-ink/60">{label}</dt>
+  <div className="flex items-baseline justify-between gap-3 border-b border-ago-line/70 py-1.5">
+    <dt className="text-ago-ink/60">{label}</dt>
     <dd className="tabular-nums font-medium">{value}</dd>
   </div>
 );

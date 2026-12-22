@@ -11,7 +11,7 @@ const LoadingScreen = ({
   subtext = "This only takes a moment.",
 }: LoadingScreenProps) => {
   return (
-    <div className="flex min-h-screen-safe items-center justify-center bg-paper px-6 py-12">
+    <div className="flex min-h-screen-safe items-center justify-center bg-white px-6 py-12">
       <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -19,13 +19,13 @@ const LoadingScreen = ({
         className="w-full max-w-sm space-y-4 text-center"
       >
         <div className="relative inline-flex size-16 items-center justify-center">
-          <div className="absolute inset-0 rounded-full border border-divider" />
-          <Loader2 className="size-10 animate-spin text-gold" />
+          <div className="absolute inset-0 rounded-full border border-ago-line" />
+          <Loader2 className="size-10 animate-spin text-ago-green" />
         </div>
 
         <div>
-          <p className="font-heading text-lg font-semibold text-ink">{message}</p>
-          {subtext && <p className="mt-1 text-pretty text-sm text-ink/60">{subtext}</p>}
+          <p className="font-heading text-lg font-semibold text-ago-ink">{message}</p>
+          {subtext && <p className="mt-1 text-pretty text-sm text-ago-ink/60">{subtext}</p>}
         </div>
       </m.div>
     </div>

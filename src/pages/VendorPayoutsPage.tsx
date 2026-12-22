@@ -14,7 +14,7 @@ const VendorPayoutsPage = () => {
       subtitle="Full item totals sent to your MoMo. No commission skim — Ago’s fee is the weekly platform charge. Delivery fees are not on this statement."
       maxWidthClassName="max-w-xl"
       actions={
-        <Link to="/manage-shop" className="border border-gold px-3 py-2 text-sm font-heading text-gold no-underline">
+        <Link to="/manage-shop" className="border border-ago-green px-3 py-2 text-sm font-heading text-ago-green no-underline">
           ← Shop
         </Link>
       }
@@ -28,15 +28,15 @@ const VendorPayoutsPage = () => {
       ]}
     >
       {momo?.number && (
-        <p className="mb-6 rounded-[4px] border border-divider bg-white px-3 py-2 text-sm">
+        <p className="mb-6 rounded-[4px] border border-ago-line bg-white px-3 py-2 text-sm">
           MoMo · {momo.network} {momo.number}
           {momo.accountName ? ` · ${momo.accountName}` : ""}
         </p>
       )}
 
-      {isLoading && <p className="text-sm text-ink/60">Loading…</p>}
+      {isLoading && <p className="text-sm text-ago-ink/60">Loading…</p>}
 
-      <ul className="divide-y divide-divider border-t border-divider">
+      <ul className="divide-y divide-ago-line border-t border-ago-line">
         {(data?.payouts || []).map((p) => (
           <li key={p._id} className="py-5">
             <div className="flex justify-between gap-3">
@@ -45,20 +45,20 @@ const VendorPayoutsPage = () => {
                   {new Date(p.weekStart).toLocaleDateString()} –{" "}
                   {new Date(p.weekEnd).toLocaleDateString()}
                 </p>
-                <p className="text-xs tabular-nums text-ink/60">
+                <p className="text-xs tabular-nums text-ago-ink/60">
                   {p.ordersCount} orders · items ₵{p.grossSalesGhs.toFixed(2)}
                 </p>
               </div>
               <div className="text-right">
                 <p className="font-heading text-xl tabular-nums">₵{p.amountDue.toFixed(2)}</p>
-                <p className="text-xs uppercase tracking-[0.12em] text-gold-deep">
+                <p className="text-xs uppercase tracking-[0.12em] text-ago-green-deep">
                   {p.isPaid ? "Paid" : "Pending"}
                 </p>
-                {p.momoRef && <p className="text-xs text-ink/50">Ref {p.momoRef}</p>}
+                {p.momoRef && <p className="text-xs text-ago-ink/50">Ref {p.momoRef}</p>}
               </div>
             </div>
             {p.lines?.length > 0 && (
-              <ul className="mt-3 space-y-1 text-xs text-ink/70">
+              <ul className="mt-3 space-y-1 text-xs text-ago-ink/70">
                 {p.lines.slice(0, 8).map((l) => (
                   <li key={String(l.orderId)} className="flex justify-between tabular-nums">
                     <span>#{l.trackingHint || String(l.orderId).slice(-6)}</span>
@@ -71,7 +71,7 @@ const VendorPayoutsPage = () => {
         ))}
       </ul>
       {!isLoading && !(data?.payouts || []).length && (
-        <p className="mt-8 text-sm text-ink/60">No payout weeks yet — deliver orders first.</p>
+        <p className="mt-8 text-sm text-ago-ink/60">No payout weeks yet — deliver orders first.</p>
       )}
     </StaffShell>
   );

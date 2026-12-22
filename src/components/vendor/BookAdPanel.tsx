@@ -99,21 +99,21 @@ const BookAdPanel = ({ restaurant }: Props) => {
   };
 
   return (
-    <section className="mt-10 border-t border-divider pt-8">
+    <section className="mt-10 border-t border-ago-line pt-8">
       <p className="kicker">Advertise</p>
       <h2 className="mt-1 font-heading text-2xl font-semibold">Book a shelf</h2>
-      <p className="mt-1 text-sm text-ink/70">
+      <p className="mt-1 text-sm text-ago-ink/70">
         Rates are fixed. Pay by MoMo, paste the reference — admin confirms before it goes live.
       </p>
 
       {!restaurant.verified && (
-        <p className="mt-3 border border-divider bg-white px-3 py-2 text-sm">
+        <p className="mt-3 border border-ago-line bg-white px-3 py-2 text-sm">
           Your shop is awaiting admin verification. You can browse rates; booking unlocks after
           verify.
         </p>
       )}
       {restaurant.verified && restaurant.disabled && (
-        <p className="mt-3 border border-divider bg-white px-3 py-2 text-sm">
+        <p className="mt-3 border border-ago-line bg-white px-3 py-2 text-sm">
           Shop is deactivated by admin. Adverts stay locked until they activate you again.
         </p>
       )}
@@ -125,7 +125,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
             type="button"
             onClick={() => setPlacement(p.id)}
             className={`border px-3 py-2 text-sm font-heading ${
-              placement === p.id ? "border-gold text-gold-deep" : "border-divider"
+              placement === p.id ? "border-ago-green text-ago-green-deep" : "border-ago-line"
             }`}
           >
             {p.label}
@@ -137,7 +137,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
       <label className="mt-4 block text-sm">
         Headline
         <input
-          className="mt-1 w-full border border-divider bg-white px-3 py-2"
+          className="mt-1 w-full border border-ago-line bg-white px-3 py-2"
           value={headline}
           onChange={(e) => setHeadline(e.target.value)}
           placeholder="Waakye ready from 6am"
@@ -158,8 +158,8 @@ const BookAdPanel = ({ restaurant }: Props) => {
                 onClick={() => setWeekStart(w.weekStart)}
                 className={`w-full min-w-0 rounded-[4px] border px-3 py-2 text-left text-sm tabular-nums disabled:cursor-not-allowed disabled:opacity-40 ${
                   selected
-                    ? "border-gold text-gold-deep"
-                    : "border-divider text-ink/80"
+                    ? "border-ago-green text-ago-green-deep"
+                    : "border-ago-line text-ago-ink/80"
                 }`}
               >
                 <span className="block truncate">
@@ -170,7 +170,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
             );
           })}
           {!weeks.length && (
-            <p className="text-xs text-ink/50">No weeks available for this placement.</p>
+            <p className="text-xs text-ago-ink/50">No weeks available for this placement.</p>
           )}
         </div>
       </label>
@@ -179,17 +179,17 @@ const BookAdPanel = ({ restaurant }: Props) => {
         type="button"
         disabled={busy || !restaurant.verified || Boolean(restaurant.disabled)}
         onClick={() => void book()}
-        className="mt-4 h-11 w-full border border-gold font-heading font-semibold text-gold-deep disabled:opacity-40"
+        className="mt-4 h-11 w-full border border-ago-green font-heading font-semibold text-ago-green-deep disabled:opacity-40"
       >
         Book this week
       </button>
 
       {(payId || ads.some((a) => a.paymentStatus === "unpaid")) && (
-        <div className="mt-4 space-y-2 border border-divider bg-white p-3">
+        <div className="mt-4 space-y-2 border border-ago-line bg-white p-3">
           <p className="text-sm">Paste MoMo transaction reference</p>
           {!payId && (
             <select
-              className="w-full border border-divider px-2 py-2 text-sm"
+              className="w-full border border-ago-line px-2 py-2 text-sm"
               value={payId}
               onChange={(e) => setPayId(e.target.value)}
             >
@@ -204,7 +204,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
             </select>
           )}
           <input
-            className="w-full border border-divider px-3 py-2 text-sm"
+            className="w-full border border-ago-line px-3 py-2 text-sm"
             value={paymentRef}
             onChange={(e) => setPaymentRef(e.target.value)}
             placeholder="e.g. 1234567890"
@@ -213,24 +213,24 @@ const BookAdPanel = ({ restaurant }: Props) => {
             type="button"
             disabled={busy}
             onClick={() => void confirmPay()}
-            className="w-full border border-ink py-2 font-heading text-sm"
+            className="w-full border border-ago-ink py-2 font-heading text-sm"
           >
             Confirm payment
           </button>
         </div>
       )}
 
-      <ul className="mt-6 divide-y divide-divider">
+      <ul className="mt-6 divide-y divide-ago-line">
         {ads.slice(0, 5).map((a) => (
           <li key={a._id} className="flex justify-between gap-3 py-3 text-sm">
             <span>
               {a.headline}
-              <span className="block text-xs text-ink/50">
+              <span className="block text-xs text-ago-ink/50">
                 {a.placement} · {a.paymentStatus}
                 {a.impressions != null ? ` · ${a.impressions} views` : ""}
               </span>
             </span>
-            <span className="tabular-nums text-ink/60">
+            <span className="tabular-nums text-ago-ink/60">
               {a.priceGhs != null ? `₵${a.priceGhs}` : ""}
             </span>
           </li>

@@ -65,7 +65,7 @@ const OrdersTab = memo(() => {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ago-green"></div>
       </div>
     );
   }

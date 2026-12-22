@@ -4,17 +4,17 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-[3px] border px-2.5 py-0.5 text-[11px] font-medium tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold",
+  "inline-flex items-center rounded-[3px] border px-2.5 py-0.5 text-[11px] font-medium tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ago-green",
   {
     variants: {
       variant: {
         default:
-          "border-gold bg-transparent text-gold-deep",
+          "border-ago-green bg-transparent text-ago-green-deep",
         secondary:
-          "border-divider bg-transparent text-ink/70",
+          "border-ago-line bg-transparent text-ago-ink/70",
         destructive:
           "border-destructive bg-transparent text-destructive",
-        outline: "border-gold text-gold-deep",
+        outline: "border-ago-green text-ago-green-deep",
         success:
           "border-transparent bg-ago-green-tint text-ago-green-deep",
         warning:

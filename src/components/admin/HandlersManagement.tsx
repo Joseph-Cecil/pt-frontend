@@ -139,7 +139,7 @@ const HandlersManagement = () => {
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="border border-gold text-gold-deep bg-transparent hover:bg-transparent">
+            <Button className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent">
               <UserPlus className="w-4 h-4 mr-2" />
               Create Handler
             </Button>
@@ -232,7 +232,7 @@ const HandlersManagement = () => {
                 <Button
                   type="submit"
                   disabled={createHandlerMutation.isLoading}
-                  className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+                  className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
                 >
                   {createHandlerMutation.isLoading ? "Creating..." : "Create"}
                 </Button>
@@ -278,8 +278,8 @@ const HandlersManagement = () => {
                     </div>
                     <div className="flex items-center space-x-4">
                       <div className="text-center">
-                        <div className="font-heading text-2xl font-semibold tabular-nums text-ink">{handler.deliveryPersonnelCount}</div>
-                        <div className="text-xs uppercase text-ink/50">Delivery Personnel</div>
+                        <div className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{handler.deliveryPersonnelCount}</div>
+                        <div className="text-xs uppercase text-ago-ink/50">Delivery Personnel</div>
                       </div>
                       <Button
                         variant="outline"
@@ -301,7 +301,7 @@ const HandlersManagement = () => {
               <p className="text-ago-muted mb-4">Create your first handler to start managing delivery personnel.</p>
               <Button 
                 onClick={() => setIsCreateDialogOpen(true)}
-                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+                className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
               >
                 <UserPlus className="w-4 h-4 mr-2" />
                 Create First Handler

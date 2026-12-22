@@ -84,16 +84,16 @@ const JobDetails = ({ job }: { job: any }) => {
   return (
     <div className="mt-4 space-y-3 text-sm">
       {shop && (shop.name || shop.location) && (
-        <div className="rounded-[4px] border border-divider bg-paper/60 px-3 py-3">
-          <p className="text-[10px] uppercase tracking-[0.14em] text-ink/45">Pickup</p>
+        <div className="rounded-[4px] border border-ago-line bg-white/60 px-3 py-3">
+          <p className="text-[10px] uppercase tracking-[0.14em] text-ago-ink/45">Pickup</p>
           <p className="mt-1 font-heading font-semibold">{shop.name || "Location"}</p>
           {(shop.location || shop.area) && (
-            <p className="mt-0.5 text-ink/70">
+            <p className="mt-0.5 text-ago-ink/70">
               {[shop.location, shop.area].filter(Boolean).join(" · ")}
             </p>
           )}
           {shop.phone && (
-            <a href={`tel:${shop.phone}`} className="mt-1 inline-block text-gold-deep no-underline">
+            <a href={`tel:${shop.phone}`} className="mt-1 inline-block text-ago-green-deep no-underline">
               Call shop {shop.phone}
             </a>
           )}
@@ -101,11 +101,11 @@ const JobDetails = ({ job }: { job: any }) => {
       )}
 
       {items.length > 0 && (
-        <div className="rounded-[4px] border border-divider bg-paper/60 px-3 py-3">
-          <p className="text-[10px] uppercase tracking-[0.14em] text-ink/45">
+        <div className="rounded-[4px] border border-ago-line bg-white/60 px-3 py-3">
+          <p className="text-[10px] uppercase tracking-[0.14em] text-ago-ink/45">
             {job.kind === "static" ? "What to buy" : job.redacted ? "Package" : "Items"}
           </p>
-          <ul className="mt-2 divide-y divide-divider">
+          <ul className="mt-2 divide-y divide-ago-line">
             {items.map((it: any, i: number) => (
               <li key={`${it.name}-${i}`} className="flex justify-between gap-3 py-2">
                 <div className="min-w-0">
@@ -113,10 +113,10 @@ const JobDetails = ({ job }: { job: any }) => {
                     {it.quantity > 1 ? `${it.quantity}× ` : ""}
                     {it.name}
                   </p>
-                  {it.note && <p className="text-xs text-ink/55">{it.note}</p>}
+                  {it.note && <p className="text-xs text-ago-ink/55">{it.note}</p>}
                 </div>
                 {it.price != null && (
-                  <span className="shrink-0 tabular-nums text-ink/70">{money(it.price)}</span>
+                  <span className="shrink-0 tabular-nums text-ago-ink/70">{money(it.price)}</span>
                 )}
               </li>
             ))}
@@ -125,20 +125,20 @@ const JobDetails = ({ job }: { job: any }) => {
       )}
 
       {(delivery.address || delivery.phone || delivery.name) && (
-        <div className="rounded-[4px] border border-divider bg-paper/60 px-3 py-3">
-          <p className="text-[10px] uppercase tracking-[0.14em] text-ink/45">Deliver to</p>
+        <div className="rounded-[4px] border border-ago-line bg-white/60 px-3 py-3">
+          <p className="text-[10px] uppercase tracking-[0.14em] text-ago-ink/45">Deliver to</p>
           {delivery.name && <p className="mt-1 font-heading font-semibold">{delivery.name}</p>}
-          {delivery.address && <p className="mt-0.5 text-ink/70">{delivery.address}</p>}
+          {delivery.address && <p className="mt-0.5 text-ago-ink/70">{delivery.address}</p>}
           {(delivery.street || delivery.house) && !delivery.address && (
-            <p className="mt-0.5 text-ink/70">
+            <p className="mt-0.5 text-ago-ink/70">
               {[delivery.house, delivery.street, delivery.area].filter(Boolean).join(", ")}
             </p>
           )}
-          {delivery.notes && <p className="mt-1 text-xs text-ink/55">{delivery.notes}</p>}
+          {delivery.notes && <p className="mt-1 text-xs text-ago-ink/55">{delivery.notes}</p>}
           {delivery.phone && (
             <a
               href={`tel:${delivery.phone}`}
-              className="mt-2 inline-block text-gold-deep no-underline"
+              className="mt-2 inline-block text-ago-green-deep no-underline"
             >
               Call customer {delivery.phone}
             </a>
@@ -149,28 +149,28 @@ const JobDetails = ({ job }: { job: any }) => {
       {(pricing.grandTotalGhs != null ||
         pricing.quoteTotalGhs != null ||
         pricing.itemsGhs != null) && (
-        <div className="rounded-[4px] border border-divider bg-paper/60 px-3 py-3">
-          <p className="text-[10px] uppercase tracking-[0.14em] text-ink/45">Collect from customer</p>
+        <div className="rounded-[4px] border border-ago-line bg-white/60 px-3 py-3">
+          <p className="text-[10px] uppercase tracking-[0.14em] text-ago-ink/45">Collect from customer</p>
           <dl className="mt-2 space-y-1 tabular-nums">
             {pricing.itemsGhs != null && (
               <div className="flex justify-between gap-2">
-                <dt className="text-ink/60">Items</dt>
+                <dt className="text-ago-ink/60">Items</dt>
                 <dd>{money(pricing.itemsGhs)}</dd>
               </div>
             )}
             {pricing.deliveryFeeGhs != null && pricing.deliveryFeeGhs > 0 && (
               <div className="flex justify-between gap-2">
-                <dt className="text-ink/60">Delivery fee</dt>
+                <dt className="text-ago-ink/60">Delivery fee</dt>
                 <dd>{money(pricing.deliveryFeeGhs)}</dd>
               </div>
             )}
             {pricing.tipGhs != null && pricing.tipGhs > 0 && (
               <div className="flex justify-between gap-2">
-                <dt className="text-ink/60">Tip</dt>
+                <dt className="text-ago-ink/60">Tip</dt>
                 <dd>{money(pricing.tipGhs)}</dd>
               </div>
             )}
-            <div className="flex justify-between gap-2 border-t border-divider pt-2 font-heading font-semibold">
+            <div className="flex justify-between gap-2 border-t border-ago-line pt-2 font-heading font-semibold">
               <dt>Total</dt>
               <dd>{money(pricing.grandTotalGhs ?? pricing.quoteTotalGhs ?? job.amountGhs)}</dd>
             </div>
@@ -179,8 +179,8 @@ const JobDetails = ({ job }: { job: any }) => {
       )}
 
       {job.voiceNoteUrl && (
-        <div className="rounded-[4px] border border-divider bg-paper/60 px-3 py-3">
-          <p className="text-[10px] uppercase tracking-[0.14em] text-gold-deep">
+        <div className="rounded-[4px] border border-ago-line bg-white/60 px-3 py-3">
+          <p className="text-[10px] uppercase tracking-[0.14em] text-ago-green-deep">
             Customer voice note
           </p>
           <audio src={job.voiceNoteUrl} controls preload="metadata" className="mt-2 w-full" />
@@ -207,12 +207,12 @@ const EarningsBar = ({
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-heading font-semibold">
           {label}
-          <span className="ml-2 font-sans text-xs font-normal text-ink/50">{count} trips</span>
+          <span className="ml-2 font-sans text-xs font-normal text-ago-ink/50">{count} trips</span>
         </span>
         <span className="tabular-nums font-semibold">{money(amount)}</span>
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-[2px] bg-divider">
-        <div className="h-full bg-gold transition-[width] duration-500" style={{ width: `${pct}%` }} />
+      <div className="mt-2 h-2 overflow-hidden rounded-[2px] bg-ago-line">
+        <div className="h-full bg-ago-green transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -360,7 +360,7 @@ const DeliveryDashboard = () => {
               type="button"
               disabled={!canPickUp}
               onClick={() => void pickUp()}
-              className="h-12 border border-gold bg-gold/10 font-heading font-semibold text-gold-deep disabled:opacity-40"
+              className="h-12 border border-ago-green bg-ago-green/10 font-heading font-semibold text-ago-green-deep disabled:opacity-40"
             >
               I don pick am up
             </button>
@@ -368,7 +368,7 @@ const DeliveryDashboard = () => {
               type="button"
               disabled={!canDeliver}
               onClick={() => void markDelivered()}
-              className="h-11 border border-ink font-heading text-sm disabled:opacity-40"
+              className="h-11 border border-ago-ink font-heading text-sm disabled:opacity-40"
             >
               Mark delivered
             </button>
@@ -380,7 +380,7 @@ const DeliveryDashboard = () => {
               <button
                 type="button"
                 onClick={() => void advanceStatic("outForDelivery")}
-                className="h-12 border border-gold bg-gold/10 font-heading font-semibold text-gold-deep"
+                className="h-12 border border-ago-green bg-ago-green/10 font-heading font-semibold text-ago-green-deep"
               >
                 I dey go / pick am
               </button>
@@ -389,7 +389,7 @@ const DeliveryDashboard = () => {
               <button
                 type="button"
                 onClick={() => void advanceStatic("delivered")}
-                className="h-12 border border-ink font-heading font-semibold"
+                className="h-12 border border-ago-ink font-heading font-semibold"
               >
                 Mark delivered
               </button>
@@ -400,7 +400,7 @@ const DeliveryDashboard = () => {
           !DONE.has(activeJob.status) && (
             <button
               type="button"
-              className="h-12 border border-gold bg-gold/10 font-heading font-semibold text-gold-deep"
+              className="h-12 border border-ago-green bg-ago-green/10 font-heading font-semibold text-ago-green-deep"
               onClick={() =>
                 void updateService({
                   type: activeJob.kind,
@@ -419,7 +419,7 @@ const DeliveryDashboard = () => {
           ["enroute", "dispatched"].includes(activeJob.status) && (
             <button
               type="button"
-              className="h-11 border border-ink font-heading text-sm"
+              className="h-11 border border-ago-ink font-heading text-sm"
               onClick={() =>
                 void updateService({
                   type: activeJob.kind,
@@ -439,9 +439,9 @@ const DeliveryDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen-safe bg-paper text-ink">
+    <div className="min-h-screen-safe bg-white text-ago-ink">
       {/* Rider app header — earnings-first like Uber/Yango */}
-      <header className="relative overflow-hidden border-b border-ink bg-ink px-4 pb-6 pt-5 text-paper">
+      <header className="relative overflow-hidden border-b border-ago-ink bg-ago-ink px-4 pb-6 pt-5 text-white">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
@@ -452,11 +452,11 @@ const DeliveryDashboard = () => {
         <div className="relative mx-auto max-w-xl">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-gold">Rider</p>
+              <p className="text-[11px] uppercase tracking-[0.16em] text-ago-green">Rider</p>
               <h1 className="mt-1 truncate font-heading text-2xl font-semibold sm:text-3xl">
                 {me?.name || user?.name || "Rider"}
               </h1>
-              <p className="mt-1 text-sm text-paper/65">
+              <p className="mt-1 text-sm text-white/65">
                 {me?.zone || me?.areaName || "North Accra"}
               </p>
             </div>
@@ -466,8 +466,8 @@ const DeliveryDashboard = () => {
               onClick={() => void onToggle()}
               className={`shrink-0 rounded-[4px] border px-4 py-3 text-left transition-colors ${
                 online
-                  ? "border-gold bg-gold text-ink"
-                  : "border-paper/35 bg-transparent text-paper/80"
+                  ? "border-ago-green bg-ago-green text-ago-ink"
+                  : "border-white/35 bg-transparent text-white/80"
               }`}
             >
               <span className="block text-[10px] uppercase tracking-[0.14em] opacity-70">
@@ -482,33 +482,33 @@ const DeliveryDashboard = () => {
           <button
             type="button"
             onClick={openEarnings}
-            className="mt-6 w-full cursor-pointer rounded-[4px] border border-gold/50 bg-paper/5 px-4 py-4 text-left transition-colors hover:border-gold hover:bg-paper/10 active:scale-[0.99]"
+            className="mt-6 w-full cursor-pointer rounded-[4px] border border-ago-green/50 bg-white/5 px-4 py-4 text-left transition-colors hover:border-ago-green hover:bg-white/10 active:scale-[0.99]"
           >
-            <p className="text-[11px] uppercase tracking-[0.14em] text-paper/50">Today’s earnings</p>
+            <p className="text-[11px] uppercase tracking-[0.14em] text-white/50">Today’s earnings</p>
             <p className="mt-1 font-heading text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">
               {money(today?.todayEstimateGhs ?? 0)}
             </p>
-            <p className="mt-2 text-sm text-gold">
+            <p className="mt-2 text-sm text-ago-green">
               {(today?.todayTrips ?? today?.todayShopDeliveries ?? 0)} trips · Tips{" "}
               {money(today?.todayTipsGhs ?? 0)} · Open week analytics →
             </p>
           </button>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-paper/15 pt-4">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/15 pt-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.12em] text-paper/45">Trips today</p>
+              <p className="text-[10px] uppercase tracking-[0.12em] text-white/45">Trips today</p>
               <p className="mt-0.5 font-heading text-xl font-semibold tabular-nums">
                 {today?.todayTrips ?? today?.todayShopDeliveries ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.12em] text-paper/45">This week</p>
+              <p className="text-[10px] uppercase tracking-[0.12em] text-white/45">This week</p>
               <p className="mt-0.5 font-heading text-xl font-semibold tabular-nums">
                 {money(today?.weekAmountDue ?? 0)}
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.12em] text-paper/45">Week trips</p>
+              <p className="text-[10px] uppercase tracking-[0.12em] text-white/45">Week trips</p>
               <p className="mt-0.5 font-heading text-xl font-semibold tabular-nums">
                 {today?.weekTrips ?? 0}
               </p>
@@ -533,7 +533,7 @@ const DeliveryDashboard = () => {
         {me?.onboardingStatus && !["active", "approved"].includes(me.onboardingStatus) && (
           <Link
             to="/rider-onboarding"
-            className="mt-4 block border border-gold px-4 py-3 font-heading text-gold-deep no-underline"
+            className="mt-4 block border border-ago-green px-4 py-3 font-heading text-ago-green-deep no-underline"
           >
             Finish rider documents →
           </Link>
@@ -542,33 +542,33 @@ const DeliveryDashboard = () => {
         {tab === "home" && (
           <div className="mt-6 space-y-6">
             {!online && (
-              <div className="rounded-[4px] border border-divider bg-white px-4 py-4">
+              <div className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
                 <p className="font-heading text-lg font-semibold">Go online to get offers</p>
-                <p className="mt-1 text-sm text-ink/65">
+                <p className="mt-1 text-sm text-ago-ink/65">
                   Like Yango / Uber — you only see claimable jobs when you are online.
                 </p>
                 <button
                   type="button"
                   disabled={toggling}
                   onClick={() => void onToggle()}
-                  className="mt-4 h-12 w-full border border-gold bg-gold/10 font-heading font-semibold text-gold-deep"
+                  className="mt-4 h-12 w-full border border-ago-green bg-ago-green/10 font-heading font-semibold text-ago-green-deep"
                 >
                   Go online
                 </button>
               </div>
             )}
 
-            <section className="rounded-[4px] border border-gold/60 bg-white px-4 py-5 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
+            <section className="rounded-[4px] border border-ago-green/60 bg-white px-4 py-5 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
               <div className="flex items-center justify-between gap-2">
                 <p className="kicker">Active trip</p>
                 {activeJob && (
-                  <span className="rounded-[4px] border border-gold px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-gold-deep">
+                  <span className="rounded-[4px] border border-ago-green px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-ago-green-deep">
                     {activeJob.status}
                   </span>
                 )}
               </div>
               {!activeJob ? (
-                <p className="mt-3 text-sm text-ink/60">
+                <p className="mt-3 text-sm text-ago-ink/60">
                   No trip in progress.
                   {online ? " Claim an offer when one appears." : " Go online first."}
                 </p>
@@ -577,7 +577,7 @@ const DeliveryDashboard = () => {
                   <h2 className="mt-2 text-balance font-heading text-2xl font-semibold">
                     {activeJob.title}
                   </h2>
-                  <p className="mt-1 text-sm text-ink/70">{activeJob.subtitle}</p>
+                  <p className="mt-1 text-sm text-ago-ink/70">{activeJob.subtitle}</p>
                   <JobDetails job={activeJob} />
                   <ActiveTripActions />
                 </>
@@ -588,45 +588,45 @@ const DeliveryDashboard = () => {
               <button
                 type="button"
                 onClick={() => setTab("offers")}
-                className="flex w-full items-center justify-between border border-divider bg-white px-4 py-4 text-left"
+                className="flex w-full items-center justify-between border border-ago-line bg-white px-4 py-4 text-left"
               >
                 <div>
                   <p className="font-heading font-semibold">New offers nearby</p>
-                  <p className="text-sm text-ink/60">{offerCount} open jobs waiting</p>
+                  <p className="text-sm text-ago-ink/60">{offerCount} open jobs waiting</p>
                 </div>
-                <span className="font-heading text-gold-deep">View →</span>
+                <span className="font-heading text-ago-green-deep">View →</span>
               </button>
             )}
 
-            <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
+            <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
               <p className="kicker">Today snapshot</p>
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-ink/50">Delivery share</p>
+                  <p className="text-ago-ink/50">Delivery share</p>
                   <p className="font-heading text-lg tabular-nums">
                     {money(today?.todayDeliveryShareGhs ?? 0)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-ink/50">Tips</p>
+                  <p className="text-ago-ink/50">Tips</p>
                   <p className="font-heading text-lg tabular-nums">
                     {money(today?.todayTipsGhs ?? 0)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-ink/50">Shop</p>
+                  <p className="text-ago-ink/50">Shop</p>
                   <p className="font-heading text-lg tabular-nums">
                     {today?.todayByLine?.shop ?? 0}
                   </p>
                 </div>
                 <div>
-                  <p className="text-ink/50">Errands / gas</p>
+                  <p className="text-ago-ink/50">Errands / gas</p>
                   <p className="font-heading text-lg tabular-nums">
                     {(today?.todayByLine?.static ?? 0) + (today?.todayByLine?.gas ?? 0)}
                   </p>
                 </div>
               </div>
-              <p className="mt-3 text-xs text-ink/45">
+              <p className="mt-3 text-xs text-ago-ink/45">
                 You keep ~{Math.round((today?.riderSharePct ?? 0.6) * 100)}% of delivery fees +
                 100% of tips. Paid Mondays.
               </p>
@@ -637,13 +637,13 @@ const DeliveryDashboard = () => {
         {tab === "offers" && (
           <section className="mt-6">
             {!online ? (
-              <div className="rounded-[4px] border border-divider bg-white px-4 py-8 text-center">
+              <div className="rounded-[4px] border border-ago-line bg-white px-4 py-8 text-center">
                 <p className="font-heading text-lg font-semibold">You are offline</p>
-                <p className="mt-1 text-sm text-ink/60">Go online to see claimable jobs.</p>
+                <p className="mt-1 text-sm text-ago-ink/60">Go online to see claimable jobs.</p>
                 <button
                   type="button"
                   onClick={() => void onToggle()}
-                  className="mt-4 h-11 border border-gold px-6 font-heading text-gold-deep"
+                  className="mt-4 h-11 border border-ago-green px-6 font-heading text-ago-green-deep"
                 >
                   Go online
                 </button>
@@ -652,7 +652,7 @@ const DeliveryDashboard = () => {
               <>
                 <p className="kicker">Nearby offers</p>
                 <h2 className="mt-1 font-heading text-xl font-semibold">Claim a job</h2>
-                <ul className="mt-4 divide-y divide-divider border-t border-divider">
+                <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
                   {(available?.shop || []).map((o: any) => {
                     const items = (o.cartItems || [])
                       .map((c: any) => `${c.quantity}× ${c.name}`)
@@ -662,25 +662,25 @@ const DeliveryDashboard = () => {
                       <li key={o._id} className="py-4">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-[10px] uppercase tracking-[0.12em] text-gold-deep">
+                            <p className="text-[10px] uppercase tracking-[0.12em] text-ago-green-deep">
                               Shop
                             </p>
                             <p className="font-heading font-semibold">
                               {o.restaurant?.restaurantName || "Shop"}
                             </p>
-                            <p className="mt-0.5 text-xs text-ink/60">
+                            <p className="mt-0.5 text-xs text-ago-ink/60">
                               {[dd.areaName, dd.streetName].filter(Boolean).join(" · ")}
                             </p>
                             {items && (
-                              <p className="mt-1 line-clamp-2 text-sm text-ink/80">{items}</p>
+                              <p className="mt-1 line-clamp-2 text-sm text-ago-ink/80">{items}</p>
                             )}
-                            <p className="mt-1 text-xs tabular-nums text-ink/50">
+                            <p className="mt-1 text-xs tabular-nums text-ago-ink/50">
                               Collect {money(o.grandTotal ?? o.totalAmount)}
                             </p>
                           </div>
                           <button
                             type="button"
-                            className="shrink-0 border border-gold bg-gold/10 px-3 py-2 font-heading text-sm text-gold-deep"
+                            className="shrink-0 border border-ago-green bg-ago-green/10 px-3 py-2 font-heading text-sm text-ago-green-deep"
                             onClick={() =>
                               void assignOrder(o._id).then(() => {
                                 toast.success("Claimed — see Active trip");
@@ -699,17 +699,17 @@ const DeliveryDashboard = () => {
                     <li key={o._id} className="py-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-[10px] uppercase tracking-[0.12em] text-gold-deep">
+                          <p className="text-[10px] uppercase tracking-[0.12em] text-ago-green-deep">
                             Send a rider
                           </p>
-                          <p className="mt-1 whitespace-pre-wrap text-sm text-ink/85">
+                          <p className="mt-1 whitespace-pre-wrap text-sm text-ago-ink/85">
                             {o.staticOrder || o.deliveryLocation}
                           </p>
-                          <p className="mt-1 text-xs text-ink/55">To: {o.deliveryLocation}</p>
+                          <p className="mt-1 text-xs text-ago-ink/55">To: {o.deliveryLocation}</p>
                         </div>
                         <button
                           type="button"
-                          className="shrink-0 border border-gold bg-gold/10 px-3 py-2 font-heading text-sm text-gold-deep"
+                          className="shrink-0 border border-ago-green bg-ago-green/10 px-3 py-2 font-heading text-sm text-ago-green-deep"
                           onClick={async () => {
                             try {
                               const res = await apiFetch(
@@ -741,13 +741,13 @@ const DeliveryDashboard = () => {
                   {(available?.gas || []).map((o: any) => (
                     <li key={o._id} className="flex items-center justify-between gap-3 py-4">
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-gold-deep">Gas</p>
+                        <p className="text-[10px] uppercase tracking-[0.12em] text-ago-green-deep">Gas</p>
                         <p className="font-heading font-semibold">{o.deliveryAddress}</p>
-                        <p className="text-xs tabular-nums text-ink/50">{money(o.totalAmount)}</p>
+                        <p className="text-xs tabular-nums text-ago-ink/50">{money(o.totalAmount)}</p>
                       </div>
                       <button
                         type="button"
-                        className="shrink-0 border border-gold bg-gold/10 px-3 py-2 font-heading text-sm text-gold-deep"
+                        className="shrink-0 border border-ago-green bg-ago-green/10 px-3 py-2 font-heading text-sm text-ago-green-deep"
                         onClick={() =>
                           void claimServiceOrder({ type: "gas", orderId: o._id }).then(() => {
                             toast.success("Claimed");
@@ -763,14 +763,14 @@ const DeliveryDashboard = () => {
                   {(available?.wellness || []).map((o: any) => (
                     <li key={o._id} className="flex items-center justify-between gap-3 py-4">
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-gold-deep">
+                        <p className="text-[10px] uppercase tracking-[0.12em] text-ago-green-deep">
                           Wellness
                         </p>
                         <p className="font-heading font-semibold">{o.deliveryAddress}</p>
                       </div>
                       <button
                         type="button"
-                        className="shrink-0 border border-gold bg-gold/10 px-3 py-2 font-heading text-sm text-gold-deep"
+                        className="shrink-0 border border-ago-green bg-ago-green/10 px-3 py-2 font-heading text-sm text-ago-green-deep"
                         onClick={() =>
                           void claimServiceOrder({ type: "wellness", orderId: o._id }).then(
                             () => {
@@ -786,7 +786,7 @@ const DeliveryDashboard = () => {
                     </li>
                   ))}
                   {!offerCount && (
-                    <li className="py-10 text-center text-sm text-ink/50">
+                    <li className="py-10 text-center text-sm text-ago-ink/50">
                       No open offers right now — stay online.
                     </li>
                   )}
@@ -798,20 +798,20 @@ const DeliveryDashboard = () => {
 
         {tab === "earnings" && (
           <section className="mt-6 space-y-6">
-            <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
+            <div className="rounded-[4px] border border-ago-line bg-white px-4 py-5">
               <p className="kicker">Today</p>
               <p className="mt-2 font-heading text-4xl font-semibold tabular-nums">
                 {money(today?.todayEstimateGhs ?? 0)}
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <div className="border border-divider px-3 py-3">
-                  <p className="text-ink/50">Fee share</p>
+                <div className="border border-ago-line px-3 py-3">
+                  <p className="text-ago-ink/50">Fee share</p>
                   <p className="font-heading text-xl tabular-nums">
                     {money(today?.todayDeliveryShareGhs ?? 0)}
                   </p>
                 </div>
-                <div className="border border-divider px-3 py-3">
-                  <p className="text-ink/50">Tips</p>
+                <div className="border border-ago-line px-3 py-3">
+                  <p className="text-ago-ink/50">Tips</p>
                   <p className="font-heading text-xl tabular-nums">
                     {money(today?.todayTipsGhs ?? 0)}
                   </p>
@@ -819,26 +819,26 @@ const DeliveryDashboard = () => {
               </div>
             </div>
 
-            <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
+            <div className="rounded-[4px] border border-ago-line bg-white px-4 py-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="kicker">This week</p>
                   <p className="mt-2 font-heading text-3xl font-semibold tabular-nums">
                     {money(today?.weekAmountDue ?? 0)}
                   </p>
-                  <p className="mt-1 text-sm text-ink/60">
+                  <p className="mt-1 text-sm text-ago-ink/60">
                     {today?.weekTrips ?? 0} trips ·{" "}
                     {today?.weekIsPaid ? "Paid" : "Pending Monday payout"}
                   </p>
                 </div>
               </div>
               {today?.weekStart && (
-                <p className="mt-2 text-xs text-ink/45">
+                <p className="mt-2 text-xs text-ago-ink/45">
                   {new Date(today.weekStart).toLocaleDateString()} –{" "}
                   {today.weekEnd ? new Date(today.weekEnd).toLocaleDateString() : "Sun"}
                 </p>
               )}
-              <div className="mt-4 divide-y divide-divider border-t border-divider">
+              <div className="mt-4 divide-y divide-ago-line border-t border-ago-line">
                 {weekLines.map((l) => (
                   <EarningsBar
                     key={l.key}
@@ -851,27 +851,27 @@ const DeliveryDashboard = () => {
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-ink/50">
+            <p className="text-xs leading-relaxed text-ago-ink/50">
               Earnings are your share of delivery / service fees plus tips. Item totals go to the
               shop — you collect them for the customer, but they are not your pay.
             </p>
 
-            <div className="rounded-[4px] border border-divider bg-white px-4 py-5">
+            <div className="rounded-[4px] border border-ago-line bg-white px-4 py-5">
               <p className="kicker">End of day</p>
               <h3 className="mt-1 font-heading text-lg font-semibold">Cash remittance</h3>
-              <p className="mt-1 text-sm text-ink/60">
+              <p className="mt-1 text-sm text-ago-ink/60">
                 Hand over <strong>all</strong> customer cash to your handler end of day. Your fee
                 share + tips are paid on Monday — do not keep them in cash.
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-ink/50">Collected (est.)</p>
+                  <p className="text-ago-ink/50">Collected (est.)</p>
                   <p className="font-heading text-xl tabular-nums">
                     {money(remittance?.expectedCollectedGhs)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-ink/50">Due Monday (fees+tips)</p>
+                  <p className="text-ago-ink/50">Due Monday (fees+tips)</p>
                   <p className="font-heading text-xl tabular-nums">
                     {money(
                       remittance?.mondayDueGhs ??
@@ -881,13 +881,13 @@ const DeliveryDashboard = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-ink/50">Hand to handler</p>
-                  <p className="font-heading text-xl tabular-nums text-gold-deep">
+                  <p className="text-ago-ink/50">Hand to handler</p>
+                  <p className="font-heading text-xl tabular-nums text-ago-green-deep">
                     {money(remittance?.expectedRemitGhs)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-ink/50">Status</p>
+                  <p className="text-ago-ink/50">Status</p>
                   <p className="font-heading text-sm uppercase tracking-[0.12em]">
                     {(remittance?.status || "open").replace(/_/g, " ")}
                   </p>
@@ -912,14 +912,14 @@ const DeliveryDashboard = () => {
               )}
               {remittance &&
                 !["handler_confirmed", "admin_cleared"].includes(remittance.status) && (
-                  <div className="mt-4 space-y-2 border-t border-divider pt-4">
+                  <div className="mt-4 space-y-2 border-t border-ago-line pt-4">
                     <label className="block text-sm">
                       Amount handing to handler (₵)
                       <input
                         type="number"
                         min={0}
                         step="0.01"
-                        className="mt-1 w-full border border-divider px-3 py-2 tabular-nums"
+                        className="mt-1 w-full border border-ago-line px-3 py-2 tabular-nums"
                         placeholder={String(remittance.expectedRemitGhs ?? 0)}
                         value={remitAmount}
                         onChange={(e) => setRemitAmount(e.target.value)}
@@ -927,7 +927,7 @@ const DeliveryDashboard = () => {
                     </label>
                     <input
                       type="text"
-                      className="w-full border border-divider px-3 py-2 text-sm"
+                      className="w-full border border-ago-line px-3 py-2 text-sm"
                       placeholder="Note (optional)"
                       value={remitNote}
                       onChange={(e) => setRemitNote(e.target.value)}
@@ -935,7 +935,7 @@ const DeliveryDashboard = () => {
                     <button
                       type="button"
                       disabled={submittingRemit}
-                      className="w-full border border-gold py-2 font-heading text-gold-deep"
+                      className="w-full border border-ago-green py-2 font-heading text-ago-green-deep"
                       onClick={() => {
                         const amount =
                           remitAmount === ""
@@ -971,24 +971,24 @@ const DeliveryDashboard = () => {
           <section className="mt-6">
             <p className="kicker">Activity</p>
             <h2 className="mt-1 font-heading text-xl font-semibold">All my jobs</h2>
-            <ul className="mt-4 divide-y divide-divider border-t border-divider">
+            <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
               {jobs.slice(0, 25).map((j) => (
                 <li key={`${j.kind}-${j.id}`} className="py-4">
                   <div className="flex justify-between gap-2">
                     <p className="font-heading font-semibold">{j.title}</p>
-                    <span className="text-xs uppercase tracking-[0.12em] text-gold-deep">
+                    <span className="text-xs uppercase tracking-[0.12em] text-ago-green-deep">
                       {j.kind}
                     </span>
                   </div>
-                  <p className="text-sm text-ink/70">{j.subtitle}</p>
-                  <p className="mt-1 text-xs tabular-nums text-ink/50">
+                  <p className="text-sm text-ago-ink/70">{j.subtitle}</p>
+                  <p className="mt-1 text-xs tabular-nums text-ago-ink/50">
                     {j.status}
                     {j.amountGhs != null ? ` · ${money(j.amountGhs)}` : ""}
                     {isActiveInboxStatus(j.status) ? " · active" : ""}
                   </p>
                   {isActiveInboxStatus(j.status) && (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-sm text-gold-deep">
+                      <summary className="cursor-pointer text-sm text-ago-green-deep">
                         View details
                       </summary>
                       <JobDetails job={j} />
@@ -997,7 +997,7 @@ const DeliveryDashboard = () => {
                 </li>
               ))}
               {!jobs.length && (
-                <li className="py-8 text-center text-sm text-ink/50">
+                <li className="py-8 text-center text-sm text-ago-ink/50">
                   No jobs yet — go online and claim an offer.
                 </li>
               )}

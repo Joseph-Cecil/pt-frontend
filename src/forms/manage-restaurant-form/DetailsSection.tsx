@@ -9,7 +9,7 @@ const DetailsSection = () => {
   return (
     <div className="space-y-6">
       <div className="border-b pb-4 mb-2">
-        <h2 className="text-xl font-semibold text-ago-ink dark:text-gray-200">Shop Details</h2>
+        <h2 className="text-xl font-semibold text-ago-ink">Shop Details</h2>
         <FormDescription className="text-sm text-ago-muted mt-1">
           Enter accurate information to help customers find and contact your shop
         </FormDescription>
@@ -22,14 +22,14 @@ const DetailsSection = () => {
           name="restaurantName" 
           render={({field}) => (
             <FormItem>
-              <FormLabel className="flex items-center gap-2 text-ago-ink dark:text-gray-300">
+              <FormLabel className="flex items-center gap-2 text-ago-ink">
                 <Store className="h-4 w-4 text-ago-muted" />
                 Shop Name
               </FormLabel>
               <FormControl>
                 <Input 
                   {...field} 
-                  className="bg-white dark:bg-gray-800 border-ago-line"
+                  className="bg-white border-ago-line"
                   placeholder="Enter your shop's name"
                 />
               </FormControl>
@@ -43,7 +43,7 @@ const DetailsSection = () => {
           name="phoneNumber"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="flex items-center gap-2 text-ago-ink dark:text-gray-300">
+              <FormLabel className="flex items-center gap-2 text-ago-ink">
                 <Phone className="h-4 w-4 text-ago-muted" />
                 Phone Number
               </FormLabel>
@@ -53,7 +53,7 @@ const DetailsSection = () => {
                   placeholder="e.g., +233 XX XXX XXXX" 
                   type="tel"
                   inputMode="tel"
-                  className="bg-white dark:bg-gray-800 border-ago-line"
+                  className="bg-white border-ago-line"
                 />
               </FormControl>
               <FormMessage />
@@ -63,8 +63,8 @@ const DetailsSection = () => {
       </div>
       
       {/* Location Group */}
-      <div className="pt-2 border-t border-ago-line dark:border-gray-800">
-        <h3 className="text-sm font-medium text-ago-muted dark:text-gray-400 mb-4">Location Information</h3>
+      <div className="pt-2 border-t border-ago-line">
+        <h3 className="text-sm font-medium text-ago-muted mb-4">Location Information</h3>
         
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField 
@@ -72,14 +72,14 @@ const DetailsSection = () => {
             name="areaName" 
             render={({field}) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-2 text-ago-ink dark:text-gray-300">
+                <FormLabel className="flex items-center gap-2 text-ago-ink">
                   <MapPin className="h-4 w-4 text-ago-muted" />
                   Area Name
                 </FormLabel>
                 <FormControl>
                   <Input 
                     {...field} 
-                    className="bg-white dark:bg-gray-800 border-ago-line" 
+                    className="bg-white border-ago-line" 
                     placeholder="e.g., Accra Central, Tema"
                   />
                 </FormControl>
@@ -93,14 +93,14 @@ const DetailsSection = () => {
             name="location" 
             render={({field}) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-2 text-ago-ink dark:text-gray-300">
+                <FormLabel className="flex items-center gap-2 text-ago-ink">
                   <Navigation className="h-4 w-4 text-ago-muted" />
                   Shop Address
                 </FormLabel>
                 <FormControl>
                   <Input 
                     {...field} 
-                    className="bg-white dark:bg-gray-800 border-ago-line" 
+                    className="bg-white border-ago-line" 
                     placeholder="Detailed address for deliveries"
                   />
                 </FormControl>
@@ -112,15 +112,15 @@ const DetailsSection = () => {
       </div>
       
       {/* Delivery Settings */}
-      <div className="pt-2 border-t border-ago-line dark:border-gray-800">
-        <h3 className="text-sm font-medium text-ago-muted dark:text-gray-400 mb-4">Delivery Settings</h3>
+      <div className="pt-2 border-t border-ago-line">
+        <h3 className="text-sm font-medium text-ago-muted mb-4">Delivery Settings</h3>
         
         <FormField 
           control={control} 
           name="estimateDeliveryTime" 
           render={({field}) => (
             <FormItem className="max-w-xs">
-              <FormLabel className="flex items-center gap-2 text-ago-ink dark:text-gray-300">
+              <FormLabel className="flex items-center gap-2 text-ago-ink">
                 <Clock className="h-4 w-4 text-ago-muted" />
                 Estimated Pickup Time
               </FormLabel>
@@ -128,7 +128,7 @@ const DetailsSection = () => {
                 <div className="relative">
                   <Input 
                     {...field} 
-                    className="bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 pr-12" 
+                    className="bg-white border-ago-line pr-12" 
                     placeholder="30"
                     type="number"
                     min="1"

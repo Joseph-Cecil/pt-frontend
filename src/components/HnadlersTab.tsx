@@ -47,7 +47,7 @@ const HandlerCard = memo(({
           {/* Header */}
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-3 flex-1">
-              <div className="w-12 h-12 rounded-[4px] border border-divider bg-surface flex items-center justify-center text-ink font-bold text-lg">
+              <div className="w-12 h-12 rounded-[4px] border border-ago-line bg-ago-sand flex items-center justify-center text-ago-ink font-bold text-lg">
                 {handler.name?.charAt(0) || 'H'}
               </div>
               <div className="flex-1 min-w-0">
@@ -58,9 +58,9 @@ const HandlerCard = memo(({
                 </Badge>
               </div>
             </div>
-            <div className="text-center border border-divider bg-white px-3 py-2 rounded-[4px]">
-              <div className="font-heading text-2xl font-semibold tabular-nums text-ink">{handler.deliveryPersonnelCount || 0}</div>
-              <div className="text-xs uppercase text-ink/50">Personnel</div>
+            <div className="text-center border border-ago-line bg-white px-3 py-2 rounded-[4px]">
+              <div className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{handler.deliveryPersonnelCount || 0}</div>
+              <div className="text-xs uppercase text-ago-ink/50">Personnel</div>
             </div>
           </div>
 
@@ -136,7 +136,7 @@ const HandlersTab = memo(() => {
     return (
       <div className="flex justify-center py-12">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-gold-deep mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-ago-green-deep mx-auto mb-2" />
           <p className="text-sm text-ago-muted">Loading handlers...</p>
         </div>
       </div>
@@ -153,7 +153,7 @@ const HandlersTab = memo(() => {
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="border border-gold text-gold-deep bg-transparent hover:bg-transparent w-full sm:w-auto">
+            <Button className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent w-full sm:w-auto">
               <UserPlus className="w-4 h-4 mr-2" />
               Create Handler
             </Button>
@@ -246,7 +246,7 @@ const HandlersTab = memo(() => {
                 <Button
                   type="submit"
                   disabled={createHandlerMutation.isLoading}
-                  className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+                  className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
                 >
                   {createHandlerMutation.isLoading ? (
                     <>
@@ -291,7 +291,7 @@ const HandlersTab = memo(() => {
               <p className="text-ago-muted mb-4">Create your first handler to start managing delivery personnel.</p>
               <Button 
                 onClick={() => setIsCreateDialogOpen(true)}
-                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+                className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
               >
                 <UserPlus className="w-4 h-4 mr-2" />
                 Create First Handler
@@ -318,23 +318,23 @@ const HandlersTab = memo(() => {
           <CardContent>
             {isLoadingPersonnel ? (
               <div className="text-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin text-gold-deep mx-auto mb-2" />
+                <Loader2 className="w-6 h-6 animate-spin text-ago-green-deep mx-auto mb-2" />
                 <p className="text-sm text-ago-muted">Loading personnel...</p>
               </div>
             ) : handlerPersonnel?.deliveryPersonnel && handlerPersonnel.deliveryPersonnel.length > 0 ? (
               <div className="space-y-4">
-                <div className="p-4 rounded-[4px] border border-divider bg-surface">
-                  <h4 className="font-semibold text-ink">
+                <div className="p-4 rounded-[4px] border border-ago-line bg-ago-sand">
+                  <h4 className="font-semibold text-ago-ink">
                     {handlerPersonnel.handler.name}
                   </h4>
-                  <p className="text-sm text-ink/60">{handlerPersonnel.handler.email}</p>
+                  <p className="text-sm text-ago-ink/60">{handlerPersonnel.handler.email}</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {handlerPersonnel.deliveryPersonnel.map((person: any) => (
                     <Card key={person._id} className="p-4">
                       <div className="space-y-2">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-[4px] border border-divider bg-surface flex items-center justify-center text-ink font-bold">
+                          <div className="w-10 h-10 rounded-[4px] border border-ago-line bg-ago-sand flex items-center justify-center text-ago-ink font-bold">
                             {person.name?.charAt(0) || 'D'}
                           </div>
                           <h5 className="font-semibold">{person.name}</h5>

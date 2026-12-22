@@ -37,11 +37,11 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-ago-line dark:border-gray-800"
+      className="bg-white rounded-lg shadow-sm border border-ago-line"
     >
       <CardHeader className="pb-4">
         <CardTitle className="flex items-center gap-2 text-xl font-semibold">
-          <ShoppingBag className="w-5 h-5 text-gold" />
+          <ShoppingBag className="w-5 h-5 text-ago-green" />
           Order Summary
         </CardTitle>
       </CardHeader>
@@ -60,26 +60,26 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
                 transition={{ duration: 0.2, delay: index * 0.05 }}
                 className="group"
               >
-                <div className="flex justify-between items-center p-3 rounded-lg bg-ago-sand dark:bg-gray-800/50 hover:bg-ago-sand dark:hover:bg-gray-800 transition-colors">
+                <div className="flex justify-between items-center p-3 rounded-lg bg-ago-sand hover:bg-ago-sand transition-colors">
                   <div className="flex items-center gap-3">
                     <Badge
                       variant="secondary"
-                      className="bg-surface text-gold-deep dark:bg-gold/20 dark:text-gold border-0"
+                      className="bg-ago-sand text-ago-green-deep border-0"
                     >
                       {item.quantity}x
                     </Badge>
-                    <span className="font-medium text-ago-ink dark:text-gray-300">
+                    <span className="font-medium text-ago-ink">
                       {item.name}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold text-ago-ink dark:text-gray-100">
+                    <span className="font-semibold text-ago-ink">
                       ₵{(item.price * item.quantity).toFixed(2)}
                     </span>
                     <button
                       onClick={() => removeFromCart(item)}
-                      className="p-1.5 rounded-md text-ago-muted hover:text-ago-red hover:bg-ago-red-tint dark:hover:bg-red-900/20 opacity-0 group-hover:opacity-100 transition-all"
+                      className="p-1.5 rounded-md text-ago-muted hover:text-ago-red hover:bg-ago-red-tint opacity-0 group-hover:opacity-100 transition-all"
                       aria-label={`Remove ${item.name} from cart`}
                     >
                       <Trash2 size={16} />
@@ -96,8 +96,8 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
               animate={{ opacity: 1 }}
               className="text-center py-12"
             >
-              <ShoppingBag className="w-12 h-12 mx-auto mb-3 text-ago-muted dark:text-gray-700" />
-              <p className="text-ago-muted dark:text-gray-400">Your cart is empty</p>
+              <ShoppingBag className="w-12 h-12 mx-auto mb-3 text-ago-muted" />
+              <p className="text-ago-muted">Your cart is empty</p>
             </m.div>
           )}
         </div>
@@ -109,8 +109,8 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
             {/* Subtotal */}
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-ago-muted dark:text-gray-400">Subtotal</span>
-                <span className="text-ago-ink dark:text-gray-100">
+                <span className="text-ago-muted">Subtotal</span>
+                <span className="text-ago-ink">
                   ₵{(getTotalCost() - deliveryFee).toFixed(2)}
                 </span>
               </div>
@@ -119,9 +119,9 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2 text-sm">
                   <Package className="w-4 h-4 text-ago-muted" />
-                  <span className="text-ago-muted dark:text-gray-400">Delivery</span>
+                  <span className="text-ago-muted">Delivery</span>
                 </div>
-                <span className="text-sm text-ago-ink dark:text-gray-100">
+                <span className="text-sm text-ago-ink">
                   ₵{deliveryFee.toFixed(2)}
                 </span>
               </div>
@@ -132,14 +132,14 @@ const OrderSummary = ({ cartItems, removeFromCart, setTotalCost, restaurantAreaN
             {/* Total */}
             <div className="pt-2">
               <div className="flex justify-between items-center">
-                <span className="text-lg font-semibold text-ago-ink dark:text-gray-100">
+                <span className="text-lg font-semibold text-ago-ink">
                   Total
                 </span>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-gold-deep dark:text-gold">
+                  <div className="text-2xl font-bold text-ago-green-deep">
                     ₵{getTotalCost().toFixed(2)}
                   </div>
-                  <p className="text-xs text-ago-muted dark:text-gray-400">
+                  <p className="text-xs text-ago-muted">
                     Including Delivery Fee
                   </p>
                 </div>

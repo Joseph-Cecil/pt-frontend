@@ -27,7 +27,7 @@ const ManageRestaurantPage = () => {
   if (!isAuthenticated) return <Navigate to="/login?returnTo=/manage-shop" replace />;
 
   if (isLoading && !restaurant) {
-    return <div className="bg-paper px-4 py-16 text-center text-ink">Loading…</div>;
+    return <div className="bg-white px-4 py-16 text-center text-ago-ink">Loading…</div>;
   }
 
   if (!restaurant) {
@@ -145,15 +145,15 @@ const VendorHub = ({
   };
 
   return (
-    <div className="min-h-screen-safe bg-paper text-ink">
-      <header className="border-b border-ink bg-ink px-4 py-5 text-paper">
+    <div className="min-h-screen-safe bg-white text-ago-ink">
+      <header className="border-b border-ago-ink bg-ago-ink px-4 py-5 text-white">
         <div className="mx-auto flex max-w-xl items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-gold">Your shop</p>
+            <p className="text-[11px] uppercase tracking-[0.16em] text-ago-green">Your shop</p>
             <h1 className="mt-1 text-balance font-heading text-3xl font-semibold">
               {restaurant.restaurantName}
             </h1>
-            <p className="mt-1 text-sm text-paper/70">
+            <p className="mt-1 text-sm text-white/70">
               {restaurant.areaName}
               {!restaurant.verified
                 ? " · awaiting verification"
@@ -168,8 +168,8 @@ const VendorHub = ({
             onClick={toggleOpen}
             className={`shrink-0 border px-3 py-2 text-sm font-heading ${
               restaurant.isOpen !== false
-                ? "border-gold text-gold"
-                : "border-paper/40 text-paper/60"
+                ? "border-ago-green text-ago-green"
+                : "border-white/40 text-white/60"
             }`}
           >
             {restaurant.isOpen !== false ? "Shop open" : "Shop closed"}
@@ -185,7 +185,7 @@ const VendorHub = ({
           className="mb-6 h-40 w-full"
         />
 
-        <nav className="flex gap-1 border-b border-divider text-sm">
+        <nav className="flex gap-1 border-b border-ago-line text-sm">
           {(
             [
               ["home", "Home"],
@@ -198,7 +198,7 @@ const VendorHub = ({
               type="button"
               onClick={() => setTab(id)}
               className={`flex-1 border-b-2 py-3 font-heading ${
-                tab === id ? "border-gold text-gold-deep" : "border-transparent text-ink/50"
+                tab === id ? "border-ago-green text-ago-green-deep" : "border-transparent text-ago-ink/50"
               }`}
             >
               {label}
@@ -215,13 +215,13 @@ const VendorHub = ({
               <Stat label="Avg prep" value={`${prep} min`} />
             </div>
             {rejectPct > 10 && (
-              <p className="mt-4 rounded-[4px] border border-divider bg-white px-3 py-2 text-sm">
+              <p className="mt-4 rounded-[4px] border border-ago-line bg-white px-3 py-2 text-sm">
                 Rejection rate {rejectPct}% — above 10% and your shop drops down the list.
               </p>
             )}
             <Link
               to="/vendor/payouts"
-              className="mt-6 flex h-11 items-center justify-center border border-gold font-heading font-semibold text-gold-deep no-underline"
+              className="mt-6 flex h-11 items-center justify-center border border-ago-green font-heading font-semibold text-ago-green-deep no-underline"
             >
               Order payouts
             </Link>
@@ -232,7 +232,7 @@ const VendorHub = ({
         {tab === "orders" && (
           <div className="mt-4">
             {actionable.length === 0 ? (
-              <p className="py-12 text-center text-sm text-ink/60">No open orders.</p>
+              <p className="py-12 text-center text-sm text-ago-ink/60">No open orders.</p>
             ) : (
               actionable.map((o) => <VendorOrderCard key={o._id} order={o} />)
             )}
@@ -241,11 +241,11 @@ const VendorHub = ({
 
         {tab === "menu" && (
           <div className="mt-6">
-            <p className="text-sm text-ink/70">
+            <p className="text-sm text-ago-ink/70">
               Hours {restaurant.openingHours?.open || "06:00"}–
               {restaurant.openingHours?.close || "20:00"} · tap sold-out when you run out
             </p>
-            <ul className="mt-4 divide-y divide-divider border-t border-divider">
+            <ul className="mt-4 divide-y divide-ago-line border-t border-ago-line">
               {(restaurant.menuItems || []).map((item) => (
                 <li key={item._id} className="flex items-center gap-3 py-3">
                   <PlateImage
@@ -260,7 +260,7 @@ const VendorHub = ({
                       type="number"
                       step="0.5"
                       min="0.5"
-                      className="mt-1 w-28 rounded-[4px] border border-divider bg-white px-2 py-1 text-sm tabular-nums"
+                      className="mt-1 w-28 rounded-[4px] border border-ago-line bg-white px-2 py-1 text-sm tabular-nums"
                       defaultValue={item.price}
                       onBlur={(e) => {
                         const v = Number(e.target.value);
@@ -273,7 +273,7 @@ const VendorHub = ({
                     disabled={saving}
                     onClick={() => toggleSoldOut(item._id)}
                     className={`shrink-0 border px-3 py-2 text-xs font-heading ${
-                      item.soldOut ? "border-ink text-ink" : "border-divider text-ink/50"
+                      item.soldOut ? "border-ago-ink text-ago-ink" : "border-ago-line text-ago-ink/50"
                     }`}
                   >
                     {item.soldOut ? "Sold out" : "In stock"}
@@ -290,7 +290,7 @@ const VendorHub = ({
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
   <div>
-    <p className="text-xs uppercase tracking-[0.12em] text-ink/50">{label}</p>
+    <p className="text-xs uppercase tracking-[0.12em] text-ago-ink/50">{label}</p>
     <p className="mt-1 font-heading text-2xl font-semibold tabular-nums">{value}</p>
   </div>
 );

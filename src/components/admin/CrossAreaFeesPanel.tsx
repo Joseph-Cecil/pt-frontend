@@ -66,32 +66,32 @@ const CrossAreaFeesPanel = () => {
 
   if (!areas.length) {
     return (
-      <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
+      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
         <h3 className="font-heading text-lg font-semibold">Cross-area delivery fees</h3>
-        <p className="mt-1 text-sm text-ink/60">Loading launch areas…</p>
+        <p className="mt-1 text-sm text-ago-ink/60">Loading launch areas…</p>
       </section>
     );
   }
 
   return (
-    <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
+    <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
       <h3 className="font-heading text-lg font-semibold">Cross-area delivery fees</h3>
-      <p className="mt-1 text-sm text-ink/65">
+      <p className="mt-1 text-sm text-ago-ink/65">
         Same-area deliveries use the <strong>default delivery fee</strong> above. Set what to
         charge when the shop is in one neighbourhood and the customer is in another (buy from →
         deliver to).
       </p>
 
-      <div className="mt-4 overflow-x-auto border border-divider">
+      <div className="mt-4 overflow-x-auto border border-ago-line">
         <table className="w-full min-w-[28rem] text-left text-sm">
-          <thead className="border-b border-divider bg-paper/80 text-xs uppercase tracking-wide text-ink/50">
+          <thead className="border-b border-ago-line bg-white/80 text-xs uppercase tracking-wide text-ago-ink/50">
             <tr>
               <th className="px-3 py-2 font-normal">Buy from (shop)</th>
               <th className="px-3 py-2 font-normal">Deliver to</th>
               <th className="px-3 py-2 font-normal tabular-nums">Fee ₵</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-divider">
+          <tbody className="divide-y divide-ago-line">
             {pairs.map(({ key, from, to }) => (
               <tr key={key}>
                 <td className="px-3 py-2">{from.name}</td>
@@ -102,7 +102,7 @@ const CrossAreaFeesPanel = () => {
                     min={1}
                     max={30}
                     step={1}
-                    className="h-9 w-24 rounded-[4px] border border-divider px-2 tabular-nums"
+                    className="h-9 w-24 rounded-[4px] border border-ago-line px-2 tabular-nums"
                     value={draft[key] ?? ""}
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, [key]: e.target.value }))
@@ -118,7 +118,7 @@ const CrossAreaFeesPanel = () => {
       <button
         type="button"
         disabled={saving}
-        className="mt-4 h-11 border border-gold px-4 font-heading font-semibold text-gold-deep disabled:opacity-50"
+        className="mt-4 h-11 border border-ago-green px-4 font-heading font-semibold text-ago-green-deep disabled:opacity-50"
         onClick={() => void save()}
       >
         {saving ? "Saving…" : "Save cross-area fees"}

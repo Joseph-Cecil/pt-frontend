@@ -36,7 +36,7 @@ const ShopCard = memo(({
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-3 flex-1">
-            <div className="w-12 h-12 rounded-[4px] border border-divider bg-surface flex items-center justify-center text-ink font-bold text-lg">
+            <div className="w-12 h-12 rounded-[4px] border border-ago-line bg-ago-sand flex items-center justify-center text-ago-ink font-bold text-lg">
               {shop.restaurantName?.charAt(0) || 'S'}
             </div>
             <div className="flex-1 min-w-0">
@@ -182,7 +182,7 @@ const ShopsTab = memo(() => {
     return (
       <div className="flex justify-center py-12">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-gold-deep mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-ago-green-deep mx-auto mb-2" />
           <p className="text-sm text-ago-muted">Loading shops...</p>
         </div>
       </div>
@@ -193,21 +193,21 @@ const ShopsTab = memo(() => {
     <div className="space-y-4">
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50">Total Shops</p>
-          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.total}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50">Total Shops</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.total}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50">Verified</p>
-          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.verified}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50">Verified</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.verified}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50">Active</p>
-          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.active}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50">Active</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.active}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50">Inactive</p>
-          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.inactive}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50">Inactive</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.inactive}</p>
         </div>
       </div>
 

@@ -52,7 +52,7 @@ const MobileMoneyAdminTable = memo(() => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-gold" />
+        <Loader2 className="w-8 h-8 animate-spin text-ago-green" />
       </div>
     );
   }
@@ -62,21 +62,21 @@ const MobileMoneyAdminTable = memo(() => {
       {/* Stats Cards - Horizontal Scroll */}
       <div className="overflow-x-auto -mx-4 px-4 pb-2">
         <div className="flex gap-3 min-w-max">
-          <div className="border border-divider bg-white p-4 min-w-[140px]">
-            <p className="text-xs uppercase text-ink/50">Total</p>
-            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.total}</p>
+          <div className="border border-ago-line bg-white p-4 min-w-[140px]">
+            <p className="text-xs uppercase text-ago-ink/50">Total</p>
+            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.total}</p>
           </div>
-          <div className="border border-divider bg-white p-4 min-w-[140px]">
-            <p className="text-xs uppercase text-ink/50">Pending</p>
-            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.pending}</p>
+          <div className="border border-ago-line bg-white p-4 min-w-[140px]">
+            <p className="text-xs uppercase text-ago-ink/50">Pending</p>
+            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.pending}</p>
           </div>
-          <div className="border border-divider bg-white p-4 min-w-[140px]">
-            <p className="text-xs uppercase text-ink/50">Completed</p>
-            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{stats.completed}</p>
+          <div className="border border-ago-line bg-white p-4 min-w-[140px]">
+            <p className="text-xs uppercase text-ago-ink/50">Completed</p>
+            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.completed}</p>
           </div>
-          <div className="border border-divider bg-white p-4 min-w-[160px]">
-            <p className="text-xs uppercase text-ink/50">Amount</p>
-            <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-ink">₵{stats.totalAmount.toFixed(2)}</p>
+          <div className="border border-ago-line bg-white p-4 min-w-[160px]">
+            <p className="text-xs uppercase text-ago-ink/50">Amount</p>
+            <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-ago-ink">₵{stats.totalAmount.toFixed(2)}</p>
           </div>
         </div>
       </div>

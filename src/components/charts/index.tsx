@@ -11,7 +11,7 @@ export const BarChart = ({ data }: { data: any[] }) => {
         {data.map((item, index) => (
           <div key={index} className="flex-1 flex flex-col items-center">
             <div 
-              className="w-full bg-paper0 rounded-t-sm"
+              className="w-full rounded-t-sm"
               style={{ 
                 height: `${(item.total / maxValue) * 100}%`,
                 minHeight: '4px'

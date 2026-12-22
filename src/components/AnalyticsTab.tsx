@@ -43,9 +43,9 @@ const MetricCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
-      <div className="border border-divider bg-white p-4">
+      <div className="border border-ago-line bg-white p-4">
         <div className="flex items-start justify-between mb-2">
-          <Icon className="w-5 h-5 text-ink/40" />
+          <Icon className="w-5 h-5 text-ago-ink/40" />
           {trend && (
             <Badge variant={trend === 'up' ? 'success' : 'destructive'} className="text-xs">
               {trend === 'up' ? <ArrowUpRight className="w-3 h-3 mr-1" /> : <ArrowDownRight className="w-3 h-3 mr-1" />}
@@ -53,8 +53,8 @@ const MetricCard = ({
             </Badge>
           )}
         </div>
-        <p className="text-xs uppercase text-ink/50 mb-1">{title}</p>
-        <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{value}</p>
+        <p className="text-xs uppercase text-ago-ink/50 mb-1">{title}</p>
+        <p className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{value}</p>
       </div>
     </m.div>
   );
@@ -106,7 +106,7 @@ const AnalyticsTab = ({ adminAnalytics }: AnalyticsTabProps) => {
       {/* Key Metrics Overview */}
       <div>
         <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-gold" />
+          <BarChart3 className="w-5 h-5 text-ago-green" />
           Performance Overview
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -142,27 +142,27 @@ const AnalyticsTab = ({ adminAnalytics }: AnalyticsTabProps) => {
       {/* Time-based Revenue */}
       <div>
         <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-gold" />
+          <Calendar className="w-5 h-5 text-ago-green" />
           Revenue Breakdown
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="border border-divider bg-white p-4">
-            <p className="text-xs uppercase text-ink/50 mb-1">Today</p>
-            <p className="font-heading text-xl font-semibold tabular-nums text-ink">₵{analytics.todayRevenue.toFixed(2)}</p>
-            <p className="text-xs text-ink/50 mt-1">{analytics.todayOrders} orders</p>
+          <div className="border border-ago-line bg-white p-4">
+            <p className="text-xs uppercase text-ago-ink/50 mb-1">Today</p>
+            <p className="font-heading text-xl font-semibold tabular-nums text-ago-ink">₵{analytics.todayRevenue.toFixed(2)}</p>
+            <p className="text-xs text-ago-ink/50 mt-1">{analytics.todayOrders} orders</p>
           </div>
-          <div className="border border-divider bg-white p-4">
-            <p className="text-xs uppercase text-ink/50 mb-1">This Week</p>
-            <p className="font-heading text-xl font-semibold tabular-nums text-ink">₵{analytics.weekRevenue.toFixed(2)}</p>
-            <p className="text-xs text-ink/50 mt-1">{analytics.weekOrders} orders</p>
+          <div className="border border-ago-line bg-white p-4">
+            <p className="text-xs uppercase text-ago-ink/50 mb-1">This Week</p>
+            <p className="font-heading text-xl font-semibold tabular-nums text-ago-ink">₵{analytics.weekRevenue.toFixed(2)}</p>
+            <p className="text-xs text-ago-ink/50 mt-1">{analytics.weekOrders} orders</p>
           </div>
-          <div className="border border-divider bg-white p-4">
-            <p className="text-xs uppercase text-ink/50 mb-1">This Month</p>
-            <p className="font-heading text-xl font-semibold tabular-nums text-ink">₵{analytics.monthRevenue.toFixed(2)}</p>
+          <div className="border border-ago-line bg-white p-4">
+            <p className="text-xs uppercase text-ago-ink/50 mb-1">This Month</p>
+            <p className="font-heading text-xl font-semibold tabular-nums text-ago-ink">₵{analytics.monthRevenue.toFixed(2)}</p>
           </div>
-          <div className="border border-divider bg-white p-4">
-            <p className="text-xs uppercase text-ink/50 mb-1">This Year</p>
-            <p className="font-heading text-xl font-semibold tabular-nums text-ink">₵{analytics.yearRevenue.toFixed(2)}</p>
+          <div className="border border-ago-line bg-white p-4">
+            <p className="text-xs uppercase text-ago-ink/50 mb-1">This Year</p>
+            <p className="font-heading text-xl font-semibold tabular-nums text-ago-ink">₵{analytics.yearRevenue.toFixed(2)}</p>
           </div>
         </div>
       </div>
@@ -170,42 +170,42 @@ const AnalyticsTab = ({ adminAnalytics }: AnalyticsTabProps) => {
       {/* System Stats */}
       <div>
         <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-          <Activity className="w-5 h-5 text-gold" />
+          <Activity className="w-5 h-5 text-ago-green" />
           System Statistics
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="border border-divider bg-white p-4">
+          <div className="border border-ago-line bg-white p-4">
             <div className="flex items-center justify-between mb-2">
-              <Store className="w-5 h-5 text-ink/40" />
+              <Store className="w-5 h-5 text-ago-ink/40" />
               <Badge variant="secondary">{analytics.totalShops}</Badge>
             </div>
-            <p className="text-xs uppercase text-ink/50 mb-1">Total Shops</p>
-            <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{analytics.totalShops}</p>
+            <p className="text-xs uppercase text-ago-ink/50 mb-1">Total Shops</p>
+            <p className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{analytics.totalShops}</p>
           </div>
-          <div className="border border-divider bg-white p-4">
+          <div className="border border-ago-line bg-white p-4">
             <div className="flex items-center justify-between mb-2">
-              <Truck className="w-5 h-5 text-ink/40" />
+              <Truck className="w-5 h-5 text-ago-ink/40" />
               <Badge variant="secondary">{analytics.deliveryPersonnel}</Badge>
             </div>
-            <p className="text-xs uppercase text-ink/50 mb-1">Delivery Personnel</p>
-            <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{analytics.deliveryPersonnel}</p>
+            <p className="text-xs uppercase text-ago-ink/50 mb-1">Delivery Personnel</p>
+            <p className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{analytics.deliveryPersonnel}</p>
           </div>
-          <div className="border border-divider bg-white p-4">
+          <div className="border border-ago-line bg-white p-4">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 text-ink/40" />
+              <Users className="w-5 h-5 text-ago-ink/40" />
               <Badge variant="secondary">{analytics.handlers}</Badge>
             </div>
-            <p className="text-xs uppercase text-ink/50 mb-1">Handlers</p>
-            <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{analytics.handlers}</p>
+            <p className="text-xs uppercase text-ago-ink/50 mb-1">Handlers</p>
+            <p className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{analytics.handlers}</p>
           </div>
         </div>
       </div>
 
       {/* Projections */}
       <Card>
-        <CardHeader className="border-b border-divider bg-surface">
+        <CardHeader className="border-b border-ago-line bg-ago-sand">
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-ink/50" />
+            <TrendingUp className="w-5 h-5 text-ago-ink/50" />
             Revenue Projections
           </CardTitle>
           <CardDescription>
@@ -214,37 +214,37 @@ const AnalyticsTab = ({ adminAnalytics }: AnalyticsTabProps) => {
         </CardHeader>
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="border border-divider bg-white p-6">
-              <p className="text-xs uppercase text-ink/50 mb-2">Next 30 Days</p>
-              <p className="font-heading text-3xl font-semibold tabular-nums text-ink">
+            <div className="border border-ago-line bg-white p-6">
+              <p className="text-xs uppercase text-ago-ink/50 mb-2">Next 30 Days</p>
+              <p className="font-heading text-3xl font-semibold tabular-nums text-ago-ink">
                 ₵{analytics.projectedMonthly}
               </p>
-              <p className="text-xs text-ink/50 mt-2">~₵{analytics.todayRevenue.toFixed(2)}/day</p>
+              <p className="text-xs text-ago-ink/50 mt-2">~₵{analytics.todayRevenue.toFixed(2)}/day</p>
             </div>
-            <div className="border border-divider bg-white p-6">
-              <p className="text-xs uppercase text-ink/50 mb-2">Next Quarter</p>
-              <p className="font-heading text-3xl font-semibold tabular-nums text-ink">
+            <div className="border border-ago-line bg-white p-6">
+              <p className="text-xs uppercase text-ago-ink/50 mb-2">Next Quarter</p>
+              <p className="font-heading text-3xl font-semibold tabular-nums text-ago-ink">
                 ₵{(parseFloat(analytics.projectedMonthly) * 3).toFixed(2)}
               </p>
-              <p className="text-xs text-ink/50 mt-2">3-month projection</p>
+              <p className="text-xs text-ago-ink/50 mt-2">3-month projection</p>
             </div>
-            <div className="border border-divider bg-white p-6">
-              <p className="text-xs uppercase text-ink/50 mb-2">Next Year</p>
-              <p className="font-heading text-3xl font-semibold tabular-nums text-ink">
+            <div className="border border-ago-line bg-white p-6">
+              <p className="text-xs uppercase text-ago-ink/50 mb-2">Next Year</p>
+              <p className="font-heading text-3xl font-semibold tabular-nums text-ago-ink">
                 ₵{analytics.projectedYearly}
               </p>
-              <p className="text-xs text-ink/50 mt-2">12-month projection</p>
+              <p className="text-xs text-ago-ink/50 mt-2">12-month projection</p>
             </div>
           </div>
           
-          <div className="mt-6 p-4 rounded-[4px] border border-divider bg-surface">
+          <div className="mt-6 p-4 rounded-[4px] border border-ago-line bg-ago-sand">
             <div className="flex items-start gap-2">
-              <AlertCircle className="w-5 h-5 text-ink/50 mt-0.5 flex-shrink-0" />
+              <AlertCircle className="w-5 h-5 text-ago-ink/50 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-sm font-medium text-ink">
+                <p className="text-sm font-medium text-ago-ink">
                   Projection Notice
                 </p>
-                <p className="text-xs text-ink/60 mt-1">
+                <p className="text-xs text-ago-ink/60 mt-1">
                   These projections are based on current trends and historical data. Actual results may vary.
                 </p>
               </div>

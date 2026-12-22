@@ -60,7 +60,7 @@ const UserProfileForm = ({
                     <div className={cardClass}>
                         <div className="mb-2 flex items-center gap-3">
                             <div className="rounded-lg bg-ago-sun-tint p-2">
-                                <UserIcon className="h-5 w-5 text-gold-deep" />
+                                <UserIcon className="h-5 w-5 text-ago-green-deep" />
                             </div>
                             <h2 className="text-xl font-semibold text-balance text-ago-ink md:text-2xl">
                                 {title}
@@ -145,7 +145,7 @@ const UserProfileForm = ({
 
                     <div className={`${cardClass} space-y-6`}>
                         <h3 className="mb-4 flex items-center gap-2 text-lg font-medium text-ago-ink">
-                            <MapPin className="h-5 w-5 text-gold-deep" />
+                            <MapPin className="h-5 w-5 text-ago-green-deep" />
                             Delivery Address
                         </h3>
                         
@@ -224,7 +224,7 @@ const UserProfileForm = ({
                         <Button 
                             type="submit" 
                             disabled={isLoading}
-                            className="bg-gold-deep px-8 text-white hover:bg-gold-deep"
+                            className="bg-ago-green-deep px-8 text-white hover:bg-ago-green-deep"
                         >
                             {isLoading ? (
                                 <>

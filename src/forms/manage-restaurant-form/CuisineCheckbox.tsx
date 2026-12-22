@@ -13,12 +13,12 @@ const CuisineCheckbox = ({ cuisine, field }: Props) => {
     <label 
       className={`flex items-center gap-2 p-3 rounded-lg border transition-all cursor-pointer
         ${isChecked 
-          ? 'bg-paper dark:bg-gold/10 border-divider dark:border-divider shadow-sm' 
-          : 'bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 hover:bg-ago-sand dark:hover:bg-gray-700/50'
+          ? 'bg-white border-ago-line shadow-sm' 
+          : 'bg-white border-ago-line hover:bg-ago-sand'
         }`}
     >
       <Checkbox
-        className={isChecked ? 'text-gold-deep border-gold' : ''}
+        className={isChecked ? 'text-ago-green-deep border-ago-green' : ''}
         checked={isChecked}
         onCheckedChange={(checked) => {
           if (checked) {
@@ -28,7 +28,7 @@ const CuisineCheckbox = ({ cuisine, field }: Props) => {
           }
         }}
       />
-      <span className={`text-sm ${isChecked ? 'font-medium text-ink dark:text-gold/40' : 'text-ago-ink dark:text-gray-300'}`}>
+      <span className={`text-sm ${isChecked ? 'font-medium text-ago-ink' : 'text-ago-ink'}`}>
         {cuisine}
       </span>
     </label>

@@ -12,7 +12,7 @@ import { useState } from "react";
 import { DataTableSkeleton } from "@/components/loading";
 
 const dashboardCard =
-  "rounded-[4px] border border-divider bg-white";
+  "rounded-[4px] border border-ago-line bg-white";
 
 const AnalyticsOverview = () => {
   const [selectedPeriod, setSelectedPeriod] = useState("week");
@@ -37,7 +37,7 @@ const AnalyticsOverview = () => {
       <Card className={dashboardCard}>
         <CardHeader>
           <CardTitle className="flex items-center text-ago-ink">
-            <BarChart3 className="w-5 h-5 mr-2 text-gold-deep" />
+            <BarChart3 className="w-5 h-5 mr-2 text-ago-green-deep" />
             Analytics
           </CardTitle>
           <p className="text-sm text-ago-muted">
@@ -64,14 +64,14 @@ const AnalyticsOverview = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-ink/60">Total Sales</CardTitle>
-            <DollarSign className="h-4 w-4 text-ink/50" />
+            <CardTitle className="text-sm font-medium text-ago-ink/60">Total Sales</CardTitle>
+            <DollarSign className="h-4 w-4 text-ago-ink/50" />
           </CardHeader>
           <CardContent>
-            <div className="font-heading text-2xl font-semibold tabular-nums text-ink">
+            <div className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">
               {formatCurrency(analytics?.totalSales || 0)}
             </div>
-            <p className="text-xs text-ink/50">
+            <p className="text-xs text-ago-ink/50">
               {selectedPeriod} period
             </p>
           </CardContent>
@@ -79,14 +79,14 @@ const AnalyticsOverview = () => {
         
         <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-ink/60">Platform Share</CardTitle>
-            <TrendingUp className="h-4 w-4 text-ink/50" />
+            <CardTitle className="text-sm font-medium text-ago-ink/60">Platform Share</CardTitle>
+            <TrendingUp className="h-4 w-4 text-ago-ink/50" />
           </CardHeader>
           <CardContent>
-            <div className="font-heading text-2xl font-semibold tabular-nums text-ink">
+            <div className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">
               {formatCurrency(analytics?.handlerEarnings || 0)}
             </div>
-            <p className="text-xs text-ink/50">
+            <p className="text-xs text-ago-ink/50">
               Ago&apos;s residual share — not handler pay
             </p>
           </CardContent>
@@ -94,14 +94,14 @@ const AnalyticsOverview = () => {
         
         <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-ink/60">Delivery Personnel</CardTitle>
-            <Users className="h-4 w-4 text-ink/50" />
+            <CardTitle className="text-sm font-medium text-ago-ink/60">Delivery Personnel</CardTitle>
+            <Users className="h-4 w-4 text-ago-ink/50" />
           </CardHeader>
           <CardContent>
-            <div className="font-heading text-2xl font-semibold tabular-nums text-ink">
+            <div className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">
               {analytics?.personnelPerformance?.length || 0}
             </div>
-            <p className="text-xs text-ink/50">
+            <p className="text-xs text-ago-ink/50">
               Active team members
             </p>
           </CardContent>
@@ -109,14 +109,14 @@ const AnalyticsOverview = () => {
         
         <Card className={dashboardCard}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-ink/60">Total Orders</CardTitle>
-            <Package className="h-4 w-4 text-ink/50" />
+            <CardTitle className="text-sm font-medium text-ago-ink/60">Total Orders</CardTitle>
+            <Package className="h-4 w-4 text-ago-ink/50" />
           </CardHeader>
           <CardContent>
-            <div className="font-heading text-2xl font-semibold tabular-nums text-ink">
+            <div className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">
               {analytics?.totalOrders || 0}
             </div>
-            <p className="text-xs text-ink/50">
+            <p className="text-xs text-ago-ink/50">
               {analytics?.totalStaticOrders || 0} static orders
             </p>
           </CardContent>
@@ -132,9 +132,9 @@ const AnalyticsOverview = () => {
         </CardHeader>
         <CardContent>
           {payRows.length === 0 ? (
-            <p className="text-sm text-ink/50">No pay weeks yet.</p>
+            <p className="text-sm text-ago-ink/50">No pay weeks yet.</p>
           ) : (
-            <ul className="divide-y divide-divider">
+            <ul className="divide-y divide-ago-line">
               {payRows.map((row) => (
                 <li key={row._id} className="flex items-start justify-between gap-3 py-3">
                   <div>
@@ -147,13 +147,13 @@ const AnalyticsOverview = () => {
                         year: "numeric",
                       })}
                     </p>
-                    <p className="mt-0.5 text-xs text-ink/50">
+                    <p className="mt-0.5 text-xs text-ago-ink/50">
                       {row.jobsCount} jobs · {formatCurrency(row.teamPlatformShareGhs)} team platform share ·{" "}
                       {Math.round(row.sharePct * 100)}%
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-heading text-lg font-semibold tabular-nums text-ink">
+                    <p className="font-heading text-lg font-semibold tabular-nums text-ago-ink">
                       {formatCurrency(row.amountDue)}
                     </p>
                     <p

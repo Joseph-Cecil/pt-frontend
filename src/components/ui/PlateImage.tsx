@@ -21,7 +21,7 @@ type PlateImageProps = {
 };
 
 /**
- * Classical photo surface: surface mat + hairline + sepia via `.plate`.
+ * Photo tile: sand mat behind the image via `.plate`.
  * Falls back to a local SVG plate when the asset is missing.
  */
 const PlateImage = ({
@@ -35,7 +35,7 @@ const PlateImage = ({
   const resolved = !src || broken ? FALLBACKS[kind] : src;
 
   return (
-    <div className={cn("plate overflow-hidden bg-surface", className)}>
+    <div className={cn("plate overflow-hidden bg-ago-sand", className)}>
       <img
         src={resolved}
         alt={alt}

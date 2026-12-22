@@ -18,8 +18,8 @@ const CuisinesSection = () => {
   return (
     <div className="space-y-6">
       <div className="border-b pb-4 mb-2">
-        <h2 className="text-xl font-semibold text-ago-ink dark:text-gray-200 flex items-center gap-2">
-          <Utensils className="h-5 w-5 text-gold" />
+        <h2 className="text-xl font-semibold text-ago-ink flex items-center gap-2">
+          <Utensils className="h-5 w-5 text-ago-green" />
           Food Categories
         </h2>
         <FormDescription className="text-sm text-ago-muted mt-1">
@@ -35,7 +35,7 @@ const CuisinesSection = () => {
             placeholder="Search categories..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700"
+            className="pl-9 bg-white border-ago-line"
           />
         </div>
       )}
@@ -59,15 +59,15 @@ const CuisinesSection = () => {
           </div>
           
           {field.value.length > 0 && (
-            <div className="mt-4 p-3 bg-paper dark:bg-gold/10 rounded-[4px] border border-divider dark:border-divider">
-              <p className="text-sm text-ink dark:text-gold font-medium">
+            <div className="mt-4 p-3 bg-white rounded-[4px] border border-ago-line">
+              <p className="text-sm text-ago-ink font-medium">
                 Selected Categories: {field.value.length}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {field.value.map((selected: string) => (
                   <span 
                     key={selected}
-                    className="px-2 py-1 bg-surface dark:bg-ink/30 text-ink dark:text-gold text-xs rounded-[4px]"
+                    className="px-2 py-1 bg-ago-sand text-ago-ink text-xs rounded-[4px]"
                   >
                     {selected}
                   </span>

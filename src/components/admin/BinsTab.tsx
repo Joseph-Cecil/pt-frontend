@@ -134,21 +134,21 @@ const BinsTab = () => {
       <div>
         <p className="kicker">Bin pickups</p>
         <h2 className="font-heading text-xl font-semibold">Bin collectors &amp; requests</h2>
-        <p className="mt-1 max-w-2xl text-sm text-ink/65">
+        <p className="mt-1 max-w-2xl text-sm text-ago-ink/65">
           Add bin collectors to the system. New bin requests stay open until a collector claims
           them, and all collectors receive a notification when a request comes in.
         </p>
       </div>
 
       {/* Add bin collector */}
-      <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
+      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
         <p className="kicker">New collector</p>
         <h3 className="font-heading text-lg font-semibold">Add a bin collector</h3>
         <form onSubmit={(e) => void onCreate(e)} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <input
             required
             placeholder="Full name"
-            className="h-10 rounded-[4px] border border-divider bg-paper px-3 text-sm"
+            className="h-10 rounded-[4px] border border-ago-line bg-white px-3 text-sm"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
@@ -156,21 +156,21 @@ const BinsTab = () => {
             required
             type="email"
             placeholder="Email (for staff login)"
-            className="h-10 rounded-[4px] border border-divider bg-paper px-3 text-sm"
+            className="h-10 rounded-[4px] border border-ago-line bg-white px-3 text-sm"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
           <input
             required
             placeholder="Phone / WhatsApp (e.g. 024...)"
-            className="h-10 rounded-[4px] border border-divider bg-paper px-3 text-sm"
+            className="h-10 rounded-[4px] border border-ago-line bg-white px-3 text-sm"
             value={form.phoneNumber}
             onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
           />
           <input
             required
             placeholder="Area (e.g. Tesano)"
-            className="h-10 rounded-[4px] border border-divider bg-paper px-3 text-sm"
+            className="h-10 rounded-[4px] border border-ago-line bg-white px-3 text-sm"
             value={form.areaName}
             onChange={(e) => setForm({ ...form, areaName: e.target.value })}
           />
@@ -179,24 +179,24 @@ const BinsTab = () => {
             type="password"
             minLength={6}
             placeholder="Password (min 6 chars)"
-            className="h-10 rounded-[4px] border border-divider bg-paper px-3 text-sm"
+            className="h-10 rounded-[4px] border border-ago-line bg-white px-3 text-sm"
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
           <button
             type="submit"
             disabled={creating}
-            className="h-10 border border-gold font-heading text-sm font-semibold text-gold-deep disabled:opacity-50"
+            className="h-10 border border-ago-green font-heading text-sm font-semibold text-ago-green-deep disabled:opacity-50"
           >
             {creating ? "Adding…" : "Add bin collector"}
           </button>
         </form>
 
         {riders.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-divider pt-3">
-            <span className="text-xs text-ink/60">Or enable an existing delivery rider:</span>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ago-line pt-3">
+            <span className="text-xs text-ago-ink/60">Or enable an existing delivery rider:</span>
             <select
-              className="h-9 rounded-[4px] border border-divider bg-paper px-2 text-sm"
+              className="h-9 rounded-[4px] border border-ago-line bg-white px-2 text-sm"
               value={promoteId}
               onChange={(e) => setPromoteId(e.target.value)}
             >
@@ -210,7 +210,7 @@ const BinsTab = () => {
             <button
               type="button"
               disabled={!promoteId || toggling}
-              className="h-9 border border-divider px-3 text-xs font-medium disabled:opacity-40"
+              className="h-9 border border-ago-line px-3 text-xs font-medium disabled:opacity-40"
               onClick={() => {
                 if (!promoteId) return;
                 void toggleFlag({ userId: promoteId, isBinCollector: true })
@@ -228,17 +228,17 @@ const BinsTab = () => {
       </section>
 
       {/* Collectors list */}
-      <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
+      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
         <p className="kicker">Team</p>
         <h3 className="font-heading text-lg font-semibold">
           Bin collectors ({collectors.length})
         </h3>
-        <ul className="mt-3 divide-y divide-divider border-t border-divider">
+        <ul className="mt-3 divide-y divide-ago-line border-t border-ago-line">
           {collectors.map((c) => (
             <li key={c._id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div>
                 <p className="font-heading font-semibold">{c.name}</p>
-                <p className="text-xs text-ink/60">
+                <p className="text-xs text-ago-ink/60">
                   {c.email}
                   {c.phoneNumber ? ` · ${c.phoneNumber}` : ""}
                   {c.areaName ? ` · ${c.areaName}` : ""}
@@ -249,7 +249,7 @@ const BinsTab = () => {
                   className={
                     c.isOnline
                       ? "text-xs uppercase tracking-wide text-ago-green-deep"
-                      : "text-xs uppercase tracking-wide text-ink/45"
+                      : "text-xs uppercase tracking-wide text-ago-ink/45"
                   }
                 >
                   {c.isOnline ? "Online" : "Offline"}
@@ -257,7 +257,7 @@ const BinsTab = () => {
                 <button
                   type="button"
                   disabled={toggling}
-                  className="h-8 border border-divider px-2.5 text-xs text-ink/70 hover:text-ink disabled:opacity-50"
+                  className="h-8 border border-ago-line px-2.5 text-xs text-ago-ink/70 hover:text-ago-ink disabled:opacity-50"
                   onClick={() =>
                     void toggleFlag({ userId: c._id, isBinCollector: false })
                       .then(() => toast.success(`Removed ${c.name} from bin collectors`))
@@ -270,7 +270,7 @@ const BinsTab = () => {
             </li>
           ))}
           {!collectors.length && (
-            <li className="py-6 text-sm text-ink/50">
+            <li className="py-6 text-sm text-ago-ink/50">
               {loadingCollectors ? "Loading…" : "No bin collectors yet. Add one above."}
             </li>
           )}
@@ -278,13 +278,13 @@ const BinsTab = () => {
       </section>
 
       {/* Bin requests */}
-      <section className="rounded-[4px] border border-divider bg-white px-4 py-4">
+      <section className="rounded-[4px] border border-ago-line bg-white px-4 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="kicker">Queue</p>
             <h3 className="font-heading text-lg font-semibold">Bin requests</h3>
           </div>
-          <div className="flex gap-1 border border-divider p-0.5 text-xs">
+          <div className="flex gap-1 border border-ago-line p-0.5 text-xs">
             {[
               { id: "active", label: "Active" },
               { id: "pending", label: "Open" },
@@ -296,8 +296,8 @@ const BinsTab = () => {
                 onClick={() => setStatusFilter(f.id)}
                 className={`h-8 px-2.5 font-heading ${
                   statusFilter === f.id
-                    ? "border border-gold bg-white text-gold-deep"
-                    : "text-ink/55"
+                    ? "border border-ago-green bg-white text-ago-green-deep"
+                    : "text-ago-ink/55"
                 }`}
               >
                 {f.label}
@@ -306,20 +306,20 @@ const BinsTab = () => {
           </div>
         </div>
 
-        <ul className="mt-3 divide-y divide-divider border-t border-divider">
+        <ul className="mt-3 divide-y divide-ago-line border-t border-ago-line">
           {requests.map((r) => (
             <li key={r._id} className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-heading font-semibold">
                   {r.areaName} · {r.landmark}
                 </p>
-                <p className="text-xs text-ink/60">
+                <p className="text-xs text-ago-ink/60">
                   {r.trackingId || r._id.slice(-6)} ·{" "}
                   {r.loadType === "full_skip" ? "Full skip" : `${r.bagCount || 1} bag(s)`}
                   {r.missedUs || r.preferredWindow === "missed_us" ? " · truck missed them" : ""} ·
                   booking ₵{Number(r.feeGhs || 0).toFixed(2)} · {r.phoneNumber}
                 </p>
-                <p className="mt-0.5 text-xs text-ink/55">
+                <p className="mt-0.5 text-xs text-ago-ink/55">
                   Status: <strong className="uppercase">{r.status}</strong>
                   {r.collectorUser
                     ? ` · Collector: ${r.collectorUser.name}`
@@ -332,7 +332,7 @@ const BinsTab = () => {
               {r.status !== "collected" && r.status !== "cancelled" && collectors.length > 0 && (
                 <div className="flex items-center gap-2">
                   <select
-                    className="h-8 rounded-[4px] border border-divider bg-paper px-2 text-xs"
+                    className="h-8 rounded-[4px] border border-ago-line bg-white px-2 text-xs"
                     value={assignPick[r._id] || ""}
                     onChange={(e) => setAssignPick({ ...assignPick, [r._id]: e.target.value })}
                   >
@@ -346,7 +346,7 @@ const BinsTab = () => {
                   <button
                     type="button"
                     disabled={!assignPick[r._id] || assigning}
-                    className="h-8 border border-gold px-2.5 font-heading text-xs font-semibold text-gold-deep disabled:opacity-40"
+                    className="h-8 border border-ago-green px-2.5 font-heading text-xs font-semibold text-ago-green-deep disabled:opacity-40"
                     onClick={() => {
                       const cid = assignPick[r._id];
                       if (!cid) return;
@@ -365,7 +365,7 @@ const BinsTab = () => {
             </li>
           ))}
           {!requests.length && (
-            <li className="py-6 text-sm text-ink/50">
+            <li className="py-6 text-sm text-ago-ink/50">
               {loadingReqs ? "Loading…" : "No bin requests in this view."}
             </li>
           )}

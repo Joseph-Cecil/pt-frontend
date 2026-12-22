@@ -4,15 +4,8 @@
 
 @layer base {
   :root {
-    /* AGO Deliver — redesign palette (see REDESIGN.md). Legacy names kept so
-       older screens and shadcn/ui primitives follow the new look. */
-    --color-paper: #ffffff;
-    --color-surface: #f4f2ee;
-    --color-ink: #1a1714;
-    --color-gold: #0e7c4a;
-    --color-gold-deep: #0a5c37;
-    --color-divider: #e5e1da;
-
+    /* AGO Deliver — redesign palette (see REDESIGN.md). shadcn/ui primitives
+       read these HSL tokens so they follow the new look. */
     --background: 0 0% 100%;
     --foreground: 30 13% 9%;
 
@@ -137,7 +130,7 @@
   }
 
   body {
-    @apply bg-paper text-ink font-sans;
+    @apply bg-white text-ago-ink font-sans;
     /* Prices (₵) line up in lists and totals on every screen. */
     font-variant-numeric: tabular-nums;
     font-size: 15px;

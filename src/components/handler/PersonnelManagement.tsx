@@ -17,7 +17,7 @@ import {
 import { DataTableSkeleton } from "@/components/loading";
 
 const dashboardCard =
-  "rounded-[4px] border border-divider bg-white";
+  "rounded-[4px] border border-ago-line bg-white";
 
 const PersonnelManagement = () => {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -84,7 +84,7 @@ const PersonnelManagement = () => {
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="border border-gold text-gold-deep bg-transparent hover:bg-transparent">
+            <Button className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent">
               <UserPlus className="w-4 h-4 mr-2" />
               Add Delivery Personnel
             </Button>
@@ -177,7 +177,7 @@ const PersonnelManagement = () => {
                 <Button
                   type="submit"
                   disabled={createPersonnelMutation.isLoading}
-                  className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+                  className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
                 >
                   {createPersonnelMutation.isLoading ? "Creating..." : "Create"}
                 </Button>
@@ -199,7 +199,7 @@ const PersonnelManagement = () => {
           {deliveryPersonnel && deliveryPersonnel.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {deliveryPersonnel.map((person) => (
-                <Card key={person._id} className="p-4 rounded-[4px] border border-divider bg-surface">
+                <Card key={person._id} className="p-4 rounded-[4px] border border-ago-line bg-ago-sand">
                   <div className="flex items-start justify-between">
                     <div className="space-y-2">
                       <h3 className="font-semibold text-ago-ink">{person.name}</h3>
@@ -224,13 +224,13 @@ const PersonnelManagement = () => {
               ))}
             </div>
           ) : (
-            <div className="text-center py-8 rounded-[4px] border border-dashed border-divider bg-surface">
+            <div className="text-center py-8 rounded-[4px] border border-dashed border-ago-line bg-ago-sand">
               <Users className="w-12 h-12 text-ago-muted mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-ago-ink mb-2">No delivery personnel yet</h3>
               <p className="text-ago-muted mb-4 text-pretty">Start building your team by adding delivery personnel.</p>
               <Button 
                 onClick={() => setIsCreateDialogOpen(true)}
-                className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+                className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add First Personnel

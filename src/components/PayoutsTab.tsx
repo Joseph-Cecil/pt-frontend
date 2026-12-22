@@ -73,21 +73,21 @@ const PayoutsTab = () => {
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50">Total Payouts</p>
-          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{payoutsSummary.total}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50">Total Payouts</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{payoutsSummary.total}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50">Paid</p>
-          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{payoutsSummary.paid}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50">Paid</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{payoutsSummary.paid}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50">Unpaid</p>
-          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ink">{payoutsSummary.unpaid}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50">Unpaid</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ago-ink">{payoutsSummary.unpaid}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50">Total Amount</p>
-          <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-ink">₵{payoutsSummary.totalAmount.toFixed(2)}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50">Total Amount</p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-ago-ink">₵{payoutsSummary.totalAmount.toFixed(2)}</p>
         </div>
       </div>
 
@@ -122,7 +122,7 @@ const PayoutsTab = () => {
           <div className="grid md:grid-cols-2 gap-6">
             {/* Shop & Static Orders */}
             <div className="space-y-4">
-              <div className="bg-ago-green-tint dark:bg-blue-900/20 p-4 rounded-lg border border-ago-green-tint">
+              <div className="bg-ago-green-tint p-4 rounded-lg border border-ago-green-tint">
                 <h3 className="font-medium flex items-center gap-2 mb-3">
                   <Truck className="w-5 h-5 text-ago-green" />
                   Delivery Fees (Shop & Static)
@@ -159,7 +159,7 @@ const PayoutsTab = () => {
             
             {/* Mobile Money */}
             <div className="space-y-4">
-              <div className="bg-ago-green-tint dark:bg-green-900/20 p-4 rounded-lg border border-ago-green-tint">
+              <div className="bg-ago-green-tint p-4 rounded-lg border border-ago-green-tint">
                 <h3 className="font-medium flex items-center gap-2 mb-3">
                   <Smartphone className="w-5 h-5 text-ago-green" />
                   Mobile Money Service Fees
@@ -182,11 +182,11 @@ const PayoutsTab = () => {
             </div>
 
             <div className="space-y-4 md:col-span-2">
-              <div className="grid gap-4 rounded-lg border border-divider p-4 sm:grid-cols-2">
+              <div className="grid gap-4 rounded-lg border border-ago-line p-4 sm:grid-cols-2">
                 <div>
                   <div className="flex justify-between mb-1">
                     <Label className="text-sm">Handler share of team platform share (%)</Label>
-                    <span className="text-xs font-medium text-gold-deep">{handlerSharePct}%</span>
+                    <span className="text-xs font-medium text-ago-green-deep">{handlerSharePct}%</span>
                   </div>
                   <Input
                     type="number"
@@ -195,12 +195,12 @@ const PayoutsTab = () => {
                     min="0"
                     max="100"
                   />
-                  <p className="mt-1 text-xs text-ink/50">Paid weekly from Ago’s share of the team’s jobs.</p>
+                  <p className="mt-1 text-xs text-ago-ink/50">Paid weekly from Ago’s share of the team’s jobs.</p>
                 </div>
                 <div>
                   <div className="flex justify-between mb-1">
                     <Label className="text-sm">Ago share of bin booking fee (%)</Label>
-                    <span className="text-xs font-medium text-gold-deep">{binFeePct}%</span>
+                    <span className="text-xs font-medium text-ago-green-deep">{binFeePct}%</span>
                   </div>
                   <Input
                     type="number"
@@ -209,7 +209,7 @@ const PayoutsTab = () => {
                     min="0"
                     max="100"
                   />
-                  <p className="mt-1 text-xs text-ink/50">
+                  <p className="mt-1 text-xs text-ago-ink/50">
                     Collectors owe Ago this share of booking fees each week. Their gate price on arrival is theirs.
                   </p>
                 </div>
@@ -220,7 +220,7 @@ const PayoutsTab = () => {
           <div className="flex gap-3 mt-6">
             <Button 
               onClick={handleSaveSettings}
-              className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+              className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
             >
               <Save className="w-4 h-4 mr-2" />
               Save Settings
@@ -241,7 +241,7 @@ const PayoutsTab = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Wallet className="w-5 h-5 text-gold" />
+            <Wallet className="w-5 h-5 text-ago-green" />
             Weekly Payouts
           </CardTitle>
           <CardDescription>Manage weekly payments to delivery personnel</CardDescription>
@@ -249,7 +249,7 @@ const PayoutsTab = () => {
         <CardContent>
           {loadingPayouts ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-gold-deep" />
+              <Loader2 className="w-8 h-8 animate-spin text-ago-green-deep" />
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-4">

@@ -65,7 +65,7 @@ const StaticOrderCard = memo(({
           )}
           {order.voiceNoteUrl && (
             <div className="pt-1">
-              <p className="mb-1 text-[10px] uppercase tracking-[0.14em] text-gold-deep">
+              <p className="mb-1 text-[10px] uppercase tracking-[0.14em] text-ago-green-deep">
                 Voice note
               </p>
               <audio src={order.voiceNoteUrl} controls preload="metadata" className="w-full" />
@@ -159,7 +159,7 @@ const StaticOrdersTab = memo(() => {
     return (
       <div className="flex justify-center py-12">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-gold-deep mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-ago-green-deep mx-auto mb-2" />
           <p className="text-sm text-ago-muted">Loading static orders...</p>
         </div>
       </div>
@@ -170,21 +170,21 @@ const StaticOrdersTab = memo(() => {
     <div className="space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50 mb-1">Total Orders</p>
-          <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{stats.total}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50 mb-1">Total Orders</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.total}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50 mb-1">Delivered</p>
-          <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{stats.delivered}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50 mb-1">Delivered</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.delivered}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50 mb-1">Pending</p>
-          <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{stats.pending}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50 mb-1">Pending</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.pending}</p>
         </div>
-        <div className="border border-divider bg-white p-4">
-          <p className="text-xs uppercase text-ink/50 mb-1">Assigned</p>
-          <p className="font-heading text-2xl font-semibold tabular-nums text-ink">{stats.assigned}</p>
+        <div className="border border-ago-line bg-white p-4">
+          <p className="text-xs uppercase text-ago-ink/50 mb-1">Assigned</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-ago-ink">{stats.assigned}</p>
         </div>
       </div>
 

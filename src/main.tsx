@@ -92,19 +92,19 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
   }
 
   return (
-    <div className="fixed bottom-4 right-4 bg-gold-deep text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
+    <div className="fixed bottom-4 right-4 bg-ago-green-deep text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
       <p className="font-semibold mb-2">New version available!</p>
       <p className="text-sm mb-3">Update to get the latest features and improvements.</p>
       <div className="flex gap-2">
         <button
           onClick={onUpdate}
-          className="px-4 py-2 bg-white text-gold-deep rounded hover:bg-ago-sand transition-colors font-medium"
+          className="px-4 py-2 bg-white text-ago-green-deep rounded hover:bg-ago-sand transition-colors font-medium"
         >
           Update Now
         </button>
         <button
           onClick={onDismiss}
-          className="px-4 py-2 bg-gold-deep rounded hover:bg-gold-deep transition-colors"
+          className="px-4 py-2 bg-ago-green-deep rounded hover:bg-ago-green-deep transition-colors"
         >
           Later
         </button>

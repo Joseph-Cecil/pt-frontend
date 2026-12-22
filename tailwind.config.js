@@ -37,19 +37,6 @@ export const theme = {
         sun: { DEFAULT: "#FFC93C", soft: "#FFDE85", tint: "#FDE7B0", deep: "#6B4A00" },
         red: { DEFAULT: "#D7372B", deep: "#B3261E", soft: "#E25F55", tint: "#FBE3E1" },
       },
-      // Legacy Classical names, remapped onto the redesign palette so staff
-      // dashboards and any unconverted screen pick up the new look.
-      // Prefer the ago-* tokens in new code.
-      paper: "#FFFFFF",
-      surface: "#F4F2EE",
-      ink: "#1A1714",
-      gold: {
-        DEFAULT: "#0E7C4A",
-        deep: "#0A5C37",
-        light: "#2E9466",
-        100: "#E3F4EA",
-      },
-      divider: "#E5E1DA",
       border: "hsl(var(--border))",
       input: "hsl(var(--input))",
       ring: "hsl(var(--ring))",

@@ -11,8 +11,8 @@ function Chip({ className, active = false, ...props }: ChipProps) {
       className={cn(
         "inline-flex items-center rounded-[3px] px-2.5 py-0.5 text-[11px] tracking-wide",
         active
-          ? "border border-gold text-gold-deep"
-          : "chip-muted border border-divider",
+          ? "border border-ago-green text-ago-green-deep"
+          : "chip-muted border border-ago-line",
         className
       )}
       {...props}

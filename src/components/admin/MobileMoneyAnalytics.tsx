@@ -195,7 +195,7 @@ const MobileMoneyAnalytics = () => {
         </div>
 
         {/* Quick Stats Footer */}
-        <Card className="border border-divider bg-ink text-paper">
+        <Card className="border border-ago-line bg-ago-ink text-white">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>

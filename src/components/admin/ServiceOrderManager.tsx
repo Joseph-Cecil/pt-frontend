@@ -96,15 +96,15 @@ const ServiceOrderManager = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="kicker">Service orders</p>
-          <h3 className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold text-ink">
+          <h3 className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold text-ago-ink">
             {type === "gas" ? (
-              <Flame className="size-5 text-gold" aria-hidden />
+              <Flame className="size-5 text-ago-green" aria-hidden />
             ) : (
-              <HeartPulse className="size-5 text-gold" aria-hidden />
+              <HeartPulse className="size-5 text-ago-green" aria-hidden />
             )}
             {type === "gas" ? "Gas orders" : "Wellness orders"}
           </h3>
-          <p className="mt-1 text-sm text-ink/50">
+          <p className="mt-1 text-sm text-ago-ink/50">
             {pendingCount > 0
               ? `${pendingCount} order${pendingCount === 1 ? "" : "s"} waiting to be actioned`
               : "Nothing waiting"}
@@ -113,7 +113,7 @@ const ServiceOrderManager = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           <Select value={type} onValueChange={(v) => setType(v as ServiceType)}>
-            <SelectTrigger className="h-8 w-36 rounded-[4px] border-divider bg-white">
+            <SelectTrigger className="h-8 w-36 rounded-[4px] border-ago-line bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -123,7 +123,7 @@ const ServiceOrderManager = () => {
           </Select>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-8 w-40 rounded-[4px] border-divider bg-white">
+            <SelectTrigger className="h-8 w-40 rounded-[4px] border-ago-line bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -140,7 +140,7 @@ const ServiceOrderManager = () => {
             type="button"
             onClick={load}
             aria-label="Refresh orders"
-            className="inline-flex size-8 items-center justify-center border border-gold text-gold-deep"
+            className="inline-flex size-8 items-center justify-center border border-ago-green text-ago-green-deep"
           >
             <RefreshCw className={`size-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
@@ -148,24 +148,24 @@ const ServiceOrderManager = () => {
       </div>
 
       {isLoading ? (
-        <p className="mt-4 flex items-center text-sm text-ink/50">
+        <p className="mt-4 flex items-center text-sm text-ago-ink/50">
           <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> Loading orders…
         </p>
       ) : orders.length === 0 ? (
-        <div className="mt-6 border-t border-divider py-10 text-center">
-          <Package className="mx-auto mb-3 size-10 text-ink/20" aria-hidden />
-          <p className="font-heading font-medium text-ink">No {type} orders here</p>
-          <p className="mt-1 text-sm text-ink/50">
+        <div className="mt-6 border-t border-ago-line py-10 text-center">
+          <Package className="mx-auto mb-3 size-10 text-ago-ink/20" aria-hidden />
+          <p className="font-heading font-medium text-ago-ink">No {type} orders here</p>
+          <p className="mt-1 text-sm text-ago-ink/50">
             {statusFilter === "all"
               ? "Orders will appear as customers place them."
               : `Nothing with status "${statusFilter}".`}
           </p>
         </div>
       ) : (
-        <div className="mt-4 overflow-x-auto border-t border-divider">
+        <div className="mt-4 overflow-x-auto border-t border-ago-line">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-divider text-left text-ink/50">
+              <tr className="border-b border-ago-line text-left text-ago-ink/50">
                 <th className="py-2 pr-3 font-heading font-medium">Tracking</th>
                 <th className="py-2 pr-3 font-heading font-medium">Placed</th>
                 <th className="py-2 pr-3 font-heading font-medium">Contact</th>
@@ -180,24 +180,24 @@ const ServiceOrderManager = () => {
             </thead>
             <tbody>
               {orders.map((order) => (
-                <tr key={order._id} className="align-top border-b border-divider last:border-0">
-                  <td className="py-2 pr-3 font-mono text-xs text-ink">{order.trackingId}</td>
-                  <td className="py-2 pr-3 whitespace-nowrap tabular-nums text-ink/60">
+                <tr key={order._id} className="align-top border-b border-ago-line last:border-0">
+                  <td className="py-2 pr-3 font-mono text-xs text-ago-ink">{order.trackingId}</td>
+                  <td className="py-2 pr-3 whitespace-nowrap tabular-nums text-ago-ink/60">
                     {new Date(order.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="py-2 pr-3 text-ink">{order.phoneNumber}</td>
-                  <td className="max-w-[16rem] py-2 pr-3 text-ink">{order.deliveryAddress}</td>
-                  <td className="py-2 pr-3 text-right font-heading font-semibold tabular-nums text-ink">
+                  <td className="py-2 pr-3 text-ago-ink">{order.phoneNumber}</td>
+                  <td className="max-w-[16rem] py-2 pr-3 text-ago-ink">{order.deliveryAddress}</td>
+                  <td className="py-2 pr-3 text-right font-heading font-semibold tabular-nums text-ago-ink">
                     {money(order.totalAmount)}
                   </td>
-                  <td className="py-2 pr-3 font-heading capitalize text-ink">{order.status}</td>
+                  <td className="py-2 pr-3 font-heading capitalize text-ago-ink">{order.status}</td>
                   <td className="py-2 pr-3">
                     <Select
                       value={order.status}
                       disabled={updatingId === order._id}
                       onValueChange={(v) => updateStatus(order._id, v)}
                     >
-                      <SelectTrigger className="h-8 w-36 rounded-[4px] border-divider bg-white">
+                      <SelectTrigger className="h-8 w-36 rounded-[4px] border-ago-line bg-white">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -212,7 +212,7 @@ const ServiceOrderManager = () => {
                   {type === "wellness" && (
                     <td className="py-2">
                       {revealed[order._id] ? (
-                        <p className="max-w-[14rem] text-xs text-ink/80">
+                        <p className="max-w-[14rem] text-xs text-ago-ink/80">
                           {(revealed[order._id].items || [])
                             .map((i: any) => `${i.quantity}× ${i.productName}`)
                             .join(", ") || "No SKUs"}
@@ -226,11 +226,11 @@ const ServiceOrderManager = () => {
                             placeholder="Reason (audit)"
                             value={revealReason}
                             onChange={(e) => setRevealReason(e.target.value)}
-                            className="h-8 w-40 rounded-[4px] border-divider bg-white"
+                            className="h-8 w-40 rounded-[4px] border-ago-line bg-white"
                           />
                           <button
                             type="button"
-                            className="h-8 border border-gold px-2 font-heading text-gold-deep"
+                            className="h-8 border border-ago-green px-2 font-heading text-ago-green-deep"
                             onClick={() => void revealContents(order._id)}
                           >
                             Reveal
@@ -239,7 +239,7 @@ const ServiceOrderManager = () => {
                       ) : (
                         <button
                           type="button"
-                          className="h-8 border border-gold px-2 font-heading text-gold-deep"
+                          className="h-8 border border-ago-green px-2 font-heading text-ago-green-deep"
                           onClick={() => {
                             setRevealId(order._id);
                             setRevealReason("");

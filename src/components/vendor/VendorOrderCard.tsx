@@ -44,12 +44,12 @@ const VendorOrderCard = ({ order }: Props) => {
   };
 
   return (
-    <article className="border-b border-divider py-5 text-ink">
+    <article className="border-b border-ago-line py-5 text-ago-ink">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-heading text-xl font-semibold">#{code}</h3>
-        <span className="text-xs uppercase tracking-wide text-gold-deep">{channel}</span>
+        <span className="text-xs uppercase tracking-wide text-ago-green-deep">{channel}</span>
       </div>
-      <p className="mt-1 text-sm text-ink/70">
+      <p className="mt-1 text-sm text-ago-ink/70">
         {order.deliveryDetails?.name} · {order.status}
         {rejected ? ` · rejected` : ""}
       </p>
@@ -71,7 +71,7 @@ const VendorOrderCard = ({ order }: Props) => {
         <button
           type="button"
           disabled={confirming}
-          className="mt-3 w-full border border-gold py-2 font-heading text-gold-deep"
+          className="mt-3 w-full border border-ago-green py-2 font-heading text-ago-green-deep"
           onClick={() =>
             void confirmPrices({
               orderId: order._id,
@@ -92,7 +92,7 @@ const VendorOrderCard = ({ order }: Props) => {
             <button
               type="button"
               disabled={isLoading}
-              className="border border-gold px-4 py-2 font-heading text-sm text-gold-deep"
+              className="border border-ago-green px-4 py-2 font-heading text-sm text-ago-green-deep"
               onClick={() =>
                 void updateRestaurantStatus({ orderId: order._id, status: "received" })
               }
@@ -101,7 +101,7 @@ const VendorOrderCard = ({ order }: Props) => {
             </button>
             <button
               type="button"
-              className="border border-divider px-4 py-2 font-heading text-sm"
+              className="border border-ago-line px-4 py-2 font-heading text-sm"
               onClick={() => setShowReject((v) => !v)}
             >
               Reject
@@ -112,7 +112,7 @@ const VendorOrderCard = ({ order }: Props) => {
           <button
             type="button"
             disabled={isLoading}
-            className="border border-gold px-4 py-2 font-heading text-sm text-gold-deep"
+            className="border border-ago-green px-4 py-2 font-heading text-sm text-ago-green-deep"
             onClick={() =>
               void updateRestaurantStatus({ orderId: order._id, status: "preparing" })
             }
@@ -124,7 +124,7 @@ const VendorOrderCard = ({ order }: Props) => {
           <button
             type="button"
             disabled={isLoading || awaiting}
-            className="border border-gold px-4 py-2 font-heading text-sm text-gold-deep"
+            className="border border-ago-green px-4 py-2 font-heading text-sm text-ago-green-deep"
             onClick={() =>
               void updateRestaurantStatus({ orderId: order._id, status: "readyForPickup" })
             }
@@ -134,7 +134,7 @@ const VendorOrderCard = ({ order }: Props) => {
         )}
         <button
           type="button"
-          className="border border-divider px-4 py-2 font-heading text-sm"
+          className="border border-ago-line px-4 py-2 font-heading text-sm"
           onClick={printTicket}
         >
           Print ticket
@@ -142,9 +142,9 @@ const VendorOrderCard = ({ order }: Props) => {
       </div>
 
       {showReject && incoming && (
-        <div className="mt-3 space-y-2 border border-divider bg-white p-3">
+        <div className="mt-3 space-y-2 border border-ago-line bg-white p-3">
           <input
-            className="w-full border border-divider px-3 py-2 text-sm"
+            className="w-full border border-ago-line px-3 py-2 text-sm"
             placeholder="Reason (sold out, closing early…)"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -152,7 +152,7 @@ const VendorOrderCard = ({ order }: Props) => {
           <button
             type="button"
             disabled={rejecting || reason.trim().length < 2}
-            className="w-full border border-ink py-2 font-heading text-sm"
+            className="w-full border border-ago-ink py-2 font-heading text-sm"
             onClick={() =>
               void rejectOrder({ orderId: order._id, reason: reason.trim() }).then(() => {
                 setShowReject(false);

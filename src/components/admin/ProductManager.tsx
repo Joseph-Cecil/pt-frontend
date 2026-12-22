@@ -107,14 +107,14 @@ const ProductManager = () => {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-[4px] border border-divider bg-white">
-        <div className="border-b border-divider px-4 py-4 sm:px-6">
+      <section className="rounded-[4px] border border-ago-line bg-white">
+        <div className="border-b border-ago-line px-4 py-4 sm:px-6">
           <p className="kicker">Wellness catalog</p>
-          <h3 className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold text-balance text-ink">
-            <PackagePlus className="size-5 text-gold" aria-hidden />
+          <h3 className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold text-balance text-ago-ink">
+            <PackagePlus className="size-5 text-ago-green" aria-hidden />
             Add New Product
           </h3>
-          <p className="mt-1 text-sm text-pretty text-ink/50">
+          <p className="mt-1 text-sm text-pretty text-ago-ink/50">
             Keep the Wellness marketplace updated with the latest catalog items.
           </p>
         </div>
@@ -130,7 +130,7 @@ const ProductManager = () => {
                 onChange={handleInputChange}
                 placeholder="e.g., Rough Rider (3pk)"
                 required
-                className="rounded-[4px] border-divider"
+                className="rounded-[4px] border-ago-line"
               />
             </div>
             <div className="space-y-2">
@@ -141,7 +141,7 @@ const ProductManager = () => {
                 value={formState.brand}
                 onChange={handleInputChange}
                 placeholder="e.g., Durex"
-                className="rounded-[4px] border-divider"
+                className="rounded-[4px] border-ago-line"
               />
             </div>
           </div>
@@ -158,7 +158,7 @@ const ProductManager = () => {
                 onChange={handleInputChange}
                 placeholder="0.00"
                 required
-                className="rounded-[4px] border-divider tabular-nums"
+                className="rounded-[4px] border-ago-line tabular-nums"
               />
             </div>
             <div className="space-y-2">
@@ -170,7 +170,7 @@ const ProductManager = () => {
                 onChange={handleInputChange}
                 placeholder="condoms | tests | contraceptives | lubricants"
                 required
-                className="rounded-[4px] border-divider"
+                className="rounded-[4px] border-ago-line"
               />
             </div>
             <div className="space-y-2">
@@ -181,7 +181,7 @@ const ProductManager = () => {
                 value={formState.tags}
                 onChange={handleInputChange}
                 placeholder="privacy, bestseller"
-                className="rounded-[4px] border-divider"
+                className="rounded-[4px] border-ago-line"
               />
             </div>
           </div>
@@ -195,7 +195,7 @@ const ProductManager = () => {
               onChange={handleInputChange}
               placeholder="Short copy that helps admins remember what this item is."
               rows={3}
-              className="rounded-[4px] border-divider"
+              className="rounded-[4px] border-ago-line"
             />
           </div>
 
@@ -207,9 +207,9 @@ const ProductManager = () => {
                 type="file"
                 accept="image/*"
                 onChange={handleImageChange}
-                className="rounded-[4px] border-divider"
+                className="rounded-[4px] border-ago-line"
               />
-              <p className="text-xs text-ink/50">Optional. Max size 4MB.</p>
+              <p className="text-xs text-ago-ink/50">Optional. Max size 4MB.</p>
             </div>
             <div className="flex items-center gap-3 md:pt-8">
               <Switch
@@ -222,7 +222,7 @@ const ProductManager = () => {
           </div>
 
           {imagePreview && (
-            <div className="flex items-center gap-4 rounded-[4px] border border-dashed border-divider bg-surface p-4">
+            <div className="flex items-center gap-4 rounded-[4px] border border-dashed border-ago-line bg-ago-sand p-4">
               <PlateImage
                 src={imagePreview}
                 alt="Preview"
@@ -230,8 +230,8 @@ const ProductManager = () => {
                 className="size-20 shrink-0"
               />
               <div>
-                <p className="font-heading text-sm font-semibold text-ink">Preview</p>
-                <p className="text-xs text-ink/50">Image will be optimized automatically.</p>
+                <p className="font-heading text-sm font-semibold text-ago-ink">Preview</p>
+                <p className="text-xs text-ago-ink/50">Image will be optimized automatically.</p>
               </div>
             </div>
           )}
@@ -242,14 +242,14 @@ const ProductManager = () => {
               variant="outline"
               onClick={resetForm}
               disabled={createProduct.isLoading}
-              className="rounded-[4px] border-divider"
+              className="rounded-[4px] border-ago-line"
             >
               Reset
             </Button>
             <Button
               type="submit"
               disabled={createProduct.isLoading}
-              className="rounded-[4px] border border-gold bg-transparent font-heading text-gold-deep hover:bg-transparent"
+              className="rounded-[4px] border border-ago-green bg-transparent font-heading text-ago-green-deep hover:bg-transparent"
             >
               {createProduct.isLoading ? "Saving..." : "Add Product"}
             </Button>
@@ -257,13 +257,13 @@ const ProductManager = () => {
         </form>
       </section>
 
-      <section className="rounded-[4px] border border-divider bg-white">
-        <div className="border-b border-divider px-4 py-4 sm:px-6">
+      <section className="rounded-[4px] border border-ago-line bg-white">
+        <div className="border-b border-ago-line px-4 py-4 sm:px-6">
           <p className="kicker">Inventory</p>
-          <h3 className="mt-1 font-heading text-xl font-semibold text-balance text-ink">
+          <h3 className="mt-1 font-heading text-xl font-semibold text-balance text-ago-ink">
             Catalog Overview
           </h3>
-          <p className="mt-1 text-sm text-pretty text-ink/50">
+          <p className="mt-1 text-sm text-pretty text-ago-ink/50">
             {errorMessage
               ? errorMessage
               : isLoading
@@ -276,12 +276,12 @@ const ProductManager = () => {
           <p className="px-4 py-6 text-sm text-ago-red sm:px-6">{errorMessage}</p>
         ) : products.length === 0 && !isLoading ? (
           <div className="px-4 py-10 text-center sm:px-6">
-            <Image className="mx-auto mb-3 size-10 text-gold/40" aria-hidden />
-            <p className="font-heading font-medium text-ink">No products found</p>
-            <p className="mt-1 text-sm text-ink/50">Start by adding one above.</p>
+            <Image className="mx-auto mb-3 size-10 text-ago-green/40" aria-hidden />
+            <p className="font-heading font-medium text-ago-ink">No products found</p>
+            <p className="mt-1 text-sm text-ago-ink/50">Start by adding one above.</p>
           </div>
         ) : (
-          <ul className="divide-y divide-divider">
+          <ul className="divide-y divide-ago-line">
             {products.map((product: any) => (
               <li
                 key={product._id || product.id}
@@ -295,18 +295,18 @@ const ProductManager = () => {
                     className="h-24 w-full shrink-0 sm:size-24"
                   />
                 ) : (
-                  <div className="plate flex h-24 w-full shrink-0 items-center justify-center bg-surface sm:size-24">
-                    <Image className="size-6 text-ink/30" aria-hidden />
+                  <div className="plate flex h-24 w-full shrink-0 items-center justify-center bg-ago-sand sm:size-24">
+                    <Image className="size-6 text-ago-ink/30" aria-hidden />
                   </div>
                 )}
 
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-heading text-base font-semibold text-balance text-ink">
+                      <p className="font-heading text-base font-semibold text-balance text-ago-ink">
                         {product.name}
                       </p>
-                      <p className="text-sm text-ink/50">{product.brand || "Generic"}</p>
+                      <p className="text-sm text-ago-ink/50">{product.brand || "Generic"}</p>
                     </div>
                     <span
                       className={
@@ -319,15 +319,15 @@ const ProductManager = () => {
                     </span>
                   </div>
 
-                  <p className="font-heading text-sm font-semibold tabular-nums text-ink">
+                  <p className="font-heading text-sm font-semibold tabular-nums text-ago-ink">
                     ₵{Number(product.price).toFixed(2)}
                   </p>
-                  <p className="text-xs capitalize text-ink/50">
+                  <p className="text-xs capitalize text-ago-ink/50">
                     Category: {product.category || "unspecified"}
                   </p>
 
                   {product.description && (
-                    <p className="text-xs text-pretty text-ink/50 line-clamp-2">
+                    <p className="text-xs text-pretty text-ago-ink/50 line-clamp-2">
                       {product.description}
                     </p>
                   )}

@@ -61,7 +61,7 @@ const SearchPage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] text-ink">
+      <div className="min-h-[60vh] text-ago-ink">
           <SearchResultCardSkeleton />
       </div>
     );
@@ -69,15 +69,15 @@ const SearchPage = () => {
 
   if (!areaName) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-ink">
+      <div className="flex min-h-[60vh] items-center justify-center text-ago-ink">
         <div className="max-w-sm space-y-4 text-center">
-          <MapPin className="mx-auto size-8 text-gold" aria-hidden />
+          <MapPin className="mx-auto size-8 text-ago-green" aria-hidden />
           <h2 className="font-heading text-xl font-semibold">Select an area first</h2>
-          <p className="text-sm text-ink/70">Choose an area to start browsing shops.</p>
+          <p className="text-sm text-ago-ink/70">Choose an area to start browsing shops.</p>
           <button
             type="button"
             onClick={() => navigate("/search/areaName")}
-            className="inline-flex items-center gap-2 rounded-[4px] border border-gold px-4 py-2.5 font-heading font-semibold text-gold-deep"
+            className="inline-flex items-center gap-2 rounded-[4px] border border-ago-green px-4 py-2.5 font-heading font-semibold text-ago-green-deep"
           >
             Select area
           </button>
@@ -107,12 +107,12 @@ const SearchPage = () => {
           )}
         </>
       ) : (
-        <div className="rounded-[4px] border border-divider bg-white py-12 text-center">
-          <Search className="mx-auto mb-4 size-8 text-gold" aria-hidden />
+        <div className="rounded-[4px] border border-ago-line bg-white py-12 text-center">
+          <Search className="mx-auto mb-4 size-8 text-ago-green" aria-hidden />
           <h3 className="font-heading text-lg font-semibold">
             {hasSearched ? "We no find that" : "No shops found in this area"}
           </h3>
-          <p className="mt-2 text-sm text-ink/70">
+          <p className="mt-2 text-sm text-ago-ink/70">
             {hasSearched
               ? "Send a rider — e go buy am for you."
               : "Try another area or send a rider."}
@@ -123,7 +123,7 @@ const SearchPage = () => {
                 ? `?q=${encodeURIComponent(searchState.searchQuery)}`
                 : ""
             }`}
-            className="mt-6 inline-flex h-11 items-center rounded-[4px] border border-gold px-5 font-heading font-semibold text-gold-deep no-underline"
+            className="mt-6 inline-flex h-11 items-center rounded-[4px] border border-ago-green px-5 font-heading font-semibold text-ago-green-deep no-underline"
           >
             Send a rider for it
           </Link>
@@ -131,7 +131,7 @@ const SearchPage = () => {
             <button
               type="button"
               onClick={resetSearch}
-              className="mt-3 block w-full text-sm text-gold-deep underline"
+              className="mt-3 block w-full text-sm text-ago-green-deep underline"
             >
               Clear search
             </button>
@@ -142,19 +142,19 @@ const SearchPage = () => {
   );
 
   return (
-    <div className="min-h-[calc(100vh-200px)] text-ink">
+    <div className="min-h-[calc(100vh-200px)] text-ago-ink">
         <div className="mb-5 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm text-ink/70">
-              <MapPin className="size-4 text-gold" aria-hidden />
+            <div className="flex items-center gap-2 text-sm text-ago-ink/70">
+              <MapPin className="size-4 text-ago-green" aria-hidden />
               <span>Shopping in</span>
-              <span className="font-semibold text-ink">{areaName}</span>
+              <span className="font-semibold text-ago-ink">{areaName}</span>
             </div>
 
             <button
               type="button"
               onClick={() => setShowMobileFilters(!showMobileFilters)}
-              className="flex items-center gap-2 rounded-[4px] border border-gold px-3 py-1.5 text-sm text-gold-deep lg:hidden"
+              className="flex items-center gap-2 rounded-[4px] border border-ago-green px-3 py-1.5 text-sm text-ago-green-deep lg:hidden"
             >
               <Filter className="size-4" aria-hidden />
               Filters
@@ -177,7 +177,7 @@ const SearchPage = () => {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
           <aside className="hidden lg:block">
             <div
-              className="sticky top-4 rounded-[4px] border border-divider bg-white p-4"
+              className="sticky top-4 rounded-[4px] border border-ago-line bg-white p-4"
             >
               <CuisineFilter
                 selectedCuisines={searchState.selectedCuisines}
@@ -189,7 +189,7 @@ const SearchPage = () => {
           </aside>
 
           {showMobileFilters && (
-            <div className="fixed inset-0 z-50 bg-ink/50 lg:hidden">
+            <div className="fixed inset-0 z-50 bg-ago-ink/50 lg:hidden">
               <div
                 ref={mobileFiltersRef}
                 role="dialog"
@@ -204,7 +204,7 @@ const SearchPage = () => {
                     type="button"
                     aria-label="Close filters"
                     onClick={() => setShowMobileFilters(false)}
-                    className="rounded-[4px] p-2 hover:bg-gold/10"
+                    className="rounded-[4px] p-2 hover:bg-ago-green/10"
                   >
                     <X className="size-5" aria-hidden />
                   </button>

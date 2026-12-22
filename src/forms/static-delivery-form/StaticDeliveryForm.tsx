@@ -310,7 +310,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="bg-gradient-to-b from-white to-ago-sand dark:from-gray-900 dark:to-gray-800 rounded-xl shadow-lg p-4 sm:p-6 max-w-full sm:max-w-4xl mx-auto border border-ago-line dark:border-gray-700"
+      className="bg-gradient-to-b from-white to-ago-sand rounded-xl shadow-lg p-4 sm:p-6 max-w-full sm:max-w-4xl mx-auto border border-ago-line"
     >
       <Form {...form}>
         <form 
@@ -319,19 +319,19 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
           className="space-y-5"
         >
           {/* Header with Progress Indicator */}
-          <div className="relative pb-5 border-b border-ago-line dark:border-gray-700">
+          <div className="relative pb-5 border-b border-ago-line">
             <m.div 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               className="flex justify-between items-center mb-5"
             >
-              <h2 className="text-xl sm:text-2xl font-bold text-ago-ink dark:text-gray-100 flex items-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-ago-ink flex items-center gap-2">
                 <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6 text-ago-muted" />
                 <span>Quick Order</span>
               </h2>
               
-              <div className="flex items-center gap-1 text-xs sm:text-sm font-medium text-ago-muted dark:text-gray-400">
+              <div className="flex items-center gap-1 text-xs sm:text-sm font-medium text-ago-muted">
                 <span>{currentStep + 1}/{formSteps.length}</span>
               </div>
             </m.div>
@@ -356,7 +356,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                       backgroundColor: currentStep >= idx 
                         ? isStepValid[idx] 
                           ? 'rgb(249 115 22)' // stone-500
-                          : 'rgb(182 130 53)' // gold 
+                          : 'rgb(182 130 53)' // bronze 
                         : 'rgb(229 231 235)' // gray-200
                     }}
                     className={cn(
@@ -373,7 +373,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                   
                   <span className={cn(
                     "text-xs font-medium",
-                    currentStep === idx ? "text-gold-deep dark:text-gold" : "text-ago-muted dark:text-gray-400"
+                    currentStep === idx ? "text-ago-green-deep" : "text-ago-muted"
                   )}>
                     {step.title}
                   </span>
@@ -382,7 +382,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
             </div>
             
             {/* Progress Bar */}
-            <div className="h-1.5 w-full bg-ago-line dark:bg-gray-700 rounded-full overflow-hidden">
+            <div className="h-1.5 w-full bg-ago-line rounded-full overflow-hidden">
               <m.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${((currentStep + (isStepValid[currentStep] ? 1 : 0.5)) / formSteps.length) * 100}%` }}
@@ -393,7 +393,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
 
           {/* Swipe Hint - Mobile Only */}
           {isMobileView && (
-            <div className="text-center text-xs text-ago-muted dark:text-gray-400 flex items-center justify-center">
+            <div className="text-center text-xs text-ago-muted flex items-center justify-center">
               <ChevronLeft className="h-3 w-3" />
               <span className="mx-1">Swipe to navigate</span>
               <ChevronRight className="h-3 w-3" />
@@ -420,15 +420,15 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                     transition={{ delay: 0.1 }}
                     className="flex flex-col sm:flex-row sm:items-start sm:gap-4"
                   >
-                    <div className="bg-ago-sand dark:bg-ink/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
+                    <div className="bg-ago-sand p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
                       <ShoppingBag className="h-6 w-6 text-ago-muted" />
                     </div>
                     
                     <div className="space-y-2 flex-1">
-                      <h3 className="text-lg sm:text-xl font-semibold text-ago-ink dark:text-white">
+                      <h3 className="text-lg sm:text-xl font-semibold text-ago-ink">
                         What would you like to order?
                       </h3>
-                      <p className="text-sm text-ago-muted dark:text-gray-400">
+                      <p className="text-sm text-ago-muted">
                         Tell us what you want and we'll deliver it to you.
                       </p>
 
@@ -440,11 +440,11 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                             <FormControl>
                               <Textarea 
                                 {...field} 
-                                className="min-h-[120px] sm:min-h-[140px] resize-y bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 rounded-xl text-base focus:border-ago-sun-soft focus:ring focus:ring-ago-line dark:focus:ring-gold/20 transition-all"
+                                className="min-h-[120px] sm:min-h-[140px] resize-y bg-white border-ago-line rounded-xl text-base focus:border-ago-sun-soft focus:ring focus:ring-ago-line transition-all"
                                 placeholder="e.g., 2 packs of rice, 1 chicken, tomatoes, etc."
                               />
                             </FormControl>
-                            <FormDescription className="text-xs text-ago-muted dark:text-gray-500">
+                            <FormDescription className="text-xs text-ago-muted">
                               Be specific about quantities and brands if you have preferences.
                             </FormDescription>
                             <FormMessage />
@@ -473,16 +473,16 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                     transition={{ delay: 0.1 }}
                     className="flex flex-col sm:flex-row sm:items-start sm:gap-4"
                   >
-                    <div className="bg-ago-sand dark:bg-ink/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
+                    <div className="bg-ago-sand p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
                       <Store className="h-6 w-6 text-ago-muted" />
                     </div>
                     
                     <div className="space-y-4 flex-1">
                       <div>
-                        <h3 className="text-lg sm:text-xl font-semibold text-ago-ink dark:text-white">
+                        <h3 className="text-lg sm:text-xl font-semibold text-ago-ink">
                           Where should we buy from? (Optional)
                         </h3>
-                        <p className="text-sm text-ago-muted dark:text-gray-400 mt-1">
+                        <p className="text-sm text-ago-muted mt-1">
                           Help us find the best place to purchase your items
                         </p>
                       </div>
@@ -492,7 +492,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                         <div className="space-y-4">
                           {/* Area Button */}
                           <div className="space-y-2">
-                            <label className="text-sm font-medium flex items-center gap-2 text-ago-ink dark:text-gray-300">
+                            <label className="text-sm font-medium flex items-center gap-2 text-ago-ink">
                               <MapPin className="h-4 w-4 text-ago-muted" />
                               Area
                             </label>
@@ -500,16 +500,16 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                               type="button"
                               variant="outline"
                               onClick={() => openMobileSearch('area')}
-                              className="w-full justify-start border-ago-line dark:border-gray-700 h-12 rounded-xl text-left"
+                              className="w-full justify-start border-ago-line h-12 rounded-xl text-left"
                             >
-                              <MapPin className="h-5 w-5 text-gold mr-2" />
+                              <MapPin className="h-5 w-5 text-ago-green mr-2" />
                               {areaInput ? areaInput : "Select an area"}
                             </Button>
                           </div>
 
                           {/* Shop Button - Only enabled if area is selected */}
                           <div className="space-y-2">
-                            <label className="text-sm font-medium flex items-center gap-2 text-ago-ink dark:text-gray-300">
+                            <label className="text-sm font-medium flex items-center gap-2 text-ago-ink">
                               <Store className="h-4 w-4 text-ago-muted" />
                               Shop
                             </label>
@@ -518,9 +518,9 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                               variant="outline"
                               onClick={() => openMobileSearch('shop')}
                               disabled={!areaInput}
-                              className="w-full justify-start border-ago-line dark:border-gray-700 h-12 rounded-xl text-left"
+                              className="w-full justify-start border-ago-line h-12 rounded-xl text-left"
                             >
-                              <Store className="h-5 w-5 text-gold mr-2" />
+                              <Store className="h-5 w-5 text-ago-green mr-2" />
                               {shopInput ? shopInput : (areaInput ? "Select a shop" : "Select an area first")}
                             </Button>
                           </div>
@@ -530,7 +530,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                           {/* Area Input */}
                           <div ref={areaRef} className="relative space-y-2">
-                            <label className="text-sm font-medium flex items-center gap-2 text-ago-ink dark:text-gray-300">
+                            <label className="text-sm font-medium flex items-center gap-2 text-ago-ink">
                               <MapPin className="h-4 w-4 text-ago-muted" />
                               Select Area
                             </label>
@@ -543,30 +543,30 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                                 }}
                                 onFocus={() => setShowAreaDropdown(true)}
                                 placeholder="Type or select an area"
-                                className="bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 rounded-xl focus:border-ago-sun-soft focus:ring focus:ring-ago-line dark:focus:ring-gold/20 pl-10 transition-all"
+                                className="bg-white border-ago-line rounded-xl focus:border-ago-sun-soft focus:ring focus:ring-ago-line pl-10 transition-all"
                               />
-                              <MapPin className="h-5 w-5 text-gold absolute left-3 top-1/2 transform -translate-y-1/2" />
+                              <MapPin className="h-5 w-5 text-ago-green absolute left-3 top-1/2 transform -translate-y-1/2" />
                             </div>
                             
                             {showAreaDropdown && (
                               <m.div 
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-ago-line dark:border-gray-700 rounded-xl shadow-lg max-h-60 overflow-auto"
+                                className="absolute z-10 w-full mt-1 bg-white border border-ago-line rounded-xl shadow-lg max-h-60 overflow-auto"
                               >
                                 {filteredAreas.length > 0 ? (
                                   filteredAreas.map((area, idx) => (
                                     <div
                                       key={idx}
-                                      className="px-4 py-3 hover:bg-ago-sand dark:hover:bg-gray-700 cursor-pointer text-ago-ink dark:text-gray-100 text-sm flex items-center gap-2 transition-colors"
+                                      className="px-4 py-3 hover:bg-ago-sand cursor-pointer text-ago-ink text-sm flex items-center gap-2 transition-colors"
                                       onClick={() => handleAreaSelect(area)}
                                     >
-                                      <MapPin className="h-4 w-4 text-gold" />
+                                      <MapPin className="h-4 w-4 text-ago-green" />
                                       {area}
                                     </div>
                                   ))
                                 ) : (
-                                  <div className="px-4 py-3 text-sm text-ago-muted dark:text-gray-400">
+                                  <div className="px-4 py-3 text-sm text-ago-muted">
                                     No areas found. Type to add a custom area.
                                   </div>
                                 )}
@@ -576,7 +576,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
 
                           {/* Shop Input */}
                           <div ref={shopRef} className="relative space-y-2">
-                            <label className="text-sm font-medium flex items-center gap-2 text-ago-ink dark:text-gray-300">
+                            <label className="text-sm font-medium flex items-center gap-2 text-ago-ink">
                               <Store className="h-4 w-4 text-ago-muted" />
                               Select Shop
                             </label>
@@ -589,36 +589,36 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                                 }}
                                 onFocus={() => setShowShopDropdown(true)}
                                 placeholder={areaInput ? "Type or select a shop" : "Select an area first"}
-                                className="bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 rounded-xl focus:border-ago-sun-soft focus:ring focus:ring-ago-line dark:focus:ring-gold/20 pl-10 transition-all"
+                                className="bg-white border-ago-line rounded-xl focus:border-ago-sun-soft focus:ring focus:ring-ago-line pl-10 transition-all"
                                 disabled={!areaInput}
                               />
-                              <Store className="h-5 w-5 text-gold absolute left-3 top-1/2 transform -translate-y-1/2" />
+                              <Store className="h-5 w-5 text-ago-green absolute left-3 top-1/2 transform -translate-y-1/2" />
                             </div>
                             
                             {showShopDropdown && areaInput && (
                               <m.div 
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-ago-line dark:border-gray-700 rounded-xl shadow-lg max-h-60 overflow-auto"
+                                className="absolute z-10 w-full mt-1 bg-white border border-ago-line rounded-xl shadow-lg max-h-60 overflow-auto"
                               >
                                 {filteredShops.length > 0 ? (
                                   filteredShops.map((shop, idx) => (
                                     <div
                                       key={idx}
-                                      className="px-4 py-3 hover:bg-ago-sand dark:hover:bg-gray-700 cursor-pointer text-ago-ink dark:text-gray-100 text-sm flex items-center justify-between transition-colors"
+                                      className="px-4 py-3 hover:bg-ago-sand cursor-pointer text-ago-ink text-sm flex items-center justify-between transition-colors"
                                       onClick={() => handleShopSelect(shop.restaurantName)}
                                     >
                                       <div className="flex items-center gap-2">
-                                        <Store className="h-4 w-4 text-gold" />
+                                        <Store className="h-4 w-4 text-ago-green" />
                                         <span>{shop.restaurantName}</span>
                                       </div>
-                                      <Badge variant="outline" className="text-xs bg-ago-sand dark:bg-gray-700 text-gold-deep dark:text-gold border-ago-line dark:border-gold/40">
+                                      <Badge variant="outline" className="text-xs bg-ago-sand text-ago-green-deep border-ago-line">
                                         {shop.areaName}
                                       </Badge>
                                     </div>
                                   ))
                                 ) : (
-                                  <div className="px-4 py-3 text-sm text-ago-muted dark:text-gray-400">
+                                  <div className="px-4 py-3 text-sm text-ago-muted">
                                     No shops found. Type to add a custom shop.
                                   </div>
                                 )}
@@ -633,9 +633,9 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                         <m.div
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="mt-3 p-3 bg-ago-sand dark:bg-ink/20 rounded-xl border border-ago-line dark:border-gold/30"
+                          className="mt-3 p-3 bg-ago-sand rounded-xl border border-ago-line"
                         >
-                          <p className="text-sm font-medium text-gold-deep dark:text-amber-300 flex items-center gap-2">
+                          <p className="text-sm font-medium text-ago-green-deep flex items-center gap-2">
                             <Check className="h-4 w-4 flex-shrink-0" />
                             <span>
                               We'll try to buy from{' '}
@@ -670,16 +670,16 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                   >
                     {/* Delivery Location */}
                     <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
-                      <div className="bg-ago-sand dark:bg-ink/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
+                      <div className="bg-ago-sand p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
                         <MapPin className="h-6 w-6 text-ago-muted" />
                       </div>
                       
                       <div className="space-y-3 flex-1">
                         <div>
-                          <h3 className="text-lg sm:text-xl font-semibold text-ago-ink dark:text-white">
+                          <h3 className="text-lg sm:text-xl font-semibold text-ago-ink">
                             Where should we deliver?
                           </h3>
-                          <p className="text-sm text-ago-muted dark:text-gray-400 mt-1">
+                          <p className="text-sm text-ago-muted mt-1">
                             Tell us where to bring your order
                           </p>
                         </div>
@@ -693,13 +693,13 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                                 <div className="relative">
                                   <Textarea 
                                     {...field} 
-                                    className="min-h-[80px] resize-y bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 rounded-xl pl-10 focus:border-ago-sun-soft focus:ring focus:ring-ago-line dark:focus:ring-gold/20 transition-all"
+                                    className="min-h-[80px] resize-y bg-white border-ago-line rounded-xl pl-10 focus:border-ago-sun-soft focus:ring focus:ring-ago-line transition-all"
                                     placeholder="Enter your full delivery address with landmarks"
                                   />
-                                  <MapPin className="h-5 w-5 text-gold absolute left-3 top-3" />
+                                  <MapPin className="h-5 w-5 text-ago-green absolute left-3 top-3" />
                                 </div>
                               </FormControl>
-                              <FormDescription className="text-xs text-ago-muted dark:text-gray-500">
+                              <FormDescription className="text-xs text-ago-muted">
                                 Include any helpful landmarks or delivery instructions
                               </FormDescription>
                               <FormMessage />
@@ -711,16 +711,16 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                     
                     {/* Personal Details */}
                     <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4 pt-3">
-                      <div className="bg-ago-sand dark:bg-ink/30 p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
+                      <div className="bg-ago-sand p-3 rounded-full shrink-0 mb-3 sm:mb-0 sm:mt-1 hidden sm:block">
                         <User className="h-6 w-6 text-ago-muted" />
                       </div>
                       
                       <div className="space-y-3 flex-1">
                         <div>
-                          <h3 className="text-lg sm:text-xl font-semibold text-ago-ink dark:text-white">
+                          <h3 className="text-lg sm:text-xl font-semibold text-ago-ink">
                             Contact Details
                           </h3>
-                          <p className="text-sm text-ago-muted dark:text-gray-400 mt-1">
+                          <p className="text-sm text-ago-muted mt-1">
                             How can we reach you?
                           </p>
                         </div>
@@ -736,11 +736,11 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                                   <div className="relative">
                                     <Input 
                                       {...field} 
-                                      className="h-12 bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 rounded-xl pl-10 focus:border-ago-sun-soft focus:ring focus:ring-ago-line dark:focus:ring-gold/20 transition-all"
+                                      className="h-12 bg-white border-ago-line rounded-xl pl-10 focus:border-ago-sun-soft focus:ring focus:ring-ago-line transition-all"
                                       placeholder="Your full name"
                                       autoComplete="name"
                                     />
-                                    <User className="h-5 w-5 text-gold absolute left-3 top-1/2 transform -translate-y-1/2" />
+                                    <User className="h-5 w-5 text-ago-green absolute left-3 top-1/2 transform -translate-y-1/2" />
                                   </div>
                                 </FormControl>
                                 <FormMessage />
@@ -760,11 +760,11 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                                       {...field} 
                                       type="tel" 
                                       inputMode="tel" 
-                                      className="h-12 bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 rounded-xl pl-10 focus:border-ago-sun-soft focus:ring focus:ring-ago-line dark:focus:ring-gold/20 transition-all"
+                                      className="h-12 bg-white border-ago-line rounded-xl pl-10 focus:border-ago-sun-soft focus:ring focus:ring-ago-line transition-all"
                                       placeholder="Your phone number"
                                       autoComplete="tel"
                                     />
-                                    <Phone className="h-5 w-5 text-gold absolute left-3 top-1/2 transform -translate-y-1/2" />
+                                    <Phone className="h-5 w-5 text-ago-green absolute left-3 top-1/2 transform -translate-y-1/2" />
                                   </div>
                                 </FormControl>
                                 <FormMessage />
@@ -776,7 +776,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                         {/* Additional Info - collapsible on mobile */}
                         <div className="pt-2">
                           <details className="group">
-                            <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-ago-ink dark:text-gray-300 mb-2">
+                            <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-ago-ink mb-2">
                               <MessageSquare className="h-4 w-4 text-ago-muted" />
                               <span>Additional details (optional)</span>
                               <ChevronRight className="h-4 w-4 ml-auto transition-transform group-open:rotate-90" />
@@ -789,7 +789,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                                   <FormControl>
                                     <Textarea 
                                       {...field} 
-                                      className="min-h-[60px] resize-y bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 rounded-xl focus:border-ago-sun-soft focus:ring focus:ring-ago-line dark:focus:ring-gold/20 transition-all"
+                                      className="min-h-[60px] resize-y bg-white border-ago-line rounded-xl focus:border-ago-sun-soft focus:ring focus:ring-ago-line transition-all"
                                       placeholder="Special instructions or notes"
                                     />
                                   </FormControl>
@@ -808,13 +808,13 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
           </div>
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between pt-4 border-t border-ago-line dark:border-gray-700">
+          <div className="flex justify-between pt-4 border-t border-ago-line">
             {currentStep > 0 ? (
               <Button 
                 type="button"
                 onClick={prevStep}
                 variant="outline"
-                className="border-ago-line dark:border-gray-700 text-gold-deep dark:text-gold hover:bg-ago-sand dark:hover:bg-gray-800 h-12 w-24"
+                className="border-ago-line text-ago-green-deep hover:bg-ago-sand h-12 w-24"
               >
                 <ChevronLeft className="h-4 w-4 mr-2" />
                 Back
@@ -827,7 +827,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
               <Button 
                 type="button"
                 onClick={nextStep}
-                className="bg-ago-muted hover:bg-gold-deep text-white h-12 px-6"
+                className="bg-ago-muted hover:bg-ago-green-deep text-white h-12 px-6"
                 disabled={!isStepValid[currentStep]}
               >
                 Continue
@@ -840,7 +840,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                 ) : (
                   <Button 
                     type="submit" 
-                    className="bg-ago-muted hover:bg-gold-deep text-white h-12 px-6 flex items-center gap-2"
+                    className="bg-ago-muted hover:bg-ago-green-deep text-white h-12 px-6 flex items-center gap-2"
                     disabled={!isStepValid[currentStep]}
                   >
                     <span>Place Order</span>
@@ -872,7 +872,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
               aria-modal="true"
               aria-label={mobileSearchType === 'area' ? 'Select area' : 'Select shop'}
               tabIndex={-1}
-              className="mt-auto bg-white dark:bg-gray-900 rounded-t-2xl p-4 pt-6 pb-8 max-h-[85vh] overflow-auto"
+              className="mt-auto bg-white rounded-t-2xl p-4 pt-6 pb-8 max-h-[85vh] overflow-auto"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold">
@@ -901,34 +901,34 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                     }
                   }}
                   placeholder={`Search for a ${mobileSearchType}...`}
-                  className="h-12 pl-10 bg-white dark:bg-gray-800 border-ago-line dark:border-gray-700 rounded-xl"
+                  className="h-12 pl-10 bg-white border-ago-line rounded-xl"
                   autoFocus
                 />
                 <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
                   {mobileSearchType === 'area' ? (
-                    <MapPin className="h-5 w-5 text-gold" />
+                    <MapPin className="h-5 w-5 text-ago-green" />
                   ) : (
-                    <Store className="h-5 w-5 text-gold" />
+                    <Store className="h-5 w-5 text-ago-green" />
                   )}
                 </div>
               </div>
               
               {/* Search Results */}
-              <div className="space-y-1 max-h-[60vh] overflow-auto rounded-xl border border-ago-line dark:border-gray-700">
+              <div className="space-y-1 max-h-[60vh] overflow-auto rounded-xl border border-ago-line">
                 {mobileSearchType === 'area' ? (
                   filteredAreas.length > 0 ? (
                     filteredAreas.map((area, idx) => (
                       <div
                         key={idx}
-                        className="p-4 hover:bg-ago-sand dark:hover:bg-gray-800 cursor-pointer text-ago-ink dark:text-gray-100 flex items-center gap-3 transition-colors"
+                        className="p-4 hover:bg-ago-sand cursor-pointer text-ago-ink flex items-center gap-3 transition-colors"
                         onClick={() => handleAreaSelect(area)}
                       >
-                        <MapPin className="h-5 w-5 text-gold flex-shrink-0" />
+                        <MapPin className="h-5 w-5 text-ago-green flex-shrink-0" />
                         <span className="font-medium">{area}</span>
                       </div>
                     ))
                   ) : (
-                    <div className="p-6 text-center text-ago-muted dark:text-gray-400">
+                    <div className="p-6 text-center text-ago-muted">
                       <p>No areas found. Enter a custom area.</p>
                     </div>
                   )
@@ -937,20 +937,20 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                     filteredShops.map((shop, idx) => (
                       <div
                         key={idx}
-                        className="p-4 hover:bg-ago-sand dark:hover:bg-gray-800 cursor-pointer text-ago-ink dark:text-gray-100 flex items-center justify-between transition-colors"
+                        className="p-4 hover:bg-ago-sand cursor-pointer text-ago-ink flex items-center justify-between transition-colors"
                         onClick={() => handleShopSelect(shop.restaurantName)}
                       >
                         <div className="flex items-center gap-3">
-                          <Store className="h-5 w-5 text-gold flex-shrink-0" />
+                          <Store className="h-5 w-5 text-ago-green flex-shrink-0" />
                           <span className="font-medium">{shop.restaurantName}</span>
                         </div>
-                        <Badge variant="outline" className="text-xs bg-ago-sand dark:bg-gray-700 text-gold-deep dark:text-gold">
+                        <Badge variant="outline" className="text-xs bg-ago-sand text-ago-green-deep">
                           {shop.areaName}
                         </Badge>
                       </div>
                     ))
                   ) : (
-                    <div className="p-6 text-center text-ago-muted dark:text-gray-400">
+                    <div className="p-6 text-center text-ago-muted">
                       <p>No shops found. Enter a custom shop name.</p>
                     </div>
                   )
@@ -959,7 +959,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                 {/* Custom Entry Option */}
                 {(mobileSearchType === 'area' ? areaInput : shopInput) && (
                   <div
-                    className="p-4 bg-ago-sand dark:bg-ink/20 cursor-pointer text-gold-deep dark:text-amber-300 flex items-center gap-3"
+                    className="p-4 bg-ago-sand cursor-pointer text-ago-green-deep flex items-center gap-3"
                     onClick={() => {
                       if (mobileSearchType === 'area') {
                         handleAreaSelect(areaInput);
@@ -968,7 +968,7 @@ const StaticDeliveryForm = ({ onSave, initialArea, initialShop, initialOrder }: 
                       }
                     }}
                   >
-                    <div className="bg-ago-sand dark:bg-ink/30 p-1 rounded-full">
+                    <div className="bg-ago-sand p-1 rounded-full">
                       <Check className="h-4 w-4" />
                     </div>
                     <span className="font-medium">

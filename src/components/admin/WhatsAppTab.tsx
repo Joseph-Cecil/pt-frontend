@@ -24,7 +24,7 @@ const statusClass = (status: string) => {
     case "skipped":
       return "text-ago-sun-deep";
     default:
-      return "text-ink/60";
+      return "text-ago-ink/60";
   }
 };
 
@@ -75,24 +75,24 @@ const WhatsAppTab = () => {
       <div>
         <p className="kicker">WhatsApp</p>
         <h2 className="font-heading text-xl font-semibold">Outbound queue</h2>
-        <p className="mt-1 max-w-2xl text-sm text-ink/65">
+        <p className="mt-1 max-w-2xl text-sm text-ago-ink/65">
           Every order alert is queued here. Meta only sends when templates are live and
           credentials are set. Retry failed rows or flush the backlog.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 border border-divider p-4 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 border border-ago-line p-4 sm:grid-cols-5">
         <Stat label="Queued" value={byStatus?.queued} />
         <Stat label="Sent" value={byStatus?.sent} />
         <Stat label="Failed" value={byStatus?.failed} />
         <Stat label="Skipped" value={byStatus?.skipped} />
         <div>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-ink/45">Meta live</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-ago-ink/45">Meta live</p>
           <p className="mt-1 font-heading text-lg font-semibold">
             {live ? "On" : "Off"}
           </p>
           {!live && (
-            <p className="mt-0.5 text-xs text-ink/50">
+            <p className="mt-0.5 text-xs text-ago-ink/50">
               {data?.templatesLiveFlag === false
                 ? "WHATSAPP_TEMPLATES_LIVE=false"
                 : "Missing token / phone id"}
@@ -102,7 +102,7 @@ const WhatsAppTab = () => {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-1 overflow-x-auto border border-divider p-0.5">
+        <div className="flex gap-1 overflow-x-auto border border-ago-line p-0.5">
           {FILTERS.map((f) => (
             <button
               key={f.id}
@@ -113,8 +113,8 @@ const WhatsAppTab = () => {
               }}
               className={`h-9 shrink-0 px-3 font-heading text-sm ${
                 status === f.id
-                  ? "border border-gold bg-white text-gold-deep"
-                  : "text-ink/55"
+                  ? "border border-ago-green bg-white text-ago-green-deep"
+                  : "text-ago-ink/55"
               }`}
             >
               {f.label}
@@ -126,7 +126,7 @@ const WhatsAppTab = () => {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="h-9 border border-divider px-3 text-sm"
+            className="h-9 border border-ago-line px-3 text-sm"
           >
             Refresh
           </button>
@@ -134,14 +134,14 @@ const WhatsAppTab = () => {
             type="button"
             onClick={onFlush}
             disabled={flushing}
-            className="h-9 border border-gold px-3 text-sm text-gold-deep"
+            className="h-9 border border-ago-green px-3 text-sm text-ago-green-deep"
           >
             {flushing ? "Flushing…" : "Flush queue"}
           </button>
         </div>
       </div>
 
-      {isLoading && <p className="text-sm text-ink/50">Loading queue…</p>}
+      {isLoading && <p className="text-sm text-ago-ink/50">Loading queue…</p>}
       {isError && (
         <p className="text-sm text-ago-red-deep">
           {error instanceof Error ? error.message : "Could not load queue"}
@@ -149,10 +149,10 @@ const WhatsAppTab = () => {
       )}
 
       {!isLoading && rows.length === 0 && (
-        <p className="text-sm text-ink/50">No messages in this filter.</p>
+        <p className="text-sm text-ago-ink/50">No messages in this filter.</p>
       )}
 
-      <ul className="divide-y divide-divider border border-divider">
+      <ul className="divide-y divide-ago-line border border-ago-line">
         {rows.map((row) => (
           <li key={row._id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1 space-y-1">
@@ -160,15 +160,15 @@ const WhatsAppTab = () => {
                 <span className={`font-heading text-sm font-semibold uppercase ${statusClass(row.status)}`}>
                   {row.status}
                 </span>
-                <span className="font-mono text-xs text-ink/55">{row.toE164}</span>
-                <span className="text-xs text-ink/40">
+                <span className="font-mono text-xs text-ago-ink/55">{row.toE164}</span>
+                <span className="text-xs text-ago-ink/40">
                   {new Date(row.createdAt).toLocaleString()}
                 </span>
               </div>
-              <p className="text-sm text-ink">
+              <p className="text-sm text-ago-ink">
                 {row.previewText || row.templateName}
               </p>
-              <p className="text-xs text-ink/45">
+              <p className="text-xs text-ago-ink/45">
                 {row.messageType} · {row.templateName}
                 {row.relatedKind ? ` · ${row.relatedKind}` : ""}
                 {row.attempts ? ` · ${row.attempts} attempt${row.attempts === 1 ? "" : "s"}` : ""}
@@ -182,7 +182,7 @@ const WhatsAppTab = () => {
                 type="button"
                 onClick={() => onRetry(row._id)}
                 disabled={busyId === row._id}
-                className="h-9 shrink-0 border border-divider px-3 text-sm"
+                className="h-9 shrink-0 border border-ago-line px-3 text-sm"
               >
                 {busyId === row._id ? "Sending…" : "Retry"}
               </button>
@@ -197,18 +197,18 @@ const WhatsAppTab = () => {
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="h-9 border border-divider px-3 disabled:opacity-40"
+            className="h-9 border border-ago-line px-3 disabled:opacity-40"
           >
             Previous
           </button>
-          <span className="text-ink/55">
+          <span className="text-ago-ink/55">
             Page {page} · {data.total} total
           </span>
           <button
             type="button"
             disabled={page * data.limit >= data.total}
             onClick={() => setPage((p) => p + 1)}
-            className="h-9 border border-divider px-3 disabled:opacity-40"
+            className="h-9 border border-ago-line px-3 disabled:opacity-40"
           >
             Next
           </button>
@@ -220,7 +220,7 @@ const WhatsAppTab = () => {
 
 const Stat = ({ label, value }: { label: string; value?: number }) => (
   <div>
-    <p className="text-[11px] uppercase tracking-[0.12em] text-ink/45">{label}</p>
+    <p className="text-[11px] uppercase tracking-[0.12em] text-ago-ink/45">{label}</p>
     <p className="mt-1 font-heading text-xl font-semibold tabular-nums">
       {value ?? "—"}
     </p>

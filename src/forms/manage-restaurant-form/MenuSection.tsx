@@ -44,8 +44,8 @@ const MenuSection = () => {
   return (
     <div className="space-y-6">
       <div className="border-b pb-4 mb-2">
-        <h2 className="text-xl font-semibold text-ago-ink dark:text-gray-200 flex items-center gap-2">
-          <MenuIcon className="h-5 w-5 text-gold" />
+        <h2 className="text-xl font-semibold text-ago-ink flex items-center gap-2">
+          <MenuIcon className="h-5 w-5 text-ago-green" />
           Menu Items
         </h2>
         <FormDescription className="text-sm text-ago-muted mt-1">
@@ -92,17 +92,17 @@ const MenuSection = () => {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="bg-ago-sand dark:bg-gray-800/30 border border-dashed border-ago-line dark:border-gray-700 rounded-[4px] p-8 text-center"
+                  className="bg-ago-sand border border-dashed border-ago-line rounded-[4px] p-8 text-center"
                 >
                   <MenuIcon className="h-12 w-12 mx-auto text-ago-muted mb-3" />
-                  <h3 className="text-lg font-medium text-ago-ink dark:text-gray-300 mb-1">No menu items yet</h3>
-                  <p className="text-sm text-ago-muted dark:text-gray-400 mb-4 max-w-md mx-auto">
+                  <h3 className="text-lg font-medium text-ago-ink mb-1">No menu items yet</h3>
+                  <p className="text-sm text-ago-muted mb-4 max-w-md mx-auto">
                     Start building your menu by adding your first item below. Each item should have a clear name and price.
                   </p>
                   <Button
                     type="button"
                     onClick={() => append({ name: "", price: "" })}
-                    className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+                    className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Add Your First Item
@@ -133,24 +133,24 @@ const MenuSection = () => {
       />
 
       {hasItems && (
-        <div className="flex flex-col sm:flex-row justify-between pt-4 border-t border-ago-line dark:border-gray-800">
+        <div className="flex flex-col sm:flex-row justify-between pt-4 border-t border-ago-line">
           <div className="flex items-center gap-2 mb-4 sm:mb-0">
             <Button
               type="button"
               onClick={() => append({ name: "", price: "" })}
-              className="border border-gold text-gold-deep bg-transparent hover:bg-transparent"
+              className="border border-ago-green text-ago-green-deep bg-transparent hover:bg-transparent"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Menu Item
             </Button>
             
-            <p className="text-xs text-ago-muted dark:text-gray-400">
+            <p className="text-xs text-ago-muted">
               Add more items to your menu
             </p>
           </div>
           
           {fields.length >= 3 && (
-            <div className="bg-ago-green-tint dark:bg-blue-900/20 border border-ago-green-tint dark:border-blue-800/30 rounded-md p-3 text-xs text-ago-green-deep dark:text-blue-300 flex items-start gap-2 max-w-xs">
+            <div className="bg-ago-green-tint border border-ago-green-tint rounded-md p-3 text-xs text-ago-green-deep flex items-start gap-2 max-w-xs">
               <div className="min-w-4 pt-0.5">💡</div>
               <p>Tip: Keep your menu organized with clear descriptions and accurate pricing for the best customer experience.</p>
             </div>
