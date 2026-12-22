@@ -1,7 +1,12 @@
 /* AGO Deliver — single service worker (PWA shell + FCM).
  * Do not register firebase-messaging-sw.js separately.
  */
-const CACHE_NAME = "ago-deliver-v4";
+const CACHE_NAME = "ago-deliver-v5";
+
+// Vite dev-server modules change hash on every re-bundle. Serving them from
+// cache mixes old and new copies of React and crashes lazy pages, so they
+// always go straight to the network.
+const DEV_MODULE = /^\/(@vite|@react-refresh|@fs|@id|node_modules|src)\//;
 const urlsToCache = ["/", "/manifest.json", "/logo.jpg", "/offline.html"];
 
 self.addEventListener("install", (event) => {
@@ -30,6 +35,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (url.origin !== location.origin) return;
+  if (request.method !== "GET") return;
+  if (DEV_MODULE.test(url.pathname)) return;
 
   // Never invent successful API responses offline — ordering needs the network.
   if (url.pathname.startsWith("/api/")) {

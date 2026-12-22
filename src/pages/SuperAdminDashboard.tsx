@@ -88,12 +88,13 @@ const SuperAdminDashboard = () => {
   const { data: overview } = useAdminOverview();
   const banner = overview?.banner;
 
+  // Only follow URL changes (back/forward, shared links). Depending on `tab`
+  // too would snap a fresh click back to the old ?tab= before the URL updates.
   useEffect(() => {
     const t = searchParams.get("tab");
-    if (t && TABS.some((x) => x.id === t) && t !== tab) {
-      setTab(t as Tab);
-    }
-  }, [searchParams, tab]);
+    if (t && TABS.some((x) => x.id === t)) setTab(t as Tab);
+    else if (!t) setTab("orders");
+  }, [searchParams]);
 
   const tabsRef = useRef<HTMLElement>(null);
 

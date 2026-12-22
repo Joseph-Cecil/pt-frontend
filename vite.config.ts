@@ -11,6 +11,14 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    dedupe: ["react", "react-dom"],
+  },
+  // Pages are lazy-loaded, so without scanning every source file the dev
+  // server discovers some deps mid-session, re-bundles them under a new hash,
+  // and the page ends up with two Reacts ("Cannot read properties of null
+  // (reading 'useRef')").
+  optimizeDeps: {
+    entries: ["index.html", "src/**/*.{ts,tsx}"],
   },
   build: {
     rollupOptions: {

@@ -64,7 +64,7 @@ const Layout = ({
         </AnimatePresence>
       </main>
 
-      <div className={cn(showTabBar && "hidden lg:block")}>
+      <div className="hidden lg:block">
         <Footer />
       </div>
 
