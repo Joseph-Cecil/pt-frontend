@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { revealSection } from "@/lib/scroll";
 import { PAGE_FRAME } from "@/components/layout/PageContainer";
+import { StatStrip } from "./StaffUi";
 
 type Stat = { label: string; value: React.ReactNode; hint?: string };
 
@@ -29,44 +30,23 @@ const StaffShell = ({
 }: StaffShellProps) => {
   return (
     <div className={cn("flex-1 bg-white font-friendly text-ago-ink", className)}>
-      <header className="bg-ago-ink pb-5 pt-4 text-white">
+      <header className="bg-ago-ink pb-4 pt-3 text-white sm:pb-5 sm:pt-4">
         <div className={PAGE_FRAME}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <span className="inline-block rounded-full bg-ago-sun px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.06em] text-ago-ink">
                 {role}
               </span>
-              <h1 className="mt-2 text-balance font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl">
+              <h1 className="mt-1.5 text-balance font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] sm:mt-2 sm:text-4xl">
                 {title}
               </h1>
               {subtitle ? (
-                <p className="mt-1 text-pretty text-sm text-white/75">{subtitle}</p>
+                <p className="mt-1 line-clamp-2 text-pretty text-sm text-ago-line sm:line-clamp-none">{subtitle}</p>
               ) : null}
             </div>
             {actions ? <div className="shrink-0">{actions}</div> : null}
           </div>
-          {stats && stats.length > 0 ? (
-            <div
-              className={cn(
-                "mt-4 grid gap-2",
-                stats.length <= 2 && "grid-cols-2",
-                stats.length === 3 && "grid-cols-3",
-                stats.length >= 4 && "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
-              )}
-            >
-              {stats.map((s) => (
-                <div key={s.label} className="min-w-0 rounded-2xl bg-white/10 px-3 py-2.5">
-                  <p className="truncate text-[11px] font-bold uppercase tracking-[0.08em] text-white/60">
-                    {s.label}
-                  </p>
-                  <p className="mt-0.5 truncate font-display text-2xl font-extrabold tabular-nums text-ago-sun sm:text-[28px]">
-                    {s.value}
-                  </p>
-                  {s.hint ? <p className="truncate text-xs text-white/60">{s.hint}</p> : null}
-                </div>
-              ))}
-            </div>
-          ) : null}
+          {stats && stats.length > 0 ? <StatStrip stats={stats} /> : null}
         </div>
       </header>
       <div className={cn(PAGE_FRAME, "py-6")}>{children}</div>
@@ -78,14 +58,16 @@ export const StaffTabs = ({
   tabs,
   active,
   onChange,
+  className,
 }: {
   tabs: { id: string; label: string }[];
   active: string;
   onChange: (id: string) => void;
+  className?: string;
 }) => (
   <nav
     role="tablist"
-    className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 font-friendly text-sm [scrollbar-width:none] lg:max-w-2xl [&::-webkit-scrollbar]:hidden"
+    className={cn("-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 font-friendly text-sm [scrollbar-width:none] lg:max-w-2xl [&::-webkit-scrollbar]:hidden", className)}
   >
     {tabs.map((t) => (
       <button
@@ -98,7 +80,7 @@ export const StaffTabs = ({
           revealSection(e.currentTarget.closest("nav"));
         }}
         className={cn(
-          "h-10 shrink-0 rounded-full px-4 transition-colors sm:flex-1",
+          "h-11 shrink-0 rounded-full px-4 text-[15px] transition-colors sm:flex-1",
           active === t.id
             ? "bg-ago-green font-bold text-white"
             : "bg-ago-sand font-medium text-ago-ink hover:bg-ago-green-tint"

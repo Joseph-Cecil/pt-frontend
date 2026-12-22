@@ -33,7 +33,8 @@ export const theme = {
         muted: "#5E5850",
         line: "#ECE8E1",
         sand: "#F4F2EE",
-        green: { DEFAULT: "#0E7C4A", deep: "#0A5C37", soft: "#2E9466", tint: "#E3F4EA" },
+        // light: green text on ago-ink / dark tiles (about 9.4:1, passes WCAG AA).
+        green: { DEFAULT: "#0E7C4A", deep: "#0A5C37", soft: "#2E9466", tint: "#E3F4EA", light: "#6BCF9A" },
         sun: { DEFAULT: "#FFC93C", soft: "#FFDE85", tint: "#FDE7B0", deep: "#6B4A00" },
         red: { DEFAULT: "#D7372B", deep: "#B3261E", soft: "#E25F55", tint: "#FBE3E1" },
       },
