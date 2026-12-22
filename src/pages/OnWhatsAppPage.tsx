@@ -35,6 +35,7 @@ const OnWhatsAppPage = () => {
       title="Ago, on"
       highlight="WhatsApp."
       intro="Same Ago voice in the app everybody already get open. Order by message, get every status there, shops accept from the chat."
+      image="/home/services/whatsapp.webp"
       icon={MessageCircle}
     >
       {/* Example message */}

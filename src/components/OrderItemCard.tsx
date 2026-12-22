@@ -402,7 +402,7 @@ const OrderItemCard = ({ order }: Props) => {
                       status.value === 'pending' ? 'bg-ago-sun' :
                       status.value === 'preparing' ? 'bg-ago-green' :
                       status.value === 'readyForPickup' ? 'bg-ago-green' :
-                      status.value === 'outForDelivery' ? '' :
+                      status.value === 'outForDelivery' ? 'bg-ago-ink' :
                       status.value === 'delivered' ? 'bg-ago-green' :
                       'bg-ago-red'
                     }`} />
