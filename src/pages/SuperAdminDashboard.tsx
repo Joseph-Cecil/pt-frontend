@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useQueryClient } from "react-query";
 import { useAuth } from "@/auth/AuthProvider";
 import { revealSection } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ import BinsTab from "@/components/admin/BinsTab";
 import WhatsAppTab from "@/components/admin/WhatsAppTab";
 import CrossAreaFeesPanel from "@/components/admin/CrossAreaFeesPanel";
 import { getOrderGrandTotal } from "@/utils/orderTotals";
+import { useConfirmCustomItemPrices } from "@/api/MyRestaurantApi";
 
 type Tab =
   | "orders"
@@ -203,7 +205,35 @@ const OrdersTab = () => {
   const { orders, isLoading } = useGetAllOrders(1, 40);
   const { updateOrderStatus } = useAdminUpdateOrderStatus();
   const { cancelOrder } = useAdminCancelOrder();
+  const { confirmPrices } = useConfirmCustomItemPrices();
+  const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
+
+  // Orders carrying customer-described ("add your own item") lines are stuck
+  // at the shop until prices are confirmed — the vendor card normally does
+  // this, but an admin stepping in needs the same surface here.
+  const confirmPricesForOrder = async (o: any) => {
+    const customItems = (o.cartItems || []).filter((i: any) => i.isCustom);
+    const prices = customItems.map((i: any) => ({
+      menuItemId: i.menuItemId,
+      price: Number(priceDrafts[`${o._id}:${i.menuItemId}`] ?? i.price),
+    }));
+    if (prices.some((p) => !Number.isFinite(p.price) || p.price < 0)) {
+      toast.error("Enter a valid price for every custom item");
+      return;
+    }
+    setConfirmingId(o._id);
+    try {
+      await confirmPrices({ orderId: o._id, prices });
+      void queryClient.invalidateQueries("allOrders");
+    } catch {
+      /* the hook already toasted the server's reason */
+    } finally {
+      setConfirmingId(null);
+    }
+  };
 
   const changeStatus = async (o: any, status: string) => {
     const label = `#${String(o._id).slice(-6)}`;
@@ -238,8 +268,71 @@ const OrdersTab = () => {
               </p>
               <p className="text-xs text-ago-ink/60">
                 {o.status} · ₵{getOrderGrandTotal(o).toFixed(2)}
+                {Boolean(o.awaitingPriceConfirmation) && !FINAL_ORDER_STATUSES.includes(o.status || "") && (
+                  <span className="font-bold text-ago-sun-deep"> · custom items to price</span>
+                )}
               </p>
             </div>
+            {Boolean(o.awaitingPriceConfirmation) && !FINAL_ORDER_STATUSES.includes(o.status || "") && (
+              <div className="w-full rounded-xl bg-ago-sun-tint px-3 py-2.5 text-[13px]">
+                <p className="font-heading font-bold text-ago-ink">
+                  Confirm the custom-item prices to unblock this order
+                </p>
+                <ul className="mt-1.5 space-y-2">
+                  {(o.cartItems || []).map((i: any) =>
+                    i.isCustom ? (
+                      <li key={i.menuItemId} className="flex flex-wrap items-center gap-2">
+                        <span className="min-w-0 flex-1">
+                          {i.quantity}× {i.name}{" "}
+                          <span className="text-ago-ink/60">(customer&rsquo;s estimate)</span>
+                        </span>
+                        <label className="flex items-center gap-1 font-bold text-ago-ink">
+                          ₵
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            step="0.01"
+                            aria-label={`Price for ${i.name}`}
+                            className="h-9 w-20 border border-ago-line bg-white px-2 text-[13px] tabular-nums"
+                            value={priceDrafts[`${o._id}:${i.menuItemId}`] ?? i.price}
+                            onChange={(e) =>
+                              setPriceDrafts((prev) => ({
+                                ...prev,
+                                [`${o._id}:${i.menuItemId}`]: e.target.value,
+                              }))
+                            }
+                          />
+                        </label>
+                      </li>
+                    ) : (
+                      <li key={i.menuItemId} className="flex justify-between gap-3">
+                        <span>
+                          {i.quantity}× {i.name}
+                        </span>
+                        <span className="tabular-nums">
+                          ₵{(Number(i.price) * Number(i.quantity)).toFixed(2)}
+                        </span>
+                      </li>
+                    )
+                  )}
+                </ul>
+                <p className="mt-2 text-ago-ink/60">
+                  {o.user?.name || o.deliveryDetails?.name} · {o.deliveryDetails?.phoneNumber} ·{" "}
+                  {[o.deliveryDetails?.houseNumber, o.deliveryDetails?.streetName, o.deliveryDetails?.areaName]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+                <button
+                  type="button"
+                  className="mt-2 bg-ago-green px-3 py-2 font-heading text-sm font-bold text-white disabled:opacity-50"
+                  disabled={confirmingId === o._id}
+                  onClick={() => void confirmPricesForOrder(o)}
+                >
+                  {confirmingId === o._id ? "Confirming…" : "Confirm prices"}
+                </button>
+              </div>
+            )}
             {(() => {
               const status = o.status || "pending";
               const next = ADMIN_NEXT_STATUSES[status] ?? [];

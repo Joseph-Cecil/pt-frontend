@@ -12,7 +12,7 @@ const PrivacyPage = () => (
         <div>
           <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">What we keep</h2>
           <p className="mt-1 text-pretty text-[15px] leading-relaxed text-ago-muted">
-            We store your name, WhatsApp number, delivery places, and order history so we can fulfil
+            We store your name, phone number, delivery places, and order history so we can fulfil
             requests and show you your jobs. Marketing WhatsApp offers stay off until you opt in under
             Settings. Wellness contents stay behind an audited staff break-glass.
           </p>

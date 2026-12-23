@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import FallbackImage from "@/components/FallbackImage";
+import { realPhoto } from "@/lib/photos";
 import { useCreateCheckoutSession } from "@/api/OrderApi";
 import { useGetRestaurant } from "@/api/RestaurantApi";
 import { useGetMyUser } from "@/api/MyUserApi";
@@ -258,7 +259,7 @@ const CheckoutPage = () => {
         <section className="flex items-center gap-4 rounded-[28px] bg-ago-green p-5 text-white sm:p-6 lg:rounded-[32px] lg:p-8">
           <div className="size-16 shrink-0 overflow-hidden rounded-2xl sm:size-20">
             <FallbackImage
-              srcs={[restaurant.imageUrl]}
+              srcs={[realPhoto(restaurant.imageUrl)]}
               className="size-full object-cover"
               fallback={
                 <div className="flex size-full items-center justify-center bg-ago-green-soft">

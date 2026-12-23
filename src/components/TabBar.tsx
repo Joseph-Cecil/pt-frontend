@@ -37,7 +37,7 @@ const TABS: Tab[] = [
   },
 ];
 
-const TabBar = () => {
+const TabBar = ({ activeOrders = 0 }: { activeOrders?: number }) => {
   const { pathname } = useLocation();
 
   return (
@@ -49,12 +49,13 @@ const TabBar = () => {
       <ul className="mx-auto grid max-w-lg grid-cols-4">
         {TABS.map((tab) => {
           const Icon = tab.icon;
+          const badge = tab.to === "/order-status" ? activeOrders : 0;
           return (
             <li key={tab.to}>
               <NavLink
                 to={tab.to}
                 end={tab.end}
-                aria-label={tab.label}
+                aria-label={badge ? `${tab.label}, ${badge} in progress` : tab.label}
                 className={() => {
                   const active = tab.isActive
                     ? tab.isActive(pathname)
@@ -77,11 +78,19 @@ const TabBar = () => {
                     <>
                       <span
                         className={cn(
-                          "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200",
+                          "relative flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200",
                           active && "bg-ago-green-tint"
                         )}
                       >
                         <Icon className="size-[22px]" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
+                        {badge > 0 && (
+                          <span
+                            className="absolute right-2 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ago-red px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white tabular-nums"
+                            aria-hidden
+                          >
+                            {badge > 9 ? "9+" : badge}
+                          </span>
+                        )}
                       </span>
                       <span className={cn("text-xs", active ? "font-bold" : "font-medium")}>
                         {tab.label}

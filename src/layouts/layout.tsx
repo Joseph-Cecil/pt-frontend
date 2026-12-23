@@ -4,6 +4,8 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import TabBar from "@/components/TabBar";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
+import LiveOrderBar, { showsLiveBar } from "@/components/LiveOrderBar";
+import { useActiveJobs } from "@/hooks/useActiveJobs";
 import React from "react";
 import { useLocation } from "react-router-dom";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -25,12 +27,15 @@ const Layout = ({
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   const showTabBar = !isStaffDashboardPath(location.pathname);
+  const activeJobs = useActiveJobs(showTabBar);
+  const showLive = showTabBar && activeJobs.length > 0 && showsLiveBar(location.pathname);
 
   return (
     <div
       className={cn(
         "flex min-h-screen-safe flex-col bg-white font-friendly text-ago-ink",
-        showTabBar && "pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0"
+        showTabBar && "pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0",
+        showLive && "pb-[calc(8rem+env(safe-area-inset-bottom))]"
       )}
     >
       <a
@@ -68,11 +73,21 @@ const Layout = ({
         <Footer />
       </div>
 
-      {showTabBar && <TabBar />}
+      {showTabBar && (
+        <LiveOrderBar
+          jobs={showLive ? activeJobs : []}
+          className="bottom-[calc(4.5rem+env(safe-area-inset-bottom))]"
+        />
+      )}
+
+      {showTabBar && <TabBar activeOrders={activeJobs.length} />}
 
       {showPWAPrompt && (
         <PWAInstallPrompt
-          className={cn(showTabBar && "max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]")}
+          className={cn(
+            showTabBar && "max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]",
+            showLive && "max-lg:bottom-[calc(9rem+env(safe-area-inset-bottom))]"
+          )}
         />
       )}
     </div>

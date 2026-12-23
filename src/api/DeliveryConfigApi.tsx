@@ -7,6 +7,15 @@ import {
 } from "@/utils/deliveryFees";
 
 export type LaunchAreaRef = { slug: string; name: string };
+export type GasCylinderOption = { size: string; fullPriceGhs: number };
+
+export const DEFAULT_GAS_CYLINDERS: GasCylinderOption[] = [
+  { size: "3kg", fullPriceGhs: 25 },
+  { size: "6kg", fullPriceGhs: 50 },
+  { size: "12.5kg", fullPriceGhs: 120 },
+  { size: "25kg", fullPriceGhs: 230 },
+  { size: "50kg", fullPriceGhs: 450 },
+];
 
 export type DeliveryConfig = {
   baseDeliveryFeeGhs: number;
@@ -21,7 +30,12 @@ export type DeliveryConfig = {
   momoFeeCapGhs: number;
   crossAreaFeesGhs: Record<string, number>;
   areas: LaunchAreaRef[];
+  gasCylinders: GasCylinderOption[];
 };
+
+/** The admin's fee, including ₵0. The fallback is only for a missing value. */
+const feeOr = (value: unknown, fallback: number): number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback;
 
 export const useDeliveryConfig = () =>
   useQuery(
@@ -42,18 +56,22 @@ export const useDeliveryConfig = () =>
       const areas = Array.isArray(data.areas) ? data.areas : [];
       setLaunchAreas(areas);
       return {
-        baseDeliveryFeeGhs: Number.isFinite(fee) ? fee : 8,
-        feeMinGhs: Number(data.feeMinGhs) || 1,
-        feeMaxGhs: Number(data.feeMaxGhs) || 30,
-        gasDeliveryFeeGhs: Number(data.gasDeliveryFeeGhs) || 10,
-        wellnessDeliveryFeeGhs: Number(data.wellnessDeliveryFeeGhs) || 15,
-        staticDeliveryFeeGhs: Number(data.staticDeliveryFeeGhs) || 8,
-        staticShoppingFeeGhs: Number(data.staticShoppingFeeGhs) || 10,
-        momoFeePct: Number(data.momoFeePct) || 3,
-        momoFeeFloorGhs: Number(data.momoFeeFloorGhs) || 1,
-        momoFeeCapGhs: Number(data.momoFeeCapGhs) || 20,
+        baseDeliveryFeeGhs: feeOr(data.baseDeliveryFeeGhs, 8),
+        feeMinGhs: feeOr(data.feeMinGhs, 1),
+        feeMaxGhs: feeOr(data.feeMaxGhs, 30),
+        gasDeliveryFeeGhs: feeOr(data.gasDeliveryFeeGhs, 10),
+        wellnessDeliveryFeeGhs: feeOr(data.wellnessDeliveryFeeGhs, 15),
+        staticDeliveryFeeGhs: feeOr(data.staticDeliveryFeeGhs, 8),
+        staticShoppingFeeGhs: feeOr(data.staticShoppingFeeGhs, 10),
+        momoFeePct: feeOr(data.momoFeePct, 3),
+        momoFeeFloorGhs: feeOr(data.momoFeeFloorGhs, 1),
+        momoFeeCapGhs: feeOr(data.momoFeeCapGhs, 20),
         crossAreaFeesGhs: cross,
         areas,
+        gasCylinders:
+          Array.isArray(data.gasCylinders) && data.gasCylinders.length > 0
+            ? data.gasCylinders
+            : DEFAULT_GAS_CYLINDERS,
       };
     },
     {
@@ -74,6 +92,11 @@ export const useBaseDeliveryFeeGhs = (): number => {
 export const useGasDeliveryFeeGhs = (): number => {
   const { data } = useDeliveryConfig();
   return data?.gasDeliveryFeeGhs ?? 10;
+};
+
+export const useGasCylinders = (): GasCylinderOption[] => {
+  const { data } = useDeliveryConfig();
+  return data?.gasCylinders ?? DEFAULT_GAS_CYLINDERS;
 };
 
 export const useWellnessDeliveryFeeGhs = (): number => {

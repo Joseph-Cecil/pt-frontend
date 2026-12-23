@@ -19,8 +19,7 @@ apiClient.interceptors.response.use(
         const url: string = error.config?.url ?? '';
         const isAuthEndpoint =
           url.includes("/api/auth/login") ||
-          url.includes("/api/auth/register") ||
-          url.includes("/api/auth/otp/");
+          url.includes("/api/auth/register");
         if (error.response?.status === 401 && !isAuthEndpoint) {
             // 401 on a non-auth endpoint means session expired, not wrong credentials
             console.warn('Unauthorized request - session may have expired');

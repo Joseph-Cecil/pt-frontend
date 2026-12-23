@@ -19,7 +19,7 @@ const SECTIONS: { icon: LucideIcon; title: string; body: ReactNode }[] = [
     title: "Your data",
     body: (
       <>
-        We keep the address and WhatsApp number we need to deliver. We do not sell your list. See{" "}
+        We keep the address and phone number we need to deliver. We do not sell your list. See{" "}
         <Link to="/privacy" className="font-bold text-ago-green no-underline hover:text-ago-green-deep">
           Privacy
         </Link>

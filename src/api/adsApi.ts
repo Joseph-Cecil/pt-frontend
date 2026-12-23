@@ -5,11 +5,13 @@ export type ServedAd = {
   placement: "home_plate" | "shop_list" | "whatsapp_blast";
   area: string | null;
   imageUrl: string;
+  imageAlt?: string;
   headline: string;
   startsAt: string;
   endsAt: string;
   vendorId: string | null;
   restaurantName: string | null;
+  vendorAreaName?: string | null;
 };
 
 export type AdSlot = {
@@ -37,17 +39,28 @@ export type VendorAd = {
   ordersAttributed?: number;
 };
 
-export const serveAd = async (
+/** Up to `limit` paid adverts serving for the area, in rotation order. */
+export const serveAds = async (
   placement: ServedAd["placement"],
-  area?: string
-): Promise<ServedAd | null> => {
+  area?: string,
+  limit = 3
+): Promise<ServedAd[]> => {
   const params = new URLSearchParams({ placement });
   if (area) params.set("area", area);
   const res = await apiFetch(`/api/ads/serve?${params.toString()}`);
-  if (!res.ok) return null;
-  const data = (await res.json()) as { campaign: ServedAd | null };
-  return data.campaign;
+  if (!res.ok) return [];
+  const data = (await res.json()) as {
+    campaign: ServedAd | null;
+    campaigns?: ServedAd[];
+  };
+  const campaigns = data.campaigns ?? (data.campaign ? [data.campaign] : []);
+  return campaigns.filter((c) => c.imageUrl).slice(0, limit);
 };
+
+export const serveAd = async (
+  placement: ServedAd["placement"],
+  area?: string
+): Promise<ServedAd | null> => (await serveAds(placement, area, 1))[0] ?? null;
 
 export const recordAdImpression = (id: string) =>
   apiFetch(`/api/ads/${id}/impression`, { method: "POST", body: "{}" });
@@ -87,7 +100,9 @@ export const bookAd = async (body: {
   placement: string;
   area?: string;
   headline: string;
-  imageUrl: string;
+  /** Optional when festiveTheme is set. */
+  imageUrl?: string;
+  festiveTheme?: string;
   weekStart: string;
 }) => {
   const res = await apiFetch("/api/my/ads", {

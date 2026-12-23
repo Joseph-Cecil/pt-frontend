@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { bookAd, getAdSlots, listMyAds, payAd, VendorAd } from "@/api/adsApi";
+import FestiveBannerField from "@/components/FestiveBannerField";
 import { Restaurant } from "@/types";
 
 type Props = { restaurant: Restaurant };
@@ -21,6 +22,7 @@ const BookAdPanel = ({ restaurant }: Props) => {
   const [rate, setRate] = useState(0);
   const [weekStart, setWeekStart] = useState("");
   const [headline, setHeadline] = useState("");
+  const [festiveTheme, setFestiveTheme] = useState("");
   const [payId, setPayId] = useState("");
   const [paymentRef, setPaymentRef] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,12 +67,14 @@ const BookAdPanel = ({ restaurant }: Props) => {
         area: placement === "shop_list" ? restaurant.areaName : undefined,
         headline: headline.trim(),
         imageUrl: restaurant.imageUrl,
+        festiveTheme: festiveTheme || undefined,
         weekStart,
       });
       const id = res.campaign?._id || res._id;
       toast.success(`Booked — pay ₵${rate} MoMo, then paste the ref`);
       setPayId(id);
       setHeadline("");
+      setFestiveTheme("");
       void reload();
     } catch (e: any) {
       toast.error(e?.message || "Book failed");
@@ -143,6 +147,21 @@ const BookAdPanel = ({ restaurant }: Props) => {
           placeholder="Waakye ready from 6am"
         />
       </label>
+
+      <div className="mt-3">
+        <FestiveBannerField
+          value={festiveTheme}
+          onChange={setFestiveTheme}
+          noneLabel="None (use my shop photo)"
+          selectClassName="mt-1 h-11 w-full border border-ago-line bg-white px-3 text-base"
+        />
+        {festiveTheme && placement !== "home_plate" && (
+          <p className="mt-2 text-sm text-ago-ink">
+            Only Home plate adverts show a banner picture. Choose Home plate if you want customers
+            to see this one.
+          </p>
+        )}
+      </div>
 
       <label className="mt-3 block min-w-0 text-sm">
         Week

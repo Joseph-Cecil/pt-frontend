@@ -68,6 +68,11 @@ export const useReferralStats = () => {
       return res.json() as Promise<{
         referralCode: string | null;
         friendsJoined: number;
+        qualifiedReferrals: number;
+        freeDeliveriesEarned: number;
+        towardNextFreeDelivery: number;
+        referralsNeeded: number;
+        refereeFirstOrderDiscountPct: number;
         earnedGhs: number;
       }>;
     },

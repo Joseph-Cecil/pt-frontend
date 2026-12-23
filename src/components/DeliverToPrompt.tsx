@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MapPin, X } from "lucide-react";
 import type { GeoArea } from "@/api/geoApi";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { formatFee } from "@/utils/deliveryFees";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -47,10 +48,10 @@ const DeliverToPrompt = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="deliver-to-title"
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] bg-white p-5 text-ago-ink shadow-xl sm:p-6"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-[28px] bg-white p-5 text-ago-ink shadow-xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex shrink-0 items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ago-green text-white">
               <MapPin className="size-4" aria-hidden />
@@ -64,7 +65,7 @@ const DeliverToPrompt = ({
               </p>
               <p className="mt-1.5 text-sm text-ago-muted">
                 Pick your area so we show the right delivery price. Same neighbourhood is{" "}
-                <strong className="tabular-nums">₵{sameAreaFeeGhs.toFixed(0)}</strong>. Buying
+                <strong className="tabular-nums">₵{formatFee(sameAreaFeeGhs)}</strong>. Buying
                 from another area may cost more — you’ll see that on each shop.
               </p>
             </div>
@@ -79,7 +80,7 @@ const DeliverToPrompt = ({
           </button>
         </div>
 
-        <div className="mt-4 grid max-h-[40dvh] grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+        <div className="mt-4 grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto overscroll-contain [scrollbar-width:none] sm:grid-cols-2 [&::-webkit-scrollbar]:hidden">
           {areas.map((a) => (
             <button
               key={a._id}
@@ -98,7 +99,7 @@ const DeliverToPrompt = ({
         <button
           type="button"
           onClick={onDismiss}
-          className="mt-4 w-full text-center text-sm font-bold text-ago-green hover:text-ago-green-deep"
+          className="mt-4 w-full shrink-0 text-center text-sm font-bold text-ago-green hover:text-ago-green-deep"
         >
           Keep browsing all areas for now
         </button>

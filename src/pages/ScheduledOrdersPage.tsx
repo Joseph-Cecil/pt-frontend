@@ -114,7 +114,15 @@ const ScheduledOrdersPage = () => {
                     {s.active ? "Active" : "Paused"}
                   </span>
                 </p>
-                <p className="text-sm text-ago-muted">Next {new Date(s.nextRunAt).toLocaleString()}</p>
+                <p className="text-sm text-ago-muted">Next{" "}
+                  {new Date(s.nextRunAt).toLocaleString("en-GB", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}</p>
               </div>
               <div className="flex w-full gap-2 sm:w-auto">
                 <button

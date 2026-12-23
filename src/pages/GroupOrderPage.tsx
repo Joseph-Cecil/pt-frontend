@@ -110,6 +110,9 @@ const GroupOrderPage = () => {
                     return;
                   }
                   toast.success("Order placed");
+                  if (body.leftOut?.length) {
+                    toast.warning(`Not included, sold out or off the menu: ${body.leftOut.join(", ")}`);
+                  }
                   setGroup(body.group);
                 }}
               >

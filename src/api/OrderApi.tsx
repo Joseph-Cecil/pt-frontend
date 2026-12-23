@@ -119,7 +119,7 @@ export type MyJobs = {
   binRequests?: any[];
 };
 
-export const useGetMyJobs = () => {
+export const useGetMyJobs = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const { token } = useAuth();
 
   const { data, isLoading } = useQuery(
@@ -130,7 +130,7 @@ export const useGetMyJobs = () => {
     },
     {
       refetchInterval: () => livePollInterval(LIVE_POLL_MS.jobs),
-      enabled: !!token,
+      enabled: !!token && enabled,
     }
   );
 

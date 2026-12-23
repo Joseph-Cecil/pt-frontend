@@ -222,6 +222,8 @@ export const useUpdateSettings = () => {
     momoFeeFloorGhs?: number;
     momoFeeCapGhs?: number;
     crossAreaFeesGhs?: Record<string, number>;
+    referralFirstOrderDeliveryDiscountPct?: number;
+    gasCylinderPricesGhs?: Array<{ size: string; fullPriceGhs: number }>;
   }) => {
     const res = await apiFetch("/api/admin-order/settings", {
       method: "PATCH",

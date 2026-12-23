@@ -20,15 +20,9 @@ type AuthContextType = {
   isLoading: boolean;
   isInitialized: boolean;
   error: string | null;
-  login: (email: string, password: string) => Promise<void>;
-  sendOtp: (whatsappNumber: string, channel?: "whatsapp" | "sms") => Promise<void>;
-  verifyOtp: (
-    whatsappNumber: string,
-    code: string,
-    homeAreaId?: string,
-    referralCode?: string
-  ) => Promise<{ homeAreaId?: string }>;
-  register: (email: string, password: string, extras?: Record<string, any>) => Promise<void>;
+  /** Phone number for customers; email still works for staff accounts. */
+  login: (identifier: string, password: string) => Promise<void>;
+  register: (phoneNumber: string, password: string, extras?: Record<string, any>) => Promise<void>;
   logout: () => void;
   updateUser: (updates: Partial<User>) => void;
   refreshUser: () => Promise<void>;
@@ -213,7 +207,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       } else {
         console.error("Failed to fetch user data:", error);
-        // handleAuthError('Failed to load user profile');
+        // Only a 401 means signed out. When the server is busy or the network
+        // drops, keep the signed-in person where they are.
+        setState(prev => (prev.user ? { ...prev, token: prev.token ?? 'cookie' } : prev));
       }
       return false;
     }
@@ -313,14 +309,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Authentication Actions
   // ============================================
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (identifier: string, password: string) => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
 
     try {
       // The backend sets an HttpOnly cookie on this response.
       // We intentionally do NOT store the JWT from the response body —
       // fetchUser() will hydrate user state via the cookie instead.
-      await apiClient.post('/api/auth/login', { email, password });
+      const credentials = identifier.trim().includes("@")
+        ? { email: identifier.trim() }
+        : { phoneNumber: identifier.trim() };
+      await apiClient.post('/api/auth/login', { ...credentials, password });
       const sessionOk = await fetchUser();
       if (!sessionOk) {
         throw Object.assign(new Error("Could not establish a session"), {
@@ -346,53 +345,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [handleAuthError, fetchUser]);
 
-  const sendOtp = useCallback(async (whatsappNumber: string, channel: "whatsapp" | "sms" = "whatsapp") => {
-    await apiClient.post("/api/auth/otp/send", { whatsappNumber, channel });
-  }, []);
-
-  const verifyOtp = useCallback(async (
-    whatsappNumber: string,
-    code: string,
-    homeAreaId?: string,
-    referralCode?: string
-  ) => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
-    try {
-      const { data } = await apiClient.post("/api/auth/otp/verify", {
-        whatsappNumber,
-        code,
-        homeAreaId,
-        referralCode: referralCode || undefined,
-      });
-      const sessionOk = await fetchUser();
-      if (!sessionOk) {
-        throw Object.assign(new Error("Could not establish a session"), {
-          response: {
-            data: {
-              message:
-                "Signed in, but the session cookie was blocked. Allow cookies for localhost and try again.",
-            },
-          },
-        });
-      }
-      setState(prev => ({ ...prev, isLoading: false }));
-      localStorage.setItem(STORAGE_KEYS.LAST_LOGIN, Date.now().toString());
-      const resolvedHomeAreaId = data?.user?.homeAreaId
-        ? String(data.user.homeAreaId)
-        : undefined;
-      return { homeAreaId: resolvedHomeAreaId };
-    } catch (error: any) {
-      const message =
-        error.response?.data?.message ||
-        error.message ||
-        "Could not verify the code";
-      handleAuthError(message);
-      throw error;
-    }
-  }, [handleAuthError, fetchUser]);
-
   const register = useCallback(async (
-    email: string,
+    phoneNumber: string,
     password: string,
     extras?: Record<string, any>
   ) => {
@@ -401,7 +355,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       // Same pattern as login — backend sets the HttpOnly cookie,
       // we hydrate state from it rather than storing the raw JWT.
-      await apiClient.post('/api/auth/register', { email, password, ...(extras || {}) });
+      await apiClient.post('/api/auth/register', { phoneNumber, password, ...(extras || {}) });
       await fetchUser();
       setState(prev => ({ ...prev, isLoading: false }));
       localStorage.setItem(STORAGE_KEYS.LAST_LOGIN, Date.now().toString());
@@ -463,10 +417,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     isLoading: state.isLoading,
     isInitialized: state.isInitialized,
     error: state.error,
-    login,
-    sendOtp,
-    verifyOtp,
-    register,
+    login,    register,
     logout,
     updateUser,
     refreshUser,

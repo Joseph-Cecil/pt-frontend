@@ -13,6 +13,8 @@ import { useReferralStats } from "@/api/MeApi";
 import { getOrderGrandTotal } from "@/utils/orderTotals";
 import { LOYALTY_EVERY_N } from "@/utils/loyalty";
 import FallbackImage from "@/components/FallbackImage";
+import { realPhoto } from "@/lib/photos";
+import { friendlyWhen } from "@/lib/when";
 import { cn } from "@/lib/utils";
 import { ACCOUNT_MENU } from "@/components/account/accountMenu";
 import { AccountNav } from "@/components/account/AccountShell";
@@ -144,7 +146,7 @@ const YouPage = () => {
                 <div key={o._id} className="flex items-center gap-3 rounded-[22px] border border-ago-line p-3">
                   <div className="size-14 shrink-0 overflow-hidden rounded-2xl">
                     <FallbackImage
-                      srcs={[o.restaurant?.imageUrl]}
+                      srcs={[realPhoto(o.restaurant?.imageUrl)]}
                       className="size-full object-cover"
                       fallback={
                         <div className="flex size-full items-center justify-center bg-ago-green-tint text-ago-green-deep">
@@ -155,8 +157,8 @@ const YouPage = () => {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{o.restaurant?.restaurantName || "Shop"}</p>
-                    <p className="text-sm tabular-nums text-ago-muted">
-                      {new Date(o.createdAt).toLocaleDateString()} · ₵{getOrderGrandTotal(o).toFixed(2)}
+                    <p className="truncate text-sm tabular-nums text-ago-muted">
+                      {friendlyWhen(o.createdAt, { withTime: false })} · ₵{getOrderGrandTotal(o).toFixed(2)}
                     </p>
                   </div>
                   <Link

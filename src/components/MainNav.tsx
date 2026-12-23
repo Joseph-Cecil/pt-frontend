@@ -150,24 +150,24 @@ const MainNav = () => {
             key={link.href}
             to={link.href}
             className={cn(
-              "group relative flex h-10 items-center gap-2 rounded-full px-3 font-friendly text-[15px] font-medium text-ago-ink no-underline transition-colors hover:bg-ago-sand hover:text-ago-ink",
+              "group relative flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 font-friendly text-[15px] font-medium text-ago-ink no-underline transition-colors hover:bg-ago-sand hover:text-ago-ink",
               active && "bg-ago-green-tint font-bold text-ago-green-deep hover:bg-ago-green-tint hover:text-ago-green-deep"
             )}
             aria-current={active ? "page" : undefined}
           >
             <span className={cn(
-              "transition-transform group-hover:scale-110",
+              "shrink-0 transition-transform group-hover:scale-110",
               active && "text-ago-green"
             )}>
               {link.icon}
             </span>
-            <span className="hidden lg:inline">{link.label}</span>
+            <span className="hidden whitespace-nowrap lg:inline">{link.label}</span>
             
             {/* Badge */}
             {link.badge && (
               <Badge 
                 variant="secondary" 
-                className="ml-1 bg-ago-sun px-1.5 py-0 text-xs text-ago-ink hover:bg-ago-sun"
+                className="ml-1 shrink-0 whitespace-nowrap bg-ago-sun px-1.5 py-0 text-xs text-ago-ink hover:bg-ago-sun"
               >
                 {link.badge}
               </Badge>
@@ -188,21 +188,21 @@ const MainNav = () => {
           variant="outline"
           size="sm"
           onClick={handleInstallClick}
-          className="hidden h-10 items-center gap-2 rounded-full border-ago-ink px-4 font-friendly font-bold text-ago-ink hover:bg-ago-sun hover:text-ago-ink xl:flex"
+          className="hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-ago-ink px-4 font-friendly font-bold text-ago-ink hover:bg-ago-sun hover:text-ago-ink xl:flex"
         >
-          <Download className="h-4 w-4" />
+          <Download className="h-4 w-4 shrink-0" />
           <span>Install</span>
         </Button>
       )}
 
       {/* User Menu / Sign In */}
-      <div className="ml-2">
+      <div className="ml-2 shrink-0">
         {isAuthenticated ? (
           <UsernameMenu />
         ) : (
           <Link
             to="/login"
-            className="inline-flex h-10 items-center rounded-full bg-ago-red px-5 font-friendly text-[15px] font-bold text-white no-underline transition-colors hover:bg-ago-red-deep hover:text-white"
+            className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-ago-red px-5 font-friendly text-[15px] font-bold text-white no-underline transition-colors hover:bg-ago-red-deep hover:text-white"
           >
             Sign In
           </Link>

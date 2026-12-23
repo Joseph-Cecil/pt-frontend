@@ -4,12 +4,15 @@ import type { Restaurant } from "@/types";
 import type { ServiceIntent } from "@/lib/homeSearchIntent";
 import { riderPathForQuery, shopsPathForQuery } from "@/lib/homeSearchIntent";
 import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
+import { formatFee, quoteDeliveryForShop } from "@/utils/deliveryFees";
 import ShopPhoto from "@/components/ShopPhoto";
 
 type Props = {
   query: string;
   loading: boolean;
   shops: Restaurant[];
+  /** Customer's area; without one, shops show the same-area fee. */
+  deliverToSlug?: string | null;
   serviceSuggestions: ServiceIntent[];
   onPickService: (intent: ServiceIntent) => void;
   onClose: () => void;
@@ -19,11 +22,12 @@ const HomeSearchResults = ({
   query,
   loading,
   shops,
+  deliverToSlug,
   serviceSuggestions,
   onPickService,
   onClose,
 }: Props) => {
-  const deliveryFee = useBaseDeliveryFeeGhs();
+  const baseFee = useBaseDeliveryFeeGhs();
   const q = query.trim();
   const hasShops = shops.length > 0;
   const empty = !loading && !hasShops && serviceSuggestions.length === 0;
@@ -91,7 +95,7 @@ const HomeSearchResults = ({
                       {shop.estimateDeliveryTime
                         ? ` · ${shop.estimateDeliveryTime} min`
                         : ""}{" "}
-                      · ₵{deliveryFee}
+                      · ₵{formatFee(quoteDeliveryForShop(shop.areaName, deliverToSlug) ?? baseFee)}
                     </span>
                   </span>
                 </Link>

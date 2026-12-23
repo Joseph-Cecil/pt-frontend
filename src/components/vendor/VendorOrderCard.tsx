@@ -1,3 +1,4 @@
+import { isAwaitingShop } from "@/lib/orderStage";
 import { useState } from "react";
 import { Order } from "@/types";
 import { getOrderGrandTotal } from "@/utils/orderTotals";
@@ -17,7 +18,7 @@ const VendorOrderCard = ({ order }: Props) => {
   const [showReject, setShowReject] = useState(false);
 
   const rejected = Boolean(order.rejection?.rejectedAt);
-  const incoming = ["pending", "placed"].includes(order.status) && !rejected;
+  const incoming = isAwaitingShop(order) && !rejected;
   const customItems = (order.cartItems || []).filter((i: any) => i.isCustom);
   const awaiting = Boolean((order as any).awaitingPriceConfirmation) && customItems.length > 0;
   const channel = order.channel === "whatsapp" ? "WhatsApp" : "App";

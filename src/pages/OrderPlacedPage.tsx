@@ -1,6 +1,8 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Bike, Check, MessageCircle, Store, type LucideIcon } from "lucide-react";
+import { useEffect } from "react";
 import FallbackImage from "@/components/FallbackImage";
+import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { NARROW_COLUMN, NARROW_GRID, PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 
@@ -14,6 +16,10 @@ const OrderPlacedPage = () => {
   const { orderId } = useParams();
   const [params] = useSearchParams();
   const code = params.get("code") || orderId || "";
+
+  useEffect(() => {
+    haptic("success");
+  }, []);
 
   return (
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">

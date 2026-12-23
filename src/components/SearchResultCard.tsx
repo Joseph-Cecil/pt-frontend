@@ -2,7 +2,7 @@ import { Restaurant } from "@/types";
 import { Link } from "react-router-dom";
 import { Bike, Clock, Store } from "lucide-react";
 import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
-import { quoteDeliveryForShop } from "@/utils/deliveryFees";
+import { formatFee, quoteDeliveryForShop } from "@/utils/deliveryFees";
 import ShopPhoto from "@/components/ShopPhoto";
 
 type Props = {
@@ -71,7 +71,7 @@ const SearchResultCard = ({ restaurant, deliverToSlug }: Props) => {
           {restaurant.estimateDeliveryTime || 20} min
         </span>
         <span className="inline-flex items-center gap-1">
-          <Bike className="size-3.5 text-ago-muted" aria-hidden />₵{deliveryFee.toFixed(0)}
+          <Bike className="size-3.5 text-ago-muted" aria-hidden />₵{formatFee(deliveryFee)}
           {crossArea ? " · other area" : " delivery"}
         </span>
       </p>

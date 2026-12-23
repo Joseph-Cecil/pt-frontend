@@ -20,6 +20,7 @@ import { realPhoto } from "@/lib/photos";
 import { m } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { haptic } from "@/lib/haptics";
 import { PAGE_FRAME } from "@/components/layout/PageContainer";
 
 export type CartItem = {
@@ -87,6 +88,7 @@ const DetailPage = () => {
   const addToCart = useCallback(
     (menuItem: MenuItem) => {
       if (menuItem.soldOut) return;
+      haptic("tap");
       setCartItems((prevCartItems) => {
         const existingCartItem = prevCartItems.find(
           (cartItem) => cartItem._id === menuItem._id

@@ -1,7 +1,8 @@
 import { useGetMyJobs } from "@/api/OrderApi";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import OrderStatusDetail from "@/components/OrderStatusDetail";
-import { getOrderGrandTotal } from "@/utils/orderTotals";
+import { summariseJobs, type JobSummary } from "@/lib/jobs";
+import { friendlyWhen } from "@/lib/when";
 import OrderStatusHeader from "@/components/OrderStatusHeader";
 import OrderStatusSkeleton from "@/components/OrderStatusSkeleton";
 import StatusPill from "@/components/StatusPill";
@@ -28,16 +29,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ReactNode, useMemo } from "react";
+import { isAwaitingShop } from "@/lib/orderStage";
 import { cn } from "@/lib/utils";
 import { NARROW_COLUMN, PAGE_FRAME } from "@/components/layout/PageContainer";
-
-type OtherJob = {
-  id: string;
-  kind: string;
-  title: string;
-  status: string;
-  createdAt: string;
-};
 
 /** Icon art for non-shop jobs; colours follow the homepage service tiles. */
 const KIND_ART: Record<string, { icon: LucideIcon; cls: string }> = {
@@ -97,67 +91,12 @@ const OrderStatusPage = () => {
   const { jobs, isLoading } = useGetMyJobs();
   const orders = jobs?.shopOrders;
 
-  const otherJobs = useMemo(() => {
-    const rows: OtherJob[] = [];
-    for (const o of jobs?.gasOrders || []) {
-      rows.push({
-        id: o._id,
-        kind: "Gas",
-        title: o.trackingId || "Gas refill",
-        status: o.status,
-        createdAt: o.createdAt,
-      });
-    }
-    for (const o of jobs?.wellnessOrders || []) {
-      rows.push({
-        id: o._id,
-        kind: "Wellness",
-        title: o.trackingId || "Wellness order",
-        status: o.status,
-        createdAt: o.createdAt,
-      });
-    }
-    for (const o of jobs?.staticOrders || []) {
-      rows.push({
-        id: o._id,
-        kind: "Request",
-        title: o.trackingId || o.staticOrder || "Send a rider",
-        status: o.status,
-        createdAt: o.createdAt,
-      });
-    }
-    for (const o of jobs?.mobileMoney || []) {
-      rows.push({
-        id: o._id,
-        kind: "MoMo",
-        title: o.trackingId || "Mobile money",
-        status: o.status,
-        createdAt: o.createdAt,
-      });
-    }
-    for (const o of jobs?.binRequests || []) {
-      rows.push({
-        id: o._id,
-        kind: "Bin",
-        title: o.trackingId || "Bin collection",
-        status: o.status,
-        createdAt: o.createdAt,
-      });
-    }
-    rows.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return rows;
-  }, [jobs]);
-
-  const { activeOrders, pastOrders } = useMemo(() => {
-    if (!orders) return { activeOrders: [] as Order[], pastOrders: [] as Order[] };
-    const active = orders.filter((order) => order.status !== "delivered");
-    const past = orders.filter((order) => order.status === "delivered");
-    active.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return { activeOrders: active, pastOrders: past };
-  }, [orders]);
+  const all = useMemo(() => summariseJobs(jobs), [jobs]);
+  const active = all.filter((j) => j.active);
+  const past = all.filter((j) => !j.active);
 
   const selectedShop = orders?.find((o) => o._id === id);
-  const selectedOther = otherJobs.find((j) => j.id === id);
+  const selectedOther = all.find((j) => j.id === id && j.kind !== "Shop");
 
   if (isLoading) {
     return (
@@ -187,8 +126,16 @@ const OrderStatusPage = () => {
               </h1>
             </div>
           </div>
-          <p className="mt-5 flex items-center gap-2 text-[15px]">
+          <p className="mt-3 text-[15px] text-white/85">
+            {[selectedOther.detail, friendlyWhen(selectedOther.createdAt)].filter(Boolean).join(" · ")}
+          </p>
+          <p className="mt-4 flex flex-wrap items-center gap-2 text-[15px]">
             Status <StatusPill status={selectedOther.status} className="text-sm" />
+            {typeof selectedOther.amount === "number" && (
+              <span className="ml-auto font-display text-2xl font-extrabold tabular-nums">
+                ₵{selectedOther.amount.toFixed(2)}
+              </span>
+            )}
           </p>
         </section>
         {selectedOther.kind === "Gas" && (
@@ -229,7 +176,7 @@ const OrderStatusPage = () => {
     );
   }
 
-  if (activeOrders.length === 0 && pastOrders.length === 0 && otherJobs.length === 0) {
+  if (all.length === 0) {
     return (
       <Page narrow>
         <EmptyCard
@@ -255,48 +202,21 @@ const OrderStatusPage = () => {
         Shop orders, gas, wellness, requests, MoMo and bins in one list.
       </p>
 
-      {activeOrders.length > 0 && (
-        <JobSection title="Active">
-          {activeOrders.map((order) => (
-            <JobRow
-              key={order._id}
-              to={`/order-status/${order._id}`}
-              kicker="Shop"
-              title={order.restaurant?.restaurantName || "Shop order"}
-              status={order.cancellation?.cancelledAt ? "cancelled" : order.status}
-              amount={getOrderGrandTotal(order)}
-              image={order.restaurant?.imageUrl}
-            />
+      {active.length > 0 && (
+        <JobSection
+          title="Happening now"
+          live
+        >
+          {active.map((job) => (
+            <JobRow key={job.id} job={job} />
           ))}
         </JobSection>
       )}
 
-      {otherJobs.length > 0 && (
-        <JobSection title="Other services">
-          {otherJobs.map((job) => (
-            <JobRow
-              key={job.id}
-              to={`/order-status/${job.id}`}
-              kicker={job.kind}
-              title={job.title}
-              status={job.status}
-            />
-          ))}
-        </JobSection>
-      )}
-
-      {pastOrders.length > 0 && (
-        <JobSection title="Delivered">
-          {pastOrders.map((order) => (
-            <JobRow
-              key={order._id}
-              to={`/order-status/${order._id}`}
-              kicker="Shop"
-              title={order.restaurant?.restaurantName || "Shop order"}
-              status={order.status}
-              amount={getOrderGrandTotal(order)}
-              image={order.restaurant?.imageUrl}
-            />
+      {past.length > 0 && (
+        <JobSection title="Past orders">
+          {past.map((job) => (
+            <JobRow key={job.id} job={job} />
           ))}
         </JobSection>
       )}
@@ -304,39 +224,43 @@ const OrderStatusPage = () => {
   );
 };
 
-const JobSection = ({ title, children }: { title: string; children: ReactNode }) => (
+const JobSection = ({
+  title,
+  live,
+  children,
+}: {
+  title: string;
+  live?: boolean;
+  children: ReactNode;
+}) => (
   <section className="mt-8">
-    <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[26px]">{title}</h2>
+    <h2 className="flex items-center gap-2.5 font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[26px]">
+      {live && (
+        <span className="relative flex size-2.5" aria-hidden>
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-ago-green opacity-60 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-ago-green" />
+        </span>
+      )}
+      {title}
+    </h2>
     <div className="mt-3 grid gap-3 lg:grid-cols-2">{children}</div>
   </section>
 );
 
-const JobRow = ({
-  to,
-  kicker,
-  title,
-  status,
-  amount,
-  image,
-}: {
-  to: string;
-  kicker: string;
-  title: string;
-  status: string;
-  amount?: number;
-  image?: string;
-}) => {
-  const art = kicker === "Shop" ? { icon: Store, cls: "bg-ago-green-tint text-ago-green-deep" } : KIND_ART[kicker];
+const JobRow = ({ job }: { job: JobSummary }) => {
+  const art =
+    job.kind === "Shop" ? { icon: Store, cls: "bg-ago-green-tint text-ago-green-deep" } : KIND_ART[job.kind];
   const Icon = art?.icon || ClipboardList;
+  const when = friendlyWhen(job.createdAt);
 
   return (
     <Link
-      to={to}
-      className="group flex items-center gap-3 rounded-[22px] border border-ago-line bg-white p-3.5 text-ago-ink no-underline transition-colors hover:border-ago-green hover:text-ago-ink"
+      to={job.to}
+      className="group flex items-center gap-3 rounded-[22px] border border-ago-line bg-white p-3.5 text-ago-ink no-underline transition-[border-color,transform] hover:border-ago-green hover:text-ago-ink active:scale-[0.98]"
     >
       <div className="size-14 shrink-0 overflow-hidden rounded-2xl">
         <FallbackImage
-          srcs={[image]}
+          srcs={[job.image]}
           className="size-full object-cover"
           fallback={
             <div className={cn("flex size-full items-center justify-center", art?.cls || "bg-ago-sand")}>
@@ -346,15 +270,19 @@ const JobRow = ({
         />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold uppercase tracking-[0.08em] text-ago-muted">{kicker}</p>
-        <p className="truncate font-bold leading-snug">{title}</p>
-        <StatusPill status={status} className="mt-1" />
+        <p className="truncate font-bold leading-snug">{job.title}</p>
+        <p className="truncate text-sm text-ago-muted">
+          {[job.detail, when].filter(Boolean).join(" · ")}
+        </p>
+        <div className="mt-1.5 flex items-center gap-2">
+          <StatusPill status={job.status} />
+          {typeof job.amount === "number" && (
+            <span className="ml-auto font-display text-[17px] font-extrabold tabular-nums">
+              ₵{job.amount.toFixed(2)}
+            </span>
+          )}
+        </div>
       </div>
-      {typeof amount === "number" && (
-        <span className="shrink-0 font-display text-lg font-extrabold tabular-nums">
-          ₵{amount.toFixed(2)}
-        </span>
-      )}
       <ChevronRight
         className="size-5 shrink-0 text-ago-muted transition-transform group-hover:translate-x-0.5"
         aria-hidden
@@ -367,8 +295,16 @@ const ShopOrderTrack = ({ order }: { order: Order }) => {
   const riderPhone = order.deliveryPersonnel?.phoneNumber as string | undefined;
   const canned = `Ago — order ${String(order._id).slice(-6).toUpperCase()} from ${order.restaurant?.restaurantName || "the shop"}. I dey wait.`;
   const wa = ghanaWaMe(riderPhone, canned);
+  const awaitingPrices = Boolean(order.awaitingPriceConfirmation);
+  const finished =
+    Boolean(order.cancellation?.cancelledAt) ||
+    ["paid", "delivered", "cancelled", "rejected"].includes(order.status);
+  // Free cancel ends when the shop accepts (`received`). Exception: while
+  // custom-item prices are unconfirmed the final price was never agreed, so
+  // cancel stays open. Mirrors customerCanCancelOrder in the backend.
   const canCancel =
-    !order.cancellation?.cancelledAt && order.status !== "delivered" && order.status !== "paid";
+    !finished && (isAwaitingShop(order) || awaitingPrices);
+  const cancelLocked = !finished && !canCancel;
   const canRate = order.status === "delivered" && !order.rating;
 
   const action =
@@ -418,6 +354,16 @@ const ShopOrderTrack = ({ order }: { order: Order }) => {
             Cancel
           </Link>
         )}
+        {cancelLocked && (
+          <span
+            className={cn(action, "cursor-not-allowed border border-ago-line bg-ago-sand text-ago-muted")}
+            aria-disabled="true"
+            title="The shop has accepted this order"
+          >
+            <X className="size-4" aria-hidden />
+            Cancel
+          </span>
+        )}
         <Link
           to={`/help?orderId=${order._id}`}
           className={cn(action, "bg-ago-sand text-ago-ink hover:bg-ago-green-tint hover:text-ago-ink")}
@@ -425,6 +371,12 @@ const ShopOrderTrack = ({ order }: { order: Order }) => {
           <LifeBuoy className="size-4" aria-hidden />
           Help
         </Link>
+        {cancelLocked && (
+          <p className="basis-full text-sm text-ago-muted">
+            Shop don accept this order, so you can&apos;t cancel am here. If something is wrong,
+            tap Help and we&apos;ll sort it out with the shop.
+          </p>
+        )}
       </div>
 
       <div className="mt-6">

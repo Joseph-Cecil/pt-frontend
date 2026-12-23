@@ -15,6 +15,7 @@ import {
   useUpdateDeliveryOrderStatus,
   useUpdateServiceStatus,
 } from "@/api/DeliveryApi";
+import { useConfirmCustomItemPrices } from "@/api/MyRestaurantApi";
 import { StaffTabs } from "@/components/staff/StaffShell";
 import { apiFetch } from "@/api/apiFetch";
 import BinCollectorPanel from "@/components/delivery/BinCollectorPanel";
@@ -192,6 +193,64 @@ const JobDetails = ({ job }: { job: any }) => {
   );
 };
 
+/** Rider-side confirmation of customer-described item prices (at the counter). */
+const CustomPriceConfirmPanel = ({
+  job,
+  drafts,
+  confirming,
+  onDraft,
+  onConfirm,
+}: {
+  job: any;
+  drafts: Record<string, string>;
+  confirming: boolean;
+  onDraft: (menuItemId: string, value: string) => void;
+  onConfirm: (job: any) => void;
+}) => {
+  if (!job || job.kind !== "shop" || !job.awaitingPriceConfirmation) return null;
+  const customItems = (job.items || []).filter((i: any) => i.isCustom && i.menuItemId);
+  if (!customItems.length) return null;
+  return (
+    <div className="mt-3 border border-ago-line bg-ago-sun-tint px-3 py-3">
+      <p className="font-heading font-semibold text-ago-ink">Confirm custom item prices</p>
+      <p className="mt-0.5 text-sm text-ago-ink/60">
+        Ask the shop for the real price of each custom item, set it here, then confirm — the
+        customer is told the new total. Do this before you pick up.
+      </p>
+      <ul className="mt-2 space-y-2">
+        {customItems.map((i: any) => (
+          <li key={i.menuItemId} className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 text-sm font-semibold">
+              {i.quantity}× {i.name}
+            </span>
+            <label className="flex items-center gap-1 text-sm font-bold">
+              ₵
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+                aria-label={`Price for ${i.name}`}
+                className="h-11 w-24 border border-ago-line bg-white px-2 tabular-nums"
+                value={drafts[i.menuItemId] ?? i.price}
+                onChange={(e) => onDraft(i.menuItemId, e.target.value)}
+              />
+            </label>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="mt-3 h-12 w-full bg-ago-green font-heading font-semibold text-white disabled:opacity-50"
+        disabled={confirming}
+        onClick={() => onConfirm(job)}
+      >
+        {confirming ? "Confirming…" : "Confirm prices"}
+      </button>
+    </div>
+  );
+};
+
 const EarningsBar = ({
   label,
   amount,
@@ -236,6 +295,9 @@ const DeliveryDashboard = () => {
   const { mutateAsync: claimServiceOrder } = useClaimServiceOrder();
   const { updateOrderStatus } = useUpdateDeliveryOrderStatus();
   const { mutateAsync: updateService } = useUpdateServiceStatus();
+  const { confirmPrices } = useConfirmCustomItemPrices();
+  const [riderPriceDrafts, setRiderPriceDrafts] = useState<Record<string, string>>({});
+  const [confirmingPrices, setConfirmingPrices] = useState(false);
   const [tab, setTab] = useState<Tab>("home");
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -283,6 +345,30 @@ const DeliveryDashboard = () => {
   const afterJobChange = () => {
     void refetchInbox();
     void refetchToday();
+  };
+
+  // Shop isn't watching its dashboard? The assigned rider can confirm the
+  // real price of customer-described items at the counter (once — the
+  // backend locks it after confirmation and tells the customer the new total).
+  const confirmCustomPrices = async (job: any) => {
+    const customItems = (job.items || []).filter((i: any) => i.isCustom && i.menuItemId);
+    const prices = customItems.map((i: any) => ({
+      menuItemId: i.menuItemId,
+      price: Number(riderPriceDrafts[i.menuItemId] ?? i.price),
+    }));
+    if (!prices.length || prices.some((p) => !Number.isFinite(p.price) || p.price < 0)) {
+      toast.error("Enter a valid price for every custom item");
+      return;
+    }
+    setConfirmingPrices(true);
+    try {
+      await confirmPrices({ orderId: job.id, prices });
+      afterJobChange();
+    } catch {
+      /* the hook already toasted the server's reason */
+    } finally {
+      setConfirmingPrices(false);
+    }
   };
 
   const pickUp = async () => {
@@ -581,6 +667,15 @@ const DeliveryDashboard = () => {
                   </h2>
                   <p className="mt-1 text-sm text-ago-ink/70">{activeJob.subtitle}</p>
                   <JobDetails job={activeJob} />
+                  <CustomPriceConfirmPanel
+                    job={activeJob}
+                    drafts={riderPriceDrafts}
+                    confirming={confirmingPrices}
+                    onDraft={(menuItemId, value) =>
+                      setRiderPriceDrafts((prev) => ({ ...prev, [menuItemId]: value }))
+                    }
+                    onConfirm={(job) => void confirmCustomPrices(job)}
+                  />
                   <ActiveTripActions />
                 </>
               )}
@@ -675,6 +770,11 @@ const DeliveryDashboard = () => {
                             </p>
                             {items && (
                               <p className="mt-1 line-clamp-2 text-sm text-ago-ink/80">{items}</p>
+                            )}
+                            {o.awaitingPriceConfirmation && (
+                              <p className="mt-1 text-xs font-bold text-ago-sun-deep">
+                                Custom item — price to confirm
+                              </p>
                             )}
                             <p className="mt-1 text-xs tabular-nums text-ago-ink/50">
                               Collect {money(o.grandTotal ?? o.totalAmount)}
@@ -994,6 +1094,15 @@ const DeliveryDashboard = () => {
                         View details
                       </summary>
                       <JobDetails job={j} />
+                      <CustomPriceConfirmPanel
+                        job={j}
+                        drafts={riderPriceDrafts}
+                        confirming={confirmingPrices}
+                        onDraft={(menuItemId, value) =>
+                          setRiderPriceDrafts((prev) => ({ ...prev, [menuItemId]: value }))
+                        }
+                        onConfirm={(job) => void confirmCustomPrices(job)}
+                      />
                     </details>
                   )}
                 </li>

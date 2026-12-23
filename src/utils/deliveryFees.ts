@@ -9,21 +9,14 @@ let runtimeBaseFeeGhs = BASE_DELIVERY_FEE_GHS_FALLBACK;
 let runtimeCrossArea: Record<string, number> = {};
 let runtimeAreas: Array<{ slug: string; name: string }> = [];
 
-/** @deprecated Prefer getBaseDeliveryFeeGhs() */
-export let BASE_DELIVERY_FEE_GHS = runtimeBaseFeeGhs;
-
 export const FEE_MIN_GHS = 1;
 export const FEE_MAX_GHS = 30;
-
-export const DELIVERY_FEE_PALAS_TOWN = BASE_DELIVERY_FEE_GHS;
-export const DELIVERY_FEE_DEFAULT = BASE_DELIVERY_FEE_GHS;
 
 export const getBaseDeliveryFeeGhs = (): number => runtimeBaseFeeGhs;
 
 export const setBaseDeliveryFeeGhs = (fee: number) => {
   if (!Number.isFinite(fee) || fee < 0) return;
   runtimeBaseFeeGhs = fee;
-  BASE_DELIVERY_FEE_GHS = fee;
 };
 
 export const setCrossAreaFeesGhs = (fees: Record<string, number>) => {
@@ -73,6 +66,10 @@ export const quoteDeliveryForShop = (
   if (!seller) return getBaseDeliveryFeeGhs();
   return quoteFeeBySlug(seller, deliverToSlug) ?? getBaseDeliveryFeeGhs();
 };
+
+/** "8" or "7.50": never rounds a fee to a price we don't charge. */
+export const formatFee = (fee: number): string =>
+  Number.isInteger(fee) ? String(fee) : fee.toFixed(2);
 
 export const calculateDeliveryFee = (_areaName?: string): number => {
   return getBaseDeliveryFeeGhs();
