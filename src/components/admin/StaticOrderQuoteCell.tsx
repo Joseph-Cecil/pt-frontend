@@ -25,9 +25,14 @@ const StaticOrderQuoteCell = ({ order }: { order: any }) => {
   const goodsN = Number(goods);
   const shopN = Number(shopping);
   const delN = Number(delivery);
+  const promoPct = Number(order.promoDiscountPct) || 0;
+  const promoOff =
+    promoPct > 0 && Number.isFinite(delN)
+      ? Math.round(delN * (promoPct / 100) * 100) / 100
+      : 0;
   const total =
     [goodsN, shopN, delN].every((n) => Number.isFinite(n))
-      ? goodsN + shopN + delN
+      ? goodsN + shopN + delN - promoOff
       : null;
 
   const send = async () => {
@@ -114,6 +119,12 @@ const StaticOrderQuoteCell = ({ order }: { order: any }) => {
         <p className="text-sm tabular-nums text-ago-muted">
           Customer total ≈ <strong>₵{total.toFixed(2)}</strong>
           <span className="text-ago-muted"> (goods + shopping + delivery)</span>
+        </p>
+      )}
+      {promoPct > 0 && (
+        <p className="rounded-xl bg-ago-green-tint px-3 py-2 text-xs text-ago-green-deep">
+          Promo {order.promoCode} · {promoPct}% off delivery (−₵{promoOff.toFixed(2)}). Rider is
+          still paid on the full delivery fee.
         </p>
       )}
 

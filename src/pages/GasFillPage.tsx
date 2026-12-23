@@ -15,6 +15,7 @@ import {
 } from "@/components/service/ServiceUi";
 import { fieldClass, labelClass, outlineButtonClass, redButtonClass } from "@/lib/formStyles";
 import { cn } from "@/lib/utils";
+import PromoCodeField, { promoDiscountOn, usePromoCode } from "@/components/PromoCodeField";
 
 const BRANDS = ["Any", "Total", "Shell", "Oryx"];
 const MIN_FILL = 20;
@@ -52,7 +53,9 @@ const GasFillPage = () => {
     const n = Number(fillAmount);
     return Number.isFinite(n) ? n : 0;
   }, [fillAmount]);
-  const estimate = fillGhs > 0 ? fillGhs + deliveryFee : deliveryFee;
+  const { promo, setPromo, promoCode } = usePromoCode();
+  const promoDiscount = promoDiscountOn(deliveryFee, promo);
+  const estimate = (fillGhs > 0 ? fillGhs + deliveryFee : deliveryFee) - promoDiscount;
 
   const resetForm = () => {
     setSelectedSize("12.5kg");
@@ -91,6 +94,7 @@ const GasFillPage = () => {
           phoneNumber: phone,
           notes,
           paymentMethod: "cash",
+          promoCode,
         }),
       });
       const data = await response.json();
@@ -101,6 +105,7 @@ const GasFillPage = () => {
         fillAmountGhs: Number(data.fillAmountGhs) || fillGhs,
       });
       resetForm();
+      setPromo(null);
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Unable to submit");
     } finally {
@@ -123,6 +128,9 @@ const GasFillPage = () => {
       rows={[
         ["Gas fill", `₵${Math.max(0, fillGhs).toFixed(2)}`],
         ["Delivery", `₵${deliveryFee.toFixed(2)}`],
+        ...(promoDiscount > 0
+          ? ([[`Promo ${promo?.code}`, `−₵${promoDiscount.toFixed(2)}`]] as [string, string][])
+          : []),
       ]}
       total={`₵${estimate.toFixed(2)}`}
     />
@@ -241,6 +249,8 @@ const GasFillPage = () => {
             </div>
           </div>
         </Step>
+
+        <PromoCodeField service="gas" promo={promo} onChange={setPromo} disabled={loading} />
 
         <button type="submit" disabled={loading || fillGhs < MIN_FILL} className={redButtonClass}>
           {loading ? "Sending…" : "Request fill"}

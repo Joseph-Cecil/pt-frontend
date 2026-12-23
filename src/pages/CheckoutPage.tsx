@@ -28,6 +28,7 @@ import { CartItem } from "@/pages/DetailPage";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PAGE_FRAME } from "@/components/layout/PageContainer";
+import PromoCodeField, { promoDiscountOn, usePromoCode } from "@/components/PromoCodeField";
 
 const DASH_PRESETS = [0, 5, 10] as const;
 
@@ -93,6 +94,7 @@ const CheckoutPage = () => {
   const [waUpdates, setWaUpdates] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const checkoutKeyRef = useRef<string | null>(null);
+  const { promo, setPromo, promoCode } = usePromoCode();
 
   useEffect(() => {
     if (!token) return;
@@ -128,7 +130,8 @@ const CheckoutPage = () => {
   const deliveryFee = restaurant ? estimated : 0;
   const loyaltyFree =
     (currentUser?.freeDeliveryCredits ?? 0) > 0 && deliveryFee > 0;
-  const quotedDelivery = loyaltyFree ? 0 : deliveryFee;
+  const promoDiscount = loyaltyFree ? 0 : promoDiscountOn(deliveryFee, promo);
+  const quotedDelivery = loyaltyFree ? 0 : deliveryFee - promoDiscount;
   const grand = itemsTotal + quotedDelivery + tip;
   const hasCustom = cartItems.some((i) => i._id.startsWith("custom-"));
   const crossArea =
@@ -195,6 +198,7 @@ const CheckoutPage = () => {
         deliveryAreaId: deliverToId,
         savedAddressId: place?._id,
         tipGhs: tip,
+        promoCode: loyaltyFree ? undefined : promoCode,
         idempotencyKey: checkoutKeyRef.current,
         deliveryDetails: {
           name: currentUser.name,
@@ -532,13 +536,22 @@ const CheckoutPage = () => {
                       <span className="rounded-full bg-ago-green px-2 py-0.5 text-xs font-bold text-white">
                         Free · loyalty
                       </span>
+                    ) : promoDiscount > 0 ? (
+                      <span className="rounded-full bg-ago-green px-2 py-0.5 text-xs font-bold text-white">
+                        {promo?.discountPct}% off
+                      </span>
                     ) : crossArea ? (
                       <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-ago-muted">
                         Other area
                       </span>
                     ) : null}
                   </dt>
-                  <dd>₵{quotedDelivery.toFixed(2)}</dd>
+                  <dd>
+                    {promoDiscount > 0 && (
+                      <s className="mr-1.5 text-ago-muted">₵{deliveryFee.toFixed(2)}</s>
+                    )}
+                    ₵{quotedDelivery.toFixed(2)}
+                  </dd>
                 </div>
                 <div className="flex justify-between tabular-nums">
                   <dt>Dash</dt>
@@ -551,6 +564,15 @@ const CheckoutPage = () => {
                   </dd>
                 </div>
               </dl>
+              {!loyaltyFree && deliveryFee > 0 && (
+                <PromoCodeField
+                  service="shop"
+                  promo={promo}
+                  onChange={setPromo}
+                  disabled={busy}
+                  className="mt-3"
+                />
+              )}
               <button
                 type="submit"
                 disabled={busy || cartItems.length === 0}

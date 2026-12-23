@@ -23,6 +23,7 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import FallbackImage from "@/components/FallbackImage";
 import StatusPill from "@/components/StatusPill";
 import { cn } from "@/lib/utils";
+import PromoCodeField, { usePromoCode } from "@/components/PromoCodeField";
 import { CONTENT_GRID, PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 import { ServiceHelpCard } from "@/components/service/ServiceUi";
 import VoiceNoteRecorder from "@/components/VoiceNoteRecorder";
@@ -122,6 +123,7 @@ export default function StaticDelivery() {
   const { data: feeConfig } = useDeliveryConfig();
   const staticDeliveryFee = feeConfig?.staticDeliveryFeeGhs ?? 8;
   const staticShoppingFee = feeConfig?.staticShoppingFeeGhs ?? 10;
+  const { promo, setPromo, promoCode } = usePromoCode();
   const params = new URLSearchParams(location.search);
 
   const [tab, setTab] = useState(params.get("code") || params.get("phone") ? "track" : "create");
@@ -292,7 +294,9 @@ export default function StaticDelivery() {
         voiceNotePublicId,
         photoUrls,
         photoPublicIds,
+        promoCode,
       });
+      setPromo(null);
       setSubmitResult({
         ok: true,
         trackingId: response.trackingId,
@@ -561,6 +565,13 @@ export default function StaticDelivery() {
               </ul>
             </section>
 
+            <PromoCodeField
+              service="static"
+              promo={promo}
+              onChange={setPromo}
+              disabled={submitting}
+            />
+
             <button type="submit" disabled={submitting} className={redButton}>
               {submitting ? "Sending…" : "Send a rider"}
             </button>
@@ -719,6 +730,12 @@ export default function StaticDelivery() {
                         <dt>Delivery</dt>
                         <dd>₵{Number(tracked.quote.deliveryFeeGhs).toFixed(2)}</dd>
                       </div>
+                      {Number(tracked.quote.promoDiscountGhs) > 0 && (
+                        <div className="flex justify-between tabular-nums">
+                          <dt>Promo{tracked.promoCode ? ` ${tracked.promoCode}` : ""}</dt>
+                          <dd>−₵{Number(tracked.quote.promoDiscountGhs).toFixed(2)}</dd>
+                        </div>
+                      )}
                     </dl>
                     <div className="mt-4 flex gap-2">
                       <button

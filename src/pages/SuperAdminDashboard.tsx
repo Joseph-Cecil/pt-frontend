@@ -53,6 +53,7 @@ import BinsTab from "@/components/admin/BinsTab";
 import WhatsAppTab from "@/components/admin/WhatsAppTab";
 import ReviewsTab from "@/components/admin/ReviewsTab";
 import PricingTab from "@/components/admin/PricingTab";
+import PromosTab from "@/components/admin/PromosTab";
 import CrossAreaFeesPanel from "@/components/admin/CrossAreaFeesPanel";
 import { getOrderGrandTotal } from "@/utils/orderTotals";
 import { useConfirmCustomItemPrices } from "@/api/MyRestaurantApi";
@@ -68,6 +69,7 @@ type Tab =
   | "analytics"
   | "finance"
   | "pricing"
+  | "promos"
   | "whatsapp"
   | "momo"
   | "payouts"
@@ -86,6 +88,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "analytics", label: "Analytics" },
   { id: "finance", label: "Finance" },
   { id: "pricing", label: "Pricing" },
+  { id: "promos", label: "Promos" },
   { id: "whatsapp", label: "WhatsApp" },
   { id: "momo", label: "MoMo" },
   { id: "payouts", label: "Payouts" },
@@ -96,7 +99,7 @@ const TABS: { id: Tab; label: string }[] = [
 const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
   { label: "Operations", tabs: ["orders", "static", "services", "bins"] },
   { label: "Catalogue", tabs: ["shops", "products", "marketing", "reviews"] },
-  { label: "Money", tabs: ["finance", "pricing", "payouts", "momo"] },
+  { label: "Money", tabs: ["finance", "pricing", "promos", "payouts", "momo"] },
   { label: "Team", tabs: ["handlers", "whatsapp"] },
   { label: "Insights", tabs: ["analytics"] },
 ];
@@ -250,6 +253,7 @@ const SuperAdminDashboard = () => {
           {tab === "analytics" && <AnalyticsTab overview={overview} />}
           {tab === "finance" && <FinanceTab />}
           {tab === "pricing" && <PricingTab />}
+          {tab === "promos" && <PromosTab />}
           {tab === "whatsapp" && <WhatsAppTab />}
           {tab === "momo" && <MomoTab />}
           {tab === "payouts" && <PayoutsTab rates={overview?.rates} />}

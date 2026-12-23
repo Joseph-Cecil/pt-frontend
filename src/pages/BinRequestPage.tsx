@@ -17,6 +17,7 @@ import {
 } from "@/components/service/ServiceUi";
 import { fieldClass, labelClass, redButtonClass } from "@/lib/formStyles";
 import { cn } from "@/lib/utils";
+import PromoCodeField, { promoDiscountOn, usePromoCode } from "@/components/PromoCodeField";
 
 const WINDOWS = [
   { id: "morning", label: "Morning" },
@@ -44,6 +45,8 @@ const BinRequestPage = () => {
   const [feeGhs, setFeeGhs] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [bookedFeeGhs, setBookedFeeGhs] = useState<number | null>(null);
+  const { promo, setPromo, promoCode } = usePromoCode();
 
   useEffect(() => {
     const stored = readStoredHomeAreaId();
@@ -74,9 +77,10 @@ const BinRequestPage = () => {
     };
   }, [loadType, bagCount, windowId, missedUs]);
 
+  const promoDiscount = feeGhs != null ? promoDiscountOn(feeGhs, promo) : 0;
   const feeLabel = useMemo(
-    () => (feeGhs != null ? `₵${feeGhs.toFixed(2)}` : "…"),
-    [feeGhs]
+    () => (feeGhs != null ? `₵${(feeGhs - promoDiscount).toFixed(2)}` : "…"),
+    [feeGhs, promoDiscount]
   );
 
   const onSubmit = async (e: FormEvent) => {
@@ -105,12 +109,14 @@ const BinRequestPage = () => {
           missedUs,
           notes,
           channel: "app",
+          promoCode,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Could not book collection");
       setTrackingId(data.trackingId);
-      setFeeGhs(typeof data.feeGhs === "number" ? data.feeGhs : feeGhs);
+      setBookedFeeGhs(typeof data.feeGhs === "number" ? data.feeGhs : null);
+      setPromo(null);
       toast.success("Collector go get the job");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Request failed");
@@ -124,8 +130,15 @@ const BinRequestPage = () => {
     <CostSummary
       title="What it costs"
       intro="Pay the collector on arrival, plus their price for taking the bin."
-      rows={[]}
-      totalLabel="Booking fee"
+      rows={
+        promoDiscount > 0 && feeGhs != null
+          ? [
+              ["Booking fee", `₵${feeGhs.toFixed(2)}`],
+              [`Promo ${promo?.code}`, `−₵${promoDiscount.toFixed(2)}`],
+            ]
+          : []
+      }
+      totalLabel={promoDiscount > 0 ? "You pay" : "Booking fee"}
       total={feeLabel}
     />
   );
@@ -142,9 +155,9 @@ const BinRequestPage = () => {
     >
       {trackingId && (
         <BookedBanner code={trackingId}>
-          {feeGhs != null && (
+          {bookedFeeGhs != null && (
             <p className="mt-0.5 text-sm tabular-nums">
-              Booking fee <strong className="text-ago-ink">{feeLabel}</strong>
+              Booking fee <strong className="text-ago-ink">₵{bookedFeeGhs.toFixed(2)}</strong>
             </p>
           )}
           <button
@@ -254,6 +267,14 @@ const BinRequestPage = () => {
         </Step>
 
         <div className="lg:hidden">{costSummary}</div>
+
+        <PromoCodeField
+          service="bin"
+          promo={promo}
+          onChange={setPromo}
+          appliesToLabel="off the booking fee"
+          disabled={loading}
+        />
 
         <button type="submit" disabled={loading} className={redButtonClass}>
           {loading ? "Sending…" : "Book collection"}

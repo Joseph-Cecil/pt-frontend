@@ -45,6 +45,7 @@ type CheckoutSessionRequest = {
   deliveryAreaId?: string;
   savedAddressId?: string;
   tipGhs?: number;
+  promoCode?: string;
   idempotencyKey?: string;
 };
 

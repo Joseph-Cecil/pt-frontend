@@ -15,6 +15,7 @@ type CreateStaticOrderRequest = {
   voiceNotePublicId?: string | null;
   photoUrls?: string[];
   photoPublicIds?: string[];
+  promoCode?: string;
 };
 
 export const useCreateStaticOrder = () => {

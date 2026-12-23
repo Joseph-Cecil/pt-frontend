@@ -8,6 +8,7 @@ import FallbackImage from "@/components/FallbackImage";
 import { BookedBanner, Chip, ServiceShell, ToggleRow } from "@/components/service/ServiceUi";
 import { fieldClass, labelClass, outlineButtonClass, redButtonClass } from "@/lib/formStyles";
 import { cn } from "@/lib/utils";
+import PromoCodeField, { promoDiscountOn, usePromoCode } from "@/components/PromoCodeField";
 
 const CART_KEY = "ago.wellnessCart";
 const AGE_KEY = "ago.wellnessAgeConfirmed";
@@ -54,6 +55,8 @@ const readCart = (): Cart => {
 
 const WellnessPage = () => {
   const deliveryFee = useWellnessDeliveryFeeGhs();
+  const { promo, setPromo, promoCode } = usePromoCode();
+  const promoDiscount = promoDiscountOn(deliveryFee, promo);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState<Cart>(readCart);
@@ -221,6 +224,7 @@ const WellnessPage = () => {
           customRequest: customRequest.trim() || undefined,
           ageConfirmed: needsAgeConfirm ? ageConfirmed : true,
           hiddenFromHistory: hideHistory,
+          promoCode,
         }),
       });
       const data = await res.json();
@@ -228,6 +232,7 @@ const WellnessPage = () => {
       setTrackingId(data.trackingId);
       setServerTotal(data.totalAmount);
       setCart({});
+      setPromo(null);
       sessionStorage.removeItem(CART_KEY);
       setShowCheckout(false);
       toast.success("Order placed. Sealed bag. Quiet.");
@@ -547,13 +552,26 @@ const WellnessPage = () => {
                 <dt>Delivery</dt>
                 <dd>₵{deliveryFee.toFixed(2)}</dd>
               </div>
+              {promoDiscount > 0 && (
+                <div className="flex justify-between tabular-nums text-ago-green-deep">
+                  <dt>Promo {promo?.code}</dt>
+                  <dd>−₵{promoDiscount.toFixed(2)}</dd>
+                </div>
+              )}
               <div className="flex items-baseline justify-between border-t border-ago-ink/10 pt-2">
                 <dt className="font-bold">Total</dt>
                 <dd className="font-display text-2xl font-extrabold tabular-nums">
-                  ₵{(cartTotal + deliveryFee).toFixed(2)}
+                  ₵{(cartTotal + deliveryFee - promoDiscount).toFixed(2)}
                 </dd>
               </div>
             </dl>
+            <PromoCodeField
+              service="wellness"
+              promo={promo}
+              onChange={setPromo}
+              disabled={submitLoading}
+              className="mt-3"
+            />
             <button
               type="submit"
               disabled={submitLoading || (needsAgeConfirm && !ageConfirmed)}
