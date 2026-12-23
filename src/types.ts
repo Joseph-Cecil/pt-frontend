@@ -97,6 +97,8 @@ export type Order = {
     /** What the customer owes: totalAmount + deliveryFee + serviceFee. */
     grandTotal?: number;
     tipGhs?: number;
+    /** True while the shop still has to confirm prices of customer-added items. */
+    awaitingPriceConfirmation?: boolean;
     status: OrderStatus;
     createdAt: string;
     restaurantId: string;

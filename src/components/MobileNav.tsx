@@ -436,7 +436,7 @@ const MobileNav = () => {
 
           {/* Footer Note */}
           <p className="pt-2 text-center text-xs font-medium text-ago-muted">
-            Say Ago! We bring am.
+            Ugo Deliver, Yeah, AgoDeliver.
           </p>
         </div>
       </SheetContent>

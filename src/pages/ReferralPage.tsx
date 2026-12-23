@@ -5,27 +5,33 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useReferralStats } from "@/api/MeApi";
 import AccountShell from "@/components/account/AccountShell";
 
-const STEPS = [
-  { icon: Share2, title: "Share your code", body: "Send it on WhatsApp, or anywhere your people are." },
-  { icon: UserPlus, title: "They sign up with it", body: "The code goes in when they log in for the first time." },
-  { icon: ShoppingBag, title: "Their first order lands", body: "Once it's delivered, you both get ₵10." },
-];
-
 const ReferralPage = () => {
   const { isAuthenticated } = useAuth();
   const { data, isLoading } = useReferralStats();
 
   if (!isAuthenticated) return <Navigate to="/login?returnTo=/referral" replace />;
 
+  const discountPct = data?.refereeFirstOrderDiscountPct ?? 50;
+  const needed = data?.referralsNeeded ?? 2;
+  const towardNext = data?.towardNextFreeDelivery ?? 0;
+  const freeEarned = data?.freeDeliveriesEarned ?? 0;
+  const qualified = data?.qualifiedReferrals ?? 0;
+
+  const steps = [
+    { icon: Share2, title: "Share your code", body: "Send it on WhatsApp, or anywhere your people are." },
+    { icon: UserPlus, title: "They sign up with it", body: `They get ${discountPct}% off delivery on their first order.` },
+    { icon: ShoppingBag, title: `Every ${needed} delivered orders`, body: "When 2 of your referrals get their first order delivered, you earn 1 free delivery in your neighbourhood." },
+  ];
+
   const code = data?.referralCode;
   const share = code
-    ? `Use my AGO Deliver code ${code} — we both get ₵10 when your first order lands. ${window.location.origin}/login?ref=${encodeURIComponent(code)}`
+    ? `Use my AGO Deliver code ${code} to get ${discountPct}% off delivery on your first order. ${window.location.origin}/login?ref=${encodeURIComponent(code)}`
     : "";
 
   return (
     <AccountShell
       title="Bring your people"
-      subtitle="₵10 for you · ₵10 for them on their first delivered order."
+      subtitle={`Every ${needed} friends whose first order is delivered → 1 free neighbourhood delivery for you, and ${discountPct}% off delivery for them.`}
     >
       {isLoading ? (
         <div className="mt-6 h-60 rounded-[28px] bg-ago-sand motion-safe:animate-pulse" aria-busy="true">
@@ -34,20 +40,31 @@ const ReferralPage = () => {
       ) : (
         <>
           <section className="mt-6 rounded-[28px] bg-ago-ink p-5 text-white sm:p-8">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <div className="rounded-2xl bg-white/10 p-4">
-                <p className="font-display text-4xl font-extrabold tabular-nums text-ago-sun">
+                <p className="font-display text-3xl font-extrabold tabular-nums text-ago-sun sm:text-4xl">
                   {data?.friendsJoined ?? 0}
                 </p>
-                <p className="text-sm text-white/85">friends joined</p>
+                <p className="text-xs text-white/85 sm:text-sm">friends joined</p>
               </div>
               <div className="rounded-2xl bg-white/10 p-4">
-                <p className="font-display text-4xl font-extrabold tabular-nums text-ago-sun">
-                  ₵{Number(data?.earnedGhs || 0).toFixed(0)}
+                <p className="font-display text-3xl font-extrabold tabular-nums text-ago-sun sm:text-4xl">
+                  {towardNext}/{needed}
                 </p>
-                <p className="text-sm text-white/85">earned so far</p>
+                <p className="text-xs text-white/85 sm:text-sm">to next free delivery</p>
+              </div>
+              <div className="rounded-2xl bg-white/10 p-4">
+                <p className="font-display text-3xl font-extrabold tabular-nums text-ago-sun sm:text-4xl">
+                  {freeEarned}
+                </p>
+                <p className="text-xs text-white/85 sm:text-sm">free deliveries earned</p>
               </div>
             </div>
+            {qualified > 0 && (
+              <p className="mt-3 text-xs text-white/75">
+                {qualified} completed {qualified === 1 ? "referral" : "referrals"} so far · Free deliveries apply automatically on same-neighbourhood orders.
+              </p>
+            )}
             {code && (
               <>
                 <p className="mt-6 text-xs font-bold uppercase tracking-[0.08em] text-white/70">Your code</p>
@@ -84,7 +101,7 @@ const ReferralPage = () => {
               How it works
             </h2>
             <ol className="mt-4 space-y-4">
-              {STEPS.map(({ icon: Icon, title, body }, i) => (
+              {steps.map(({ icon: Icon, title, body }, i) => (
                 <li key={title} className="flex items-start gap-3">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ago-green-tint text-ago-green-deep">
                     <Icon className="size-5" aria-hidden />

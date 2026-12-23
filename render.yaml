@@ -1,0 +1,38 @@
+# Render Blueprint — AgoDeliver frontend (Vite SPA static site)
+# Deploy: Render Dashboard -> New -> Blueprint -> select this repo (pt-frontend).
+# IMPORTANT: VITE_* values are baked in at BUILD time. Set VITE_API_BASE_URL to
+# the backend's Render URL (e.g. https://agodeliver-backend.onrender.com)
+# before the first deploy, and redeploy after changing it.
+services:
+  - type: web
+    name: agodeliver-frontend
+    runtime: static
+    plan: free
+    region: frankfurt
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: VITE_FIREBASE_MESSAGING_SENDER_ID
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
+      - key: VITE_FIREBASE_VAPID_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false

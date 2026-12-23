@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   value: string | null;
-  onChange: (url: string | null) => void;
+  /** Second arg carries the Cloudinary public id so the 3-day cleanup can delete the asset. */
+  onChange: (url: string | null, publicId?: string | null) => void;
   className?: string;
 };
 
@@ -88,7 +89,7 @@ const VoiceNoteRecorder = ({ value, onChange, className }: Props) => {
       return;
     }
     try {
-      onChange(null);
+      onChange(null, null);
       revokeDraft();
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -155,8 +156,8 @@ const VoiceNoteRecorder = ({ value, onChange, className }: Props) => {
       const file = new File([draftBlob], `voice-note.${extensionForMime(mime)}`, {
         type: mime,
       });
-      const { url } = await uploadStaticMedia(file);
-      onChange(url);
+      const { url, publicId } = await uploadStaticMedia(file);
+      onChange(url, publicId ?? null);
       revokeDraft();
       toast.success("Voice note ready");
     } catch {
@@ -167,13 +168,13 @@ const VoiceNoteRecorder = ({ value, onChange, className }: Props) => {
   };
 
   const redo = () => {
-    onChange(null);
+    onChange(null, null);
     revokeDraft();
     void startRecording();
   };
 
   const clearAttached = () => {
-    onChange(null);
+    onChange(null, null);
     revokeDraft();
   };
 

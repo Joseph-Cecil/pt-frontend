@@ -8,7 +8,7 @@ Source of truth for the Classical product UI. Prefer this over older cream/orang
 - **Name:** AGO Deliver (never Sprall-Buy)
 - **Voice:** Ghanaian, neighborhood, helpful — light Pidgin for customers; plain English for vendor/admin
 - **Product shape:** Multi-intent hub (shops, send a rider, MoMo, gas, wellness), not a Yango/Glovo clone
-- **Line:** Say Ago. *We bring am.*
+- **Line:** Ugo Deliver, Yeah, *AgoDeliver.*
 
 ## Color
 | Token | Value | Use |

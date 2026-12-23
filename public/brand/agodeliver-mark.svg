@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AgoDeliver">
+  <title>AgoDeliver</title>
+  <g transform="translate(-107.79 -92.97) scale(1.3473680000000001)">
+    <path d="M80 160 V272 A176 176 0 0 0 432 272 V168 H348 V272 A92 92 0 0 1 164 272 V160 Z" fill="#0E7C4A"/>
+    <path d="M320 168 L390 70 L460 168 Z" fill="#0E7C4A"/>
+    <circle cx="256" cy="292" r="50" fill="#FFC93C"/>
+  </g>
+</svg>

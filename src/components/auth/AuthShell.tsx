@@ -36,10 +36,10 @@ const AuthShell = ({
         <div className="flex w-full flex-col gap-8 rounded-[32px] bg-ago-green p-10 text-white xl:p-12">
           <Logo tone="dark" className="text-[32px]" />
           <div>
-            <p className="font-display text-6xl font-extrabold leading-[0.98] tracking-[-0.035em] xl:text-[72px]">
-              Say Ago!
+            <p className="font-display text-5xl font-extrabold leading-[0.98] tracking-[-0.035em] xl:text-6xl">
+              Ugo Deliver,
               <br />
-              <span className="text-ago-sun">We bring am.</span>
+              <span className="text-ago-sun">Yeah, AgoDeliver.</span>
             </p>
             <p className="mt-4 max-w-md text-lg leading-relaxed">
               Anything from anyone in Accra — the chop bar, the market stall, the gas spot.
@@ -80,7 +80,7 @@ const AuthShell = ({
           <div className="mb-8 rounded-[28px] bg-ago-green p-5 text-white lg:hidden">
             <Logo tone="dark" />
             <p className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-[-0.02em]">
-              Say Ago! <span className="text-ago-sun">We bring am.</span>
+              Ugo Deliver, Yeah, <span className="text-ago-sun">AgoDeliver.</span>
             </p>
           </div>
 

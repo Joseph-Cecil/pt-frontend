@@ -50,6 +50,7 @@ const ScheduledOrdersPage = lazy(() => import("./pages/ScheduledOrdersPage"));
 const GroupOrderPage = lazy(() => import("./pages/GroupOrderPage"));
 const VendorPayoutsPage = lazy(() => import("./pages/VendorPayoutsPage"));
 const OnWhatsAppPage = lazy(() => import("./pages/OnWhatsAppPage"));
+const ReviewsPage = lazy(() => import("./pages/ReviewsPage"));
 
 
 // ============================================
@@ -64,57 +65,61 @@ interface RouteMetadata {
 
 const ROUTE_METADATA: Record<string, RouteMetadata> = {
   '/': {
-    title: 'Home - AGO Deliver',
+    title: 'AgoDeliver',
     description: 'Your neighborhood delivery service',
   },
   '/login': {
-    title: 'Sign In - AGO Deliver',
+    title: 'Sign In - AgoDeliver',
     description: 'Sign in with WhatsApp',
   },
   '/staff/login': {
-    title: 'Staff Sign In - AGO Deliver',
+    title: 'Staff Sign In - AgoDeliver',
     description: 'Vendors, riders and staff sign in with email',
   },
   '/forgot-password': {
-    title: 'Reset Password - AGO Deliver',
+    title: 'Reset Password - AgoDeliver',
     description: 'Get a link to set a new password',
   },
   '/reset-password': {
-    title: 'Choose a New Password - AGO Deliver',
+    title: 'Choose a New Password - AgoDeliver',
   },
   '/search/areaName': {
-    title: 'Find Shops - AGO Deliver',
+    title: 'Find Shops - AgoDeliver',
     description: 'Browse shops in your area',
   },
   '/user-profile': {
-    title: 'My Profile - AGO Deliver',
+    title: 'My Profile - AgoDeliver',
     requiresAuth: true,
   },
   '/order-status': {
-    title: 'My Orders - AGO Deliver',
+    title: 'My Orders - AgoDeliver',
     requiresAuth: true,
   },
   '/manage-shop': {
-    title: 'Manage Shop - AGO Deliver',
+    title: 'Manage Shop - AgoDeliver',
     requiresAuth: true,
   },
   '/delivery-dashboard': {
-    title: 'Delivery Dashboard - AGO Deliver',
+    title: 'Delivery Dashboard - AgoDeliver',
     requiresAuth: true,
   },
   '/super-admin': {
-    title: 'Admin Dashboard - AGO Deliver',
+    title: 'Admin Dashboard - AgoDeliver',
     requiresAuth: true,
   },
   '/notifications': {
-    title: 'Notifications - AGO Deliver',
+    title: 'Notifications - AgoDeliver',
     description: 'View and manage your notifications',
     requiresAuth: true,
   },
   '/settings': {
-    title: 'Settings - AGO Deliver',
+    title: 'Settings - AgoDeliver',
     description: 'Manage your account settings and preferences',
     requiresAuth: true,
+  },
+  '/reviews': {
+    title: 'Customer Reviews - AgoDeliver',
+    description: 'Read verified customer reviews and share your experience with AgoDeliver',
   },
 };
 
@@ -127,7 +132,7 @@ const usePageTracking = () => {
 
   useEffect(() => {
     const path = location.pathname;
-    const metadata = ROUTE_METADATA[path] || { title: 'AGO Deliver' };
+    const metadata = ROUTE_METADATA[path] || { title: 'AgoDeliver' };
     document.title = metadata.title;
 
     if (metadata.description) {
@@ -562,6 +567,14 @@ const AppRoutes = () => {
         element={
           <PageWrapper routeType="dashboard">
             <OnWhatsAppPage />
+          </PageWrapper>
+        }
+      />
+      <Route
+        path="/reviews"
+        element={
+          <PageWrapper routeType="list">
+            <ReviewsPage />
           </PageWrapper>
         }
       />

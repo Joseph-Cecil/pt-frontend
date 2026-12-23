@@ -12,7 +12,9 @@ type CreateStaticOrderRequest = {
   deliveryLocation: string;
   additionalInfo: string;
   voiceNoteUrl?: string | null;
+  voiceNotePublicId?: string | null;
   photoUrls?: string[];
+  photoPublicIds?: string[];
 };
 
 export const useCreateStaticOrder = () => {
@@ -78,12 +80,29 @@ export const useReassignStaticOrder = () => {
   return { reassignStaticOrder, isLoading };
 };
 
+export type UploadedStaticMedia = {
+  url: string;
+  bytes?: number;
+  publicId?: string;
+  resourceType?: string;
+  duration?: number;
+};
+
 export const uploadStaticMedia = async (file: File) => {
   const body = new FormData();
   body.append("file", file);
   const res = await apiFetch("/api/make-request/media", { method: "POST", body });
-  if (!res.ok) throw new Error("Upload failed");
-  return res.json() as Promise<{ url: string }>;
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    try {
+      const data = JSON.parse(text);
+      throw new Error(data.message || "Upload failed");
+    } catch (err) {
+      if (err instanceof Error && err.message !== "Upload failed") throw err;
+      throw new Error("Upload failed — check your connection and try again");
+    }
+  }
+  return res.json() as Promise<UploadedStaticMedia>;
 };
 
 export const useQuoteStaticOrder = () => {

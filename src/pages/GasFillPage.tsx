@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Flame, MapPin, Receipt } from "lucide-react";
 import { apiFetch } from "@/api/apiFetch";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
-import { useGasDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
+import { useGasCylinders, useGasDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 import {
   Chip,
   CostSummary,
@@ -16,14 +16,6 @@ import {
 import { fieldClass, labelClass, outlineButtonClass, redButtonClass } from "@/lib/formStyles";
 import { cn } from "@/lib/utils";
 
-/** Typical full-fill list prices — used as “fill full” presets only. */
-const FULL_FILL_PRICES: Record<string, number> = {
-  "3kg": 25,
-  "6kg": 50,
-  "12.5kg": 120,
-  "25kg": 230,
-  "50kg": 450,
-};
 const BRANDS = ["Any", "Total", "Shell", "Oryx"];
 const MIN_FILL = 20;
 const QUICK_AMOUNTS = [50, 100, 150, 200];
@@ -37,6 +29,7 @@ type SuccessInfo = {
 const GasFillPage = () => {
   const navigate = useNavigate();
   const deliveryFee = useGasDeliveryFeeGhs();
+  const cylinders = useGasCylinders();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState<SuccessInfo | null>(null);
   const [selectedSize, setSelectedSize] = useState("12.5kg");
@@ -47,7 +40,14 @@ const GasFillPage = () => {
   const [notes, setNotes] = useState("");
   const successRef = useFocusTrap<HTMLDivElement>(Boolean(success), () => setSuccess(null));
 
-  const fullPrice = FULL_FILL_PRICES[selectedSize] || 120;
+  useEffect(() => {
+    if (cylinders.length > 0 && !cylinders.some((c) => c.size === selectedSize)) {
+      setSelectedSize(cylinders[0].size);
+    }
+  }, [cylinders, selectedSize]);
+
+  const activeCylinder = cylinders.find((c) => c.size === selectedSize) || cylinders[0];
+  const fullPrice = activeCylinder?.fullPriceGhs ?? 120;
   const fillGhs = useMemo(() => {
     const n = Number(fillAmount);
     return Number.isFinite(n) ? n : 0;
@@ -141,13 +141,13 @@ const GasFillPage = () => {
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <Step n={1} title="Empty cylinder size" hint="The bottle you have ready for pickup.">
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {Object.keys(FULL_FILL_PRICES).map((size) => (
+            {cylinders.map(({ size, fullPriceGhs }) => (
               <OptionCard
                 key={size}
                 selected={selectedSize === size}
                 onClick={() => setSelectedSize(size)}
                 title={size}
-                sub={`Full ~₵${FULL_FILL_PRICES[size].toFixed(0)}`}
+                sub={`Full ~₵${fullPriceGhs.toFixed(0)}`}
               />
             ))}
           </div>

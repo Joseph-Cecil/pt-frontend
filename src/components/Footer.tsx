@@ -24,6 +24,7 @@ const COLUMNS = [
   {
     title: "Help",
     links: [
+      { to: "/reviews", label: "Reviews" },
       { to: "/help", label: "Help centre" },
       { to: "/terms", label: "Terms" },
       { to: "/privacy", label: "Privacy" },
@@ -41,7 +42,8 @@ function Footer() {
           <div className="max-w-[22rem]">
             <Logo tone="dark" className="text-[32px]" />
             <p className="mt-3 text-pretty text-[15px] leading-relaxed text-white/80">
-              Anything from anyone in Accra. <span className="text-ago-sun">We bring am.</span>
+              Anything from anyone in Accra.{" "}
+              <span className="text-ago-sun">Ugo Deliver, Yeah, AgoDeliver.</span>
             </p>
             <a
               href="tel:0543737012"

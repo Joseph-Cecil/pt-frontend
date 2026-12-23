@@ -367,8 +367,16 @@ const ShopOrderTrack = ({ order }: { order: Order }) => {
   const riderPhone = order.deliveryPersonnel?.phoneNumber as string | undefined;
   const canned = `Ago — order ${String(order._id).slice(-6).toUpperCase()} from ${order.restaurant?.restaurantName || "the shop"}. I dey wait.`;
   const wa = ghanaWaMe(riderPhone, canned);
+  const awaitingPrices = Boolean(order.awaitingPriceConfirmation);
+  const finished =
+    Boolean(order.cancellation?.cancelledAt) ||
+    ["paid", "delivered", "cancelled", "rejected"].includes(order.status);
+  // Free cancel ends when the shop accepts (`received`). Exception: while
+  // custom-item prices are unconfirmed the final price was never agreed, so
+  // cancel stays open. Mirrors customerCanCancelOrder in the backend.
   const canCancel =
-    !order.cancellation?.cancelledAt && order.status !== "delivered" && order.status !== "paid";
+    !finished && (["pending", "placed"].includes(order.status) || awaitingPrices);
+  const cancelLocked = !finished && !canCancel;
   const canRate = order.status === "delivered" && !order.rating;
 
   const action =
@@ -418,6 +426,16 @@ const ShopOrderTrack = ({ order }: { order: Order }) => {
             Cancel
           </Link>
         )}
+        {cancelLocked && (
+          <span
+            className={cn(action, "cursor-not-allowed border border-ago-line bg-ago-sand text-ago-muted")}
+            aria-disabled="true"
+            title="The shop has accepted this order"
+          >
+            <X className="size-4" aria-hidden />
+            Cancel
+          </span>
+        )}
         <Link
           to={`/help?orderId=${order._id}`}
           className={cn(action, "bg-ago-sand text-ago-ink hover:bg-ago-green-tint hover:text-ago-ink")}
@@ -425,6 +443,12 @@ const ShopOrderTrack = ({ order }: { order: Order }) => {
           <LifeBuoy className="size-4" aria-hidden />
           Help
         </Link>
+        {cancelLocked && (
+          <p className="basis-full text-sm text-ago-muted">
+            Shop don accept this order, so you can&apos;t cancel am here. If something is wrong,
+            tap Help and we&apos;ll sort it out with the shop.
+          </p>
+        )}
       </div>
 
       <div className="mt-6">

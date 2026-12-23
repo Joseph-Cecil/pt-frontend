@@ -14,6 +14,7 @@ type Quote = {
   tipRefundGhs: number;
   vendorAccepted: boolean;
   riderCollected: boolean;
+  awaitingPriceConfirmation?: boolean;
 };
 
 const REASONS = [
@@ -29,6 +30,7 @@ const CancelOrderPage = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [lockedMessage, setLockedMessage] = useState<string | null>(null);
   const [reason, setReason] = useState(REASONS[0]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -37,8 +39,15 @@ const CancelOrderPage = () => {
     if (!orderId || !isAuthenticated) return;
     apiFetch(`/api/order/${orderId}/cancellation-quote`)
       .then(async (res) => {
-        if (!res.ok) throw new Error("Could not load quote");
-        setQuote(await res.json());
+        const body = await res.json().catch(() => null);
+        if (!res.ok) {
+          if (res.status === 400 && body?.cancellable === false) {
+            setLockedMessage(body.message || "This order can no longer be cancelled here.");
+            return;
+          }
+          throw new Error(body?.message || "Could not load quote");
+        }
+        setQuote(body);
       })
       .catch((err) => toast.error(err.message))
       .finally(() => setLoading(false));
@@ -53,7 +62,15 @@ const CancelOrderPage = () => {
         body: JSON.stringify({ reason }),
       });
       const body = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(body?.message || "Cancel failed");
+      if (!res.ok) {
+        // The shop may have accepted between loading the quote and confirming.
+        if (body?.cancellable === false) {
+          setLockedMessage(body.message || "This order can no longer be cancelled here.");
+          setQuote(null);
+          return;
+        }
+        throw new Error(body?.message || "Cancel failed");
+      }
       toast.success(`Cancelled · refund ₵${Number(body?.quote?.refundGhs ?? quote?.refundGhs).toFixed(2)}`);
       navigate("/order-status");
     } catch (err) {
@@ -83,10 +100,12 @@ const CancelOrderPage = () => {
         <div className={NARROW_GRID}>
         <div className={cn("lg:pt-6", STICKY_ASIDE)}>
           <h1 className="font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
-            Before you cancel
+            {lockedMessage ? "This order can't be cancelled" : "Before you cancel"}
           </h1>
           <p className="mt-2 max-w-md text-pretty text-[15px] text-ago-muted lg:text-lg">
-            The refund below is what the server will honour — not a guess on your phone.
+            {lockedMessage
+              ? "The shop is already on it. Here's how to get help instead."
+              : "The refund below is what the server will honour — not a guess on your phone."}
           </p>
         </div>
 
@@ -97,6 +116,32 @@ const CancelOrderPage = () => {
             <p className="sr-only">Loading quote…</p>
             <div className="h-48 rounded-[22px] bg-ago-sand" aria-hidden />
             <div className="h-24 rounded-[22px] bg-ago-sand" aria-hidden />
+          </div>
+        ) : lockedMessage ? (
+          <div className="mt-6 rounded-[22px] bg-ago-sand px-5 py-10 text-center">
+            <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-ago-sun">
+              <Store className="size-6" aria-hidden />
+            </div>
+            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+              Shop don accept this order
+            </h2>
+            <p className="mx-auto mt-2 max-w-sm text-pretty text-[15px] text-ago-muted">
+              {lockedMessage}
+            </p>
+            <div className="mt-5 flex flex-col items-center gap-1">
+              <Link
+                to={`/help?orderId=${orderId ?? ""}`}
+                className="inline-flex h-12 items-center rounded-xl bg-ago-red px-6 text-[15px] font-bold text-white no-underline transition-transform hover:bg-ago-red-deep hover:text-white active:scale-[0.97]"
+              >
+                Get help with this order
+              </Link>
+              <Link
+                to={orderLink}
+                className="inline-flex h-11 items-center text-sm font-bold text-ago-green no-underline hover:text-ago-green-deep"
+              >
+                Back to your order
+              </Link>
+            </div>
           </div>
         ) : !quote ? (
           <div className="mt-6 rounded-[22px] bg-ago-sand px-5 py-10 text-center">
@@ -146,9 +191,11 @@ const CancelOrderPage = () => {
             <ul className="space-y-2">
               <li className="flex items-start gap-3 rounded-2xl bg-ago-sun-tint px-4 py-3 text-[15px]">
                 <Store className="mt-0.5 size-5 shrink-0 text-ago-sun-deep" aria-hidden />
-                {quote.vendorAccepted
-                  ? "Shop already accepted — item money stays with them."
-                  : "Shop has not accepted yet — full items refund."}
+                {quote.awaitingPriceConfirmation
+                  ? "Shop hasn't confirmed the price of your custom item yet — you can still cancel for a full refund."
+                  : quote.vendorAccepted
+                    ? "Shop already accepted — item money stays with them."
+                    : "Shop has not accepted yet — full items refund."}
               </li>
               {quote.riderCollected && (
                 <li className="flex items-start gap-3 rounded-2xl bg-ago-sun-tint px-4 py-3 text-[15px]">

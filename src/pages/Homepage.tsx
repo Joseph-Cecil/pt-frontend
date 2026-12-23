@@ -11,6 +11,7 @@ import {
   MapPin,
   MessageCircle,
   Search,
+  Star,
   Store,
   Trash2,
   X,
@@ -19,8 +20,9 @@ import {
 import { useAuth } from "@/auth/AuthProvider";
 import { persistHomeAreaId, readStoredHomeAreaId, useGeoAreas, ALL_AREAS_ID } from "@/api/geoApi";
 import { useDirectorySearch } from "@/api/RestaurantApi";
-import { serveAd } from "@/api/adsApi";
+import { serveAds, type ServedAd } from "@/api/adsApi";
 import { usePublicBannerConfig } from "@/api/BannerApi";
+import { usePublicReviews } from "@/api/ReviewApi";
 import { useQuery } from "react-query";
 import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
 import { cn } from "@/lib/utils";
@@ -49,11 +51,14 @@ const HOME_IMG = {
 } as const;
 
 /**
- * Hero collage backups when shops have no photos of their own: general Accra
- * market, MoMo and rider shots. No plated dishes, so nothing misrepresents a
- * vendor's food.
+ * Hero collage defaults in slot order (long card, top-right, bottom-right;
+ * phones show only the first). Paid adverts for shops in the selected
+ * delivery area take these slots first, left to right; the remaining slots
+ * fall back to these photos. Unpaid shop photos never appear here.
  */
-const HERO_GENERIC = ["/home/hero-3.webp", "/home/services/momo.webp", "/home/rider.webp"];
+const HERO_DEFAULTS = ["/home/hero-market.jpg", "/home/hero-shop.jpg", "/home/hero-pharmacy.jpg"];
+
+type HeroTile = { src: string; ad?: ServedAd };
 
 type Service = {
   id: string;
@@ -140,6 +145,7 @@ function Homepage() {
   const [pickingArea, setPickingArea] = useState(false);
   const [areaId, setAreaId] = useState(readStoredHomeAreaId() || ALL_AREAS_ID);
   const searchWrapRef = useRef<HTMLDivElement>(null);
+  const areaWrapRef = useRef<HTMLDivElement>(null);
 
   const area = useMemo(() => {
     if (!areaId || areaId === ALL_AREAS_ID) return null;
@@ -177,18 +183,7 @@ function Homepage() {
     [nearby]
   );
   const shopCount = nearbyResults?.pagination?.total ?? 0;
-  const shopImages = nearby.map((s) => realPhoto(s.imageUrl)).filter((u): u is string => Boolean(u));
-  // Vendors' own photos first, then generic scenes. Any that fail to load drop
-  // out so the hero never shows an empty tile.
   const [failedHero, setFailedHero] = useState<string[]>([]);
-  const heroPhotos = useMemo(
-    () =>
-      Array.from(new Set([...shopImages, ...HERO_GENERIC]))
-        .filter((src) => !failedHero.includes(src))
-        .slice(0, 3),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [shopImages.join("|"), failedHero]
-  );
 
   // Category bubbles come from what nearby vendors actually sell.
   const categories = useMemo(() => {
@@ -228,21 +223,42 @@ function Homepage() {
     query.trim().length >= 2 &&
     (catalogActive || serviceSuggestions.length > 0 || Boolean(matchStrongServiceIntent(query)));
 
-  const { data: sponsored } = useQuery(
-    ["homeAd", area?.name || "all"],
-    () => serveAd("home_plate", area?.name),
+  const { data: sponsoredAds } = useQuery(
+    ["homeAds", area?.name || "all"],
+    () => serveAds("home_plate", area?.name),
     { enabled: true }
   );
   const { data: bannerConfig } = usePublicBannerConfig();
+  const { data: reviewsData } = usePublicReviews(6);
+  const approvedReviews = reviewsData?.reviews || [];
+  const totalReviews = reviewsData?.totalCount || 0;
+  const averageRating = reviewsData?.averageScore || 0;
+
+  // Paid adverts for shops in the selected area fill the hero slots first
+  // (long card, then top-right, then bottom-right); the defaults fill the
+  // rest. Anything that fails to load drops out and the next photo in.
+  const heroTiles = useMemo<HeroTile[]>(() => {
+    const tiles: HeroTile[] = (sponsoredAds || [])
+      .filter((ad) => ad.imageUrl && !failedHero.includes(ad.imageUrl))
+      .slice(0, 3)
+      .map((ad) => ({ src: ad.imageUrl, ad }));
+    for (const src of HERO_DEFAULTS) {
+      if (tiles.length >= 3) break;
+      if (failedHero.includes(src) || tiles.some((t) => t.src === src)) continue;
+      tiles.push({ src });
+    }
+    return tiles;
+  }, [sponsoredAds, failedHero]);
 
   const sponsoredSlides = useMemo(() => {
     const slides: SponsoredSlide[] = [];
-    if (sponsored?.imageUrl) {
+    for (const ad of sponsoredAds || []) {
+      if (!ad.imageUrl) continue;
       slides.push({
-        id: `ad-${sponsored.id}`,
-        imageUrl: sponsored.imageUrl,
-        headline: sponsored.headline || sponsored.restaurantName || "Sponsored",
-        href: sponsored.vendorId ? `/detail/${sponsored.vendorId}` : "/search/areaName",
+        id: `ad-${ad.id}`,
+        imageUrl: ad.imageUrl,
+        headline: ad.headline || ad.restaurantName || "Sponsored",
+        href: ad.vendorId ? `/detail/${ad.vendorId}` : "/search/areaName",
       });
     }
     for (const advert of bannerConfig?.adverts || []) {
@@ -256,7 +272,7 @@ function Homepage() {
       });
     }
     return slides;
-  }, [sponsored, bannerConfig]);
+  }, [sponsoredAds, bannerConfig]);
 
   const completed = user?.completedOrdersCount ?? 0;
   const towardFive = completed % 5;
@@ -266,9 +282,20 @@ function Homepage() {
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
       if (!searchWrapRef.current?.contains(e.target as Node)) setSearchOpen(false);
+      if (!areaWrapRef.current?.contains(e.target as Node)) setPickingArea(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setPickingArea(false);
+      }
     };
     document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   const goShops = (q?: string) => {
@@ -320,7 +347,7 @@ function Homepage() {
     <div className="w-full flex-1 bg-white font-friendly text-ago-ink">
       <div className={cn(PAGE_FRAME, "pb-12 pt-3")}>
         {/* Deliver to */}
-        <div className="relative">
+        <div ref={areaWrapRef} className="relative">
           <button
             type="button"
             onClick={() => setPickingArea((v) => !v)}
@@ -337,34 +364,36 @@ function Homepage() {
             <ChevronDown className="size-4" aria-hidden />
           </button>
           {pickingArea && (
-            <ul className="absolute left-0 top-full z-30 mt-2 max-h-64 w-64 overflow-auto rounded-2xl border border-ago-line bg-white p-1.5 shadow-lg">
-              <li>
-                <button
-                  type="button"
-                  className={cn(
-                    "flex w-full rounded-xl px-3 py-2.5 text-left text-[15px] hover:bg-ago-sand",
-                    !area && "bg-ago-green-tint font-bold text-ago-green-deep"
-                  )}
-                  onClick={() => pickArea(ALL_AREAS_ID)}
-                >
-                  All areas
-                </button>
-              </li>
-              {areas.map((a) => (
-                <li key={a._id}>
+            <div className="absolute left-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-2xl border border-ago-line bg-white shadow-lg">
+              <ul className="max-h-64 overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <li>
                   <button
                     type="button"
                     className={cn(
                       "flex w-full rounded-xl px-3 py-2.5 text-left text-[15px] hover:bg-ago-sand",
-                      area?._id === a._id && "bg-ago-green-tint font-bold text-ago-green-deep"
+                      !area && "bg-ago-green-tint font-bold text-ago-green-deep"
                     )}
-                    onClick={() => pickArea(a._id)}
+                    onClick={() => pickArea(ALL_AREAS_ID)}
                   >
-                    {a.name}
+                    All areas
                   </button>
                 </li>
-              ))}
-            </ul>
+                {areas.map((a) => (
+                  <li key={a._id}>
+                    <button
+                      type="button"
+                      className={cn(
+                        "flex w-full rounded-xl px-3 py-2.5 text-left text-[15px] hover:bg-ago-sand",
+                        area?._id === a._id && "bg-ago-green-tint font-bold text-ago-green-deep"
+                      )}
+                      onClick={() => pickArea(a._id)}
+                    >
+                      {a.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
 
@@ -372,17 +401,17 @@ function Homepage() {
         <section
           className={cn(
             "mt-3 grid items-center gap-6 rounded-[28px] bg-ago-green p-5 text-white sm:p-8 lg:gap-10 lg:rounded-[32px] lg:p-12",
-            heroPhotos.length > 0 && "lg:grid-cols-2"
+            heroTiles.length > 0 && "lg:grid-cols-2"
           )}
         >
           <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
             <span className="self-start rounded-full bg-ago-sun px-3 py-1 text-xs font-bold text-ago-ink sm:text-sm">
               Akwaaba · Accra
             </span>
-            <h1 className="font-display text-[40px] font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-6xl lg:text-[72px]">
-              Say Ago!
+            <h1 className="font-display text-[34px] font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+              Ugo Deliver,
               <br />
-              <span className="text-ago-sun">We bring am.</span>
+              <span className="text-ago-sun">Yeah, AgoDeliver.</span>
             </h1>
             <p className="max-w-[30rem] text-[15px] leading-relaxed sm:text-lg">
               Waakye, gas, MoMo, anything. From the big shops and the small stalls around you, to
@@ -463,33 +492,54 @@ function Homepage() {
             </Link>
           </div>
 
-          {heroPhotos.length > 0 && (
+          {heroTiles.length > 0 && (
             <div
               className={cn(
                 "grid h-[190px] grid-cols-1 gap-3.5 sm:h-[260px] lg:h-[414px]",
-                heroPhotos.length === 2 && "lg:grid-cols-2",
-                heroPhotos.length === 3 && "lg:grid-cols-2 lg:grid-rows-2"
+                heroTiles.length === 2 && "lg:grid-cols-2",
+                heroTiles.length === 3 && "lg:grid-cols-2 lg:grid-rows-2"
               )}
             >
-              {heroPhotos.map((src, i) => (
-                <div
-                  key={src}
-                  className={cn(
-                    "overflow-hidden rounded-[18px] bg-ago-green-deep lg:rounded-3xl",
-                    // Phones show one photo; desktop shows the collage.
-                    i > 0 && "hidden lg:block",
-                    i === 0 && heroPhotos.length === 3 && "lg:row-span-2"
-                  )}
-                >
+              {heroTiles.map((tile, i) => {
+                const ad = tile.ad;
+                const tileClass = cn(
+                  "relative overflow-hidden rounded-[18px] bg-ago-green-deep lg:rounded-3xl",
+                  // Phones show one photo; desktop shows the collage.
+                  i > 0 && "hidden lg:block",
+                  i === 0 && heroTiles.length === 3 && "lg:row-span-2"
+                );
+                const img = (
                   <img
-                    src={src}
-                    alt=""
+                    src={tile.src}
+                    alt={ad ? ad.headline || ad.restaurantName || "Sponsored" : ""}
                     decoding="async"
                     className="size-full object-cover"
-                    onError={() => setFailedHero((f) => (f.includes(src) ? f : [...f, src]))}
+                    onError={() =>
+                      setFailedHero((f) => (f.includes(tile.src) ? f : [...f, tile.src]))
+                    }
                   />
-                </div>
-              ))}
+                );
+                if (ad) {
+                  return (
+                    <Link
+                      key={ad.id}
+                      to={ad.vendorId ? `/detail/${ad.vendorId}` : "/search/areaName"}
+                      className={cn(tileClass, "group block no-underline")}
+                      aria-label={`Sponsored: ${ad.restaurantName || ad.headline || "shop"}`}
+                    >
+                      {img}
+                      <span className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-1.25rem)] truncate rounded-full bg-ago-ink/85 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                        Sponsored{ad.restaurantName ? ` · ${ad.restaurantName}` : ""}
+                      </span>
+                    </Link>
+                  );
+                }
+                return (
+                  <div key={tile.src} className={tileClass}>
+                    {img}
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>
@@ -545,6 +595,9 @@ function Homepage() {
             ))}
           </div>
         </section>
+
+        {/* Sponsored sits right after Services so advertisers get real visibility */}
+        <SponsoredSlideshow slides={sponsoredSlides} />
 
         {/* Near you */}
         {nearby.length > 0 && (
@@ -643,9 +696,6 @@ function Homepage() {
           </section>
         )}
 
-        {/* Sponsored sits below services and shops so an ad never owns the first screen */}
-        <SponsoredSlideshow slides={sponsoredSlides} />
-
         {/* Loyalty */}
         <section className="mt-6 flex items-center gap-4 rounded-[22px] bg-ago-sun p-[18px] lg:mt-10 lg:gap-6 lg:rounded-[28px] lg:p-8">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2 lg:gap-3">
@@ -687,6 +737,101 @@ function Homepage() {
               fallback={<IconArt icon={Bike} className="bg-ago-sun-soft text-ago-ink" />}
             />
           </div>
+        </section>
+
+        {/* Customer Reviews */}
+        <section className="mt-8 lg:mt-14">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[34px]">
+                What people are saying
+              </h2>
+              {totalReviews > 0 && (
+                <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ago-muted">
+                  <Star className="size-4 fill-ago-sun text-ago-sun-deep" aria-hidden />
+                  <span className="text-ago-ink">{averageRating.toFixed(1)}</span>
+                  <span>
+                    from {totalReviews} approved review{totalReviews === 1 ? "" : "s"}
+                  </span>
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/reviews"
+                className="inline-flex h-10 items-center gap-1 rounded-full border border-ago-line px-4 text-sm font-bold text-ago-ink no-underline transition-colors hover:border-ago-green hover:text-ago-green-deep"
+              >
+                {totalReviews > 0 ? "Read all & write a review" : "Write a review"}
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </div>
+
+          {approvedReviews.length > 0 ? (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:mt-5 lg:grid-cols-3">
+              {approvedReviews.map((review) => (
+                <article
+                  key={review._id}
+                  className="flex flex-col justify-between rounded-[22px] border border-ago-line bg-white p-5"
+                >
+                  <div>
+                    <div className="flex items-center gap-0.5" aria-label={`${review.score} out of 5 stars`}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star
+                          key={n}
+                          className={cn(
+                            "size-4",
+                            n <= review.score
+                              ? "fill-ago-sun text-ago-sun-deep"
+                              : "fill-transparent text-ago-line"
+                          )}
+                          strokeWidth={1.75}
+                          aria-hidden
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-3 line-clamp-4 text-[15px] leading-relaxed text-ago-ink">
+                      “{review.comment}”
+                    </p>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-ago-line/70 pt-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-ago-ink">
+                        {review.authorName}
+                      </p>
+                      <p className="truncate text-xs text-ago-muted">
+                        {[review.shopName, review.serviceType, review.areaName]
+                          .filter(Boolean)
+                          .join(" · ") || "AgoDeliver customer"}
+                      </p>
+                    </div>
+                    {review.verifiedOrder && (
+                      <span className="shrink-0 rounded-full bg-ago-green-tint px-2.5 py-0.5 text-[11px] font-bold text-ago-green-deep">
+                        Verified
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-ago-line bg-ago-wash/60 p-5">
+              <div>
+                <p className="font-display text-lg font-extrabold text-ago-ink">
+                  Tried AgoDeliver? Tell your neighbours.
+                </p>
+                <p className="mt-0.5 text-sm text-ago-muted">
+                  Leave a quick review — once approved by our team, it will show up right here.
+                </p>
+              </div>
+              <Link
+                to="/reviews"
+                className="inline-flex h-11 items-center rounded-xl bg-ago-green px-4 text-sm font-bold text-white no-underline transition-transform hover:bg-ago-green-deep hover:text-white active:scale-[0.97]"
+              >
+                Write the first review
+              </Link>
+            </div>
+          )}
         </section>
 
         {/* Sell with us */}

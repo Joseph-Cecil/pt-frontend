@@ -77,7 +77,10 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
       </div>
 
       <Link to={toAppPath(active.href)} className="block no-underline text-ago-ink">
-        <div className="relative aspect-[16/9] min-h-[200px] overflow-hidden rounded-[22px] bg-ago-sand sm:min-h-[260px] lg:aspect-[3/1] lg:min-h-0 lg:rounded-3xl">
+        {/* No min-height on the media box: aspect-ratio + min-height widens the
+            box beyond its parent below ~388px viewports (Galaxy widths),
+            overflowing the page and eating the right margin. */}
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[22px] bg-ago-sand lg:aspect-[3/1] lg:rounded-3xl">
           {safeSlides.map((slide, i) => (
             <img
               key={slide.id}
@@ -96,7 +99,7 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
         </div>
         <div className="mt-1.5 flex items-baseline justify-between gap-3">
           <p className="font-display text-lg font-extrabold">{active.headline}</p>
-          <p className="text-sm font-bold text-ago-green">Shop →</p>
+          <p className="shrink-0 whitespace-nowrap text-sm font-bold text-ago-green">Shop →</p>
         </div>
       </Link>
 

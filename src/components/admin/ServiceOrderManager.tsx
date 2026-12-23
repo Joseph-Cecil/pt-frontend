@@ -6,9 +6,11 @@ import {
 } from "@/components/ui/select";
 import { Flame, HeartPulse, Loader2, Package, RefreshCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/auth/AuthProvider";
 import ResponsiveTable from "@/components/staff/ResponsiveTable";
 import { StaffSkeleton, StatusBadge } from "@/components/staff/StaffUi";
 import { staffBtn, staffField, staffInput } from "@/components/staff/staffStyles";
+import GasCylindersPanel from "@/components/admin/GasCylindersPanel";
 
 type ServiceType = "gas" | "wellness";
 
@@ -19,13 +21,17 @@ const STATUSES: Record<ServiceType, string[]> = {
 
 const money = (n: number) => `₵${Number(n || 0).toFixed(2)}`;
 
+const SELF_FULFIL_REASON = "Admin fulfilling this order personally";
+
 const ServiceOrderManager = () => {
+  const { user } = useAuth();
   const [type, setType] = useState<ServiceType>("gas");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [orders, setOrders] = useState<any[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [takingId, setTakingId] = useState<string | null>(null);
   const [revealId, setRevealId] = useState<string | null>(null);
   const [revealReason, setRevealReason] = useState("");
   const [revealed, setRevealed] = useState<Record<string, any>>({});
@@ -53,21 +59,52 @@ const ServiceOrderManager = () => {
     load();
   }, [load]);
 
-  const revealContents = async (orderId: string) => {
-    if (revealReason.trim().length < 8) {
+  const revealContents = async (orderId: string, reasonOverride?: string) => {
+    const reason = (reasonOverride ?? revealReason).trim();
+    if (reason.length < 8) {
       toast.error("Write a reason (8+ characters) before opening contents");
       return;
     }
     try {
       const res = await apiFetch(
-        `/api/admin/wellness-orders/${orderId}/contents?reason=${encodeURIComponent(revealReason.trim())}`
+        `/api/admin/wellness-orders/${orderId}/contents?reason=${encodeURIComponent(reason)}`
       );
       const body = await res.json().catch(() => null);
       if (!res.ok) throw new Error(body?.message || "Could not open contents");
       setRevealed((prev) => ({ ...prev, [orderId]: body }));
-      toast.success("Contents logged to the audit trail");
+      if (!reasonOverride) toast.success("Contents logged to the audit trail");
     } catch (err: any) {
       toast.error(err?.message || "Could not open contents");
+    }
+  };
+
+  // No rider around? The admin takes the job himself: assign it to his own
+  // account and (wellness) open the contents with the fulfilment reason
+  // written to the same audit log.
+  const takeJob = async (order: any) => {
+    if (!user?._id) {
+      toast.error("Sign in as admin to take this job yourself");
+      return;
+    }
+    setTakingId(order._id);
+    try {
+      const res = await apiFetch(`/api/admin/service-orders/${type}/${order._id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ deliveryPersonnelId: user._id }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message || "Could not take this job");
+      }
+      toast.success("It's yours — pack it, then move it through the statuses");
+      if (type === "wellness" && !revealed[order._id]) {
+        await revealContents(order._id, SELF_FULFIL_REASON);
+      }
+      await load();
+    } catch (err: any) {
+      toast.error(err?.message || "Could not take this job");
+    } finally {
+      setTakingId(null);
     }
   };
 
@@ -150,6 +187,8 @@ const ServiceOrderManager = () => {
         </div>
       </div>
 
+      {type === "gas" && <GasCylindersPanel />}
+
       {isLoading ? (
         <StaffSkeleton className="mt-4" />
       ) : orders.length === 0 ? (
@@ -212,6 +251,29 @@ const ServiceOrderManager = () => {
           ]}
           actions={(order: any) => (
             <>
+              {order.deliveryPersonnel ? (
+                String(order.deliveryPersonnel._id ?? order.deliveryPersonnel) ===
+                String(user?._id) ? (
+                  <span className="text-[13px] font-bold text-ago-green-deep">
+                    Assigned to you
+                  </span>
+                ) : (
+                  <span className="text-[13px] text-ago-muted">
+                    Rider: {order.deliveryPersonnel.name || "Assigned"}
+                  </span>
+                )
+              ) : (
+                !["delivered", "cancelled"].includes(order.status) && (
+                  <button
+                    type="button"
+                    className={`${staffBtn.secondary} disabled:opacity-50`}
+                    disabled={takingId === order._id}
+                    onClick={() => void takeJob(order)}
+                  >
+                    {takingId === order._id ? "Taking…" : "Do it myself"}
+                  </button>
+                )
+              )}
               <label className="flex flex-col gap-1.5 text-left text-sm font-bold text-ago-ink md:w-40">
                 <span className="md:sr-only">Move to</span>
                 <Select

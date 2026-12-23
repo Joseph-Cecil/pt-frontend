@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useQueryClient } from "react-query";
 import { useAuth } from "@/auth/AuthProvider";
 import { revealSection } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
@@ -50,8 +51,10 @@ import BannerManager from "@/components/admin/BannerManager";
 import FinanceTab from "@/components/admin/FinanceTab";
 import BinsTab from "@/components/admin/BinsTab";
 import WhatsAppTab from "@/components/admin/WhatsAppTab";
+import ReviewsTab from "@/components/admin/ReviewsTab";
 import CrossAreaFeesPanel from "@/components/admin/CrossAreaFeesPanel";
 import { getOrderGrandTotal } from "@/utils/orderTotals";
+import { useConfirmCustomItemPrices } from "@/api/MyRestaurantApi";
 
 type Tab =
   | "orders"
@@ -66,7 +69,8 @@ type Tab =
   | "whatsapp"
   | "momo"
   | "payouts"
-  | "handlers";
+  | "handlers"
+  | "reviews";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "orders", label: "Orders" },
@@ -76,6 +80,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "bins", label: "Bins" },
   { id: "products", label: "Products" },
   { id: "marketing", label: "Marketing" },
+  { id: "reviews", label: "Reviews" },
   { id: "analytics", label: "Analytics" },
   { id: "finance", label: "Finance" },
   { id: "whatsapp", label: "WhatsApp" },
@@ -84,10 +89,10 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "handlers", label: "Handlers" },
 ];
 
-/** Phone grouping of the 13 sections, so the switcher reads like a menu. */
+/** Phone grouping of the 14 sections, so the switcher reads like a menu. */
 const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
   { label: "Operations", tabs: ["orders", "static", "services", "bins"] },
-  { label: "Catalogue", tabs: ["shops", "products", "marketing"] },
+  { label: "Catalogue", tabs: ["shops", "products", "marketing", "reviews"] },
   { label: "Money", tabs: ["finance", "payouts", "momo"] },
   { label: "Team", tabs: ["handlers", "whatsapp"] },
   { label: "Insights", tabs: ["analytics"] },
@@ -238,6 +243,7 @@ const SuperAdminDashboard = () => {
           {tab === "bins" && <BinsTab />}
           {tab === "products" && <ProductsTab />}
           {tab === "marketing" && <MarketingTab />}
+          {tab === "reviews" && <ReviewsTab />}
           {tab === "analytics" && <AnalyticsTab overview={overview} />}
           {tab === "finance" && <FinanceTab />}
           {tab === "whatsapp" && <WhatsAppTab />}
@@ -268,7 +274,35 @@ const OrdersTab = () => {
   const { orders, isLoading } = useGetAllOrders(1, 40);
   const { updateOrderStatus } = useAdminUpdateOrderStatus();
   const { cancelOrder } = useAdminCancelOrder();
+  const { confirmPrices } = useConfirmCustomItemPrices();
+  const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
+
+  // Orders carrying customer-described ("add your own item") lines are stuck
+  // at the shop until prices are confirmed — the vendor card normally does
+  // this, but an admin stepping in needs the same surface here.
+  const confirmPricesForOrder = async (o: any) => {
+    const customItems = (o.cartItems || []).filter((i: any) => i.isCustom);
+    const prices = customItems.map((i: any) => ({
+      menuItemId: i.menuItemId,
+      price: Number(priceDrafts[`${o._id}:${i.menuItemId}`] ?? i.price),
+    }));
+    if (prices.some((p) => !Number.isFinite(p.price) || p.price < 0)) {
+      toast.error("Enter a valid price for every custom item");
+      return;
+    }
+    setConfirmingId(o._id);
+    try {
+      await confirmPrices({ orderId: o._id, prices });
+      void queryClient.invalidateQueries("allOrders");
+    } catch {
+      /* the hook already toasted the server's reason */
+    } finally {
+      setConfirmingId(null);
+    }
+  };
 
   const changeStatus = async (o: any, status: string) => {
     const label = `#${String(o._id).slice(-6)}`;
@@ -303,8 +337,71 @@ const OrdersTab = () => {
               </p>
               <p className="text-xs text-ago-muted">
                 {o.status} · ₵{getOrderGrandTotal(o).toFixed(2)}
+                {Boolean(o.awaitingPriceConfirmation) && !FINAL_ORDER_STATUSES.includes(o.status || "") && (
+                  <span className="font-bold text-ago-sun-deep"> · custom items to price</span>
+                )}
               </p>
             </div>
+            {Boolean(o.awaitingPriceConfirmation) && !FINAL_ORDER_STATUSES.includes(o.status || "") && (
+              <div className="w-full rounded-xl bg-ago-sun-tint px-3 py-2.5 text-[13px]">
+                <p className="font-bold text-ago-ink">
+                  Confirm the custom-item prices to unblock this order
+                </p>
+                <ul className="mt-1.5 space-y-2">
+                  {(o.cartItems || []).map((i: any) =>
+                    i.isCustom ? (
+                      <li key={i.menuItemId} className="flex flex-wrap items-center gap-2">
+                        <span className="min-w-0 flex-1">
+                          {i.quantity}× {i.name}{" "}
+                          <span className="text-ago-muted">(customer&rsquo;s estimate)</span>
+                        </span>
+                        <label className="flex items-center gap-1 font-bold text-ago-ink">
+                          ₵
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            step="0.01"
+                            aria-label={`Price for ${i.name}`}
+                            className="h-9 w-20 rounded-lg border border-ago-line bg-white px-2 text-[13px] tabular-nums"
+                            value={priceDrafts[`${o._id}:${i.menuItemId}`] ?? i.price}
+                            onChange={(e) =>
+                              setPriceDrafts((prev) => ({
+                                ...prev,
+                                [`${o._id}:${i.menuItemId}`]: e.target.value,
+                              }))
+                            }
+                          />
+                        </label>
+                      </li>
+                    ) : (
+                      <li key={i.menuItemId} className="flex justify-between gap-3">
+                        <span>
+                          {i.quantity}× {i.name}
+                        </span>
+                        <span className="tabular-nums">
+                          ₵{(Number(i.price) * Number(i.quantity)).toFixed(2)}
+                        </span>
+                      </li>
+                    )
+                  )}
+                </ul>
+                <p className="mt-2 text-ago-muted">
+                  {o.user?.name || o.deliveryDetails?.name} · {o.deliveryDetails?.phoneNumber} ·{" "}
+                  {[o.deliveryDetails?.houseNumber, o.deliveryDetails?.streetName, o.deliveryDetails?.areaName]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+                <button
+                  type="button"
+                  className={`${staffBtn.primary} mt-2 disabled:opacity-50`}
+                  disabled={confirmingId === o._id}
+                  onClick={() => void confirmPricesForOrder(o)}
+                >
+                  {confirmingId === o._id ? "Confirming…" : "Confirm prices"}
+                </button>
+              </div>
+            )}
             {(() => {
               const status = o.status || "pending";
               const next = ADMIN_NEXT_STATUSES[status] ?? [];
@@ -843,6 +940,7 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
   const [momoPct, setMomoPct] = useState("3");
   const [momoFloor, setMomoFloor] = useState("1");
   const [momoCap, setMomoCap] = useState("20");
+  const [referralDiscountPct, setReferralDiscountPct] = useState("50");
 
   useEffect(() => {
     if (settings?.deliveryFeePercentage != null) {
@@ -871,6 +969,9 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
     if (settings?.momoFeePct != null) setMomoPct(String(settings.momoFeePct));
     if (settings?.momoFeeFloorGhs != null) setMomoFloor(String(settings.momoFeeFloorGhs));
     if (settings?.momoFeeCapGhs != null) setMomoCap(String(settings.momoFeeCapGhs));
+    if (settings?.referralFirstOrderDeliveryDiscountPct != null) {
+      setReferralDiscountPct(String(settings.referralFirstOrderDeliveryDiscountPct));
+    }
   }, [settings, rates]);
 
   const saveRates = async () => {
@@ -890,13 +991,16 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
     const momo = Number(momoPct);
     const floor = Number(momoFloor);
     const cap = Number(momoCap);
-    const nums = [d, m, fee, gas, wellness, staticDel, staticShop, momo, floor, cap];
+    const refDisc = Number(referralDiscountPct);
+    const nums = [d, m, fee, gas, wellness, staticDel, staticShop, momo, floor, cap, refDisc];
     if (
       !nums.every((n) => Number.isFinite(n)) ||
       d < 0 ||
       d > 100 ||
       m < 0 ||
       m > 100 ||
+      refDisc < 0 ||
+      refDisc > 100 ||
       fee < 0 ||
       gas < 0 ||
       wellness < 0 ||
@@ -921,6 +1025,7 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
       momoFeePct: momo,
       momoFeeFloorGhs: floor,
       momoFeeCapGhs: cap,
+      referralFirstOrderDeliveryDiscountPct: refDisc,
     });
     toast.success("Fees & payout rates saved");
   };
@@ -1071,6 +1176,18 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
               onChange={(e) => setBaseFee(e.target.value)}
             />
           </label>
+          <label className="block text-sm">
+            Referred friend 1st-order delivery off (%)
+            <input
+              type="number"
+              min={0}
+              max={100}
+              inputMode="decimal"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
+              value={referralDiscountPct}
+              onChange={(e) => setReferralDiscountPct(e.target.value)}
+            />
+          </label>
         </div>
         <button
           type="button"
@@ -1175,6 +1292,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
           Save service fees
         </button>
       </Disclosure>
+
+      {/* Gas cylinder sizes are edited in the Services tab, above Gas orders. */}
 
       <Disclosure summary="Cross-area delivery fees">
         <CrossAreaFeesPanel />

@@ -13,6 +13,7 @@ import { useQuery } from "react-query";
 import { useAuth } from "@/auth/AuthProvider";
 import { useDebounce } from "@/hooks/useDebounce";
 import { m, AnimatePresence } from "framer-motion";
+import StaticOrderPhotos from "@/components/StaticOrderPhotos";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 
@@ -71,6 +72,7 @@ const StaticOrderCard = memo(({
               <audio src={order.voiceNoteUrl} controls preload="metadata" className="w-full" />
             </div>
           )}
+          <StaticOrderPhotos photoUrls={order.photoUrls} className="pt-1" />
         </div>
 
         {/* Assignment */}

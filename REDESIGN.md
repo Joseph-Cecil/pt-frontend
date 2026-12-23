@@ -215,7 +215,7 @@ Photos are the core of this design. Every visual slot should show a real photo w
 
 ## 9. Voice and copy
 
-- Customer-facing copy: short, warm, a little Pidgin. "Say Ago! We bring am.",
+- Customer-facing copy: short, warm, a little Pidgin. "Ugo Deliver, Yeah, AgoDeliver.",
   "Type am, we go buy am.", "No shop? No wahala."
 - Vendor, rider and admin copy: plain English.
 - Headings ask or promise ("What you need today?", "Near you in Osu"); buttons say the action ("Find", "Start selling", "Claim it").

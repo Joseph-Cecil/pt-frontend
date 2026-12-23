@@ -26,6 +26,8 @@ import { cn } from "@/lib/utils";
 import { CONTENT_GRID, PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 import { ServiceHelpCard } from "@/components/service/ServiceUi";
 import VoiceNoteRecorder from "@/components/VoiceNoteRecorder";
+import StaticOrderPhotos from "@/components/StaticOrderPhotos";
+import { compressPhotoFile } from "@/lib/compressPhoto";
 import { useDeliveryConfig } from "@/api/DeliveryConfigApi";
 
 const inputClass =
@@ -65,7 +67,10 @@ export default function StaticDelivery() {
   const [deliverTo, setDeliverTo] = useState("");
   const [notes, setNotes] = useState("");
   const [voiceNoteUrl, setVoiceNoteUrl] = useState<string | null>(null);
+  const [voiceNotePublicId, setVoiceNotePublicId] = useState<string | null>(null);
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
+  const [photoPublicIds, setPhotoPublicIds] = useState<string[]>([]);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<SubmitResult | null>(null);
   const resultRef = useFocusTrap<HTMLDivElement>(Boolean(submitResult), () =>
@@ -89,7 +94,9 @@ export default function StaticDelivery() {
     setDeliverTo("");
     setNotes("");
     setVoiceNoteUrl(null);
+    setVoiceNotePublicId(null);
     setPhotoUrls([]);
+    setPhotoPublicIds([]);
     if (!user?.name) setName("");
     if (!user?.phoneNumber) setPhoneNumber("");
   };
@@ -120,12 +127,26 @@ export default function StaticDelivery() {
 
   const onPhoto = async (file?: File) => {
     if (!file) return;
+    setUploadingPhoto(true);
     try {
-      const { url } = await uploadStaticMedia(file);
+      // Shrink first (max 1280px JPEG) so storage stays tiny; only the
+      // resulting URL + public id are saved server-side.
+      const compressed = await compressPhotoFile(file);
+      const { url, publicId } = await uploadStaticMedia(compressed);
       setPhotoUrls((prev) => [...prev, url].slice(0, 5));
-    } catch {
-      toast.error("Could not upload photo");
+      if (publicId) {
+        setPhotoPublicIds((prev) => [...prev, publicId].slice(0, 5));
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not upload photo");
+    } finally {
+      setUploadingPhoto(false);
     }
+  };
+
+  const removePhoto = (index: number) => {
+    setPhotoUrls((prev) => prev.filter((_, i) => i !== index));
+    setPhotoPublicIds((prev) => prev.filter((_, i) => i !== index));
   };
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -134,21 +155,27 @@ export default function StaticDelivery() {
       toast.error("Name, WhatsApp number, and deliver-to are required");
       return;
     }
-    if (!list.trim() && !voiceNoteUrl) {
-      toast.error("Type what to buy, or leave a voice note");
+    if (!list.trim() && !voiceNoteUrl && photoUrls.length === 0) {
+      toast.error("Type what to buy, leave a voice note, or add a photo");
       return;
     }
     setSubmitting(true);
     try {
       const response = await createStaticOrder({
-        staticOrder: list.trim() || "(Voice note — listen to recording)",
+        staticOrder:
+          list.trim() ||
+          (voiceNoteUrl
+            ? "(Voice note — listen to recording)"
+            : "(Photo — see attached pictures)"),
         name: name.trim(),
         phoneNumber: String(phoneNumber).trim(),
         location: buyFrom.trim(),
         deliveryLocation: deliverTo.trim(),
         additionalInfo: notes.trim(),
         voiceNoteUrl,
+        voiceNotePublicId,
         photoUrls,
+        photoPublicIds,
       });
       setSubmitResult({
         ok: true,
@@ -251,33 +278,55 @@ export default function StaticDelivery() {
 
               <div className="mt-4">
                 <p className="mb-2 text-sm font-bold">Or say it</p>
-                <VoiceNoteRecorder value={voiceNoteUrl} onChange={setVoiceNoteUrl} />
+                <VoiceNoteRecorder
+                  value={voiceNoteUrl}
+                  onChange={(url, publicId) => {
+                    setVoiceNoteUrl(url);
+                    setVoiceNotePublicId(publicId ?? null);
+                  }}
+                />
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                {photoUrls.map((url) => (
-                  <div key={url} className="size-14 overflow-hidden rounded-xl">
+                {photoUrls.map((url, index) => (
+                  <div key={url} className="group relative size-14 overflow-hidden rounded-xl">
                     <FallbackImage
                       srcs={[url]}
                       alt="Attached photo"
                       className="size-full object-cover"
                       fallback={<div className="size-full bg-ago-sand" />}
                     />
+                    <button
+                      type="button"
+                      aria-label="Remove photo"
+                      onClick={() => removePhoto(index)}
+                      className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-ago-ink/70 text-[11px] font-bold text-white"
+                    >
+                      ×
+                    </button>
                   </div>
                 ))}
                 {photoUrls.length < 5 && (
                   <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-ago-sand px-4 text-sm font-bold transition-colors focus-within:ring-4 focus-within:ring-ago-sun hover:bg-ago-green-tint">
                     <Camera className="size-4" aria-hidden />
-                    {photoUrls.length ? "Add another photo" : "Add a photo"}
+                    {uploadingPhoto
+                      ? "Uploading…"
+                      : photoUrls.length
+                        ? "Add another photo"
+                        : "Add a photo"}
                     <input
                       type="file"
                       accept="image/*"
                       className="sr-only"
+                      disabled={uploadingPhoto}
                       onChange={(e) => void onPhoto(e.target.files?.[0])}
                     />
                   </label>
                 )}
               </div>
+              <p className="mt-2 text-xs text-ago-muted">
+                Photos and voice notes are stored securely for 3 days, then automatically deleted.
+              </p>
             </section>
 
             {/* 2. Where */}
@@ -427,6 +476,18 @@ export default function StaticDelivery() {
                     />
                   </div>
                 )}
+                <StaticOrderPhotos photoUrls={tracked.photoUrls} className="mt-4" />
+                {tracked.mediaExpiresAt &&
+                  new Date(tracked.mediaExpiresAt).getTime() > Date.now() && (
+                    <p className="mt-3 text-xs text-ago-muted">
+                      Photos and voice notes are kept until{" "}
+                      {new Date(tracked.mediaExpiresAt).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                      , then automatically deleted.
+                    </p>
+                  )}
                 {tracked.quote?.status === "sent" && (
                   <div className="mt-5 rounded-2xl bg-ago-sun-tint p-4">
                     <p className="text-sm font-bold uppercase tracking-[0.08em] text-ago-sun-deep">

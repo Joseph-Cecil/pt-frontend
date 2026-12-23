@@ -76,7 +76,11 @@ const RateOrderPage = () => {
         orderId,
         rating: { score, comment, riderScore } as any,
       });
-      toast.success("Thank you");
+      toast.success(
+        comment.trim().length >= 3
+          ? "Thank you! Your review will appear once approved."
+          : "Thank you for rating your order!"
+      );
       navigate(`/order-status/${orderId}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save rating");

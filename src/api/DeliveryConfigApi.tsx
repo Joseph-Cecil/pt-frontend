@@ -7,6 +7,15 @@ import {
 } from "@/utils/deliveryFees";
 
 export type LaunchAreaRef = { slug: string; name: string };
+export type GasCylinderOption = { size: string; fullPriceGhs: number };
+
+export const DEFAULT_GAS_CYLINDERS: GasCylinderOption[] = [
+  { size: "3kg", fullPriceGhs: 25 },
+  { size: "6kg", fullPriceGhs: 50 },
+  { size: "12.5kg", fullPriceGhs: 120 },
+  { size: "25kg", fullPriceGhs: 230 },
+  { size: "50kg", fullPriceGhs: 450 },
+];
 
 export type DeliveryConfig = {
   baseDeliveryFeeGhs: number;
@@ -21,6 +30,7 @@ export type DeliveryConfig = {
   momoFeeCapGhs: number;
   crossAreaFeesGhs: Record<string, number>;
   areas: LaunchAreaRef[];
+  gasCylinders: GasCylinderOption[];
 };
 
 export const useDeliveryConfig = () =>
@@ -54,6 +64,10 @@ export const useDeliveryConfig = () =>
         momoFeeCapGhs: Number(data.momoFeeCapGhs) || 20,
         crossAreaFeesGhs: cross,
         areas,
+        gasCylinders:
+          Array.isArray(data.gasCylinders) && data.gasCylinders.length > 0
+            ? data.gasCylinders
+            : DEFAULT_GAS_CYLINDERS,
       };
     },
     {
@@ -74,6 +88,11 @@ export const useBaseDeliveryFeeGhs = (): number => {
 export const useGasDeliveryFeeGhs = (): number => {
   const { data } = useDeliveryConfig();
   return data?.gasDeliveryFeeGhs ?? 10;
+};
+
+export const useGasCylinders = (): GasCylinderOption[] => {
+  const { data } = useDeliveryConfig();
+  return data?.gasCylinders ?? DEFAULT_GAS_CYLINDERS;
 };
 
 export const useWellnessDeliveryFeeGhs = (): number => {
