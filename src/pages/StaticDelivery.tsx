@@ -50,6 +50,71 @@ type SubmitResult =
   | { ok: true; trackingId: string; _id: string }
   | { ok: false; message: string };
 
+type PhoneLookupOrder = {
+  _id: string;
+  trackingId: string;
+  status: string;
+  createdAt: string;
+  updatedAt?: string;
+  quote?: { status?: string; totalGhs?: number };
+};
+
+const RECENT_CODES_KEY = "ago_recent_static_requests";
+
+const loadRecentCodes = (): string[] => {
+  try {
+    const raw = localStorage.getItem(RECENT_CODES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string").slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+};
+
+const SAVED_DETAILS_KEY = "ago_static_delivery_details";
+
+type SavedDetails = { name: string; phoneNumber: string; deliverTo: string };
+
+const loadSavedDetails = (): SavedDetails | null => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SAVED_DETAILS_KEY) || "null");
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      name: typeof parsed.name === "string" ? parsed.name : "",
+      phoneNumber: typeof parsed.phoneNumber === "string" ? parsed.phoneNumber : "",
+      deliverTo: typeof parsed.deliverTo === "string" ? parsed.deliverTo : "",
+    };
+  } catch {
+    return null;
+  }
+};
+
+const persistDetails = (details: SavedDetails) => {
+  try {
+    localStorage.setItem(SAVED_DETAILS_KEY, JSON.stringify(details));
+  } catch {
+    // private mode / quota — non-fatal
+  }
+};
+
+const forgetDetails = () => {
+  try {
+    localStorage.removeItem(SAVED_DETAILS_KEY);
+  } catch {
+    // ignore
+  }
+};
+
+const saveRecentCode = (trackingId: string): string[] => {
+  const next = [trackingId, ...loadRecentCodes().filter((c) => c !== trackingId)].slice(0, 5);
+  try {
+    localStorage.setItem(RECENT_CODES_KEY, JSON.stringify(next));
+  } catch {
+    // private mode / quota — non-fatal
+  }
+  return next;
+};
+
 export default function StaticDelivery() {
   const location = useLocation();
   const { user } = useAuth();
@@ -61,10 +126,13 @@ export default function StaticDelivery() {
 
   const [tab, setTab] = useState(params.get("code") || params.get("phone") ? "track" : "create");
   const [list, setList] = useState(params.get("q") || "");
-  const [name, setName] = useState(user?.name || "");
-  const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber || "");
+  const [savedDetails, setSavedDetails] = useState<SavedDetails | null>(() => loadSavedDetails());
+  const [name, setName] = useState(savedDetails?.name || user?.name || "");
+  const [phoneNumber, setPhoneNumber] = useState(
+    savedDetails?.phoneNumber || user?.phoneNumber || ""
+  );
   const [buyFrom, setBuyFrom] = useState("");
-  const [deliverTo, setDeliverTo] = useState("");
+  const [deliverTo, setDeliverTo] = useState(savedDetails?.deliverTo || "");
   const [notes, setNotes] = useState("");
   const [voiceNoteUrl, setVoiceNoteUrl] = useState<string | null>(null);
   const [voiceNotePublicId, setVoiceNotePublicId] = useState<string | null>(null);
@@ -77,47 +145,95 @@ export default function StaticDelivery() {
     setSubmitResult(null)
   );
 
-  const [code, setCode] = useState(params.get("code") || "");
+  const [code, setCode] = useState(params.get("code") || params.get("phone") || "");
   const [tracked, setTracked] = useState<any | null>(null);
+  const [phoneMatches, setPhoneMatches] = useState<PhoneLookupOrder[]>([]);
+  const [recentCodes, setRecentCodes] = useState<string[]>(() => loadRecentCodes());
   const [tracking, setTracking] = useState(false);
 
   useEffect(() => {
-    if (params.get("code")) {
+    const initial = params.get("code") || params.get("phone");
+    if (initial) {
       setTab("track");
-      void track(params.get("code") || "");
+      void track(initial);
     }
   }, []);
 
+  // Name, number and deliver-to stay filled in: they were just saved for next time.
   const resetForm = () => {
     setList("");
     setBuyFrom("");
-    setDeliverTo("");
     setNotes("");
     setVoiceNoteUrl(null);
     setVoiceNotePublicId(null);
     setPhotoUrls([]);
     setPhotoPublicIds([]);
-    if (!user?.name) setName("");
-    if (!user?.phoneNumber) setPhoneNumber("");
   };
 
-  const track = async (trackingCode = code) => {
-    if (!trackingCode.trim()) {
-      toast.error("Enter your tracking code");
+  const clearSavedDetails = () => {
+    forgetDetails();
+    setSavedDetails(null);
+    setName(user?.name || "");
+    setPhoneNumber(user?.phoneNumber || "");
+    setDeliverTo("");
+    toast.success("Saved details removed from this device");
+  };
+
+  const track = async (rawInput = code) => {
+    const trimmed = rawInput.trim();
+    if (!trimmed) {
+      toast.error("Enter your tracking code or phone number");
       return;
     }
+
+    const digits = trimmed.replace(/\D/g, "");
+    const looksLikePhone = !/^req-/i.test(trimmed) && digits.length >= 9 && digits.length <= 15;
+
     setTracking(true);
     try {
+      if (looksLikePhone) {
+        const res = await apiFetch(
+          `/api/make-request/track-by-phone?phone=${encodeURIComponent(trimmed)}`
+        );
+        if (res.status === 404) {
+          setTracked(null);
+          setPhoneMatches([]);
+          toast.info("No recent requests found for that phone number");
+          return;
+        }
+        if (res.status === 429) {
+          const data = await res.json().catch(() => ({}));
+          toast.error(data.message || "Too many lookup attempts — try again shortly");
+          return;
+        }
+        if (!res.ok) throw new Error("Lookup failed");
+        const data = await res.json();
+        const orders: PhoneLookupOrder[] = Array.isArray(data?.orders) ? data.orders : [];
+        setTracked(null);
+        setPhoneMatches(orders);
+        if (orders.length === 0) {
+          toast.info("No recent requests found for that phone number");
+        }
+        return;
+      }
+
+      const normalizedCode = trimmed.toUpperCase();
       const res = await apiFetch(
-        `/api/make-request/track?trackingId=${encodeURIComponent(trackingCode.trim())}`
+        `/api/make-request/track?trackingId=${encodeURIComponent(normalizedCode)}`
       );
       if (res.status === 404) {
         setTracked(null);
+        setPhoneMatches([]);
         toast.info("No request with that code");
         return;
       }
       if (!res.ok) throw new Error("Track failed");
-      setTracked(await res.json());
+      const order = await res.json();
+      setPhoneMatches([]);
+      setTracked(order);
+      if (order?.trackingId) {
+        setRecentCodes(saveRecentCode(order.trackingId));
+      }
     } catch {
       toast.error("Could not track that request");
     } finally {
@@ -183,6 +299,14 @@ export default function StaticDelivery() {
         _id: response._id,
       });
       setCode(response.trackingId);
+      setRecentCodes(saveRecentCode(response.trackingId));
+      const details = {
+        name: name.trim(),
+        phoneNumber: String(phoneNumber).trim(),
+        deliverTo: deliverTo.trim(),
+      };
+      persistDetails(details);
+      setSavedDetails(details);
       resetForm();
     } catch (err) {
       setSubmitResult({
@@ -364,6 +488,18 @@ export default function StaticDelivery() {
             {/* 3. Who */}
             <section className={cardClass}>
               <StepHeading n={3}>Your details</StepHeading>
+              {savedDetails && (
+                <p className="mt-2 text-xs text-ago-muted">
+                  Filled in from your last request on this device.{" "}
+                  <button
+                    type="button"
+                    onClick={clearSavedDetails}
+                    className="inline-flex min-h-11 items-center font-bold text-ago-green-deep underline-offset-2 hover:underline"
+                  >
+                    Forget my details
+                  </button>
+                </p>
+              )}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className={labelClass}>
                   Your name
@@ -433,7 +569,7 @@ export default function StaticDelivery() {
           <div className="mt-5 space-y-4">
             <section className={cardClass}>
               <label className={labelClass} htmlFor="track-code">
-                Tracking code
+                Tracking code or phone number
               </label>
               <div className="mt-2 flex gap-2">
                 <input
@@ -443,8 +579,8 @@ export default function StaticDelivery() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void track();
                   }}
-                  className={cn(inputClass, "mt-0 font-mono uppercase tracking-[0.08em]")}
-                  placeholder="REQ-…"
+                  className={cn(inputClass, "mt-0 font-mono tracking-[0.04em]")}
+                  placeholder="REQ-… or 024 123 4567"
                 />
                 <button
                   type="button"
@@ -456,7 +592,81 @@ export default function StaticDelivery() {
                   {tracking ? "Looking…" : "Track"}
                 </button>
               </div>
+              <p className="mt-2 text-xs text-ago-muted">
+                Forgot your code? Enter the WhatsApp number you ordered with to see your recent
+                requests from the last 7 days.
+              </p>
+              {recentCodes.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-[0.06em] text-ago-muted">
+                    Recent on this phone:
+                  </span>
+                  {recentCodes.map((recent) => (
+                    <button
+                      key={recent}
+                      type="button"
+                      onClick={() => {
+                        setCode(recent);
+                        void track(recent);
+                      }}
+                      className="rounded-full border border-ago-line bg-ago-sand px-3 py-1 font-mono text-xs font-bold text-ago-ink transition-colors hover:border-ago-green hover:bg-ago-green-tint"
+                    >
+                      {recent}
+                    </button>
+                  ))}
+                </div>
+              )}
             </section>
+
+            {phoneMatches.length > 0 && (
+              <section className={cardClass}>
+                <h2 className="font-display text-lg font-extrabold tracking-[-0.02em]">
+                  Recent requests ({phoneMatches.length})
+                </h2>
+                <p className="mt-1 text-xs text-ago-muted">
+                  Showing your requests from the last 7 days. Tap one to view full details or
+                  respond to a quote.
+                </p>
+                <ul className="mt-3 divide-y divide-ago-line">
+                  {phoneMatches.map((item) => (
+                    <li
+                      key={item._id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-sm font-bold text-ago-ink">
+                            {item.trackingId}
+                          </span>
+                          <StatusPill status={String(item.status || "pending")} className="text-xs" />
+                        </div>
+                        <p className="mt-0.5 text-xs text-ago-muted">
+                          {new Date(item.createdAt).toLocaleString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                          {item.quote?.totalGhs != null
+                            ? ` · Quote ₵${Number(item.quote.totalGhs).toFixed(2)}`
+                            : ""}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCode(item.trackingId);
+                          void track(item.trackingId);
+                        }}
+                        className="h-10 rounded-xl border border-ago-ink bg-white px-4 text-sm font-bold text-ago-ink transition-colors hover:bg-ago-sand"
+                      >
+                        View details
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {tracked && (
               <section className={cardClass}>
