@@ -1,234 +1,157 @@
 // components/PWAInstallPrompt.tsx
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Button } from './ui/button';
-import { Card, CardContent } from './ui/card';
-import { Download, Smartphone, Wifi, Bell, X, Zap, ChevronDown } from 'lucide-react';
-import { m, AnimatePresence } from 'framer-motion';
+import { Bell, Download, Share, Smartphone, X, Zap } from 'lucide-react';
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { usePWA } from '@/contexts/PWAContext';
-
+import { cn } from '@/lib/utils';
 
 interface PWAInstallPromptProps {
   className?: string;
 }
 
+const BENEFITS = [
+  { icon: Smartphone, text: 'Opens straight from your home screen' },
+  { icon: Bell, text: 'Order updates as notifications' },
+  { icon: Zap, text: 'Loads quicker on low data' },
+];
+
+/**
+ * Shown only when installing can actually happen: Chrome/Edge/Android's
+ * one-tap install, or the Add to Home Screen guide in iOS Safari.
+ */
 const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(false);
+  const [installing, setInstalling] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const {
     isInstallable,
-    isInstalled,
+    isIosSafari,
     shouldShowPrompt,
-    engagementScore,
     install,
     dismissPrompt,
     dismissTemporarily,
     getInstallInstructions,
   } = usePWA();
 
-  // Show prompt based on shouldShowPrompt from the hook
   useEffect(() => {
-    if (shouldShowPrompt && !isInstalled) {
-      // Delay showing the prompt for better UX
-      const timer = setTimeout(() => setIsVisible(true), 2000);
-      return () => clearTimeout(timer);
-    } else {
+    if (!shouldShowPrompt) {
       setIsVisible(false);
+      return;
     }
-  }, [shouldShowPrompt, isInstalled]);
+    // Let the page settle before sliding in.
+    const timer = window.setTimeout(() => setIsVisible(true), 2000);
+    return () => window.clearTimeout(timer);
+  }, [shouldShowPrompt]);
 
-  // Handle install button click
-  const handleInstallClick = useCallback(async () => {
-    const success = await install();
-    if (success) {
-      setIsVisible(false);
-    } else if (!isInstallable) {
-      // Show instructions if native prompt not available
-      setShowInstructions(true);
-    }
-  }, [install, isInstallable]);
+  const handleInstall = useCallback(async () => {
+    setInstalling(true);
+    await install();
+    setInstalling(false);
+  }, [install]);
 
-  // Handle dismiss
-  const handleDismiss = useCallback(() => {
-    dismissPrompt();  // Permanent dismissal
-    setIsVisible(false);
-  }, [dismissPrompt]);
-
-  // Handle temporary dismiss (just hide for this session)
-  const handleDismissTemporary = useCallback(() => {
-    dismissTemporarily();  // Temporary dismissal
-    setIsVisible(false);
-  }, [dismissTemporarily]);
-
-  const platformInfo = getInstallInstructions();
-
-  // Don't render if we shouldn't show the prompt
-  if (!shouldShowPrompt || isInstalled) {
-    return null;
-  }
+  const showIosGuide = isIosSafari && !isInstallable;
+  const steps = getInstallInstructions().steps;
 
   return (
     <AnimatePresence>
-      {isVisible && (
+      {isVisible && (isInstallable || showIosGuide) && (
         <m.div
-          initial={{ opacity: 0, y: 50, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 50, scale: 0.95 }}
-          transition={{ type: "spring", damping: 20, stiffness: 300 }}
-          className={`fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-50 ${className}`}
+          role="dialog"
+          aria-labelledby="pwa-install-title"
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className={cn(
+            'fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm md:left-auto md:right-6 md:mx-0',
+            className
+          )}
         >
-          <Card className="bg-gradient-to-br from-white to-ago-sand shadow-2xl border-2 border-ago-line overflow-hidden">
-            <CardContent className="p-0">
-              {/* Header with gradient */}
-              <div className="bg-gradient-to-r from-ago-ink to-ago-ink p-4 text-white">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
-                      <Download className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg">Install AGO Deliver</h3>
-                      <p className="text-xs text-ago-muted">Get the best experience</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={handleDismiss}
-                    className="text-white/80 hover:text-white transition-colors p-1"
-                    aria-label="Dismiss install prompt permanently"
-                    title="Don't show this again"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                {/* Engagement Score (Dev Only) */}
-                {import.meta.env.DEV && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <div className="flex-1 bg-white/20 rounded-full h-2">
-                      <div
-                        className="bg-white h-2 rounded-full transition-all duration-500"
-                        style={{ width: `${engagementScore}%` }}
-                      />
-                    </div>
-                    <span className="text-xs text-white/80">{engagementScore}%</span>
-                  </div>
-                )}
+          <div className="overflow-hidden rounded-[24px] border border-ago-line bg-white font-friendly text-ago-ink shadow-2xl">
+            <div className="flex items-start gap-3 p-4 pb-3">
+              <img
+                src="/brand/agodeliver-app-icon-192.png"
+                alt=""
+                width={48}
+                height={48}
+                className="size-12 flex-shrink-0 rounded-[12px]"
+              />
+              <div className="min-w-0 flex-1 pt-0.5">
+                <h3 id="pwa-install-title" className="font-display text-lg font-extrabold leading-tight">
+                  Install AgoDeliver
+                </h3>
+                <p className="text-sm text-ago-muted">Free · no app store needed</p>
               </div>
+              <button
+                type="button"
+                onClick={dismissTemporarily}
+                className="-mr-1 -mt-1 flex size-11 flex-shrink-0 items-center justify-center rounded-full text-ago-muted transition-colors hover:bg-ago-sand hover:text-ago-ink"
+                aria-label="Not now"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
+            </div>
 
-              {/* Content */}
-              <div className="p-4">
-                {/* Benefits */}
-                <div className="mb-4">
-                  <div className="grid grid-cols-1 gap-2">
-                    <div className="flex items-center gap-3 text-sm text-ago-ink">
-                      <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
-                        <Wifi className="w-4 h-4 text-ago-green-deep" />
-                      </div>
-                      <span className="font-medium">Works offline – no internet needed</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-ago-ink">
-                      <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
-                        <Bell className="w-4 h-4 text-ago-green-deep" />
-                      </div>
-                      <span className="font-medium">Get instant order notifications</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-ago-ink">
-                      <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
-                        <Smartphone className="w-4 h-4 text-ago-green-deep" />
-                      </div>
-                      <span className="font-medium">Quick access from home screen</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-ago-ink">
-                      <div className="w-8 h-8 bg-ago-sand rounded-full flex items-center justify-center flex-shrink-0">
-                        <Zap className="w-4 h-4 text-ago-green-deep" />
-                      </div>
-                      <span className="font-medium">Faster loading & smoother experience</span>
-                    </div>
-                  </div>
-                </div>
+            {showIosGuide ? (
+              <ol className="mx-4 space-y-2 rounded-2xl bg-ago-sand p-3">
+                {steps.map((step, index) => (
+                  <li key={step} className="flex items-start gap-2.5 text-sm">
+                    <span className="flex size-6 flex-shrink-0 items-center justify-center rounded-full bg-ago-green-deep text-xs font-bold text-white">
+                      {index + 1}
+                    </span>
+                    <span className="pt-0.5">
+                      {step}
+                      {index === 0 && (
+                        <Share className="mb-0.5 ml-1.5 inline size-4 text-ago-green-deep" aria-label="(Share icon)" />
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <ul className="space-y-2 px-4">
+                {BENEFITS.map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-3 text-sm font-medium">
+                    <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-full bg-ago-green-tint">
+                      <Icon className="size-4 text-ago-green-deep" aria-hidden />
+                    </span>
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            )}
 
-                {/* Platform-specific instructions (collapsible) */}
-                {(!isInstallable || showInstructions) && (
-                  <AnimatePresence>
-                    <m.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="mb-4"
-                    >
-                      <div className="bg-ago-sand border border-ago-line rounded-lg p-3">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-xl">{platformInfo.icon}</span>
-                          <span className="font-semibold text-sm text-ago-ink">
-                            {platformInfo.platform} Installation:
-                          </span>
-                        </div>
-                        <ol className="space-y-1.5">
-                          {platformInfo.steps.map((step, index) => (
-                            <li key={index} className="flex items-start gap-2 text-xs text-ago-ink">
-                              <span className="flex-shrink-0 w-5 h-5 bg-ago-line rounded-full flex items-center justify-center text-ago-green-deep font-bold text-xs">
-                                {index + 1}
-                              </span>
-                              <span className="pt-0.5">{step}</span>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    </m.div>
-                  </AnimatePresence>
-                )}
-
-                {/* Install Button or Instructions Toggle */}
-                {isInstallable && !showInstructions ? (
-                  <div className="space-y-2">
-                    <Button
-                      onClick={handleInstallClick}
-                      className="w-full bg-ago-green-deep hover:bg-ago-green-deep text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 group"
-                    >
-                      <Download className="w-4 h-4 mr-2 group-hover:animate-bounce" />
-                      {platformInfo.buttonText}
-                    </Button>
-
-                    <button
-                      onClick={() => setShowInstructions(true)}
-                      className="w-full text-xs text-ago-muted hover:text-ago-ink transition-colors py-2 flex items-center justify-center gap-1"
-                    >
-                      <span>Show manual instructions</span>
-                      <ChevronDown className="w-3 h-3" />
-                    </button>
-
-                    <button
-                      onClick={handleDismissTemporary}
-                      className="w-full text-sm text-ago-muted hover:text-ago-ink transition-colors py-2"
-                      title="Hide for now (will show again later)"
-                    >
-                      Not now
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {isInstallable && (
-                      <Button
-                        onClick={handleInstallClick}
-                        className="w-full bg-ago-green-deep hover:bg-ago-green-deep text-white font-semibold"
-                      >
-                        <Download className="w-4 h-4 mr-2" />
-                        Try One-Click Install
-                      </Button>
-                    )}
-
-                    <button
-                      onClick={handleDismiss}
-                      className="w-full text-sm text-ago-muted hover:text-ago-ink transition-colors py-2 font-medium"
-                    >
-                      Got it, thanks!
-                    </button>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+            <div className="flex items-center gap-2 p-4">
+              <button
+                type="button"
+                onClick={dismissPrompt}
+                className="min-h-[44px] flex-1 rounded-full px-3 text-sm font-medium text-ago-muted transition-colors hover:text-ago-ink"
+              >
+                Don't ask again
+              </button>
+              {showIosGuide ? (
+                <button
+                  type="button"
+                  onClick={dismissTemporarily}
+                  className="min-h-[44px] flex-1 rounded-full bg-ago-green-deep px-4 text-sm font-bold text-white transition-colors hover:bg-ago-green"
+                >
+                  Got it
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleInstall}
+                  disabled={installing}
+                  className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-ago-green-deep px-4 text-sm font-bold text-white transition-colors hover:bg-ago-green disabled:opacity-70"
+                >
+                  <Download className="size-4" aria-hidden />
+                  Install app
+                </button>
+              )}
+            </div>
+          </div>
         </m.div>
       )}
     </AnimatePresence>

@@ -207,6 +207,35 @@ body,
   -webkit-tap-highlight-color: transparent;
 }
 
+/* No double-tap-to-zoom wait on controls; pinch zoom still works. */
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Scrolling inside a modal or sheet never drags the page behind it. */
+[role="dialog"],
+[role="alertdialog"] {
+  overscroll-behavior: contain;
+}
+
+/* Installed app: no copy/share callout when long-pressing buttons and links. */
+@media (display-mode: standalone) {
+  body {
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-touch-callout: default;
+  }
+}
+
 input,
 select,
 textarea,

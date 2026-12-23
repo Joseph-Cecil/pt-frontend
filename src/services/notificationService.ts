@@ -233,8 +233,8 @@ class NotificationServiceClass implements NotificationService {
       const notificationOptions: NotificationOptions = {
         title: notification.title,
         body: notification.body,
-        icon: notification.icon || '/logo.jpg',
-        badge: notification.badge || '/logo.jpg',
+        icon: notification.icon || '/brand/agodeliver-app-icon-192.png',
+        badge: notification.badge || '/brand/badge-96.png',
         tag: notification.tag || 'ago-deliver-notification',
         requireInteraction: notification.requireInteraction || false,
         data: notification.data,

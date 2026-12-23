@@ -2,7 +2,7 @@ import { Order, Restaurant } from "@/types";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { toast } from "sonner";
 import { apiFetch } from "./apiFetch";
-import { LIVE_POLL_MS, livePollInterval } from "@/utils/livePoll";
+import { LIVE_POLL_MS, liveQuery } from "@/utils/livePoll";
 
 export const useGetMyRestaurant = () => {
   const { data: restaurant, isLoading, isError } = useQuery(
@@ -73,7 +73,7 @@ export const useGetMyRestaurantOrders = (enabled = true) => {
     },
     {
       enabled,
-      refetchInterval: enabled ? () => livePollInterval(LIVE_POLL_MS.vendorOrders) : false,
+      ...liveQuery(LIVE_POLL_MS.vendorOrders),
       retry: false,
       onError: (err) => {
         console.error("Error in restaurant orders query:", err);

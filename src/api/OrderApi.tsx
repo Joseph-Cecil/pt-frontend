@@ -3,7 +3,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useMutation, useQuery } from "react-query";
 import { toast } from "sonner";
 import apiClient from "@/lib/apiClient";
-import { LIVE_POLL_MS, livePollInterval } from "@/utils/livePoll";
+import { LIVE_POLL_MS, liveQuery } from "@/utils/livePoll";
 
 export const useGetMyorders = () => {
   const { token } = useAuth();
@@ -17,7 +17,7 @@ export const useGetMyorders = () => {
     "fetchMyOrders",
     getMyordersRequest,
     {
-      refetchInterval: () => livePollInterval(LIVE_POLL_MS.orders),
+      ...liveQuery(LIVE_POLL_MS.orders),
       enabled: !!token,
     }
   );
@@ -129,7 +129,7 @@ export const useGetMyJobs = () => {
       return apiClient.get<MyJobs>("/api/me/jobs", undefined, { token });
     },
     {
-      refetchInterval: () => livePollInterval(LIVE_POLL_MS.jobs),
+      ...liveQuery(LIVE_POLL_MS.jobs),
       enabled: !!token,
     }
   );

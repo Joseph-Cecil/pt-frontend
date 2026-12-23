@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useAuth } from "@/auth/AuthProvider";
 import { apiFetch } from "./apiFetch";
 import apiClient from "@/lib/apiClient";
-import { LIVE_POLL_MS, livePollInterval } from "@/utils/livePoll";
+import { LIVE_POLL_MS, liveQuery } from "@/utils/livePoll";
 
 export const useRiderMe = () => {
   const { isAuthenticated } = useAuth();
@@ -41,7 +41,7 @@ export const useRiderInbox = () => {
       if (!res.ok) throw new Error("Failed");
       return res.json() as Promise<{ jobs: any[] }>;
     },
-    { enabled: isAuthenticated, refetchInterval: () => livePollInterval(LIVE_POLL_MS.rider) }
+    { enabled: isAuthenticated, ...liveQuery(LIVE_POLL_MS.rider) }
   );
 };
 
@@ -54,7 +54,7 @@ export const useAvailableJobs = (online: boolean) => {
       if (!res.ok) throw new Error("Failed");
       return res.json();
     },
-    { enabled: isAuthenticated && online, refetchInterval: () => livePollInterval(LIVE_POLL_MS.rider) }
+    { enabled: isAuthenticated && online, ...liveQuery(LIVE_POLL_MS.rider) }
   );
 };
 

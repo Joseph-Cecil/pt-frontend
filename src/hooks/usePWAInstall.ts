@@ -1,84 +1,105 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { isPwaStandalone } from '@/lib/pwaDisplay';
+import {
+  consumeDeferredInstallPrompt,
+  getDeferredInstallPrompt,
+  subscribeInstallPrompt,
+  wasInstalledThisSession,
+} from '@/lib/installPrompt';
 
 // ============================================
 // Types & Interfaces
 // ============================================
-
-interface BeforeInstallPromptEvent extends Event {
-  readonly platforms: string[];
-  readonly userChoice: Promise<{
-    outcome: 'accepted' | 'dismissed';
-    platform: string;
-  }>;
-  prompt(): Promise<void>;
-}
 
 type Platform = 'ios' | 'android' | 'desktop' | 'unknown';
 
 type PromptTiming = 'immediate' | 'engagement' | 'manual';
 
 interface PWAInstallOptions {
-  /** Minimum number of page views before showing prompt */
+  /** Minimum number of app loads before showing the prompt */
   minPageViews?: number;
-  /** Minimum time spent on site (in seconds) before showing prompt */
+  /** Minimum time spent in the app (in seconds) before showing the prompt */
   minTimeOnSite?: number;
-  /** Days to wait before showing prompt again after dismissal */
+  /** Days to wait before asking again after "Not now" or a declined native prompt */
   daysBeforeRetry?: number;
   /** When to show the install prompt */
   promptTiming?: PromptTiming;
-  /** Enable analytics tracking */
+  /** Send install events to gtag when it's on the page */
   enableAnalytics?: boolean;
   /** Enable console logging */
   enableLogging?: boolean;
-  /** Custom conditions to check before showing prompt */
+  /** Custom conditions to check before showing the prompt */
   customConditions?: () => boolean;
-}
-
-interface PWAInstallState {
-  isInstallable: boolean;
-  isInstalled: boolean;
-  isStandalone: boolean;
-  isFirstVisit: boolean;
-  shouldShowPrompt: boolean;
-  userAgent: string;
-  platform: Platform;
-  deferredPrompt: BeforeInstallPromptEvent | null;
-  pageViews: number;
-  timeOnSite: number; // in seconds
-  engagementScore: number;
 }
 
 interface InstallInstructions {
   platform: string;
-  icon: string;
   steps: string[];
   buttonText: string;
   canShowNativePrompt: boolean;
 }
 
-interface PWAMetrics {
-  promptShownCount: number;
-  installAttempts: number;
-  installSuccesses: number;
-  installDismissals: number;
-  lastPromptTime: number | null;
-  installTime: number | null;
-}
-
 // ============================================
-// Storage Keys
+// Storage
 // ============================================
 const STORAGE_KEYS = {
-  HAS_VISITED: 'pwa_has_visited',
-  INSTALL_DECLINED: 'pwa_install_declined',
-  PERMANENTLY_DISMISSED: 'pwa_permanently_dismissed',  // Never show again
+  INSTALL_DECLINED: 'pwa_install_declined', // legacy: migrated to SNOOZED_UNTIL
+  PERMANENTLY_DISMISSED: 'pwa_permanently_dismissed', // "Don't show this again"
+  SNOOZED_UNTIL: 'pwa_snoozed_until',
   INSTALLED: 'pwa_installed',
-  LAST_PROMPT_TIME: 'pwa_last_prompt_time',
   PAGE_VIEWS: 'pwa_page_views',
   TOTAL_TIME_ON_SITE: 'pwa_total_time',
-  FIRST_VISIT_TIME: 'pwa_first_visit',
-  METRICS: 'pwa_metrics',
 } as const;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Engagement time is banked in coarse steps while the app is on screen.
+const TICK_MS = 15_000;
+
+const read = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const write = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // private mode / quota: the prompt just behaves as a first visit
+  }
+};
+
+const readInt = (key: string) => parseInt(read(key) || '0', 10) || 0;
+
+// Count each app load once, even when StrictMode mounts the provider twice.
+let countedThisLoad = false;
+
+// ============================================
+// Platform Detection
+// ============================================
+
+const detectPlatform = (): Platform => {
+  if (typeof navigator === 'undefined') return 'unknown';
+  const ua = navigator.userAgent;
+  // iPadOS 13+ reports itself as a Mac; touch support gives it away.
+  const isIPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  if (/iPhone|iPad|iPod/.test(ua) || isIPadOS) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  if (/Windows|Macintosh|Linux|CrOS/.test(ua)) return 'desktop';
+  return 'unknown';
+};
+
+/** Only Safari can add a web app to the iOS home screen with our guide's steps. */
+const detectIosSafari = (platform: Platform) => {
+  if (platform !== 'ios') return false;
+  const ua = navigator.userAgent;
+  return /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line\//.test(ua);
+};
+
+const isInstalledNow = () =>
+  isPwaStandalone() || wasInstalledThisSession() || read(STORAGE_KEYS.INSTALLED) === 'true';
 
 // ============================================
 // Main Hook
@@ -87,7 +108,7 @@ const STORAGE_KEYS = {
 export const usePWAInstall = (options: PWAInstallOptions = {}) => {
   const {
     minPageViews = 3,
-    minTimeOnSite = 60, // 1 minute
+    minTimeOnSite = 60,
     daysBeforeRetry = 7,
     promptTiming = 'engagement',
     enableAnalytics = true,
@@ -95,606 +116,202 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
     customConditions,
   } = options;
 
-  // State
-  const [state, setState] = useState<PWAInstallState>({
-    isInstallable: false,
-    isInstalled: false,
-    isStandalone: false,
-    isFirstVisit: false,
-    shouldShowPrompt: false,
-    userAgent: '',
-    platform: 'unknown',
-    deferredPrompt: null,
-    pageViews: 0,
-    timeOnSite: 0,
-    engagementScore: 0,
-  });
+  const [platform] = useState<Platform>(detectPlatform);
+  const [isIosSafari] = useState(() => detectIosSafari(platform));
+  const [isStandalone] = useState(isPwaStandalone);
+  const [isInstalled, setIsInstalled] = useState(isInstalledNow);
+  const [canPrompt, setCanPrompt] = useState(() => !!getDeferredInstallPrompt());
+  const [pageViews, setPageViews] = useState(() => readInt(STORAGE_KEYS.PAGE_VIEWS));
+  const [timeOnSite, setTimeOnSite] = useState(() => readInt(STORAGE_KEYS.TOTAL_TIME_ON_SITE));
+  const [dismissed, setDismissed] = useState(() => read(STORAGE_KEYS.PERMANENTLY_DISMISSED) === 'true');
+  const [snoozedUntil, setSnoozedUntil] = useState(() => readInt(STORAGE_KEYS.SNOOZED_UNTIL));
+  const [manuallyShown, setManuallyShown] = useState(false);
 
-  const [metrics, setMetrics] = useState<PWAMetrics>({
-    promptShownCount: 0,
-    installAttempts: 0,
-    installSuccesses: 0,
-    installDismissals: 0,
-    lastPromptTime: null,
-    installTime: null,
-  });
-
-  // Refs
-  const sessionStartTime = useRef<number>(Date.now());
-  const timeOnSiteInterval = useRef<NodeJS.Timeout | null>(null);
-
-  // ============================================
-  // Logging Utility
-  // ============================================
-
-  const log = useCallback((message: string, data?: any) => {
-    if (enableLogging) {
-      console.log(`[PWA Install] ${message}`, data || '');
-    }
+  const log = useCallback((message: string, data?: unknown) => {
+    if (enableLogging) console.log(`[PWA Install] ${message}`, data ?? '');
   }, [enableLogging]);
 
-  // ============================================
-  // Analytics
-  // ============================================
-
-  const trackEvent = useCallback((eventName: string, eventData?: Record<string, any>) => {
+  const trackEvent = useCallback((eventName: string, eventData?: Record<string, unknown>) => {
     if (!enableAnalytics) return;
-
     log(`Analytics: ${eventName}`, eventData);
+    const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+    gtag?.('event', eventName, { event_category: 'PWA Install', platform, ...eventData });
+  }, [enableAnalytics, log, platform]);
 
-    // Google Analytics
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('event', eventName, {
-        event_category: 'PWA Install',
-        ...eventData,
-      });
+  const snooze = useCallback(() => {
+    const until = Date.now() + daysBeforeRetry * DAY_MS;
+    write(STORAGE_KEYS.SNOOZED_UNTIL, String(until));
+    setSnoozedUntil(until);
+  }, [daysBeforeRetry]);
+
+  // Count this app load once, and carry over a legacy "declined" flag as a snooze.
+  useEffect(() => {
+    if (!countedThisLoad) {
+      countedThisLoad = true;
+      write(STORAGE_KEYS.PAGE_VIEWS, String(readInt(STORAGE_KEYS.PAGE_VIEWS) + 1));
     }
+    setPageViews(readInt(STORAGE_KEYS.PAGE_VIEWS));
 
-    // Custom analytics endpoint
-    if (typeof window !== 'undefined') {
-      fetch('/api/analytics/pwa', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          event: eventName,
-          timestamp: Date.now(),
-          url: window.location.href,
-          platform: state.platform,
-          ...eventData,
-        }),
-      }).catch(() => {
-        // Silent fail
-      });
-    }
-  }, [enableAnalytics, log, state.platform]);
-
-  // ============================================
-  // Platform Detection
-  // ============================================
-
-  const detectPlatform = useCallback((userAgent: string): Platform => {
-    if (/iPhone|iPad|iPod/.test(userAgent)) {
-      return 'ios';
-    } else if (/Android/.test(userAgent)) {
-      return 'android';
-    } else if (/(Windows|Macintosh|Linux)/.test(userAgent)) {
-      return 'desktop';
-    }
-    return 'unknown';
-  }, []);
-
-  // ============================================
-  // Installation Detection
-  // ============================================
-
-  const checkIfInstalled = useCallback(() => {
-    // Check if running in standalone mode
-    if (typeof window === 'undefined') return false;
-
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as any).standalone === true;
-
-    // Also check localStorage
-    const markedAsInstalled = localStorage.getItem(STORAGE_KEYS.INSTALLED) === 'true';
-
-    return isStandalone || markedAsInstalled;
-  }, []);
-
-  // ============================================
-  // Engagement Scoring
-  // ============================================
-
-  const calculateEngagementScore = useCallback((pageViews: number, timeOnSite: number): number => {
-    // Score from 0-100 based on page views and time on site
-    const pageViewScore = Math.min((pageViews / minPageViews) * 50, 50);
-    const timeScore = Math.min((timeOnSite / minTimeOnSite) * 50, 50);
-    return Math.round(pageViewScore + timeScore);
-  }, [minPageViews, minTimeOnSite]);
-
-  // ============================================
-  // First Visit Detection
-  // ============================================
-
-  const checkFirstVisit = useCallback(() => {
-    const hasVisited = localStorage.getItem(STORAGE_KEYS.HAS_VISITED);
-    return !hasVisited;
-  }, []);
-
-  // ============================================
-  // Load Metrics from Storage
-  // ============================================
-
-  const loadMetrics = useCallback((): PWAMetrics => {
-    const stored = localStorage.getItem(STORAGE_KEYS.METRICS);
-    if (stored) {
+    if (read(STORAGE_KEYS.INSTALL_DECLINED) === 'true') {
       try {
-        return JSON.parse(stored);
+        localStorage.removeItem(STORAGE_KEYS.INSTALL_DECLINED);
       } catch {
-        // Invalid JSON, return defaults
+        // ignore
       }
+      if (!read(STORAGE_KEYS.SNOOZED_UNTIL)) snooze();
     }
-    return {
-      promptShownCount: 0,
-      installAttempts: 0,
-      installSuccesses: 0,
-      installDismissals: 0,
-      lastPromptTime: null,
-      installTime: null,
+  }, [snooze]);
+
+  // Follow the early-captured install event and the appinstalled signal.
+  useEffect(() => {
+    const sync = () => {
+      setCanPrompt(!!getDeferredInstallPrompt());
+      if (wasInstalledThisSession()) {
+        write(STORAGE_KEYS.INSTALLED, 'true');
+        setIsInstalled(true);
+        trackEvent('app_installed');
+      }
     };
-  }, []);
+    sync();
+    return subscribeInstallPrompt(sync);
+  }, [trackEvent]);
 
-  // ============================================
-  // Save Metrics to Storage
-  // ============================================
+  const engaged = pageViews >= minPageViews && timeOnSite >= minTimeOnSite;
 
-  const saveMetrics = useCallback((newMetrics: PWAMetrics) => {
-    localStorage.setItem(STORAGE_KEYS.METRICS, JSON.stringify(newMetrics));
-    setMetrics(newMetrics);
-  }, []);
-
-  // ============================================
-  // Check if Should Show Prompt
-  // ============================================
-
-  const checkShouldShowPrompt = useCallback((
-    pageViews: number,
-    timeOnSite: number,
-    currentMetrics: PWAMetrics
-  ): boolean => {
-    // Don't show if already installed
-    if (checkIfInstalled()) {
-      log('Prompt check: Already installed');
-      return false;
-    }
-
-    // Don't show if user permanently dismissed (clicked X button)
-    const isPermanentlyDismissed = localStorage.getItem(STORAGE_KEYS.PERMANENTLY_DISMISSED) === 'true';
-    if (isPermanentlyDismissed) {
-      log('Prompt check: User permanently dismissed');
-      return false;
-    }
-
-    // Don't show if user has declined (temporary)
-    const hasDeclined = localStorage.getItem(STORAGE_KEYS.INSTALL_DECLINED) === 'true';
-    if (hasDeclined) {
-      log('Prompt check: User previously declined');
-      return false;
-    }
-
-    // Check if enough time has passed since last prompt
-    if (currentMetrics.lastPromptTime) {
-      const daysSinceLastPrompt =
-        (Date.now() - currentMetrics.lastPromptTime) / (1000 * 60 * 60 * 24);
-
-      if (daysSinceLastPrompt < daysBeforeRetry) {
-        log(`Prompt check: Too soon (${daysSinceLastPrompt.toFixed(1)} days since last prompt)`);
-        return false;
-      }
-    }
-
-    // Check custom conditions
-    if (customConditions && !customConditions()) {
-      log('Prompt check: Custom conditions not met');
-      return false;
-    }
-
-    // Timing-based checks
-    switch (promptTiming) {
-      case 'immediate':
-        log('Prompt check: Immediate mode - showing');
-        return true;
-
-      case 'engagement':
-        const hasEngagement = pageViews >= minPageViews && timeOnSite >= minTimeOnSite;
-        log(`Prompt check: Engagement mode - ${hasEngagement ? 'showing' : 'not ready'}`, {
-          pageViews,
-          minPageViews,
-          timeOnSite,
-          minTimeOnSite,
-        });
-        return hasEngagement;
-
-      case 'manual':
-        log('Prompt check: Manual mode - not auto-showing');
-        return false;
-
-      default:
-        return false;
-    }
-  }, [
-    checkIfInstalled,
-    daysBeforeRetry,
-    minPageViews,
-    minTimeOnSite,
-    promptTiming,
-    customConditions,
-    log,
-  ]);
-
-  // ============================================
-  // Initialize State
-  // ============================================
-
+  // Bank time-in-app only while visible and only until the threshold is met,
+  // so the timer never runs for people who will never see the prompt.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (isInstalled || dismissed || engaged || promptTiming !== 'engagement') return;
 
-    const userAgent = navigator.userAgent;
-    const platform = detectPlatform(userAgent);
-    const isInstalled = checkIfInstalled();
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-    const isFirstVisit = checkFirstVisit();
+    let id: number | undefined;
+    const start = () => {
+      if (id !== undefined || document.hidden) return;
+      id = window.setInterval(() => {
+        const total = readInt(STORAGE_KEYS.TOTAL_TIME_ON_SITE) + TICK_MS / 1000;
+        write(STORAGE_KEYS.TOTAL_TIME_ON_SITE, String(total));
+        setTimeOnSite(total);
+      }, TICK_MS);
+    };
+    const stop = () => {
+      if (id !== undefined) window.clearInterval(id);
+      id = undefined;
+    };
+    const onVisibility = () => (document.hidden ? stop() : start());
 
-    // Load page views
-    const storedPageViews = parseInt(localStorage.getItem(STORAGE_KEYS.PAGE_VIEWS) || '0', 10);
-    const pageViews = storedPageViews + 1;
-    localStorage.setItem(STORAGE_KEYS.PAGE_VIEWS, pageViews.toString());
-
-    // Load total time on site
-    const storedTime = parseInt(localStorage.getItem(STORAGE_KEYS.TOTAL_TIME_ON_SITE) || '0', 10);
-
-    // Load metrics
-    const currentMetrics = loadMetrics();
-
-    // Calculate if we should show prompt
-    const shouldShowPrompt = checkShouldShowPrompt(pageViews, storedTime, currentMetrics);
-
-    // Calculate engagement score
-    const engagementScore = calculateEngagementScore(pageViews, storedTime);
-
-    setState(prev => ({
-      ...prev,
-      userAgent,
-      platform,
-      isInstalled,
-      isStandalone,
-      isFirstVisit,
-      pageViews,
-      timeOnSite: storedTime,
-      engagementScore,
-      shouldShowPrompt,
-    }));
-
-    // Mark as visited
-    if (isFirstVisit) {
-      localStorage.setItem(STORAGE_KEYS.HAS_VISITED, 'true');
-      localStorage.setItem(STORAGE_KEYS.FIRST_VISIT_TIME, Date.now().toString());
-      trackEvent('first_visit', { platform });
-    }
-
-    // Track page view
-    trackEvent('page_view', {
-      pageViews,
-      timeOnSite: storedTime,
-      engagementScore,
-      platform,
-    });
-
-    log('PWA Install initialized', {
-      platform,
-      isInstalled,
-      isStandalone,
-      pageViews,
-      timeOnSite: storedTime,
-      engagementScore,
-      shouldShowPrompt,
-    });
-  }, [
-    detectPlatform,
-    checkIfInstalled,
-    checkFirstVisit,
-    checkShouldShowPrompt,
-    calculateEngagementScore,
-    trackEvent,
-    log,
-    loadMetrics,
-  ]);
-
-  // ============================================
-  // Track Time on Site
-  // ============================================
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || state.isInstalled) return;
-
-    // Update time on site every 5 seconds
-    timeOnSiteInterval.current = setInterval(() => {
-      const sessionTime = Math.floor((Date.now() - sessionStartTime.current) / 1000);
-      const storedTime = parseInt(localStorage.getItem(STORAGE_KEYS.TOTAL_TIME_ON_SITE) || '0', 10);
-      const totalTime = storedTime + sessionTime;
-
-      // Update storage
-      localStorage.setItem(STORAGE_KEYS.TOTAL_TIME_ON_SITE, totalTime.toString());
-
-      // Update state
-      setState(prev => {
-        const newEngagementScore = calculateEngagementScore(prev.pageViews, totalTime);
-        const newShouldShowPrompt = checkShouldShowPrompt(
-          prev.pageViews,
-          totalTime,
-          metrics
-        );
-
-        return {
-          ...prev,
-          timeOnSite: totalTime,
-          engagementScore: newEngagementScore,
-          shouldShowPrompt: prev.deferredPrompt ? newShouldShowPrompt : prev.shouldShowPrompt,
-        };
-      });
-
-      // Reset session timer
-      sessionStartTime.current = Date.now();
-    }, 5000); // Update every 5 seconds
-
+    start();
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      if (timeOnSiteInterval.current) {
-        clearInterval(timeOnSiteInterval.current);
-      }
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [state.isInstalled, calculateEngagementScore, checkShouldShowPrompt, metrics]);
+  }, [isInstalled, dismissed, engaged, promptTiming]);
+
+  // Something to offer: Chrome/Edge/Android's one-tap install, or the iOS Safari guide.
+  const isInstallable = canPrompt && !isInstalled;
+  const canGuideIos = isIosSafari && !isInstalled;
+  const hasSomethingToOffer = isInstallable || canGuideIos;
+
+  const timingAllows =
+    promptTiming === 'immediate' ||
+    (promptTiming === 'engagement' && engaged) ||
+    manuallyShown;
+
+  const shouldShowPrompt =
+    hasSomethingToOffer &&
+    !isStandalone &&
+    !dismissed &&
+    (manuallyShown || Date.now() >= snoozedUntil) &&
+    timingAllows &&
+    (!customConditions || customConditions());
+
+  const engagementScore = Math.round(
+    Math.min(pageViews / minPageViews, 1) * 50 + Math.min(timeOnSite / minTimeOnSite, 1) * 50
+  );
 
   // ============================================
-  // Listen for beforeinstallprompt
-  // ============================================
-
-  useEffect(() => {
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      log('beforeinstallprompt event fired');
-
-      const prompt = e as BeforeInstallPromptEvent;
-
-      setState(prev => ({
-        ...prev,
-        deferredPrompt: prompt,
-        isInstallable: true,
-      }));
-
-      trackEvent('install_prompt_available', {
-        platform: state.platform,
-        pageViews: state.pageViews,
-        timeOnSite: state.timeOnSite,
-      });
-    };
-
-    const handleAppInstalled = () => {
-      log('App installed (appinstalled event)');
-
-      localStorage.setItem(STORAGE_KEYS.INSTALLED, 'true');
-
-      setState(prev => ({
-        ...prev,
-        isInstalled: true,
-        isInstallable: false,
-        shouldShowPrompt: false,
-        deferredPrompt: null,
-      }));
-
-      const newMetrics = {
-        ...metrics,
-        installSuccesses: metrics.installSuccesses + 1,
-        installTime: Date.now(),
-      };
-      saveMetrics(newMetrics);
-
-      trackEvent('app_installed', {
-        platform: state.platform,
-        pageViews: state.pageViews,
-        timeOnSite: state.timeOnSite,
-      });
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    window.addEventListener('appinstalled', handleAppInstalled);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', handleAppInstalled);
-    };
-  }, [state.platform, state.pageViews, state.timeOnSite, metrics, saveMetrics, trackEvent, log]);
-
-  // ============================================
-  // Install Function
+  // Actions
   // ============================================
 
   const install = useCallback(async (): Promise<boolean> => {
-    if (!state.deferredPrompt) {
-      log('Install failed: No deferred prompt available');
-      trackEvent('install_failed', { reason: 'no_prompt' });
+    const prompt = consumeDeferredInstallPrompt();
+    if (!prompt) {
+      log('Install unavailable: no deferred prompt');
       return false;
     }
 
     try {
-      log('Showing install prompt');
-
-      // Update metrics
-      const newMetrics = {
-        ...metrics,
-        promptShownCount: metrics.promptShownCount + 1,
-        lastPromptTime: Date.now(),
-        installAttempts: metrics.installAttempts + 1,
-      };
-      saveMetrics(newMetrics);
-
-      trackEvent('install_prompt_shown', {
-        platform: state.platform,
-        pageViews: state.pageViews,
-        timeOnSite: state.timeOnSite,
-        engagementScore: state.engagementScore,
-      });
-
-      await state.deferredPrompt.prompt();
-      const { outcome } = await state.deferredPrompt.userChoice;
-
+      trackEvent('install_prompt_shown', { pageViews, timeOnSite });
+      await prompt.prompt();
+      const { outcome } = await prompt.userChoice;
       log(`User choice: ${outcome}`);
 
       if (outcome === 'accepted') {
-        localStorage.setItem(STORAGE_KEYS.INSTALLED, 'true');
-
-        setState(prev => ({
-          ...prev,
-          isInstalled: true,
-          isInstallable: false,
-          shouldShowPrompt: false,
-          deferredPrompt: null,
-        }));
-
-        const successMetrics = {
-          ...newMetrics,
-          installSuccesses: newMetrics.installSuccesses + 1,
-          installTime: Date.now(),
-        };
-        saveMetrics(successMetrics);
-
-        trackEvent('install_accepted', {
-          platform: state.platform,
-          pageViews: state.pageViews,
-          timeOnSite: state.timeOnSite,
-        });
-
+        write(STORAGE_KEYS.INSTALLED, 'true');
+        setIsInstalled(true);
+        setManuallyShown(false);
+        trackEvent('install_accepted');
         return true;
-      } else {
-        localStorage.setItem(STORAGE_KEYS.INSTALL_DECLINED, 'true');
-
-        const dismissMetrics = {
-          ...newMetrics,
-          installDismissals: newMetrics.installDismissals + 1,
-        };
-        saveMetrics(dismissMetrics);
-
-        setState(prev => ({
-          ...prev,
-          isInstallable: false,
-          shouldShowPrompt: false,
-          deferredPrompt: null,
-        }));
-
-        trackEvent('install_dismissed', {
-          platform: state.platform,
-          pageViews: state.pageViews,
-          timeOnSite: state.timeOnSite,
-        });
-
-        return false;
       }
+
+      snooze();
+      setManuallyShown(false);
+      trackEvent('install_dismissed');
+      return false;
     } catch (error) {
       log('Install error:', error);
       trackEvent('install_error', { error: String(error) });
       return false;
     }
-  }, [state, metrics, saveMetrics, trackEvent, log]);
+  }, [log, trackEvent, pageViews, timeOnSite, snooze]);
 
-  // ============================================
-  // Dismiss Prompt
-  // ============================================
-
-  // Permanently dismiss (never show again automatically)
+  /** "Don't show this again." */
   const dismissPrompt = useCallback(() => {
-    log('Prompt permanently dismissed by user');
+    write(STORAGE_KEYS.PERMANENTLY_DISMISSED, 'true');
+    setDismissed(true);
+    setManuallyShown(false);
+    trackEvent('prompt_permanently_dismissed');
+  }, [trackEvent]);
 
-    localStorage.setItem(STORAGE_KEYS.PERMANENTLY_DISMISSED, 'true');
-    localStorage.setItem(STORAGE_KEYS.INSTALL_DECLINED, 'true');
-
-    const newMetrics = {
-      ...metrics,
-      lastPromptTime: Date.now(),
-      installDismissals: metrics.installDismissals + 1,
-    };
-    saveMetrics(newMetrics);
-
-    setState(prev => ({
-      ...prev,
-      shouldShowPrompt: false,
-      isInstallable: false,
-    }));
-
-    trackEvent('prompt_permanently_dismissed', {
-      platform: state.platform,
-      pageViews: state.pageViews,
-      timeOnSite: state.timeOnSite,
-    });
-  }, [state, metrics, saveMetrics, trackEvent, log]);
-
-  // Temporarily dismiss (just for this session)
+  /** "Not now": ask again after `daysBeforeRetry`, not on the next visit. */
   const dismissTemporarily = useCallback(() => {
-    log('Prompt temporarily dismissed');
-
-    setState(prev => ({
-      ...prev,
-      shouldShowPrompt: false,
-    }));
-
-    trackEvent('prompt_dismissed_temporarily', {
-      platform: state.platform,
-      pageViews: state.pageViews,
-      timeOnSite: state.timeOnSite,
-    });
-  }, [state, trackEvent, log]);
-
-  // ============================================
-  // Reset Prompt Status
-  // ============================================
+    snooze();
+    setManuallyShown(false);
+    trackEvent('prompt_snoozed', { days: daysBeforeRetry });
+  }, [snooze, trackEvent, daysBeforeRetry]);
 
   const resetPromptStatus = useCallback(() => {
-    log('Resetting prompt status');
+    try {
+      localStorage.removeItem(STORAGE_KEYS.PERMANENTLY_DISMISSED);
+      localStorage.removeItem(STORAGE_KEYS.SNOOZED_UNTIL);
+    } catch {
+      // ignore
+    }
+    setDismissed(false);
+    setSnoozedUntil(0);
+  }, []);
 
-    localStorage.removeItem(STORAGE_KEYS.INSTALL_DECLINED);
-    localStorage.removeItem(STORAGE_KEYS.PERMANENTLY_DISMISSED);
-    localStorage.removeItem(STORAGE_KEYS.LAST_PROMPT_TIME);
-
-    const currentMetrics = loadMetrics();
-    const shouldShow = checkShouldShowPrompt(
-      state.pageViews,
-      state.timeOnSite,
-      currentMetrics
-    );
-
-    setState(prev => ({
-      ...prev,
-      shouldShowPrompt: shouldShow,
-    }));
-
-    trackEvent('prompt_status_reset');
-  }, [state.pageViews, state.timeOnSite, loadMetrics, checkShouldShowPrompt, trackEvent, log]);
+  /** Open the prompt on demand (e.g. from an "Install app" link). */
+  const showPrompt = useCallback(() => {
+    setManuallyShown(true);
+    trackEvent('prompt_manually_triggered');
+  }, [trackEvent]);
 
   // ============================================
   // Platform-Specific Instructions
   // ============================================
 
   const getInstallInstructions = useCallback((): InstallInstructions => {
-    const canShowNativePrompt = !!state.deferredPrompt && state.platform !== 'ios';
-
-    switch (state.platform) {
+    switch (platform) {
       case 'ios':
         return {
-          platform: 'iOS',
-          icon: '🍎',
-          steps: [
-            'Tap the Share button',
-            'Scroll down and tap "Add to Home Screen"',
-            'Tap "Add" to confirm',
-          ],
+          platform: 'iPhone',
+          steps: isIosSafari
+            ? [
+              'Tap the Share button in Safari’s toolbar',
+              'Scroll down and tap “Add to Home Screen”',
+              'Tap “Add” to confirm',
+            ]
+            : ['Open ago-deliver.com in Safari', 'Tap Share, then “Add to Home Screen”'],
           buttonText: 'Add to Home Screen',
           canShowNativePrompt: false,
         };
@@ -702,66 +319,52 @@ export const usePWAInstall = (options: PWAInstallOptions = {}) => {
       case 'android':
         return {
           platform: 'Android',
-          icon: '🤖',
-          steps: canShowNativePrompt
-            ? ['Tap the "Install" button below']
+          steps: canPrompt
+            ? ['Tap “Install app” below']
             : [
-              'Tap the menu button (⋮) in your browser',
-              'Select "Install app" or "Add to Home screen"',
-              'Tap "Install" to confirm',
+              'Tap the menu button (⋮) in Chrome',
+              'Tap “Install app” or “Add to Home screen”',
+              'Tap “Install” to confirm',
             ],
-          buttonText: 'Install App',
-          canShowNativePrompt,
+          buttonText: 'Install app',
+          canShowNativePrompt: canPrompt,
         };
 
       case 'desktop':
         return {
           platform: 'Desktop',
-          icon: '💻',
-          steps: canShowNativePrompt
-            ? ['Click the "Install" button below']
+          steps: canPrompt
+            ? ['Click “Install app” below']
             : [
-              'Look for the install icon (⊕) in your browser\'s address bar',
-              'Click the install icon',
-              'Click "Install" in the popup',
+              'Open AgoDeliver in Chrome or Edge',
+              'Click the install icon at the right of the address bar',
+              'Click “Install” in the popup',
             ],
-          buttonText: 'Install App',
-          canShowNativePrompt,
+          buttonText: 'Install app',
+          canShowNativePrompt: canPrompt,
         };
 
       default:
         return {
-          platform: 'Browser',
-          icon: '🌐',
-          steps: ['Installation not available on this platform'],
-          buttonText: 'Not Available',
+          platform: 'this browser',
+          steps: ['Open AgoDeliver in Chrome, Edge or Safari to install it'],
+          buttonText: 'Not available',
           canShowNativePrompt: false,
         };
     }
-  }, [state.platform, state.deferredPrompt]);
-
-  // ============================================
-  // Manual Trigger (for manual mode)
-  // ============================================
-
-  const showPrompt = useCallback(() => {
-    if (promptTiming === 'manual') {
-      setState(prev => ({
-        ...prev,
-        shouldShowPrompt: true,
-      }));
-      trackEvent('prompt_manually_triggered');
-    }
-  }, [promptTiming, trackEvent]);
-
-  // ============================================
-  // Return Public API
-  // ============================================
+  }, [platform, isIosSafari, canPrompt]);
 
   return {
     // State
-    ...state,
-    metrics,
+    isInstallable,
+    isInstalled,
+    isStandalone,
+    isIosSafari,
+    shouldShowPrompt,
+    platform,
+    pageViews,
+    timeOnSite,
+    engagementScore,
 
     // Actions
     install,

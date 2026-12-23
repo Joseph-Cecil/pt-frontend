@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "react-query";
 import { toast } from "sonner";
 import { apiFetch } from "@/api/apiFetch";
 import { staffField, staffInput } from "@/components/staff/staffStyles";
+import { liveQuery } from "@/utils/livePoll";
 
 type Collector = {
   _id: string;
@@ -61,7 +62,7 @@ const BinsTab = () => {
           ? "/api/bin/handler"
           : `/api/bin/handler?status=${encodeURIComponent(statusFilter)}`
       ),
-    { refetchInterval: 20000 }
+    { ...liveQuery(20_000) }
   );
 
   const { mutateAsync: createCollector, isLoading: creating } = useMutation(

@@ -83,10 +83,18 @@ const UsernameMenu = () => {
         })
         .catch(() => undefined);
     void load();
-    const id = window.setInterval(load, 60_000);
+    // Skip the poll while the app is in the background; catch up on return.
+    const id = window.setInterval(() => {
+      if (!document.hidden) void load();
+    }, 60_000);
+    const onVisible = () => {
+      if (!document.hidden) void load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [token, open]);
 

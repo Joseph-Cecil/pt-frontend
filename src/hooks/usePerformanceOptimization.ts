@@ -297,10 +297,9 @@ export const usePerformanceOptimization = (
       document.head.appendChild(link);
     };
 
-    addPreload('/fonts/inter-var.woff2', 'font', 'font/woff2', 'anonymous');
-
-    const criticalImages = ['/logo.jpg', '/back.webp'];
-    criticalImages.forEach(src => addPreload(src, 'image'));
+    // Fonts are bundled by @fontsource and pages preload their own hero
+    // images, so only the app icon used by the install prompt is warmed here.
+    addPreload('/brand/agodeliver-app-icon-192.png', 'image');
 
     log('Critical resources preloaded');
   }, [enablePreloading, log]);
@@ -312,11 +311,9 @@ export const usePerformanceOptimization = (
   const addResourceHints = useCallback(() => {
     if (!enableResourceHints || typeof document === 'undefined') return;
 
+    // Fonts are self-hosted, so no Google Fonts connections: each unused
+    // preconnect wakes the phone's radio for nothing.
     const hints = [
-      { rel: 'dns-prefetch', href: 'https://fonts.googleapis.com' },
-      { rel: 'dns-prefetch', href: 'https://fonts.gstatic.com' },
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
       { rel: 'dns-prefetch', href: 'https://res.cloudinary.com' },
     ];
 
@@ -427,6 +424,12 @@ export const usePerformanceOptimization = (
         swRegistrationRef.current = registration;
         log('✅ Service Worker registered', registration.scope);
 
+        // An update that finished installing in an earlier visit is still
+        // waiting for the user's go-ahead.
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          setUpdateInfo({ worker: registration.waiting, available: true });
+        }
+
         registration.addEventListener('updatefound', () => {
           const newWorker = registration.installing;
           if (!newWorker) return;
@@ -458,8 +461,20 @@ export const usePerformanceOptimization = (
       window.addEventListener('load', loadHandler);
     }
 
+    // Installed apps can stay open for days. Look for a new version when the
+    // app comes back to the foreground, at most every 30 minutes.
+    let lastUpdateCheck = Date.now();
+    const visibilityHandler = () => {
+      if (document.hidden || !swRegistrationRef.current) return;
+      if (Date.now() - lastUpdateCheck < 30 * 60 * 1000) return;
+      lastUpdateCheck = Date.now();
+      swRegistrationRef.current.update().catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', visibilityHandler);
+
     return () => {
       isMounted = false;
+      document.removeEventListener('visibilitychange', visibilityHandler);
       navigator.serviceWorker.removeEventListener('controllerchange', controllerChangeHandler);
       if (loadHandler) {
         window.removeEventListener('load', loadHandler);

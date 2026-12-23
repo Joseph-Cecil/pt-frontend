@@ -105,8 +105,8 @@ class PushNotificationService implements NotificationService {
     const notificationTitle = payload.notification.title || 'AGO Deliver';
     const notificationOptions = {
       body: payload.notification.body || 'You have a new notification',
-      icon: '/logo.jpg',
-      badge: '/logo.jpg',
+      icon: '/brand/agodeliver-app-icon-192.png',
+      badge: '/brand/badge-96.png',
       tag: payload.data?.orderId || payload.data?.type || 'ago-deliver-notification',
       requireInteraction: payload.data?.type === 'new_order',
       data: payload.data,

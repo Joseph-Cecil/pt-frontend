@@ -2,47 +2,90 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>You dey offline — AGO Deliver</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0E7C4A" />
+    <title>You dey offline — AgoDeliver</title>
     <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
       body {
-        margin: 0;
         min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-family: Georgia, "Times New Roman", serif;
-        background: #f3f2f2;
-        color: #201f1d;
-        padding: 1.5rem;
+        padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+        background: #F4F2EE;
+        color: #1A1714;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         text-align: center;
+        -webkit-tap-highlight-color: transparent;
       }
-      h1 { font-size: 1.75rem; font-weight: 600; margin: 0.5rem 0; }
-      p { color: rgba(32, 31, 29, 0.7); line-height: 1.45; }
-      a {
-        display: inline-block;
-        margin-top: 1rem;
-        padding: 0.65rem 1.25rem;
-        border: 1px solid #b68235;
-        color: #7d5411;
-        text-decoration: none;
-        border-radius: 4px;
+      main {
+        width: 100%;
+        max-width: 22rem;
+        background: #FFFFFF;
+        border: 1px solid #ECE8E1;
+        border-radius: 28px;
+        padding: 32px 24px 28px;
       }
+      .mark { width: 64px; height: 64px; display: block; margin: 0 auto 20px; }
       .kicker {
-        font-size: 0.7rem;
-        letter-spacing: 0.16em;
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #7d5411;
+        color: #0A5C37;
       }
+      h1 {
+        margin: 8px 0 12px;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      p { margin: 0; color: #5E5850; font-size: 16px; line-height: 1.5; }
+      .actions { display: grid; gap: 10px; margin-top: 24px; }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 9999px;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .primary { background: #0E7C4A; color: #FFFFFF; border: 0; }
+      .secondary { background: #FFFFFF; color: #1A1714; border: 1px solid #ECE8E1; }
     </style>
   </head>
   <body>
-    <div>
+    <main>
+      <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
+        <rect width="1024" height="1024" rx="232" fill="#0E7C4A" />
+        <g transform="translate(85.68 103.05) scale(1.578947)">
+          <path d="M80 160 V272 A176 176 0 0 0 432 272 V168 H348 V272 A92 92 0 0 1 164 272 V160 Z" fill="#FFFFFF" />
+          <path d="M320 168 L390 70 L460 168 Z" fill="#FFFFFF" />
+          <circle cx="256" cy="292" r="50" fill="#FFC93C" />
+        </g>
+      </svg>
       <p class="kicker">Offline</p>
       <h1>You dey offline</h1>
-      <p>Your basket stays on this phone. We no take new orders offline — when signal returns, open the app again, or WhatsApp us on low data.</p>
-      <a href="https://wa.me/233543737012?text=Ago%20—%20I%20dey%20offline%2C%20need%20help">WhatsApp low-data</a>
-      <p style="margin-top:1.5rem;font-size:0.85rem"><a href="/" style="border:none;color:#7d5411;padding:0">Try again</a></p>
-    </div>
+      <p>Your basket stays on this phone. We no take new orders offline — when signal returns, try again, or WhatsApp us on low data.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" onclick="location.reload()">Try again</button>
+        <a class="btn secondary" href="https://wa.me/233543737012?text=Ago%20—%20I%20dey%20offline%2C%20need%20help">WhatsApp us</a>
+      </div>
+    </main>
+    <script>
+      // Back online → go straight back to where they were.
+      window.addEventListener("online", function () { location.reload(); });
+    </script>
   </body>
 </html>

@@ -10,10 +10,20 @@ export const LIVE_POLL_MS = {
   handler: 20_000,
 } as const;
 
-/** Returns false when the document is hidden so polls pause. */
-export const livePollInterval = (ms: number): number | false => {
-  if (typeof document !== "undefined" && document.hidden) {
-    return false;
-  }
-  return ms;
-};
+/**
+ * Options for a query that polls while the app is on screen.
+ *
+ * - The interval pauses whenever the page is hidden (react-query checks its
+ *   focus manager, which follows `visibilitychange`, before every tick).
+ * - Coming back to the foreground refetches at once if the data is older
+ *   than one interval, instead of waiting out the next tick.
+ *
+ * Spread it into the query options: `useQuery(key, fn, { ...liveQuery(15_000) })`.
+ */
+export const liveQuery = (ms: number) => ({
+  refetchInterval: ms,
+  refetchIntervalInBackground: false,
+  // Typed structurally so it fits every query's generic Query<…> signature.
+  refetchOnWindowFocus: (query: { state: { dataUpdatedAt: number } }) =>
+    Date.now() - query.state.dataUpdatedAt >= ms,
+});

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { toast } from "sonner";
 import { apiFetch } from "./apiFetch";
-import { LIVE_POLL_MS, livePollInterval } from "@/utils/livePoll";
+import { LIVE_POLL_MS, liveQuery } from "@/utils/livePoll";
 
 export type DeliveryPersonnel = {
   _id: string;
@@ -203,7 +203,7 @@ export const useHandlerOpsBoard = (handlerId?: string) =>
       const q = handlerId ? `?handlerId=${encodeURIComponent(handlerId)}` : "";
       return authFetch(`/api/handler/ops${q}`);
     },
-    refetchInterval: () => livePollInterval(LIVE_POLL_MS.handler),
+    ...liveQuery(LIVE_POLL_MS.handler),
   });
 
 export const useAssignJob = () => {

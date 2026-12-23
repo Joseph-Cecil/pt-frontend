@@ -6,8 +6,9 @@ import {
   shouldShowPwaSplash,
 } from "@/lib/pwaDisplay";
 
-const MIN_VISIBLE_MS = 2200;
-const EXIT_MS = 700;
+// Long enough for the wordmark to land, short enough that launch feels instant.
+const MIN_VISIBLE_MS = 650;
+const EXIT_MS = 320;
 const easeLuxury = [0.22, 1, 0.36, 1] as const;
 
 type PWASplashProps = {
@@ -42,7 +43,7 @@ const PWASplash = ({ ready = true }: PWASplashProps) => {
       markPwaSplashShown();
     }
 
-    const hold = reduceMotion ? 400 : MIN_VISIBLE_MS;
+    const hold = reduceMotion ? 200 : MIN_VISIBLE_MS;
     const timer = window.setTimeout(() => setMinElapsed(true), hold);
     return () => window.clearTimeout(timer);
   }, [visible, reduceMotion]);
@@ -95,7 +96,7 @@ const PWASplash = ({ ready = true }: PWASplashProps) => {
                   : { opacity: 0, y: 14, filter: "blur(6px)" }
               }
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.9, ease: easeLuxury, delay: 0.08 }}
+              transition={{ duration: 0.45, ease: easeLuxury }}
             >
               <span className="text-white">Ago</span>
               <span className="text-ago-sun">Deliver</span>
@@ -106,9 +107,9 @@ const PWASplash = ({ ready = true }: PWASplashProps) => {
               initial={reduceMotion ? false : { scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
               transition={{
-                duration: 0.75,
+                duration: 0.4,
                 ease: easeLuxury,
-                delay: reduceMotion ? 0 : 0.55,
+                delay: reduceMotion ? 0 : 0.2,
               }}
             />
           </div>

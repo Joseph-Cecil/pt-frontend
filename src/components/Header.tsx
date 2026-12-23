@@ -45,7 +45,7 @@ const Header = () => {
   };
 
   const headerClasses = cn(
-    "sticky top-0 z-50 border-b bg-white/95 font-friendly text-ago-ink backdrop-blur-sm transition-[background-color,border-color] duration-200",
+    "sticky top-0 z-50 border-b bg-white/95 pt-[env(safe-area-inset-top)] font-friendly text-ago-ink backdrop-blur-sm transition-[background-color,border-color] duration-200",
     isHomepage && !isScrolled ? "border-transparent" : "border-ago-line"
   );
 
@@ -58,7 +58,7 @@ const Header = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -12 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="fixed left-0 right-0 top-0 z-[60] bg-ago-ink px-4 py-2 font-friendly text-white"
+            className="fixed left-0 right-0 top-0 z-[60] bg-ago-ink px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] font-friendly text-white"
             role="status"
           >
             <div className={cn(PAGE_FRAME, "flex items-center justify-center gap-2")}>

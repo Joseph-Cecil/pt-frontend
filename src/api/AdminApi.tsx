@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { apiFetch } from "./apiFetch";
+import { liveQuery } from "@/utils/livePoll";
 
 const EMPTY_ORDERS: never[] = [];
 const EMPTY_SHOPS: never[] = [];
@@ -514,7 +515,7 @@ export const useAdminWhatsAppOutbound = (
         hasCredentials: boolean;
       }>;
     },
-    { keepPreviousData: true, refetchInterval: 30_000 }
+    { keepPreviousData: true, ...liveQuery(30_000) }
   );
 
 export const useRetryWhatsAppOutbound = () => {

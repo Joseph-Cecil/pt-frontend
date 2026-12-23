@@ -6,6 +6,8 @@ import "@fontsource/dm-sans/latin-400.css"
 import "@fontsource/dm-sans/latin-500.css"
 import "@fontsource/dm-sans/latin-700.css"
 import "./fonts/cedi.css"
+// Must run before React mounts: Chrome fires beforeinstallprompt only once.
+import "./lib/installPrompt"
 import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter as Router } from 'react-router-dom'
@@ -31,7 +33,7 @@ import { PWAProvider } from './contexts/PWAContext' // ✅ Import PWAProvider
 import { Toaster } from './components/ui/sonner'
 import LoadingScreen from './components/loading/LoadingScreen'
 import PWASplash from './components/pwa/PWASplash'
-import { toast } from 'sonner'
+import NotificationClickBridge from './components/pwa/NotificationClickBridge'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useDeliveryConfig } from './api/DeliveryConfigApi'
 
@@ -45,6 +47,10 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
+      // Polls pause while the app is in the background (react-query's focus
+      // manager tracks visibilitychange); live queries opt back in to a
+      // foreground refetch via liveQuery() in utils/livePoll.
+      refetchIntervalInBackground: false,
       staleTime: 5 * 60 * 1000,
       cacheTime: 10 * 60 * 1000,
       retry: (failureCount, error: any) => {
@@ -76,39 +82,45 @@ const ServiceWorkerUpdater: React.FC<ServiceWorkerUpdaterProps> = ({
   onDismiss,
   isReloading
 }) => {
-  if (isReloading) {
-    return (
-      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 lg:bottom-4 bg-ago-ink text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
-        <div className="flex items-center gap-3">
-          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-          <p className="font-semibold">Applying update...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isUpdateAvailable) {
+  if (!isUpdateAvailable && !isReloading) {
     return null;
   }
 
+  // Sits above the customer tab bar and the staff bottom nav on phones, and
+  // above any open modal (whose body-level pointer-events lock it opts out of).
   return (
-    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 lg:bottom-4 bg-ago-green-deep text-white p-4 rounded-lg shadow-lg z-50 max-w-sm animate-slide-up">
-      <p className="font-semibold mb-2">New version available!</p>
-      <p className="text-sm mb-3">Update to get the latest features and improvements.</p>
-      <div className="flex gap-2">
-        <button
-          onClick={onUpdate}
-          className="px-4 py-2 bg-white text-ago-green-deep rounded hover:bg-ago-sand transition-colors font-medium"
-        >
-          Update Now
-        </button>
-        <button
-          onClick={onDismiss}
-          className="px-4 py-2 bg-ago-green-deep rounded hover:bg-ago-green-deep transition-colors"
-        >
-          Later
-        </button>
-      </div>
+    <div
+      role="status"
+      aria-live="polite"
+      className="pointer-events-auto fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[100] mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-ago-ink py-3 pl-4 pr-3 font-friendly text-white shadow-xl animate-slide-up lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0"
+    >
+      {isReloading ? (
+        <>
+          <span className="h-5 w-5 flex-shrink-0 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+          <p className="text-sm font-semibold">Updating AgoDeliver…</p>
+        </>
+      ) : (
+        <>
+          <p className="min-w-0 flex-1 text-sm leading-snug">
+            <span className="block font-semibold">Update available</span>
+            <span className="text-white/70">Reload when you're ready.</span>
+          </p>
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="min-h-[44px] rounded-full px-3 text-sm font-medium text-white/80 hover:text-white"
+          >
+            Later
+          </button>
+          <button
+            type="button"
+            onClick={onUpdate}
+            className="min-h-[44px] rounded-full bg-ago-sun px-4 text-sm font-bold text-ago-ink hover:bg-ago-sun/90"
+          >
+            Reload
+          </button>
+        </>
+      )}
     </div>
   );
 };
@@ -136,19 +148,6 @@ const AppShell: React.FC<AppShellProps> = ({
 }) => {
   const { isInitialized } = useAuth();
 
-  /* useEffect(() => {
-    if (updateInfo?.available) {
-      toast.info("Update available", {
-        description: "Reload to get the latest fixes and features.",
-        action: {
-          label: "Update",
-          onClick: () => applyUpdate(),
-        },
-        duration: 10000,
-      });
-    }
-  }, [updateInfo, applyUpdate]); */
-
   return (
     <>
       <PWASplash ready={isInitialized} />
@@ -159,19 +158,21 @@ const AppShell: React.FC<AppShellProps> = ({
         </PWAProvider>
       ) : (
         <LoadingScreen
-          message="Loading AGO Deliver..."
+          message="Loading AgoDeliver..."
           subtext="Hang tight while we verify your session."
         />
       )}
 
       <Toaster visibleToasts={1} position="top-right" richColors />
 
-      {/* <ServiceWorkerUpdater
+      <NotificationClickBridge />
+
+      <ServiceWorkerUpdater
         isUpdateAvailable={!!updateInfo?.available}
         onUpdate={applyUpdate}
         onDismiss={dismissUpdate}
         isReloading={isReloading}
-      /> */}
+      />
     </>
   );
 };
@@ -188,9 +189,11 @@ const App = () => {
     applyUpdate,
     dismissUpdate,
   } = usePerformanceOptimization({
-    enablePreloading: true,
+    // Off: they fetched files no screen uses and prefetched routes that
+    // don't exist, costing data on every launch.
+    enablePreloading: false,
     enableImageOptimization: true,
-    enableCodeSplitting: true,
+    enableCodeSplitting: false,
     enableServiceWorker: true,
     enableWebVitals: true,
     enableResourceHints: true,

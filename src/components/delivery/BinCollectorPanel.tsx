@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { toast } from "sonner";
 import { apiFetch } from "@/api/apiFetch";
+import { liveQuery } from "@/utils/livePoll";
 
 type BinJob = {
   _id: string;
@@ -59,7 +60,7 @@ const BinCollectorPanel = () => {
   const { data: openData, isLoading: loadingOpen } = useQuery(
     ["binCollectorAvailable"],
     () => getJson("/api/bin/collector/available"),
-    { refetchInterval: 15000 }
+    { ...liveQuery(15_000) }
   );
   const { data: jobsData, isLoading } = useQuery(["binCollectorJobs"], () =>
     getJson("/api/bin/collector")
