@@ -299,7 +299,7 @@ export const usePerformanceOptimization = (
 
     // Fonts are bundled by @fontsource and pages preload their own hero
     // images, so only the app icon used by the install prompt is warmed here.
-    addPreload('/brand/agodeliver-app-icon-192.png', 'image');
+    addPreload('/brand/agodeliver-app-icon-192.png?v=2', 'image');
 
     log('Critical resources preloaded');
   }, [enablePreloading, log]);

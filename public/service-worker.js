@@ -5,7 +5,7 @@
  * "Update available" toast and posts SKIP_WAITING when the user taps Reload,
  * so nobody gets swapped onto new code mid-checkout.
  */
-const VERSION = "v6";
+const VERSION = "v7";
 const SHELL_CACHE = `ago-shell-${VERSION}`;
 const ASSET_CACHE = `ago-assets-${VERSION}`;
 const IMAGE_CACHE = `ago-images-${VERSION}`;
@@ -19,8 +19,8 @@ const OFFLINE_URL = "/offline.html";
 const SHELL_URLS = [
   OFFLINE_URL,
   "/manifest.json",
-  "/brand/agodeliver-app-icon-192.png",
-  "/brand/badge-96.png",
+  "/brand/agodeliver-app-icon-192.png?v=2",
+  "/brand/badge-96.png?v=2",
 ];
 
 // Vite dev-server modules change hash on every re-bundle. Serving them from
@@ -182,8 +182,8 @@ try {
     const title = payload.notification?.title || "AgoDeliver";
     const options = {
       body: payload.notification?.body || "You have a new notification",
-      icon: "/brand/agodeliver-app-icon-192.png",
-      badge: "/brand/badge-96.png",
+      icon: "/brand/agodeliver-app-icon-192.png?v=2",
+      badge: "/brand/badge-96.png?v=2",
       tag: payload.data?.orderId || payload.data?.type || "ago-deliver-notification",
       data: {
         ...payload.data,

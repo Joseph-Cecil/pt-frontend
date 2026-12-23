@@ -219,6 +219,7 @@ export const useUpdateSettings = () => {
     wellnessDeliveryFeeGhs?: number;
     staticDeliveryFeeGhs?: number;
     staticShoppingFeeGhs?: number;
+    binBookingFeeGhs?: number | null;
     momoFeePct?: number;
     momoFeeFloorGhs?: number;
     momoFeeCapGhs?: number;

@@ -87,32 +87,15 @@ const PWASplash = ({ ready = true }: PWASplashProps) => {
           exit={{ opacity: 0, scale: 1.02 }}
           transition={{ duration: EXIT_MS / 1000, ease: easeLuxury }}
         >
-          <div className="relative flex flex-col items-center px-8 text-center">
-            <m.div
-              className="font-display text-[clamp(2.75rem,8vw,4.25rem)] font-extrabold leading-none tracking-[-0.03em]"
-              initial={
-                reduceMotion
-                  ? false
-                  : { opacity: 0, y: 14, filter: "blur(6px)" }
-              }
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.45, ease: easeLuxury }}
-            >
-              <span className="text-white">Ago</span>
-              <span className="text-ago-sun">Deliver</span>
-            </m.div>
-
-            <m.div
-              className="mt-6 h-1 w-16 origin-center rounded-full bg-ago-sun"
-              initial={reduceMotion ? false : { scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{
-                duration: 0.4,
-                ease: easeLuxury,
-                delay: reduceMotion ? 0 : 0.2,
-              }}
-            />
-          </div>
+          {/* Same logo and size as the #ago-pwa-boot splash and iOS launch images. */}
+          <m.img
+            src="/brand/agodeliver-logo-stacked-on-green.svg?v=2"
+            alt=""
+            className="block h-auto w-[min(56vw,240px)]"
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: easeLuxury }}
+          />
         </m.div>
       )}
     </AnimatePresence>

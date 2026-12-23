@@ -102,11 +102,11 @@ class PushNotificationService implements NotificationService {
 
     console.log('📢 Showing foreground notification...');
 
-    const notificationTitle = payload.notification.title || 'AGO Deliver';
+    const notificationTitle = payload.notification.title || 'AgoDeliver';
     const notificationOptions = {
       body: payload.notification.body || 'You have a new notification',
-      icon: '/brand/agodeliver-app-icon-192.png',
-      badge: '/brand/badge-96.png',
+      icon: '/brand/agodeliver-app-icon-192.png?v=2',
+      badge: '/brand/badge-96.png?v=2',
       tag: payload.data?.orderId || payload.data?.type || 'ago-deliver-notification',
       requireInteraction: payload.data?.type === 'new_order',
       data: payload.data,

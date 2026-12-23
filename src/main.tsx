@@ -158,6 +158,7 @@ const AppShell: React.FC<AppShellProps> = ({
         </PWAProvider>
       ) : (
         <LoadingScreen
+          variant="auto"
           message="Loading AgoDeliver..."
           subtext="Hang tight while we verify your session."
         />

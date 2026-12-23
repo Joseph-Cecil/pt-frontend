@@ -937,6 +937,7 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
   const [wellnessFee, setWellnessFee] = useState("15");
   const [staticFee, setStaticFee] = useState("8");
   const [staticShopFee, setStaticShopFee] = useState("10");
+  const [binBookingFee, setBinBookingFee] = useState("");
   const [momoPct, setMomoPct] = useState("3");
   const [momoFloor, setMomoFloor] = useState("1");
   const [momoCap, setMomoCap] = useState("20");
@@ -966,6 +967,9 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
     if (settings?.staticShoppingFeeGhs != null) {
       setStaticShopFee(String(settings.staticShoppingFeeGhs));
     }
+    setBinBookingFee(
+      settings?.binBookingFeeGhs != null ? String(settings.binBookingFeeGhs) : ""
+    );
     if (settings?.momoFeePct != null) setMomoPct(String(settings.momoFeePct));
     if (settings?.momoFeeFloorGhs != null) setMomoFloor(String(settings.momoFeeFloorGhs));
     if (settings?.momoFeeCapGhs != null) setMomoCap(String(settings.momoFeeCapGhs));
@@ -988,6 +992,8 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
     const wellness = Number(wellnessFee);
     const staticDel = Number(staticFee);
     const staticShop = Number(staticShopFee);
+    const binFeeTrimmed = binBookingFee.trim();
+    const binFeeVal = binFeeTrimmed === "" ? null : Number(binFeeTrimmed);
     const momo = Number(momoPct);
     const floor = Number(momoFloor);
     const cap = Number(momoCap);
@@ -995,6 +1001,7 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
     const nums = [d, m, fee, gas, wellness, staticDel, staticShop, momo, floor, cap, refDisc];
     if (
       !nums.every((n) => Number.isFinite(n)) ||
+      (binFeeVal !== null && (!Number.isFinite(binFeeVal) || binFeeVal < 0)) ||
       d < 0 ||
       d > 100 ||
       m < 0 ||
@@ -1022,6 +1029,7 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
       wellnessDeliveryFeeGhs: wellness,
       staticDeliveryFeeGhs: staticDel,
       staticShoppingFeeGhs: staticShop,
+      binBookingFeeGhs: binFeeVal,
       momoFeePct: momo,
       momoFeeFloorGhs: floor,
       momoFeeCapGhs: cap,
@@ -1215,6 +1223,21 @@ const PayoutsTab = ({ rates }: { rates?: any }) => {
               value={gasFee}
               onChange={(e) => setGasFee(e.target.value)}
             />
+          </label>
+          <label className="block text-sm">
+            Bin booking fee (₵)
+            <input
+              type="number"
+              min={0}
+              inputMode="decimal"
+              placeholder="Auto (₵8–₵30)"
+              className="mt-1 h-12 w-full rounded-xl border border-ago-line px-3.5 text-base tabular-nums"
+              value={binBookingFee}
+              onChange={(e) => setBinBookingFee(e.target.value)}
+            />
+            <span className="mt-1 block text-xs text-ago-muted">
+              Flat price system-wide; leave blank for bag-tiered default.
+            </span>
           </label>
           <label className="block text-sm">
             Wellness delivery (₵)

@@ -72,7 +72,7 @@ const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ className = '' }) =
           <div className="overflow-hidden rounded-[24px] border border-ago-line bg-white font-friendly text-ago-ink shadow-2xl">
             <div className="flex items-start gap-3 p-4 pb-3">
               <img
-                src="/brand/agodeliver-app-icon-192.png"
+                src="/brand/agodeliver-app-icon-192.png?v=2"
                 alt=""
                 width={48}
                 height={48}
