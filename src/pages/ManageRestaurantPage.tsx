@@ -13,6 +13,7 @@ import VendorOrderCard from "@/components/vendor/VendorOrderCard";
 import BookAdPanel from "@/components/vendor/BookAdPanel";
 import PlateImage from "@/components/ui/PlateImage";
 import { MenuItem, Restaurant } from "@/types";
+import { isAwaitingShop } from "@/lib/orderStage";
 import { cn } from "@/lib/utils";
 import { PAGE_FRAME, STICKY_ASIDE } from "@/components/layout/PageContainer";
 import { Banknote, ClipboardList, Home, UtensilsCrossed } from "lucide-react";
@@ -86,7 +87,7 @@ const VendorHub = ({
       orders.filter(
         (o) =>
           !o.rejection?.rejectedAt &&
-          ["pending", "placed", "received", "preparing", "readyForPickup"].includes(o.status)
+          (isAwaitingShop(o) || ["received", "preparing", "readyForPickup"].includes(o.status))
       ),
     [orders]
   );
@@ -110,6 +111,8 @@ const VendorHub = ({
     fd.append("estimateDeliveryTime", String(restaurant.estimateDeliveryTime || prep));
     (restaurant.cuisines || ["Other"]).forEach((c, i) => fd.append(`cuisines[${i}]`, c));
     items.forEach((item, i) => {
+      // Keeps the item's identity, so carts and scheduled orders still find it.
+      if (item._id) fd.append(`menuItems[${i}][_id]`, item._id);
       fd.append(`menuItems[${i}][name]`, item.name);
       fd.append(`menuItems[${i}][price]`, String(item.price));
       fd.append(`menuItems[${i}][soldOut]`, String(Boolean(item.soldOut)));

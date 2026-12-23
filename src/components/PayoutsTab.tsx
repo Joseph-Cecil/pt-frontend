@@ -29,7 +29,7 @@ const PayoutsTab = () => {
   const { toggle: togglePayoutPaid } = useTogglePayoutPaid();
 
   const [deliveryPct, setDeliveryPct] = useState<number>(settings?.deliveryFeePercentage || 50);
-  const [defaultDeliveryFee, setDefaultDeliveryFee] = useState<number>(settings?.defaultDeliveryFee || 5);
+  const [defaultDeliveryFee, setDefaultDeliveryFee] = useState<number>(settings?.defaultDeliveryFee ?? 8);
   const [mmSharePct, setMmSharePct] = useState<number>(settings?.mobileMoneyFeeSharePercentage || 60);
   const [handlerSharePct, setHandlerSharePct] = useState<number>(settings?.handlerSharePercentage ?? 10);
   const [binFeePct, setBinFeePct] = useState<number>(settings?.binPlatformFeePercentage ?? 70);
@@ -38,7 +38,7 @@ const PayoutsTab = () => {
   useMemo(() => {
     if (settings) {
       setDeliveryPct(settings.deliveryFeePercentage ?? 50);
-      setDefaultDeliveryFee(settings.defaultDeliveryFee ?? 5);
+      setDefaultDeliveryFee(settings.defaultDeliveryFee ?? 8);
       setMmSharePct(settings.mobileMoneyFeeSharePercentage ?? 60);
       setHandlerSharePct(settings.handlerSharePercentage ?? 10);
       setBinFeePct(settings.binPlatformFeePercentage ?? 70);

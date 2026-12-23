@@ -15,6 +15,7 @@ import { RouteSkeleton, ErrorBoundary } from "./components/loading";
 const Homepage = lazy(() => import("./pages/Homepage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const StaffLoginPage = lazy(() => import("./pages/StaffLoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const UserProfilePage = lazy(() => import("./pages/UserProfilePage"));
@@ -70,7 +71,7 @@ const ROUTE_METADATA: Record<string, RouteMetadata> = {
   },
   '/login': {
     title: 'Sign In - AgoDeliver',
-    description: 'Sign in with WhatsApp',
+    description: 'Sign in',
   },
   '/staff/login': {
     title: 'Staff Sign In - AgoDeliver',
@@ -263,7 +264,14 @@ const AppRoutes = () => {
         }
       />
 
-      <Route path="/register" element={<Navigate to="/login" replace />} />
+      <Route
+        path="/register"
+        element={
+          <PageWrapper withLayout={false} routeType="form">
+            <RegisterPage />
+          </PageWrapper>
+        }
+      />
 
       {/* Password reset. The login page has always linked to /forgot-password;
           until now that route did not exist and fell through to the 404. */}

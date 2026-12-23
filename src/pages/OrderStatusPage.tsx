@@ -28,6 +28,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ReactNode, useMemo } from "react";
+import { isAwaitingShop } from "@/lib/orderStage";
 import { cn } from "@/lib/utils";
 import { NARROW_COLUMN, PAGE_FRAME } from "@/components/layout/PageContainer";
 
@@ -375,7 +376,7 @@ const ShopOrderTrack = ({ order }: { order: Order }) => {
   // custom-item prices are unconfirmed the final price was never agreed, so
   // cancel stays open. Mirrors customerCanCancelOrder in the backend.
   const canCancel =
-    !finished && (["pending", "placed"].includes(order.status) || awaitingPrices);
+    !finished && (isAwaitingShop(order) || awaitingPrices);
   const cancelLocked = !finished && !canCancel;
   const canRate = order.status === "delivered" && !order.rating;
 

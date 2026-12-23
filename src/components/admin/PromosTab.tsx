@@ -10,6 +10,8 @@ import {
   staffInput,
   staffLabel,
 } from "@/components/staff/staffStyles";
+import PromoBannerCard, { type BannerPromo } from "@/components/promo/PromoBannerCard";
+import PromoModal from "@/components/promo/PromoModal";
 import { cn } from "@/lib/utils";
 
 export const PROMO_SERVICES = [
@@ -112,6 +114,20 @@ const payloadFrom = (d: Draft) => ({
   bannerMessage: d.bannerMessage,
 });
 
+const previewFrom = (d: Draft, editing: AdminPromo | null): BannerPromo => ({
+  _id: editing?._id ?? "preview",
+  name: d.name.trim() || "Promo name",
+  code: d.code || "CODE",
+  discountPct: Number(d.discountPct),
+  appliesTo: d.appliesTo,
+  endsAt: d.endsAt || null,
+  bannerMode: d.bannerMode,
+  bannerImageUrl: editing?.bannerImageUrl ?? null,
+  bannerHeadline: d.bannerHeadline,
+  bannerMessage: d.bannerMessage,
+  updatedAt: "",
+});
+
 const sendJson = async (url: string, method: string, body?: unknown) => {
   const res = await apiFetch(url, {
     method,
@@ -182,6 +198,7 @@ const PromoForm = ({
   const qc = useQueryClient();
   const [d, setD] = useState<Draft>(initial);
   const [uploading, setUploading] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((prev) => ({ ...prev, [k]: v }));
 
   const save = useMutation(
@@ -443,6 +460,25 @@ const PromoForm = ({
             <p className="text-sm text-ago-muted">
               Save the promo first, then edit it to upload a banner image.
             </p>
+          )}
+
+          <section aria-label="Preview" className="space-y-3 border-t border-ago-line pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className={staffLabel}>Preview</p>
+              <button
+                type="button"
+                onClick={() => setPlaying(true)}
+                className={cn(staffBtn.compact, "bg-ago-sand text-ago-ink")}
+              >
+                Play popup
+              </button>
+            </div>
+            <div className="-mx-4 flex justify-center bg-ago-sand p-1.5 sm:mx-0 sm:rounded-2xl sm:p-6">
+              <PromoBannerCard preview promo={previewFrom(d, editing)} />
+            </div>
+          </section>
+          {playing && (
+            <PromoModal preview promo={previewFrom(d, editing)} onClose={() => setPlaying(false)} />
           )}
         </div>
       )}

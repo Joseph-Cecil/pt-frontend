@@ -25,10 +25,12 @@ import { usePublicBannerConfig } from "@/api/BannerApi";
 import { usePublicReviews } from "@/api/ReviewApi";
 import { useQuery } from "react-query";
 import { useBaseDeliveryFeeGhs } from "@/api/DeliveryConfigApi";
+import { formatFee, quoteDeliveryForShop } from "@/utils/deliveryFees";
 import { cn } from "@/lib/utils";
 import SponsoredSlideshow, { type SponsoredSlide } from "@/components/SponsoredSlideshow";
 import HomeSearchResults from "@/components/HomeSearchResults";
 import DeliverToPrompt, { useDeliverToModalOpen } from "@/components/DeliverToPrompt";
+import PromoPopup from "@/components/promo/PromoPopup";
 import FallbackImage from "@/components/FallbackImage";
 import ShopPhoto, { PhotoPlaceholder } from "@/components/ShopPhoto";
 import { realPhoto } from "@/lib/photos";
@@ -257,17 +259,22 @@ function Homepage() {
       slides.push({
         id: `ad-${ad.id}`,
         imageUrl: ad.imageUrl,
+        imageAlt: ad.imageAlt,
         headline: ad.headline || ad.restaurantName || "Sponsored",
         href: ad.vendorId ? `/detail/${ad.vendorId}` : "/search/areaName",
       });
     }
     for (const advert of bannerConfig?.adverts || []) {
       if (!advert.isActive || !advert.imageUrl) continue;
-      if (slides.some((s) => s.imageUrl === advert.imageUrl)) continue;
+      const headline = advert.title || "Featured";
+      // Different promos can share one festive artwork, so only a true repeat
+      // (same picture and same headline) is skipped.
+      if (slides.some((s) => s.imageUrl === advert.imageUrl && s.headline === headline)) continue;
       slides.push({
         id: `banner-${advert._id}`,
         imageUrl: advert.imageUrl,
-        headline: advert.title || "Featured",
+        imageAlt: advert.imageAlt,
+        headline,
         href: advert.redirectLink || "/search/areaName",
       });
     }
@@ -421,7 +428,7 @@ function Homepage() {
               <p className="text-sm">
                 Delivery in <strong>{area.name}</strong> from{" "}
                 <span className="rounded-md bg-ago-green-deep px-1.5 py-0.5 font-bold tabular-nums text-ago-sun">
-                  ₵{deliveryFee.toFixed(0)}
+                  ₵{formatFee(deliveryFee)}
                 </span>
                 . Other neighbourhoods may cost more, shown on each shop.
               </p>
@@ -471,6 +478,7 @@ function Homepage() {
                     query={query}
                     loading={catalogActive && catalogLoading}
                     shops={matchedShops}
+                    deliverToSlug={area?.slug}
                     serviceSuggestions={
                       matchStrongServiceIntent(query)
                         ? [matchStrongServiceIntent(query)!]
@@ -545,7 +553,7 @@ function Homepage() {
         </section>
 
         {/* Services */}
-        <section className="mt-8 lg:mt-14">
+        <section id="services" className="mt-8 scroll-mt-24 lg:mt-14">
           <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[34px]">
             What you need today?
           </h2>
@@ -660,7 +668,8 @@ function Homepage() {
                   )}
                   <p className="mt-1 flex items-center gap-1.5 text-[13px] font-medium tabular-nums sm:text-sm lg:text-[15px]">
                     <Clock className="size-3.5 shrink-0 text-ago-muted sm:size-4" aria-hidden />
-                    {shop.estimateDeliveryTime || 20} min · ₵{deliveryFee.toFixed(0)} delivery
+                    {shop.estimateDeliveryTime || 20} min · ₵
+                    {formatFee(quoteDeliveryForShop(shop.areaName, area?.slug) ?? deliveryFee)} delivery
                   </p>
                 </Link>
               ))}
@@ -874,6 +883,7 @@ function Homepage() {
         }}
         onDismiss={dismissAreaModal}
       />
+      <PromoPopup hold={areaModalOpen} />
     </div>
   );
 }

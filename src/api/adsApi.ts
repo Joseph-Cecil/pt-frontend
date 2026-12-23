@@ -5,6 +5,7 @@ export type ServedAd = {
   placement: "home_plate" | "shop_list" | "whatsapp_blast";
   area: string | null;
   imageUrl: string;
+  imageAlt?: string;
   headline: string;
   startsAt: string;
   endsAt: string;
@@ -99,7 +100,9 @@ export const bookAd = async (body: {
   placement: string;
   area?: string;
   headline: string;
-  imageUrl: string;
+  /** Optional when festiveTheme is set. */
+  imageUrl?: string;
+  festiveTheme?: string;
   weekStart: string;
 }) => {
   const res = await apiFetch("/api/my/ads", {

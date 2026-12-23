@@ -8,6 +8,7 @@ import "@fontsource/dm-sans/latin-700.css"
 import "./fonts/cedi.css"
 // Must run before React mounts: Chrome fires beforeinstallprompt only once.
 import "./lib/installPrompt"
+import { recordLanding } from "./lib/landing"
 import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter as Router } from 'react-router-dom'
@@ -222,6 +223,8 @@ const App = () => {
 // ============================================
 // Root Rendering
 // ============================================
+recordLanding();
+
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {

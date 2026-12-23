@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MapPin, X } from "lucide-react";
 import type { GeoArea } from "@/api/geoApi";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { formatFee } from "@/utils/deliveryFees";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -64,7 +65,7 @@ const DeliverToPrompt = ({
               </p>
               <p className="mt-1.5 text-sm text-ago-muted">
                 Pick your area so we show the right delivery price. Same neighbourhood is{" "}
-                <strong className="tabular-nums">₵{sameAreaFeeGhs.toFixed(0)}</strong>. Buying
+                <strong className="tabular-nums">₵{formatFee(sameAreaFeeGhs)}</strong>. Buying
                 from another area may cost more — you’ll see that on each shop.
               </p>
             </div>

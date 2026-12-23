@@ -5,7 +5,14 @@ const BASE = (import.meta.env.VITE_API_BASE_URL as string) || "http://localhost:
 
 export interface Advert {
   _id: string;
+  /** Already resolved by the API: festive artwork or the uploaded image. */
   imageUrl: string;
+  imageAlt?: string;
+  /** Admin only: the upload stored behind a festive theme, if any. */
+  uploadedImageUrl?: string | null;
+  festiveTheme?: string | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
   title?: string;
   redirectLink?: string;
   order: number;
@@ -16,6 +23,25 @@ export interface BannerConfig {
   isBannerEnabled: boolean;
   adverts: Advert[];
 }
+
+export interface FestiveTheme {
+  id: string;
+  label: string;
+  imagePath: string;
+  altText: string;
+}
+
+/** Built-in festive banners. The list lives in the backend registry. */
+export const useFestiveThemes = () =>
+  useQuery(
+    ["festiveThemes"],
+    async (): Promise<FestiveTheme[]> => {
+      const res = await fetch(`${BASE}/api/config/festive-themes`);
+      if (!res.ok) throw new Error("Unable to load festive banners");
+      return (await res.json()).themes || [];
+    },
+    { staleTime: 60 * 60 * 1000 }
+  );
 
 export const fetchPublicBannerConfig = async (): Promise<BannerConfig> => {
   const response = await fetch(`${BASE}/api/config/banner`);
@@ -57,8 +83,16 @@ export const useToggleBanner = () => {
   });
 };
 
-type CreateAdvertPayload = {
-  imageFile: File;
+/** Festive theme and yyyy-mm-dd run dates. On update, "" clears the value. */
+type AdvertScheduleFields = {
+  festiveTheme?: string;
+  startsAt?: string;
+  endsAt?: string;
+};
+
+type CreateAdvertPayload = AdvertScheduleFields & {
+  /** Required unless festiveTheme is set. */
+  imageFile?: File;
   title?: string;
   redirectLink?: string;
   order?: number;
@@ -70,7 +104,10 @@ export const useCreateAdvert = () => {
   return useMutation({
     mutationFn: async (payload: CreateAdvertPayload) => {
       const formData = new FormData();
-      formData.append("imageFile", payload.imageFile);
+      if (payload.imageFile) formData.append("imageFile", payload.imageFile);
+      if (payload.festiveTheme) formData.append("festiveTheme", payload.festiveTheme);
+      if (payload.startsAt) formData.append("startsAt", payload.startsAt);
+      if (payload.endsAt) formData.append("endsAt", payload.endsAt);
       if (payload.title) formData.append("title", payload.title);
       if (payload.redirectLink) formData.append("redirectLink", payload.redirectLink);
       if (payload.order !== undefined) formData.append("order", payload.order.toString());
@@ -90,7 +127,7 @@ export const useCreateAdvert = () => {
   });
 };
 
-type UpdateAdvertPayload = {
+type UpdateAdvertPayload = AdvertScheduleFields & {
   id: string;
   imageFile?: File;
   title?: string;
@@ -105,6 +142,9 @@ export const useUpdateAdvert = () => {
     mutationFn: async ({ id, ...payload }: UpdateAdvertPayload) => {
       const formData = new FormData();
       if (payload.imageFile) formData.append("imageFile", payload.imageFile);
+      if (payload.festiveTheme !== undefined) formData.append("festiveTheme", payload.festiveTheme);
+      if (payload.startsAt !== undefined) formData.append("startsAt", payload.startsAt);
+      if (payload.endsAt !== undefined) formData.append("endsAt", payload.endsAt);
       if (payload.title !== undefined) formData.append("title", payload.title);
       if (payload.redirectLink !== undefined) formData.append("redirectLink", payload.redirectLink);
       if (payload.order !== undefined) formData.append("order", payload.order.toString());

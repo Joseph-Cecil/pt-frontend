@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 export type SponsoredSlide = {
   id: string;
   imageUrl: string;
+  /** Describes the picture when it adds something the headline doesn't say. */
+  imageAlt?: string;
   headline: string;
   href: string;
 };
@@ -85,7 +87,7 @@ const SponsoredSlideshow = ({ slides, intervalMs = 5500 }: Props) => {
             <img
               key={slide.id}
               src={slide.imageUrl}
-              alt=""
+              alt={i === index ? slide.imageAlt || "" : ""}
               decoding={i === index ? "sync" : "async"}
               onError={() =>
                 setFailed((f) => (f.includes(slide.imageUrl) ? f : [...f, slide.imageUrl]))

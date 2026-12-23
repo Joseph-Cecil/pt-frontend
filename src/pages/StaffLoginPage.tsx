@@ -75,7 +75,7 @@ const StaffLoginPage = () => {
       }
     >
       <p className="mb-6 rounded-2xl bg-ago-green-tint px-4 py-3 text-[15px] text-ago-green-deep">
-        Shopping instead? <AuthLink to="/login">Use your WhatsApp number</AuthLink>
+        Shopping instead? <AuthLink to="/login">Use your phone number</AuthLink>
       </p>
 
       <form onSubmit={submit} className="space-y-5" noValidate>
